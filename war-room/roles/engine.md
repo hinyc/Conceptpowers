@@ -38,9 +38,6 @@ skills:
   - conceptpowers:review
 refs:
   - CLAUDE.md
-  - docs/specs/2026-06-18-conceptpowers-design.md
-  - docs/specs/2026-07-22-concept-quality-gate-design.md
-  - docs/concepts-vs-specs.md
 ---
 
 # 역할
@@ -63,12 +60,17 @@ refs:
 
 # 일하는 방식
 
-- 동작을 바꾸기 전에 `conceptpowers:review`(변경 전 점검)로 관련 개념을 확인한다. 위반이면 고치지 말고 보고한다.
+- 맡은 기준에 필요한 것만 고친다. 눈에 띈 다른 문제·개선은 고치지 말고 보고의 남은 일에 적는다.
+- 설계 의도가 필요할 때만 `docs/specs/`·`docs/concepts-vs-specs.md`의 해당 절을 grep해 읽는다.
+- 동작을 바꾸기 전에 `conceptpowers:review`(변경 전 점검)로 관련 개념을 확인한다. 위반이면 고치지 말고 보고한다. 안내 문구·서식만 바꾸면 부르지 않는다 (해야 할 일의 뜻이 바뀌면 부른다).
 - 스키마(`src/schema/concept.ts`)를 바꾸면 뷰어·감사 영향을 확인한다.
 - 훅은 설치된 플러그인 캐시(릴리스판)에서 실행된다. 저장소 수정은 릴리스와 plugin update 뒤에 반영된다는 점을 보고에 적는다.
 - version-sync `--force`는 쓰지 않는다 (사용자 명시 요청 때만).
 
 # 완료 기준
 
-- `pnpm typecheck`, `pnpm test` 통과, 커버리지 80% 이상 유지
-- 훅을 바꿨으면 `pnpm build`까지 성공
+- 새 동작에 테스트가 있고 관련 테스트 파일 통과 (`pnpm vitest run <경로>`)
+- `pnpm typecheck` 통과
+- 바꾼 파일 `pnpm exec prettier --check` 통과
+- 훅을 바꿨으면 `pnpm build` 성공
+- 전체 `pnpm test`·커버리지는 돌리지 않는다 (전체는 매니저가 마지막에 한 번, 커버리지는 릴리스의 `test:coverage`가 본다)

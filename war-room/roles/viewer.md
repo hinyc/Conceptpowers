@@ -30,10 +30,14 @@ refs:
 
 # 일하는 방식
 
+- 맡은 기준에 필요한 것만 고친다. 눈에 띈 다른 문제·개선은 고치지 말고 보고의 남은 일에 적는다.
 - 이 저장소의 `assets/`는 설치판보다 앞서 있다. 설치판에 맞추려고 되돌리지 않는다.
 - 화면을 바꿨으면 `pnpm build` 후 뷰어를 띄워 직접 확인한다.
 
 # 완료 기준
 
-- `pnpm typecheck`, `pnpm test` 통과
-- `pnpm build` 성공, 바뀐 화면을 띄워 확인
+- 관련 테스트 통과 (`tests/viewer` 중 해당 파일을 `pnpm vitest run <경로>`)
+- `pnpm typecheck` 통과
+- 바꾼 파일 `pnpm exec prettier --check` 통과
+- `pnpm build` 성공, 화면이 바뀌었으면 띄워 확인
+- 전체 `pnpm test`는 돌리지 않는다

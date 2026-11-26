@@ -11,11 +11,13 @@
 
 ## 다음 할 일
 
+- 비용 후속(선택): 릴리스 스크립트가 format:check를 맨 먼저 돌리고 init.json 기본값 누락을 시작 전에 알리기, sessionStart 테스트의 5초 제한 완화
+- 롤 문서 참고(선택): 결함 정의에 "요구 기준·요청 미충족" 넣기(권장). 그 밖: init.json 승인 커밋 예외를 manager.md 개념 줄에 적기, 직접 실행 예외에 push·권한·마이그레이션 명시, 기준선 임시 worktree의 위치·의존성 설치
 - engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts:336` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
 - skill-author 후속(선택): init·scan 스킬의 "test-file rules do not change"를 "검사 파일은 허용이 켜져도 마커가 필요하다"처럼 직접적인 표현으로
 - engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
 - 단계마다 검증 통과 후 develop에 커밋. main 정리·릴리스는 마지막에 사용자 확인
-- push는 사용자가 직접 (요청하면 매니저가 계정 전환 후)
+- push는 사용자가 요청할 때만 (release 롤이 계정 전환·원복까지)
 - 사용자: `/plugin update`로 설치판을 1.22.0으로 올려야 allowUntagged 게이트·안내가 실제로 적용됨
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
 - 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
@@ -40,6 +42,7 @@
 
 ## 최근 완료 (STATUS.md 전체 10KB 이하, 넘치면 오래된 것부터 archive/로)
 
+- 2026-11-26 · manager · 롤 7개에 비용 규칙 반영 (상, 시도 1/1 통과: 기준 검토 6건 중 5건 반영, 구현 sonnet, manager.md 문장 2개는 판정 전 매니저가 직접 수정, 독립 판정 5/5. 결정 점검: 5개 유지, push 결정은 사용자의 새 규칙 적용 지시로 확정)
 - 2026-11-26 · release+manager · v1.22.0 릴리스·push (정형, 시도 3: format:check → 서식 커밋 c64808c, version-sync의 init.json 기본값 → 사용자 승인 chore 38c9e20. develop e74f696, main b61c3f8, 태그 v1.22.0, fast-forward·버전·main 허용 목록 확인 후 사용자 요청으로 push. 설치판 반영은 plugin update 필요)
 - 2026-11-26 · skill-author+engine+manager · allowUntagged 참고 지적 반영: redteam·scan 스킬·README에 검사 파일 예외, governanceFilesGate 안내에 allowUntagged·noConceptGlobs (상 병렬, 판정 3회: S1 실패 → scan 수정 → README ignoreGlobs 행 2줄 매니저 직접 수정 후 통과, 테스트 1959개·typecheck·build 통과)
 - 2026-11-26 · concept-steward+engine+skill-author · @concept 표식 생략 허용 옵션(allowUntagged) (상, 시도 2/2 통과: 검사 파일은 허용에서 제외, 테스트 1957개 통과, typecheck·build 통과, develop 46fdb5d, .approved/ 제외, push 안 함)
