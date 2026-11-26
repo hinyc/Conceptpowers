@@ -7,6 +7,12 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 ## [Unreleased]
 
+## [1.22.1] - 2026-11-26
+
+### Changed
+
+- Maintenance release. Only the repository's internal development documents changed since 1.22.0; plugin behavior is unchanged.
+
 ## [1.22.0] - 2026-11-26
 
 ### Added
