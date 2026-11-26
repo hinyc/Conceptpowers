@@ -6,7 +6,7 @@
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
-- release · v1.22.1 패치 릴리스 진행 (정형, 태그까지, push 안 함) · 상 · 시도 1/1
+- release · v1.22.1 패치 릴리스 (정형, 태그까지) · 상 · 시도 1/1 실패 · 남은 기준: 버전 1.22.1, 태그 · `pnpm release`의 test:coverage가 5초 시간 초과 (1차 2건, 2차 1건, 해당 3파일 단독은 97개 통과). CHANGELOG 커밋 94b4240까지, 버전·main·태그 변화 없음. 재시도는 사용자 선택이며 manager.md `## 릴리스`의 일반 릴리스 순서로 한다 (릴리스일이 바뀌면 CHANGELOG 날짜 수정)
 - 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
 - 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
 
@@ -18,7 +18,7 @@
 - skill-author 후속(선택): init·scan 스킬의 "test-file rules do not change"를 "검사 파일은 허용이 켜져도 마커가 필요하다"처럼 직접적인 표현으로
 - engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
 - 단계마다 검증 통과 후 develop에 커밋. main 정리·릴리스는 마지막에 사용자 확인
-- push는 사용자가 요청할 때만 (release 롤이 계정 전환·원복까지)
+- push는 사용자가 요청할 때만 (일반 릴리스는 매니저가 계정 전환·원복까지)
 - 사용자: `/plugin update`로 설치판을 1.22.0으로 올려야 allowUntagged 게이트·안내가 실제로 적용됨
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
 - 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
@@ -43,6 +43,7 @@
 
 ## 최근 완료 (STATUS.md 전체 10KB 이하, 넘치면 오래된 것부터 archive/로)
 
+- 2026-11-26 · manager · 일반 릴리스를 매니저 직접 실행으로 변경 (파일 2개 manager.md·release.md, 사용자 지시로 기준 검토·평가 생략, 실제 비용 미측정, 커밋 전)
 - 2026-11-26 · manager · 롤 7개에 비용 규칙 반영 (상, 시도 1/1 통과: 기준 검토 6건 중 5건 반영, 구현 sonnet, manager.md 문장 2개는 판정 전 매니저가 직접 수정, 독립 판정 5/5. 결정 점검: 5개 유지, push 결정은 사용자의 새 규칙 적용 지시로 확정)
 - 2026-11-26 · release+manager · v1.22.0 릴리스·push (정형, 시도 3: format:check → 서식 커밋 c64808c, version-sync의 init.json 기본값 → 사용자 승인 chore 38c9e20. develop e74f696, main b61c3f8, 태그 v1.22.0, fast-forward·버전·main 허용 목록 확인 후 사용자 요청으로 push. 설치판 반영은 plugin update 필요)
 - 2026-11-26 · skill-author+engine+manager · allowUntagged 참고 지적 반영: redteam·scan 스킬·README에 검사 파일 예외, governanceFilesGate 안내에 allowUntagged·noConceptGlobs (상 병렬, 판정 3회: S1 실패 → scan 수정 → README ignoreGlobs 행 2줄 매니저 직접 수정 후 통과, 테스트 1959개·typecheck·build 통과)
