@@ -6,8 +6,6 @@
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
-- release · v1.22.0 릴리스 (allowUntagged feat 46fdb5d 포함이라 minor, 수정 3e67fc0) · 상(정형) · 시도 2 (1회째 format:check 실패: README.md·README.ko.md·tests/audit/gaps.test.ts 서식, CHANGELOG 커밋 1361799까지 됨) · 시도 2: 서식 커밋 c64808c 됨, release는 version-sync가 docs/conceptpowers/init.json에 "allowUntagged": false를 더해 "릴리스 경로 밖 파일" 실패(스크립트가 되돌림) · 시도 3: 사용자가 init.json 기본값 한 줄 커밋 승인(2026-11-26) · 남은 일: 승인 → init.json chore 커밋 → release → push(사용자 요청) · 기준: war-room/roles/release.md. push는 사용자 확인
-
 - 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
 - 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
 
@@ -17,7 +15,8 @@
 - skill-author 후속(선택): init·scan 스킬의 "test-file rules do not change"를 "검사 파일은 허용이 켜져도 마커가 필요하다"처럼 직접적인 표현으로
 - engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
 - 단계마다 검증 통과 후 develop에 커밋. main 정리·릴리스는 마지막에 사용자 확인
-- push는 사용자가 직접
+- push는 사용자가 직접 (요청하면 매니저가 계정 전환 후)
+- 사용자: `/plugin update`로 설치판을 1.22.0으로 올려야 allowUntagged 게이트·안내가 실제로 적용됨
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
 - 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
 - release 후속: Codex marketplace authentication ON_INSTALL 값 확인, Windows 검증
@@ -41,6 +40,7 @@
 
 ## 최근 완료 (STATUS.md 전체 10KB 이하, 넘치면 오래된 것부터 archive/로)
 
+- 2026-11-26 · release+manager · v1.22.0 릴리스·push (정형, 시도 3: format:check → 서식 커밋 c64808c, version-sync의 init.json 기본값 → 사용자 승인 chore 38c9e20. develop e74f696, main b61c3f8, 태그 v1.22.0, fast-forward·버전·main 허용 목록 확인 후 사용자 요청으로 push. 설치판 반영은 plugin update 필요)
 - 2026-11-26 · skill-author+engine+manager · allowUntagged 참고 지적 반영: redteam·scan 스킬·README에 검사 파일 예외, governanceFilesGate 안내에 allowUntagged·noConceptGlobs (상 병렬, 판정 3회: S1 실패 → scan 수정 → README ignoreGlobs 행 2줄 매니저 직접 수정 후 통과, 테스트 1959개·typecheck·build 통과)
 - 2026-11-26 · concept-steward+engine+skill-author · @concept 표식 생략 허용 옵션(allowUntagged) (상, 시도 2/2 통과: 검사 파일은 허용에서 제외, 테스트 1957개 통과, typecheck·build 통과, develop 46fdb5d, .approved/ 제외, push 안 함)
 - 2026-11-26 · manager · war-room 템플릿 4 → 8 반영 (하, 스크립트 검사 ✓, PLACES.md 생성, 사용자 문장 0줄)

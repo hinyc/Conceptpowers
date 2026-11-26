@@ -10,6 +10,12 @@
 - 영향: 관련 롤·파일
 -->
 
+## 2026-11-26 · v1.22.0은 minor, init.json 기본값은 릴리스 전 별도 커밋
+- 결정: allowUntagged(feat)가 들어가 1.21.2 → 1.22.0(minor)으로 올렸다. version-sync가 새 설정 기본값을 docs/conceptpowers/init.json에 넣으면 릴리스 경로 밖 파일이라 실패하므로, 그 한 줄을 사용자 승인 아래 릴리스 전에 chore로 따로 커밋했다(선례 f8f8e03)
+- 이유: init.json은 사람 소유 설정이라 릴리스 허용 경로에 넣지 않는다 (버린 대안: RELEASE_PATHS에 init.json 추가)
+- 정한 사람: 사용자 (init.json 커밋 승인, push 요청). 버전 종류는 매니저
+- 영향: release 롤, docs/conceptpowers/init.json
+
 ## 2026-11-19 · 릴리스 때 별도 전체 테스트·빌드는 바뀐 파일을 보고 정한다
 - 결정: release 롤은 develop의 직전 릴리스 커밋 이후 `CHANGELOG.md`·`war-room/`만 바뀌었으면 따로 돌리는 전체 테스트·타입 검사·빌드를 생략하고, 그 밖의 파일이 바뀌었거나 애매하면 돌린다. `pnpm release` 안의 검증·빌드는 그대로 둔다
 - 이유: 문서만 바뀐 릴리스에서 같은 검사를 두 번 돌리지 않는다. skills/·README는 .md여도 테스트 대상이라 생략 조건에서 뺐다. 태그는 main 커밋이라 비교 기준으로 쓰지 않는다
