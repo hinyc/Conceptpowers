@@ -18,7 +18,7 @@
 - engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
 - 단계마다 검증 통과 후 develop에 커밋. main 정리·릴리스는 마지막에 사용자 확인
 - push는 사용자가 요청할 때만 (일반 릴리스는 매니저가 계정 전환·원복까지)
-- 사용자: `/plugin update`로 설치판을 1.22.0으로 올려야 allowUntagged 게이트·안내가 실제로 적용됨
+- 사용자: `/plugin update`로 설치판을 1.22.1로 올려야 allowUntagged 게이트·안내가 실제로 적용됨
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
 - 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
 - release 후속: Codex marketplace authentication ON_INSTALL 값 확인, Windows 검증
@@ -42,6 +42,7 @@
 
 ## 최근 완료 (STATUS.md 전체 10KB 이하, 넘치면 오래된 것부터 archive/로)
 
+- 2026-12-03 · manager · v1.22.1 push (사용자 요청 "푸시만", 새 버전 없음. fast-forward·버전 1.22.1·main 허용 목록 확인 후 --atomic push: develop 5132660, main bf689ac, 태그 v1.22.1 원격 일치)
 - 2026-12-03 · manager · 작업 트리 변경 커밋 정리 (하, 임시 작업 에이전트 1개, STATUS.md 1개 파일 → b4116ee, 남긴 파일 없음, push 안 함)
 - 2026-11-26 · manager · v1.22.1 릴리스 (새 일반 릴리스 순서, 에이전트 0개, pnpm release 45초 성공, develop 2792dd0, main bf689ac, 태그 v1.22.1, push 안 함. 앞선 2회 실패는 5초 테스트 시간 초과)
 - 2026-11-26 · manager · 일반 릴리스를 매니저 직접 실행으로 변경 (파일 2개 manager.md·release.md, 사용자 지시로 기준 검토·평가 생략, 커밋 305ee7e)
