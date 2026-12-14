@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:a73b57335e05",
+  "prevHash": "3:a73b57335e05",
+  "reason": "켠 설정이 커밋돼야 자동 승인이 적용된다는 기준을 불변 규칙에 적음",
+  "at": "2026-12-14T08:21:59.092Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
