@@ -1,6 +1,6 @@
 ---
 name: auto
-description: Use after init when the user wants guided operation ("auto", "다음 뭐하면 돼?", "알아서 순서대로 진행해줘") in a governance-active project, or when the viewer / concepts:view script looks stale after a plugin update. Diagnoses the current stage and walks baseline → update-concepts (reference changes + definitions) → scan (gaps + mapping) → review (code vs concepts) in the right order, then offers a redteam critique that runs only if the user picks it, asking at every stage boundary.
+description: Use after init when the user wants guided operation ("auto", "다음 뭐하면 돼?", "알아서 순서대로 진행해줘") in a governance-active project, or when the viewer / concepts:view script looks stale after a plugin update. Diagnoses the current stage and walks baseline → update-concepts (reference changes + definitions) → optional dedupe (repeated rules between concept documents) → scan (gaps + mapping) → review (code vs concepts) in the right order, then offers a redteam critique that runs only if the user picks it, asking at every stage boundary.
 ---
 
 # Conceptpowers: Auto (guided stage orchestrator)
@@ -14,8 +14,8 @@ render in that language.
 Conceptpowers only defines concepts well when it is **used in the right order** — defining concepts without a
 top-level baseline document, reviewing code without folding in changed reference material, or reviewing before closing gaps
 all produce weak results. This skill remembers that order for you: it diagnoses the current stage, calls the existing
-skills in the order **top-level baseline document → update concepts → scan → review**, and asks the user whether to continue at
-every stage boundary.
+skills in the order **top-level baseline document → update concepts → (optional) dedupe → scan → review**, and asks the
+user whether to continue at every stage boundary.
 
 ## Role (orchestrator only)
 
@@ -31,7 +31,8 @@ every stage boundary.
 ## Stage 0 — Diagnose (changes no concept or code; always runs)
 
 Do not change concepts or code; only collect the current state — for the automatic sync of generated artifacts see #1
-(the CLI path is in the `CONCEPTPOWERS-ACTIVE` session context or the plugin dist):
+(the CLI path is in the `CONCEPTPOWERS-ACTIVE` session context or the plugin dist). Also write down
+`git rev-parse HEAD` — the final report's `changed --since` needs it:
 
 1. **Version sync**: it runs automatically before every CLI command, so there is nothing to do — if stderr showed the
    `[conceptpowers] auto version-sync` notice, report it as "done". If a manual run
@@ -89,7 +90,18 @@ Call `conceptpowers:update-concepts`. The diagnosis decides the trigger:
 - If `unlocked` (no reference snapshot) and concepts already exist, propose recording the snapshot once after
   definition and review are done.
 - Checkpoints inside the skill (confirming candidate scope, batch review, consistency check, settling) follow that skill's rules
-  as written — auto does not answer them on the user's behalf.
+  as written — auto does not answer them on the user's behalf. Settling depends on `autoApprove` in `init.json`
+  (a missing key means off): off, the user confirms; on, a separate approver agent settles what was written in this
+  run and the user sees the `changed` list at the end. Only the user turns the switch on or off.
+
+## Stage 2b — Dedupe (optional)
+
+After concepts are defined or changed, check for repetition between concept documents with
+`node "<cli>" dedupe-scan --root .` (read-only; `--json` for data). If it lists no similar rules or repeated terms,
+report "none" and move on. Otherwise offer `conceptpowers:dedupe` as an option — it runs **only if the user
+chooses**; no answer, an ambiguous answer or "skip" means skipped, recorded in the final report. Its edits go through
+`update-concepts` and are settled by the same switch as above. This is about repetition between concept documents —
+repeated work in code is `redteam`.
 
 ## Stage 3 — Scan
 
@@ -126,8 +138,10 @@ say and returns a **list of mismatches**.
 Compare the diagnosis (Stage 0) snapshot with the current state and report:
 
 - Result per stage: done / skipped (user's choice) / deferred items.
-- Remaining work: mismatch list, unapproved 🔴, unsettled 🟡, deferred gaps, a reference snapshot not yet recorded —
-  and for each, which skill to continue with.
+- Remaining work: mismatch list, unapproved 🔴, unsettled 🟡, deferred gaps, a reference snapshot not yet recorded,
+  skipped dedupe candidates — and for each, which skill to continue with.
+- If the approver agent settled concepts during the run, show `node "<cli>" changed --since <HEAD noted at Stage 0> --root .` here ("Settlement
+  paths" of `conceptpowers:update-concepts`) so the user can flag anything that looks wrong.
 - Tell the user `/conceptpowers:auto` can be re-run at any time to resume from the remaining stages.
 - Viewer check: the link from the last step below.
 
@@ -135,8 +149,9 @@ Compare the diagnosis (Stage 0) snapshot with the current state and report:
 
 - Running stages back to back without the user's confirmation.
 - Saving top-level baseline document or concept content **without the user's confirmation** (presenting drafts is allowed;
-  confirming is always the human's call).
-- auto approving a 🔴 red concept on its own.
+  confirming is the human's call). Only for concept content, and only while `autoApprove` is on, the separate approver
+  agent's pass replaces that confirmation — rules nobody gave a basis for are still asked.
+- auto approving a 🔴 red concept on its own, or turning the `autoApprove` switch on or off.
 - Recording a reference snapshot (`reference-snapshot`) without review.
 
 ## Viewer link (last step — never skip)

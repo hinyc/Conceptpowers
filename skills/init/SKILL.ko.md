@@ -94,10 +94,13 @@
   (`review`, `scan`)은 개념 규칙만으로 판정한다.
 - 언어는 나중에 `init.json`의 `locale`을 고쳐 바꿀 수 있다.
 - `init.json`이 이미 있으면 덮어쓰지 않는다(사용자 설정 보존).
+- `autoApprove`(기본 꺼짐, 키가 없어도 꺼짐)는 한 작업에서 쓴 개념에 한해 승인 에이전트가 사용자의 확인을 대신하게
+  하는 스위치다. **사람만 `init.json`을 고쳐 켜고 끈다** — 스스로 켜지 말고, 막힌 단계를 넘기려고 바꿔 보자고
+  제안하지도 않는다.
 - 개념 `status`(세 상태 모델):
   - `green` — 정착된 계약: 사용자가 쓰고, 정합성 검사를 거치고, 사용자가 확인한 것. 지금 코드가 이미 따른다는
     뜻이 아니라 무엇이 지켜져야 하는지를 말한다.
-  - `pending` — 사용자가 쓴 초안. 정합성 검사를 통과하고 사용자가 확인하면 `green`으로 정착하고, 아니면 해결될
-    때까지 pending에 머문다. `conceptpowers:update-concepts` 참고.
+  - `pending` — 사용자가 쓴 초안. 정합성 검사를 통과하고 사용자가 확인하면(사용자가 `autoApprove`를 켰다면 승인
+    에이전트가 확인하면) `settle`로 `green`으로 정착하고, 아니면 해결될 때까지 pending에 머문다. `conceptpowers:update-concepts` 참고.
   - `red` — 자동 추론(전체 스캔)된 제안으로 사용자의 검토·승인을 기다린다.
     `conceptpowers:update-concepts`의 승인 흐름(D) 참고.

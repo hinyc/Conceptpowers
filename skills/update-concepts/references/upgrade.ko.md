@@ -25,11 +25,16 @@
    - 파일 경로·함수 이름·호출 방법이 규칙 문장의 주어·서술어에 들어 있지 않은가? 들어 있으면 `codeLinks`로 옮긴다.
    - 다른 개념의 이름표가 규칙 칸(`state.managed` / `actions.allow` / `actions.restrict` /
      `principle.immutableRules` / `principle.operationalPrinciple`)에 들어 있지 않은가? 맞물림은 `actions.interaction`에.
+   - 짧고 주인이 분명한가? `SKILL.md`의 「개념 모양」을 따른다 — 다른 개념이 이미 주인인 규칙은 되풀이하지 않고
+     `actions.interaction`에서 이름으로 가리키며, 용어·역할 개념에 허용·제한 칸을 두지 않고, 문장에 이력을 넣지 않는다.
    - 기계 점검: `node "<cli>" quality <slug> --root .` — `deficiencies`는 결격(green 승격·커밋 게이트에서 막힘),
-     `warnings`는 사람이 볼 후보.
+     `warnings`(코드 표기·모양·길이)는 사람이 볼 후보.
 4. **근거 갱신** — `sources[]`의 참고자료 좌표가 낡았으면 새 좌표로, 자료가 사라졌으면 근거를 빼거나 `decision`으로.
    원문은 옮겨 적지 않는다(위치만).
 5. **적용** — 승인된 문장을 `references/edit.md`에 적힌 대로 `edit-concept --reason "<해소한 모호성 / 반영한 자료 변경>"`으로
    적용한다(green → pending). 지문이 바뀌어 옛 증빙·테스트 검토 기록은 자동으로 실효된다.
-6. **공통 마무리** — `SKILL.md`의 공통 마무리: `references/consistency.md` + `attest-consistency`, 테스트 검토
-   (`attest-test-review` 또는 수정), `SKILL.md`의 「뷰어 링크 절차」로 확인 요청, 사용자 확인 후 green 재정착, `render`.
+6. **공통 마무리** — `SKILL.md`의 공통 마무리: `compare-scope` + `references/consistency.md` +
+   `attest-consistency --compared <compared>`, 테스트 검토(`attest-test-review` 또는 수정), 이어서 `SKILL.md`의
+   「정착 경로」(스위치 꺼짐: 「뷰어 링크 절차」로 묻고 사용자 확인 뒤 `settle <slug>`; 켜짐: 승인 에이전트가
+   `settle <slug> --by auto-approver`), `render`. 자료가 바뀐 경우(계기 A)에도 같은 승인이 덮고, 참고자료 기준점은
+   사용자의 몫으로 남는다.

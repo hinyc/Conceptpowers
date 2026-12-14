@@ -1,4 +1,4 @@
-// @concept:output-locale
+// @concept:output-locale @concept:human-owns-contract
 // src/init/readConfig.ts
 import { readFile } from 'node:fs/promises';
 import { cpPaths } from '../paths.js';
@@ -31,4 +31,10 @@ export async function readProjectLocale(root: string): Promise<Locale> {
   } catch {
     return LEGACY_LOCALE;
   }
+}
+
+// 자동 승인 스위치(human-owns-contract). 설정 파일이 없거나 검증을 통과하지 못하면 꺼짐이다 — 켜짐은 사람이 적은
+// true 하나로만 성립한다(안전한 쪽).
+export async function readAutoApprove(root: string): Promise<boolean> {
+  return (await readInitConfig(root))?.autoApprove === true;
 }

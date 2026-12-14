@@ -1,4 +1,4 @@
-// @concept:concept-driven-tests @concept:governance-mode @concept:reference-sync @concept:concept-code-mapping
+// @concept:concept-driven-tests @concept:governance-mode @concept:reference-sync @concept:concept-code-mapping @concept:human-owns-contract
 import { z } from 'zod';
 
 export const LocaleSchema = z.enum(['ko', 'en']);
@@ -62,6 +62,10 @@ export const InitConfigSchema = z.object({
   // 기본은 꺼짐이고 사람만 켠다(도구·에이전트는 켜지 않는다). 감사에서 빼지는 않으므로 단 표식은 그대로
   // 검사하며, 검사 파일은 이 값과 무관하게 실제 개념을 가리켜야 한다(concept-driven-tests).
   allowUntagged: z.boolean().default(false),
+  // 자동 승인 스위치(human-owns-contract) — 사람만 켜고 끈다. 켜져 있으면 개념을 쓴 쪽과 다른 승인 에이전트가
+  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 없거나 깨졌으면(불리언이 아니면) 꺼짐이다 —
+  // 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다. 도구는 기존 init.json에 이 키를 써 넣지 않는다.
+  autoApprove: z.boolean().catch(false),
 });
 // 모르는 키는 거부하지 않고 버린다(zod 기본 strip) — 읽히지 않아 빠진 옛 키
 // (backfillMode·enforceScope·project)가 기존 init.json에 남아 있어도 검증은 통과한다.

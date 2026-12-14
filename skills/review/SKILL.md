@@ -77,7 +77,7 @@ change) one of three verdicts:
 - **② Violation** → **do not fix the code on your own.** Report it to the user and let them choose:
   (a) **Edit the concept** — only when the user approves the exact change, via `conceptpowers:update-concepts` (flow C,
   `edit-concept`). Green drops to pending and governs code again only after a consistency check and the user's
-  confirmation.
+  confirmation (or the approver agent's, when the user has turned `autoApprove` on — see `update-concepts`).
   (b) **Split the feature/concept** — split into a new feature spec (the "Recording a feature spec" procedure of
   `conceptpowers:scan`) or concept (`update-concepts` trigger B, or trigger C when narrowing an existing concept). Never
   quietly edit a concept to let the code pass.
@@ -116,6 +116,6 @@ because concepts are edited only in that skill.
 ## Prohibited
 
 - Editing a concept **on your own judgment** to justify a change. A concept is edited only when the user approves the
-  exact change, and the result is `pending` (it settles again after a consistency-check attestation and the user's
-  confirmation) — there is no quiet green edit.
+  exact change, and the result is `pending` (it settles again with `settle` after a consistency-check attestation
+  and the user's confirmation, or the approver agent's when `autoApprove` is on) — there is no quiet green edit.
 - Reading reference to judge.

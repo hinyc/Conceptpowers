@@ -104,7 +104,9 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    - **Description** (`description`): core definition, analogy, components, example
    - **Purpose** (`purpose`): reason for existence, benefits, vision, pain points
    - **Managed state** (`state.managed`): what this concept owns and its actions change
-   - **Core actions** (`actions`): allow / restrict / interaction
+   - **Core actions** (`actions`): allow / restrict / interaction — **only for behavior / feature / permission
+     concepts.** A concept that is only a `term` or `role` has no allow / restrict fields (concept `concept-shape`):
+     a short definition, a component list and immutable rules carry it.
    - **Operating principles** (`principle`): operational principle, immutable rules, tradeoffs, lifecycle
    - **Managed state (concept `concept-scope`):** in `state.managed`, write **what disappears together with this
      concept** — exactly what the allowed and restricted actions change. Not a screen widget or a file, but the
@@ -143,7 +145,12 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
        concept. A reference locator's `path` is also the key reference-change tracking (`reference-diff`) uses to
        find affected concepts — write the document name, or the relative path under a registered path, matching
        the actual file name.
-4. **Quality self-check (before saving anything):** for each rule in
+4. **Shape self-check (concept `concept-shape`):** follow the "Concept shape" section of `SKILL.md` — keep only
+   what is allowed, what is not allowed, a brief description of the function and why it is needed; fill only the
+   fields that fit the category; one rule has one owning concept, so a rule another concept already owns is pointed
+   to by name in `actions.interaction`, never written again; no history in a rule sentence. If the same rule already
+   lives in another concept, that is the duplicate check above — widen the owner instead.
+   **Quality self-check (before saving anything):** for each rule in
    `actions.allow` / `actions.restrict` / `principle.immutableRules`, verify it is a
    **violation-decidable sentence** — a reviewer reading code could answer "does this code
    break the rule?" with yes/no.
@@ -197,30 +204,32 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
 6. **Approval to save**: show the whole draft with its slug and group, and ask whether to save it **as under review
    (`pending`)**. Say that saving does not settle it: it governs no code until a separate confirmation in step 9.
    Write nothing before this approval. If the user wants changes, revise and ask again; if they drop it, do not save.
+   (Auto-approve switch on: the approver agent's pass in step 9 stands in for this approval — save the pending
+   draft, but still ask the user for any rule content they have not given; never invent a rule.)
 7. **Save as `pending`**: write the concept data file with `"status": "pending"` stated explicitly — the schema turns
    a missing `status` into `red`, which would mark a human-authored concept as an unapproved proposal. Then regenerate
    the viewer: `node "<cli>" render --root .`
    - **Auto-inferred during a full scan** → save as `status: red` instead (unapproved; the auto-inference mode of
      `references/batch.md`). Steps 6, 8 and 9 do not apply; approval happens only if the user requests it (trigger D).
-8. **Check**: run `node "<cli>" quality <slug> --root .`, then follow `references/consistency.md` (next to this file)
-   and record the result with `attest-consistency`.
+8. **Check**: run `node "<cli>" quality <slug> --root .`, fix the comparison set with
+   `node "<cli>" compare-scope <slug> --root .`, then follow `references/consistency.md` (next to this file) and
+   record the result with `attest-consistency --compared <compared>`.
    - **`deficiencies`** → tell the user and complete the concept together. Revisions now go through
      `references/edit.md` (`edit-concept --reason`); repeat this step afterwards, because an edit voids the attestation.
    - **Conflict** → keep `status: pending` and record why it cannot settle:
      `node "<cli>" note-conflict <slug> --reason "<which concept it conflicts with and how>" --root .`
      Surface the conflict to the user (revise or split). Do not ask for confirmation and do not force green.
-9. **Ask for confirmation** (no `deficiencies`, attested `pass`): report the result, say the concept is saved and still
-   under review, and ask whether to settle it by the "Viewer link procedure" of `SKILL.md`. The agent only ever
-   _promotes_ a user-authored pending to green, and only after this confirmation.
-   - **Confirmed** → set `status: green` (an Edit/Write of the concept file asks for permission; Bash writes do not),
-     then `node "<cli>" render --root .`. The user authored it, it is consistent, and the user confirmed it, so it
-     becomes the settled contract — a requirement the code must meet, not a description of it. If a conflict was
-     recorded for this slug and is now resolved, clear it: `node "<cli>" resolve-conflict <slug> --root .`
-     - Engine-side promotion (`setConceptStatus`/`approve`) **refuses** without the quality floor
-       passing AND a fresh passing attestation (recorded in step 8 via `attest-consistency`).
-       Concepts edited directly to `green` on disk (this step's normal path) bypass that check —
-       they are backstopped at the commit gate instead, which reports quality-floor failures or a missing attestation per the enforcement level
-       (strict denies, standard asks, light warns).
+9. **Settle** (no `deficiencies`, attested `pass`): follow "Settlement paths" of `SKILL.md`. The writer never
+   settles its own concept — a pending concept becomes green through `settle`, after the user's confirmation
+   (switch off: report the result, say the concept is saved and still under review, and ask by the "Viewer link
+   procedure" of `SKILL.md`) or the approver agent's pass (switch on).
+   - **Confirmed** → `node "<cli>" settle <slug> --root .` (approver agent: `settle <slug> --by auto-approver`;
+     `render` runs inside it). The user or approver confirmed it, it is consistent, so it becomes the settled
+     contract — a requirement the code must meet, not a description of it. If a conflict was recorded for this slug
+     and is now resolved, clear it first: `node "<cli>" resolve-conflict <slug> --root .`
+     - The engine **refuses** `settle` (exit 1, `{"ok":false,"reasons":[…]}`, nothing changed) without the quality
+       floor passing AND a fresh passing attestation (recorded in step 8 via `attest-consistency`) AND no recorded
+       conflict. Never set `status: green` by editing the file.
    - **Declined or no clear answer** → common wrap-up 2 of `SKILL.md`: revise, leave under review, or delete on
      explicit approval. Never delete silently.
 10. Guide the user to link the concept to code with a `@concept:<slug>` tag.

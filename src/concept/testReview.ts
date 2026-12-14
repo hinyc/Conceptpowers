@@ -1,11 +1,11 @@
-// @concept:concept-driven-tests
+// @concept:concept-driven-tests @concept:human-owns-contract
 // src/concept/testReview.ts
 // 개념이 바뀔 때 그에 딸린 검사를 어떻게 처리했는지 남기는 검토 기록.
 // 기록은 에이전트의 자기신고이며, 목표는 "검사를 되돌아보는 단계를 건너뛴 채 커밋이 진행되지
 // 않게" 워크플로우를 강제하고 감사 흔적을 남기는 것이다(증빙 attest와 같은 태도).
 import { readFile } from 'node:fs/promises';
 import { cpPaths } from '../paths.js';
-import { TestReviewEntry, TestReviewLog } from '../schema/alignment.js';
+import { TestReviewEntry, TestReviewLog, type Approver } from '../schema/alignment.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 import { contractHash } from '../drift/hash.js';
 import type { Concept } from '../schema/concept.js';
@@ -23,6 +23,8 @@ export async function readTestReviewLog(root: string): Promise<TestReviewLog> {
 export interface TestReviewEvidence {
   tests?: string[];
   note?: string;
+  /** 누가 확인했는가 — 자동 승인이 남긴 기록에만 적힌다(human-owns-contract) */
+  by?: Approver;
 }
 
 export async function recordTestReview(
@@ -40,6 +42,7 @@ export async function recordTestReview(
     at: new Date().toISOString(),
     ...(evidence.tests && evidence.tests.length > 0 ? { tests: evidence.tests } : {}),
     ...(evidence.note ? { note: evidence.note } : {}),
+    ...(evidence.by === 'auto-approver' ? { by: evidence.by } : {}),
   });
   const next: TestReviewLog = { ...(await readTestReviewLog(root)), [concept.slug]: entry };
   await writeFileAtomic(cpPaths(root).testReviewFile, JSON.stringify(next, null, 2) + '\n');

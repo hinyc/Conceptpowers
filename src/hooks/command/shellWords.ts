@@ -12,6 +12,9 @@ export interface ShellSegment {
   words: string[];
   /** 같은 위치의 단어가 셸 확장($VAR·$(...)·`...` 등)을 품어 실행 시 값이 달라질 수 있는지 */
   dynamicWords: boolean[];
+  /** 같은 위치의 단어가 실행 시 여러 단어로 갈라지거나 다른 단어들로 바뀔 수 있는지 — 따옴표 밖의 확장·중괄호·
+   * 파일 이름 무늬, 그리고 따옴표 안이라도 여러 단어가 되는 "$@"·"${배열[@]}" */
+  splitWords: boolean[];
   /** 이 명령의 입력으로 흘러 들어가는 heredoc 본문 */
   heredocs: string[];
   /** 이 명령을 실행하기 전에 셸이 실행하는 명령 치환들 */
@@ -61,6 +64,9 @@ interface PendingHeredoc {
 }
 
 const SEPARATORS = new Set([';', '|', '&', '(', ')']);
+// 따옴표 밖에서 단어를 여러 개로 펼치는 글자(중괄호·파일 이름 무늬)와, 따옴표 안에서도 여러 단어가 되는 확장.
+const UNQUOTED_EXPANDERS = /[{*?[]/;
+const MULTI_WORD_EXPANSION = /\$(?:@|\{[^}]*@)/;
 const NON_WRITING_TARGET = /^(\/dev\/null|-|\d+)$/;
 
 // 다음 명령 앞의 구분자. 빈 구간을 건너도(괄호 뒤의 구분자, 괄호를 여는 '(' 앞의 구분자) 앞 구분자를 잃지 않고,
@@ -76,6 +82,7 @@ function newSegment(depth: number): ShellSegment {
   return {
     words: [],
     dynamicWords: [],
+    splitWords: [],
     heredocs: [],
     substitutions: [],
     writes: false,
@@ -142,6 +149,8 @@ class ShellParser {
   private word: string | null = null;
   private dynamic = false;
   private quoted = false;
+  private inDouble = false;
+  private splits = false;
   private redirect: Redirect | null = null;
   private incomplete = false;
   private functionDefined = false;
@@ -216,6 +225,9 @@ class ShellParser {
     this.word = (this.word ?? '') + text;
     if (flags.quoted) this.quoted = true;
     if (flags.dynamic) this.dynamic = true;
+    if (!flags.quoted && !this.inDouble && (flags.dynamic || UNQUOTED_EXPANDERS.test(text))) {
+      this.splits = true;
+    }
   }
 
   private readSeparator(): void {
@@ -276,6 +288,7 @@ class ShellParser {
   private readDoubleQuoted(): void {
     const { s } = this;
     this.append('', { quoted: true });
+    this.inDouble = true;
     this.i++;
     while (this.i < s.length && s[this.i] !== '"') {
       const c = s[this.i];
@@ -292,6 +305,7 @@ class ShellParser {
       }
     }
     if (this.i >= s.length) this.incomplete = true;
+    this.inDouble = false;
     this.i++;
   }
 
@@ -366,6 +380,7 @@ class ShellParser {
     if (this.word !== null && !this.quoted && /^\d+$/.test(this.word)) {
       this.word = null;
       this.dynamic = false;
+      this.splits = false;
     } else {
       this.pushWord();
     }
@@ -398,10 +413,14 @@ class ShellParser {
     } else {
       this.seg.words.push(this.word);
       this.seg.dynamicWords.push(this.dynamic);
+      this.seg.splitWords.push(
+        this.splits || (this.dynamic && MULTI_WORD_EXPANSION.test(this.word))
+      );
     }
     this.word = null;
     this.dynamic = false;
     this.quoted = false;
+    this.splits = false;
   }
 
   private finishRedirect(redirect: Redirect, target: string): void {

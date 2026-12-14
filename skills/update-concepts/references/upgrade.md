@@ -28,13 +28,19 @@ edit the concept until the human decides.
    - Is another concept's name label absent from the rule fields (`state.managed` / `actions.allow` /
      `actions.restrict` / `principle.immutableRules` / `principle.operationalPrinciple`)? Interlocks go in
      `actions.interaction`.
+   - Is it short and owned? Follow the "Concept shape" section of `SKILL.md` — a rule another concept already owns is
+     pointed to by name in `actions.interaction`, not repeated; no allow / restrict fields on a term or role; no
+     history in the sentence.
    - Machine check: `node "<cli>" quality <slug> --root .` — `deficiencies` are disqualifications (blocked at green
-     promotion and the commit gate), `warnings` are candidates for a human to look at.
+     promotion and the commit gate), `warnings` (implementation notation, shape, length) are candidates for a human to
+     look at.
 4. **Update the sources** — if a reference locator in `sources[]` is stale, use the new locator; if the material is
    gone, remove the source or turn it into a `decision`. Never copy the text (location only).
 5. **Apply** — apply the approved sentences with `edit-concept` as described in `references/edit.md`, using
    `--reason "<the ambiguity resolved / the material change applied>"` (green → pending). The
    fingerprint changes, so old attestations and test-review records lapse automatically.
-6. **Common wrap-up** — the common wrap-up of `SKILL.md`: `references/consistency.md` + `attest-consistency`, test
-   review (`attest-test-review` or fixing the tests), ask by the "Viewer link procedure" of `SKILL.md`, re-settle to
-   green after the user confirms, `render`.
+6. **Common wrap-up** — the common wrap-up of `SKILL.md`: `compare-scope` + `references/consistency.md` +
+   `attest-consistency --compared <compared>`, test review (`attest-test-review` or fixing the tests), then
+   "Settlement paths" of `SKILL.md` (switch off: ask by the "Viewer link procedure" and `settle <slug>` after the user
+   confirms; switch on: the approver agent runs `settle <slug> --by auto-approver`), `render`. When material changed
+   (trigger A) the same approval covers it; the reference snapshot stays the user's.

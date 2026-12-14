@@ -1,10 +1,12 @@
-// @concept:settled-status @concept:concept-scope @concept:concept-provenance
+// @concept:settled-status @concept:concept-scope @concept:concept-provenance @concept:concept-shape
 // src/concept/quality.ts
 // green 승격의 결정론적 최소치. 규칙의 "의미적" 품질(위반 판별 가능한 문장인가)은
 // update-concepts 스킬(LLM 루브릭)이 담당하고, 여기서는 기계 검증 가능한 결격만 거른다.
 import type { Concept } from '../schema/concept.js';
 import { findImplementationLeaks, describeLeak } from './implementationLeak.js';
 import { findConceptReferences, describeConceptReference } from './conceptReference.js';
+import { findShapeWarnings } from './shape.js';
+import type { Locale } from '../schema/initConfig.js';
 
 export interface QualityReport {
   ok: boolean;
@@ -55,7 +57,12 @@ function checkSources(c: Concept): string[] {
     : [];
 }
 
-export function checkConceptQuality(c: Concept, knownSlugs: readonly string[] = []): QualityReport {
+// locale: 경고 문구의 언어(문서 모양 경고). 결격 문구는 에이전트용 영어 한 벌이다.
+export function checkConceptQuality(
+  c: Concept,
+  knownSlugs: readonly string[] = [],
+  locale: Locale = 'ko'
+): QualityReport {
   const rules = [...c.actions.allow, ...c.actions.restrict, ...c.principle.immutableRules];
   const termOnly = c.category.length === 1 && c.category[0] === 'term';
 
@@ -69,7 +76,11 @@ export function checkConceptQuality(c: Concept, knownSlugs: readonly string[] = 
     ...findConceptReferences(c, knownSlugs).map(describeConceptReference),
   ];
 
-  const warnings = findImplementationLeaks(c).map(describeLeak);
+  // 문서 모양(분류별 칸·길이·규칙 속 이력)은 경고다 — 결격이 아니므로 초록 승격을 막지 않는다(concept-shape).
+  const warnings = [
+    ...findImplementationLeaks(c).map(describeLeak),
+    ...findShapeWarnings(c, locale),
+  ];
 
   return { ok: deficiencies.length === 0, deficiencies, warnings };
 }

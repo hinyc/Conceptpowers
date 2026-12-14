@@ -1231,6 +1231,23 @@ body.viewing-graph .graph-shell {
 .st-btn:not(:disabled):hover {
   border-color: currentColor;
 }
+/* 승인(green)이 막힌 이유·저장 실패 이유 — 잠깐 뜨는 알림과 달리 화면에 계속 남는다 */
+.st-msg {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--fg-soft);
+}
+.st-msg:empty {
+  display: none;
+}
+.st-msg[role='alert'] {
+  color: #b42318;
+}
+.st-msg strong {
+  display: block;
+}
+
 .edit-btn {
   cursor: pointer;
   padding: 4px 14px;

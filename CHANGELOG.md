@@ -7,6 +7,23 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-14
+
+### Added
+
+- New `init.json` option `autoApprove` (default `false`, only a human turns it on). When on, an approver agent (`--by auto-approver`) can save, edit and settle concepts without asking first; settling is recorded in `.alignment/settled.json` and the commit gate still runs every check. Conflicts between green concepts, settings changes, reference baseline moves and rules without grounds stay with the human.
+- New CLI commands: `settle`, `compare-scope`, `dedupe-scan`, and `changed [--since <ref>] [--json]`, which lists the concepts whose contract, status or settle record changed so the user can review what was approved automatically.
+- New skill `conceptpowers:dedupe` scans for overlapping concepts and merges them.
+- Concept quality now warns (does not fail) about over-long fields and rules repeated across concepts, toward a slimmer concept shape.
+
+### Changed
+
+- Consistency checks compare a concept only with its related concepts; the full comparison runs during `dedupe`. `attest-consistency` rejects evidence whose compared set misses a related concept (`attest-scope`).
+- Regenerated viewer files left out of a commit no longer trigger a question; the gate adds a note instead.
+- The viewer's settle buttons (pending → green, red → green) go through the same engine checks as the CLI and record the settle, and the reason a settle is blocked stays on screen.
+- The commit gate treats `settled.json` as evidence and asks when approver-agent settle records arrive while `autoApprove` is off.
+- Session start points to `changed --since <start commit>` for the end-of-work list.
+
 ## [1.22.1] - 2026-11-26
 
 ### Changed

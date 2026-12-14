@@ -43,7 +43,9 @@ function cpPaths(root) {
     attestFile: join(base, "concepts", ".alignment", "attest.json"),
     testReviewFile: join(base, "concepts", ".alignment", "test-review.json"),
     noCodeFile: join(base, "concepts", ".alignment", "no-code.json"),
-    referenceLock: join(base, "concepts", ".alignment", "reference.lock.json")
+    referenceLock: join(base, "concepts", ".alignment", "reference.lock.json"),
+    // 초록으로 올린 기록 — 누가(사람·자동 승인) 어느 지문을 확정했는지(human-owns-contract)
+    settledFile: join(base, "concepts", ".alignment", "settled.json")
   };
 }
 
@@ -4139,7 +4141,11 @@ var InitConfigSchema = external_exports.object({
   // 표시 생략 허용(concept-code-mapping) — 켜면 표식 없는 코드 파일을 프로젝트 전체에서 "없음"으로 친다.
   // 기본은 꺼짐이고 사람만 켠다(도구·에이전트는 켜지 않는다). 감사에서 빼지는 않으므로 단 표식은 그대로
   // 검사하며, 검사 파일은 이 값과 무관하게 실제 개념을 가리켜야 한다(concept-driven-tests).
-  allowUntagged: external_exports.boolean().default(false)
+  allowUntagged: external_exports.boolean().default(false),
+  // 자동 승인 스위치(human-owns-contract) — 사람만 켜고 끈다. 켜져 있으면 개념을 쓴 쪽과 다른 승인 에이전트가
+  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 없거나 깨졌으면(불리언이 아니면) 꺼짐이다 —
+  // 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다. 도구는 기존 init.json에 이 키를 써 넣지 않는다.
+  autoApprove: external_exports.boolean().catch(false)
 });
 function defaultIgnoreGlobs() {
   return InitConfigSchema.shape.ignoreGlobs.parse(void 0);
@@ -4347,6 +4353,7 @@ var PATTERNS = [
 ];
 
 // src/schema/alignment.ts
+var Approver = external_exports.enum(["human", "auto-approver"]);
 var ReferenceLockEntry = external_exports.object({
   hash: external_exports.string(),
   // sha256 앞 12 hex
@@ -4392,16 +4399,27 @@ var TestReviewEntry = external_exports.object({
   at: external_exports.string(),
   tests: external_exports.array(external_exports.string()).optional(),
   // 검토·수정한 검사 파일 경로
-  note: external_exports.string().max(1e3).optional()
+  note: external_exports.string().max(1e3).optional(),
   // 판단 요약
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다. 없으면 사람의 확인을 거친 기록이다(옛 기록 포함).
+  by: Approver.optional()
 });
 var TestReviewLog = external_exports.record(external_exports.string(), TestReviewEntry);
 var NoCodeEntry = external_exports.object({
   hash: external_exports.string(),
   note: external_exports.string().min(1).max(1e3),
-  at: external_exports.string()
+  at: external_exports.string(),
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다(검토 기록과 같은 규칙).
+  by: Approver.optional()
 });
 var NoCodeLog = external_exports.record(external_exports.string(), NoCodeEntry);
+var SettleEntry = external_exports.object({
+  hash: external_exports.string(),
+  by: Approver,
+  from: external_exports.enum(["red", "pending"]),
+  at: external_exports.string()
+});
+var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
 import { createHash } from "node:crypto";
@@ -5377,6 +5395,8 @@ var impureBefore = (impure) => (locale) => locale === "ko" ? `\uCEE4\uBC0B \uC55
 
 // src/hooks/command/shellWords.ts
 var SEPARATORS = /* @__PURE__ */ new Set([";", "|", "&", "(", ")"]);
+var UNQUOTED_EXPANDERS = /[{*?[]/;
+var MULTI_WORD_EXPANSION = /\$(?:@|\{[^}]*@)/;
 var NON_WRITING_TARGET = /^(\/dev\/null|-|\d+)$/;
 function nextJoin(kept, before, connector) {
   if (kept) return connector;
@@ -5388,6 +5408,7 @@ function newSegment(depth) {
   return {
     words: [],
     dynamicWords: [],
+    splitWords: [],
     heredocs: [],
     substitutions: [],
     writes: false,
@@ -5453,6 +5474,8 @@ var ShellParser = class _ShellParser {
   word = null;
   dynamic = false;
   quoted = false;
+  inDouble = false;
+  splits = false;
   redirect = null;
   incomplete = false;
   functionDefined = false;
@@ -5516,6 +5539,9 @@ var ShellParser = class _ShellParser {
     this.word = (this.word ?? "") + text;
     if (flags.quoted) this.quoted = true;
     if (flags.dynamic) this.dynamic = true;
+    if (!flags.quoted && !this.inDouble && (flags.dynamic || UNQUOTED_EXPANDERS.test(text))) {
+      this.splits = true;
+    }
   }
   readSeparator() {
     const { s, i } = this;
@@ -5567,6 +5593,7 @@ var ShellParser = class _ShellParser {
   readDoubleQuoted() {
     const { s } = this;
     this.append("", { quoted: true });
+    this.inDouble = true;
     this.i++;
     while (this.i < s.length && s[this.i] !== '"') {
       const c = s[this.i];
@@ -5583,6 +5610,7 @@ var ShellParser = class _ShellParser {
       }
     }
     if (this.i >= s.length) this.incomplete = true;
+    this.inDouble = false;
     this.i++;
   }
   readDollar(inDouble) {
@@ -5651,6 +5679,7 @@ var ShellParser = class _ShellParser {
     if (this.word !== null && !this.quoted && /^\d+$/.test(this.word)) {
       this.word = null;
       this.dynamic = false;
+      this.splits = false;
     } else {
       this.pushWord();
     }
@@ -5682,10 +5711,14 @@ var ShellParser = class _ShellParser {
     } else {
       this.seg.words.push(this.word);
       this.seg.dynamicWords.push(this.dynamic);
+      this.seg.splitWords.push(
+        this.splits || this.dynamic && MULTI_WORD_EXPANSION.test(this.word)
+      );
     }
     this.word = null;
     this.dynamic = false;
     this.quoted = false;
+    this.splits = false;
   }
   finishRedirect(redirect, target) {
     if (redirect.kind === "heredoc") {

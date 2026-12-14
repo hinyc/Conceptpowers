@@ -1,6 +1,6 @@
 ---
 name: redteam
-description: Use when the user wants a critical, adversarial review of finished work in a governance-active project ("레드팀", "redteam", "비판적 검토", "중복 정리", "과잉 구현 점검", "목적에 맞는지 점검") — several reviewers attack the work from five angles (concept compliance, red-team critique, duplication, overreach and purpose drift, side effects) against its concepts and the purpose of the work, a refuter drops findings that do not survive, and only the findings the user picks are fixed. Three modes (changes, one concept, whole project). For a plain check that code follows its concepts use review instead. Never reads reference.
+description: Use when the user wants a critical, adversarial review of finished work in a governance-active project ("레드팀", "redteam", "비판적 검토", "코드 중복 점검", "과잉 구현 점검", "목적에 맞는지 점검") — several reviewers attack the work from five angles (concept compliance, red-team critique, duplication, overreach and purpose drift, side effects) against its concepts and the purpose of the work, a refuter drops findings that do not survive, and only the findings the user picks are fixed. Three modes (changes, one concept, whole project). For a plain check that code follows its concepts use review instead. Duplication here means repeated code and work products — repeated rules or terms between concept documents are dedupe. Never reads reference.
 ---
 
 # Conceptpowers: Redteam (critical review)
@@ -17,13 +17,14 @@ picks**. Concept `redteam-review` is this skill's promise.
 
 ## Boundaries with other skills
 
-| Work                                                                   | Owner                                                             |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Judging concept-rule violations                                        | Follow the judgment procedure of `conceptpowers:review` **as is** |
-| Diagnosing whether concepts are up to date                             | Use the Stage 0 diagnosis of `conceptpowers:auto` **as is**       |
-| Unmarked code, `none` misclassification, tag cleanup                   | Hand off to `conceptpowers:scan`                                  |
-| Editing concepts, upgrading undecidable (vague) concepts               | Hand off to `conceptpowers:update-concepts`                       |
-| Red-team critique, duplication, overreach, purpose drift, side effects | **This skill**                                                    |
+| Work                                                                                             | Owner                                                             |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Judging concept-rule violations                                                                  | Follow the judgment procedure of `conceptpowers:review` **as is** |
+| Diagnosing whether concepts are up to date                                                       | Use the Stage 0 diagnosis of `conceptpowers:auto` **as is**       |
+| Unmarked code, `none` misclassification, tag cleanup                                             | Hand off to `conceptpowers:scan`                                  |
+| Editing concepts, upgrading undecidable (vague) concepts                                         | Hand off to `conceptpowers:update-concepts`                       |
+| Rules or terms repeated between concept documents                                                | Hand off to `conceptpowers:dedupe`                                |
+| Red-team critique, duplication in code and work products, overreach, purpose drift, side effects | **This skill**                                                    |
 
 This skill does not re-implement the work of the skills above — it points and hands off.
 
