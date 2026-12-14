@@ -70,7 +70,9 @@ var I18N = {
     blockerConflict:
       '가장 최근 정합성 검사에서 충돌이 나왔습니다. 충돌을 해결한 뒤 다시 검사해야 합니다.',
     blockerPendingConflict:
-      '풀리지 않은 충돌이 기록되어 있습니다. 충돌을 해결하고 다시 검사한 뒤 승인할 수 있습니다.',
+      '풀리지 않은 충돌이 기록되어 있습니다. 다시 검사에 통과해도 이 기록은 남으므로, 충돌을 푼 뒤 resolve-conflict 명령으로 사유를 지워야 승인할 수 있습니다.',
+    blockerAttestScope:
+      '정합성 검사 뒤에 견줘야 할 개념이 늘었습니다. 빠진 개념까지 다시 검사하고 증빙을 남겨야 승인할 수 있습니다',
     blockerQuality: '개념에 꼭 채워야 할 항목이 비어 있습니다',
     statusNotApplied:
       '요청은 보냈지만 상태가 바뀌지 않았습니다. 화면을 새로 고쳐 실제 상태를 확인하세요.',
@@ -189,7 +191,9 @@ var I18N = {
     blockerConflict:
       'The latest consistency check found a conflict. Resolve it and check again before approving.',
     blockerPendingConflict:
-      'An unresolved conflict is on record. Resolve it and check again before approving.',
+      'An unresolved conflict is on record. Passing the check again does not clear it: after resolving the conflict, clear the reason with the resolve-conflict command, then approve.',
+    blockerAttestScope:
+      'More concepts need comparing since the consistency check. Re-check including the missing concepts and record the evidence before approving',
     blockerQuality: 'Required parts of the concept are missing',
     statusNotApplied:
       'The request was sent but the status did not change. Reload the page to see the real status.',
@@ -1082,6 +1086,9 @@ function blockerLines(t, blockers) {
     if (b.code === 'attest-stale') return t.blockerStaleAttest;
     if (b.code === 'attest-conflict') return t.blockerConflict;
     if (b.code === 'pending-conflict') return t.blockerPendingConflict;
+    if (b.code === 'attest-scope') {
+      return t.blockerAttestScope + (b.missing && b.missing.length ? ': ' + b.missing.join(', ') : '');
+    }
     if (b.code === 'quality') {
       return t.blockerQuality + (b.message ? ': ' + b.message : '');
     }
