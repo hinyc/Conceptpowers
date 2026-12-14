@@ -31,5 +31,6 @@
   ],
   "referenceLock": "shared",
   "noConceptGlobs": [],
-  "allowUntagged": false
+  "allowUntagged": false,
+  "autoApprove": true
 }
