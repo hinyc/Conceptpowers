@@ -1,0 +1,11 @@
+{
+  "slug": "concept-driven-tests",
+  "hash": "3:25136c386483",
+  "prevHash": "3:25136c386483",
+  "reason": "정합성 검사 지적 반영: 자동 승인 예외를 짧은 단서로 줄임",
+  "at": "2026-12-14T06:23:00.990Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "governance-mode",
+  "hash": "3:2dd7d83231c2",
+  "prevHash": "3:2dd7d83231c2",
+  "reason": "정합성 검사 지적 반영: 승인 에이전트 기록도 같은 검사를 받되 사람 확인만 자동 승인이 갈음한다고 밝혀 어긋남 규칙과 맞춤",
+  "at": "2026-12-14T06:23:00.990Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

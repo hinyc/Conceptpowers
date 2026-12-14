@@ -1,19 +1,19 @@
 {
   "human-owns-contract": {
-    "hash": "3:e25c7ac1f12a",
-    "at": "2026-11-18T07:08:39.529Z"
+    "hash": "3:2bf5abaa5b9e",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "settled-status": {
-    "hash": "3:ef837556c633",
-    "at": "2026-09-14T22:16:46.771Z"
+    "hash": "3:5e7aafa5b090",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "concept-code-mapping": {
     "hash": "3:5eb7ff2fac8c",
     "at": "2026-11-26T05:54:15.844Z"
   },
   "drift-reconcile": {
-    "hash": "3:77e958c1ec0f",
-    "at": "2026-09-14T22:20:44.934Z"
+    "hash": "3:83156f6b3009",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "feature-spec-bridge": {
     "hash": "3:70491ad40129",
@@ -28,8 +28,8 @@
     "at": "2026-11-09T08:46:43.723Z"
   },
   "reference-first-duty": {
-    "hash": "3:02792f6ccd4e",
-    "at": "2026-08-31T05:46:50.976Z"
+    "hash": "3:46fae1313070",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "generated-not-hand-edited": {
     "hash": "3:0aab1909a951",
@@ -64,12 +64,12 @@
     "at": "2026-08-31T05:46:50.976Z"
   },
   "concept-driven-tests": {
-    "hash": "3:9586918a0891",
-    "at": "2026-09-14T18:34:23.825Z"
+    "hash": "3:25136c386483",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "governance-mode": {
-    "hash": "3:26fc5e05cd86",
-    "at": "2026-09-14T19:48:09.742Z"
+    "hash": "3:2dd7d83231c2",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "concept-scope": {
     "hash": "3:606006c0b6fa",
@@ -96,8 +96,8 @@
     "at": "2026-09-14T22:25:01.153Z"
   },
   "reference-sync": {
-    "hash": "3:2766aa2fbad0",
-    "at": "2026-09-14T05:50:48.841Z"
+    "hash": "3:d92328ce0fa7",
+    "at": "2026-12-14T06:23:00.990Z"
   },
   "skill-surface": {
     "hash": "3:2e94214646b3",
@@ -110,5 +110,9 @@
   "pending-diff": {
     "hash": "3:aabc04bed72b",
     "at": "2026-11-18T05:48:50.306Z"
+  },
+  "concept-shape": {
+    "hash": "3:7ea4bc99501e",
+    "at": "2026-12-14T06:23:00.990Z"
   }
 }
