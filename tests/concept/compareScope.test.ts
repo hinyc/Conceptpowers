@@ -1,0 +1,232 @@
+// @concept:settled-status
+// tests/concept/compareScope.test.ts
+// 정합성 검사의 비교 대상 계산과 그 범위로 좁힌 증빙을 검증한다.
+// 검증 대상 규칙 ↔ 시나리오 (settled-status 불변 "검사 증빙은 비교 대상 개념 전부와 견준 기록이어야 한다 — …"):
+//  - "관련 개념 목록이나 상호작용 설명에서 어느 한쪽이 다른 쪽을 이름으로 가리키는 개념" → names / named-by
+//  - "고치기 전이나 후의 어느 판에서든" → 승인본(고치기 전 판)에만 있는 가리킴도 대상이다
+//  - "코드 연결 목록이나 코드 첫머리 표식으로 같은 코드 파일에 함께 연결된 개념" → shared-code
+//  - "묶음이 똑같은 개념" → same-group (묶음이 없는 개념끼리는 같은 묶음이 아니다)
+//  - "비교 대상이 하나도 없거나 개념 문서의 중복을 정리하는 기능을 실행할 때는 다른 모든 개념과 견준다" → requiresAll
+//  - "자기 자신만 견준 기록이나 비교 대상 일부를 뺀 기록으로는 성립하지 않는다"
+//    → attest-consistency가 비교 대상을 모두 담은 좁은 목록은 받고, 일부를 뺀 목록은 거부한다 / all은 언제나 받는다
+//    → --for-dedupe면 다른 모든 개념을 요구한다
+import { describe, it, expect, beforeEach } from 'vitest';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { computeCompareScopeFrom } from '../../src/concept/compareScope.js';
+import { parseConcept, type Concept } from '../../src/schema/concept.js';
+import { runCli } from '../../src/cli.js';
+import { scaffoldInit } from '../../src/init/scaffold.js';
+import { writeConcept } from '../../src/store/conceptStore.js';
+import { saveApprovedSnapshot } from '../../src/store/approvedSnapshot.js';
+import { readAttestLog } from '../../src/concept/attest.js';
+
+const make = (slug: string, extra: Record<string, unknown> = {}) => ({
+  slug,
+  category: ['behavior'],
+  title: slug,
+  description: { definition: '정의' },
+  purpose: { reason: '이유' },
+  actions: {},
+  principle: { immutableRules: ['결제 완료 후 가격은 바뀌지 않는다'] },
+  ...extra,
+});
+const c = (slug: string, extra: Record<string, unknown> = {}): Concept =>
+  parseConcept(make(slug, extra));
+const versions = (...list: Concept[][]) => new Map(list.map((v) => [v[0].slug, v]));
+
+describe('computeCompareScopeFrom', () => {
+  it('관련 개념 목록·상호작용으로 서로 가리키면 대상이다 [규칙: 어느 한쪽이 다른 쪽을 이름으로 가리킨다]', () => {
+    const scope = computeCompareScopeFrom(
+      'a',
+      versions(
+        [c('a', { relations: { related: ['b'] } })],
+        [c('b')],
+        [c('c', { actions: { interaction: '결제 순서는 a가 정한다' } })],
+        [c('d', { actions: { interaction: 'aa-other는 남이다' } })]
+      ),
+      {}
+    );
+    expect(scope.related).toEqual(['b', 'c']);
+    expect(scope.reasons).toEqual({ b: ['names'], c: ['named-by'] });
+    expect(scope.requiresAll).toBe(false);
+  });
+
+  it('고치기 전 판에만 있는 가리킴도 대상이다 [규칙: 고치기 전이나 후의 어느 판에서든]', () => {
+    const before = c('a', { relations: { related: ['b'] } });
+    const scope = computeCompareScopeFrom('a', versions([c('a'), before], [c('b')], [c('z')]), {});
+    expect(scope.related).toEqual(['b']);
+  });
+
+  it('같은 코드 파일에 연결되면 대상이다 — 코드 연결 목록이든 첫머리 표식이든 [규칙: 같은 코드 파일]', () => {
+    const scope = computeCompareScopeFrom(
+      'a',
+      versions(
+        [c('a', { codeLinks: ['src/pay.ts'] })],
+        [c('b', { codeLinks: ['src/pay.ts:10-20'] })],
+        [c('t')],
+        [c('z', { codeLinks: ['src/other.ts'] })]
+      ),
+      { t: ['src/pay.ts'] }
+    );
+    expect(scope.related).toEqual(['b', 't']);
+    expect(scope.reasons.b).toEqual(['shared-code']);
+  });
+
+  it('묶음이 같으면 대상이다 — 묶음이 없는 개념끼리는 아니다 [규칙: 묶음이 똑같은 개념]', () => {
+    const grouped = computeCompareScopeFrom(
+      'a',
+      versions(
+        [c('a', { group: 'billing' })],
+        [c('b', { group: 'billing' })],
+        [c('z', { group: 'auth' })]
+      ),
+      {}
+    );
+    expect(grouped.related).toEqual(['b']);
+    const ungrouped = computeCompareScopeFrom('a', versions([c('a')], [c('b')]), {});
+    expect(ungrouped.related).toEqual([]);
+    expect(ungrouped.requiresAll).toBe(true);
+    expect(ungrouped.all).toEqual(['b']);
+  });
+
+  it('중복 정리 실행이면 대상이 있어도 모두와 견준다 [규칙: 중복을 정리하는 기능을 실행할 때]', () => {
+    const scope = computeCompareScopeFrom(
+      'a',
+      versions([c('a', { relations: { related: ['b'] } })], [c('b')], [c('z')]),
+      {},
+      { forDedupe: true }
+    );
+    expect(scope.requiresAll).toBe(true);
+    expect(scope.all).toEqual(['b', 'z']);
+  });
+});
+
+describe('cli: compare-scope · attest-consistency 좁힌 목록', () => {
+  let root: string;
+  let output: string;
+  const out = (s: string) => {
+    output += s;
+  };
+  const run = async (...args: string[]) => {
+    output = '';
+    const code = await runCli([...args, '--root', root], out);
+    return { code, json: JSON.parse(output) };
+  };
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), 'cp-cli-cmpscope-'));
+    await scaffoldInit(root, { locale: 'ko' });
+    await writeConcept(root, make('target', { relations: { related: ['near-a'] } }));
+    await writeConcept(root, make('near-a'));
+    await writeConcept(
+      root,
+      make('near-b', { actions: { interaction: '주문 확정은 target이 정한다' } })
+    );
+    await writeConcept(root, make('far-x'));
+    await writeConcept(root, make('far-y'));
+  });
+
+  it('compare-scope가 비교 대상과 --compared에 넣을 값을 알려준다', async () => {
+    const { code, json } = await run('compare-scope', 'target');
+    expect(code).toBe(0);
+    expect(json.related).toEqual(['near-a', 'near-b']);
+    expect(json.requiresAll).toBe(false);
+    expect(json.compared).toBe('near-a,near-b');
+  });
+
+  it('비교 대상을 모두 담은 좁은 목록은 받는다 [규칙: 비교 대상 개념 전부와 견준 기록]', async () => {
+    const { code } = await run(
+      'attest-consistency',
+      'target',
+      '--result',
+      'pass',
+      '--compared',
+      'near-b,near-a'
+    );
+    expect(code).toBe(0);
+    expect([...((await readAttestLog(root)).target?.compared ?? [])].sort()).toEqual([
+      'near-a',
+      'near-b',
+    ]);
+  });
+
+  it('비교 대상 일부를 뺀 목록은 거부하고 빠진 대상을 알려준다 [규칙: 일부를 뺀 기록으로는 성립하지 않는다]', async () => {
+    const { code, json } = await run(
+      'attest-consistency',
+      'target',
+      '--result',
+      'pass',
+      '--compared',
+      'near-a,far-x'
+    );
+    expect(code).toBe(1);
+    expect(json.error).toContain('near-b');
+    expect(json.error).toContain('compare-scope');
+    expect(await readAttestLog(root)).toEqual({});
+  });
+
+  it('all은 언제나 받고 다른 개념 전부로 풀린다', async () => {
+    const { code } = await run(
+      'attest-consistency',
+      'target',
+      '--result',
+      'pass',
+      '--compared',
+      'all'
+    );
+    expect(code).toBe(0);
+    expect((await readAttestLog(root)).target?.compared).toHaveLength(4);
+  });
+
+  it('--for-dedupe면 좁힌 목록을 거부한다 [규칙: 중복 정리 실행 때는 다른 모든 개념]', async () => {
+    const { code, json } = await run(
+      'attest-consistency',
+      'target',
+      '--result',
+      'pass',
+      '--compared',
+      'near-a,near-b',
+      '--for-dedupe'
+    );
+    expect(code).toBe(1);
+    expect(json.error).toContain('far-x');
+  });
+
+  it('비교 대상이 하나도 없으면 다른 모든 개념을 요구한다 [규칙: 비교 대상이 없으면 모두와]', async () => {
+    const { code, json } = await run('compare-scope', 'far-x');
+    expect(json.requiresAll).toBe(true);
+    expect(json.compared).toBe('all');
+    expect(code).toBe(0);
+    const narrow = await run(
+      'attest-consistency',
+      'far-x',
+      '--result',
+      'pass',
+      '--compared',
+      'far-y'
+    );
+    expect(narrow.code).toBe(1);
+  });
+
+  it('승인본(고치기 전 판)의 가리킴도 비교 대상에 든다', async () => {
+    await saveApprovedSnapshot(
+      root,
+      parseConcept(make('far-y', { relations: { related: ['far-x'] } }))
+    );
+    const { json } = await run('compare-scope', 'far-x');
+    expect(json.related).toEqual(['far-y']);
+  });
+
+  it('같은 코드 파일의 첫머리 표식으로 묶인 개념도 대상이다(git 저장소가 아니면 지도 보관본)', async () => {
+    await mkdir(join(root, 'docs/conceptpowers/.cache'), { recursive: true });
+    await writeFile(
+      join(root, 'docs/conceptpowers/.cache/mapping.json'),
+      JSON.stringify({ 'far-x': ['src/x.ts'], 'far-y': ['src/x.ts'] })
+    );
+    const { json } = await run('compare-scope', 'far-x');
+    expect(json.related).toEqual(['far-y']);
+    expect(json.reasons['far-y']).toEqual(['shared-code']);
+  });
+});

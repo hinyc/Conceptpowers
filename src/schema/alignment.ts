@@ -1,5 +1,9 @@
-// @concept:drift-reconcile @concept:concept-driven-tests @concept:reference-sync
+// @concept:drift-reconcile @concept:concept-driven-tests @concept:reference-sync @concept:human-owns-contract
 import { z } from 'zod';
+
+// 사람의 확인을 누가 했는가(human-owns-contract) — 사람, 또는 사람이 켜 둔 자동 승인의 승인 에이전트.
+export const Approver = z.enum(['human', 'auto-approver']);
+export type Approver = z.infer<typeof Approver>;
 
 // 참고자료 기준점: 파일마다 지문(내용 해시)·크기·수정 시각만 남긴다 — 내용은 절대 담지 않는다.
 // 열쇠는 저장소 안 파일이면 저장소 상대 경로, 등록 폴더 안 파일이면 "등록 경로/상대 경로".
@@ -65,6 +69,8 @@ export const TestReviewEntry = z.object({
   at: z.string(),
   tests: z.array(z.string()).optional(), // 검토·수정한 검사 파일 경로
   note: z.string().max(1000).optional(), // 판단 요약
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다. 없으면 사람의 확인을 거친 기록이다(옛 기록 포함).
+  by: Approver.optional(),
 });
 export type TestReviewEntry = z.infer<typeof TestReviewEntry>;
 
@@ -78,8 +84,23 @@ export const NoCodeEntry = z.object({
   hash: z.string(),
   note: z.string().min(1).max(1000),
   at: z.string(),
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다(검토 기록과 같은 규칙).
+  by: Approver.optional(),
 });
 export type NoCodeEntry = z.infer<typeof NoCodeEntry>;
 
 export const NoCodeLog = z.record(z.string(), NoCodeEntry);
 export type NoCodeLog = z.infer<typeof NoCodeLog>;
+
+// 정착 기록: 개념을 초록으로 올린 순간의 지문과 누가 확정했는지. 자동 승인으로 정착한 개념을 작업 끝에 사람에게
+// 다시 보여 주는 재료다(human-owns-contract). 개념마다 마지막 정착 하나만 둔다.
+export const SettleEntry = z.object({
+  hash: z.string(),
+  by: Approver,
+  from: z.enum(['red', 'pending']),
+  at: z.string(),
+});
+export type SettleEntry = z.infer<typeof SettleEntry>;
+
+export const SettleLog = z.record(z.string(), SettleEntry);
+export type SettleLog = z.infer<typeof SettleLog>;

@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "3:5e7aafa5b090",
+  "prevHash": "3:76510120ef34",
+  "reason": "사용자 질문 보드 답(Q6): 정합성 비교 범위는 좁히되 개념 문서의 중복 정리 기능을 실행할 때는 모든 개념과 견줌",
+  "at": "2026-12-11T09:08:53.884Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

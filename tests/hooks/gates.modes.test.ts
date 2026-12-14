@@ -5,10 +5,10 @@
 //  - governance-mode 구성요소 "엄격(strict): 발견한 문제 전부를 한 번에 보여주며 커밋을 막는다"
 //    → 위반이 있으면 deny하고 위반 전부를 한 메시지에 모은다
 //  - governance-mode 구성요소 "가벼움(light): 멈추지 않고 발견한 문제 전부를 한 번에 경고로 모아 알린다"
-//    → 위반이 있어도 막지 않고 경고 전부를 additionalContext로 전달한다 / stale 산출물도 경고 집합에 포함
+//    → 위반이 있어도 막지 않고 경고 전부를 additionalContext로 전달한다 / stale 산출물은 안내로 전달
 //  - governance-mode 불변 "강도가 무엇이든 지키는 대상(검사 항목)은 같다 — 바뀌는 것은 대응뿐이다"
 //    → 위반이 없으면 통과 / 참조 문서와 위반이 함께 있어도 위반이 가려지지 않는다(strict·light 양쪽)
-//    → stale 산출물만 있으면 strict에서도 deny가 아니라 ask (대응만 다르다)
+//    → stale 산출물만 있으면 어느 강도에서도 묻지 않고 안내만 덧붙인다(생성물은 사람이 확인할 내용이 아니다)
 //  - concept-code-mapping 제한 "표식이 없다는 이유만으로 커밋을 막는 것"
 //    → strict에서도 표식 없는 파일만 있으면 deny가 아니라 ask다(다른 위반으로 막을 때는 함께 보여준다)
 //  - concept-code-mapping 구성요소 "대상: … 무시 목록에 등록된 생성물·외부 코드는 대상이 아니다"
@@ -93,13 +93,13 @@ describe('strict 모드 (차단)', () => {
     const r = await decidePreToolUse(root, commitEvent([]));
     expect(r!.hookSpecificOutput.permissionDecision).toBeUndefined();
   });
-  it('stale 산출물만 있으면 strict에서도 deny가 아니라 ask다 [규칙: 정리용 게이트는 strict에서도 차단하지 않는다]', async () => {
+  it('stale 산출물만 있으면 strict에서도 막거나 묻지 않고 안내만 덧붙인다 [규칙(generated-not-hand-edited): 생성물은 원본에서 다시 만든다 — 사람이 확인할 내용이 아니다]', async () => {
     setEnforcement(root, 'strict');
     initGitRepoWithStaleViewerArtifact(root);
     const r = await decidePreToolUse(root, commitEvent([]));
-    expect(r!.hookSpecificOutput.permissionDecision).toBe('ask');
-    expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('미커밋 생성 산출물');
-    expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('manifest.json');
+    expect(r!.hookSpecificOutput.permissionDecision).toBeUndefined();
+    expect(r!.hookSpecificOutput.additionalContext).toContain('[GENERATED ARTIFACTS]');
+    expect(r!.hookSpecificOutput.additionalContext).toContain('manifest.json');
   });
   it('참조 문서 스테이징 + 동시 위반이 있으면 deny하고 메시지에 참조 문서와 위반을 함께 담는다 [규칙: 강도가 무엇이든 지키는 대상은 같다 — reference가 위반을 가리면 안 된다]', async () => {
     setEnforcement(root, 'strict');
@@ -196,12 +196,12 @@ describe('light 모드 (경고만)', () => {
     expect(r!.hookSpecificOutput.permissionDecision).toBeUndefined();
     expect(r!.hookSpecificOutput.additionalContext ?? '').not.toContain('GOVERNANCE WARNINGS');
   });
-  it('stale 산출물은 light의 경고 집합에 포함된다 [규칙: 가벼움은 전부 모아 보고]', async () => {
+  it('stale 산출물은 light에서도 안내로 전달된다 [규칙: 가벼움은 전부 모아 보고]', async () => {
     setEnforcement(root, 'light');
     initGitRepoWithStaleViewerArtifact(root);
     const r = await decidePreToolUse(root, commitEvent([]));
     expect(r!.hookSpecificOutput.permissionDecision).toBeUndefined();
-    expect(r!.hookSpecificOutput.additionalContext).toContain('GOVERNANCE WARNINGS');
+    expect(r!.hookSpecificOutput.additionalContext).toContain('[GENERATED ARTIFACTS]');
     expect(r!.hookSpecificOutput.additionalContext).toContain('manifest.json');
   });
   it('참조 문서 스테이징 + 동시 위반이 있으면 참조 문서로 ask하되, 경고가 additionalContext에 남는다 [규칙: 기밀 확인은 항상 묻는다 · 가벼움은 전부 모아 보고 — 잃어버리면 안 된다]', async () => {

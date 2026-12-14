@@ -20,6 +20,12 @@ const ko = {
     '바뀐 개념에 맞춰 검사를 검토했다는 판단 기록(고침·고칠 필요 없음·검사 없음) — 고친 검사 파일을 같은 커밋에 넣으면 이 기록 없이도 통과합니다',
   recordApprove:
     '빨강(미승인) 개념을 초록(확정)으로 올리는 승인 — 사용자가 명시적으로 요청한 승인이어야 합니다',
+  recordSettle:
+    '검토 중 개념을 초록(확정)으로 정착시키는 확인 — 정합성 검사를 통과한 지금 내용을 사용자가 확인해야 합니다',
+  recordReferenceSnapshot:
+    '참고자료 기준점 이동 — 자동 승인이 켜져 있어도 사용자만 합니다(영향 개념을 다시 본 뒤 사용자가 명시적으로 요청해야 합니다)',
+  recordUnresolved:
+    '명령 이름이 변수로 적혀 어떤 기록 명령인지 실행 전에 알 수 없는 호출 — 승인·정착·판단 기록일 수 있습니다(명령 이름을 그대로 적으면 이 질문은 사라집니다)',
   humanRecordCommand: (records: string, meanings: string) =>
     `[HUMAN RECORD] ${records} — ${meanings}. 사람의 확인을 거쳐 남겨야 합니다 — 사유가 맞는지 확인한 뒤 진행하세요.`,
   gateFailureChecks: (count: number, names: string) =>
@@ -42,8 +48,6 @@ const ko = {
     `[CONFLICTED PENDING] ${detail}. 이 보류 개념은 다른 개념과 충돌해 아직 green이 될 수 없습니다. 충돌을 해소(개념 수정/분리)한 뒤 커밋하세요.`,
   unapprovedRed: (list: string) =>
     `[WARNING] 미승인 개념 참조 (status=red) — ${list}. 사용자가 아직 승인하지 않은 개념을 참조합니다. 승인은 사용자가 직접 요청할 때만 합니다(update-concepts 승인 흐름) — 커밋을 통과시키려고 승인하지 않습니다.`,
-  staleArtifacts: (list: string) =>
-    `[WARNING] 미커밋 생성 산출물 — ${list}. 플러그인이 자동 동기화한 산출물이 이번 커밋에 포함되지 않았습니다. git add로 함께 스테이징하세요.`,
   quality: (detail: string) =>
     `[WARNING] 품질 미달 green 개념 — ${detail}. green 개념은 관리 대상·작동 원리·집행 가능한 규칙이 필요하고, 규칙은 다른 개념 이름 없이 그대로 판별되어야 합니다. update-concepts로 사용자와 함께 부족한 부분을 채우세요.`,
 
@@ -57,7 +61,7 @@ const ko = {
     '커밋될 내용이 디스크의 기록과 다름(스테이징 뒤 바뀌었거나 이번 커밋 범위에서 빠짐)',
   evidenceGone: '디스크에 없는 기록이 커밋됨',
   evidence: (detail: string) =>
-    `[EVIDENCE] 판정 근거 기록이 이번 커밋과 맞지 않습니다 — ${detail}. 고쳐진 개념과 맞물린 커밋에는 검사 증빙·검토 기록·코드무관 기록의 지금 내용이 함께 들어와야 저장소에 남습니다(디스크에만 있는 기록은 증빙이 아닙니다). 기록 파일을 다시 스테이징해 함께 커밋하세요.`,
+    `[EVIDENCE] 판정 근거 기록이 이번 커밋과 맞지 않습니다 — ${detail}. 고쳐진 개념과 맞물린 커밋에는 검사 증빙·검토 기록·코드무관 기록·정착 기록의 지금 내용이 함께 들어와야 저장소에 남습니다(디스크에만 있는 기록은 증빙이 아닙니다). 기록 파일을 다시 스테이징해 함께 커밋하세요.`,
 
   testFollowNone: (slug: string) => `${slug} -> 연결된 검사가 없습니다`,
   testFollowSome: (slug: string, shown: string, more: string) =>
@@ -94,6 +98,8 @@ const ko = {
   govUnreadable: (label: string) => `${label}(읽을 수 없음)`,
   govHumanRecord: (list: string) =>
     `[HUMAN RECORD] 바뀐 개념을 코드 변경 없이(no-code) 또는 검사 검토로(test-review) 통과시키는 판단 기록이 커밋에 들어옵니다 — ${list}. 사람의 확인을 거친 기록인지 확인하세요.`,
+  govAutoSettleOff: (list: string) =>
+    `[HUMAN RECORD] 자동 승인이 꺼져 있는데 자동 승인으로 정착했다는 새 기록이 커밋에 들어옵니다 — ${list}. 자동 승인은 사용자만 켜고 끕니다. 사용자가 이 정착을 확인했는지 물어보세요.`,
   govConfigUncommitted: (rel: string) =>
     `[GOVERNANCE CONFIG] 거버넌스 설정(${rel})이 마지막 커밋과 다른데 이번 커밋에 들어오지 않습니다 — 문지기는 이 커밋되지 않은 설정(강도·검사 범위·무시 목록·표식 생략 허용)으로 판정합니다. 사용자가 직접 바꾼 설정인지 확인하세요.`,
   govEditConfig: (shown: string) =>
@@ -102,6 +108,8 @@ const ko = {
     `[GOVERNANCE RECORD] 증빙·기준선 기록(${shown})을 직접 고치려 합니다 — 기록은 정식 명령(attest-consistency·attest-test-review·attest-no-code)과 커밋 뒤 결산만 씁니다.`,
   govEditConceptDoc: (shown: string) =>
     `[CONCEPT DOC] 개념 문서(${shown})를 직접 고치려 합니다 — 개념 문서의 내용 변경은 사람의 확인을 거칩니다.`,
+  govEditConceptGreen: (shown: string) =>
+    `[CONCEPT DOC] 개념 문서(${shown})를 직접 고쳐 확정(초록) 상태로 쓰려 합니다 — 자동 승인이 켜져 있어도 확정은 검사 증빙을 확인하는 정식 명령(settle·approve)으로만 합니다.`,
 };
 
 export type GateText = typeof ko;
@@ -119,6 +127,12 @@ const en: GateText = {
     'a judgment record that the tests were reviewed against the changed concept (updated / no impact / no tests) — staging the updated test files in the same commit passes without this record',
   recordApprove:
     'an approval that promotes a red (unapproved) concept to green (settled) — it must be an approval the user explicitly requested',
+  recordSettle:
+    'a confirmation that settles a pending concept to green — the user must confirm the current content that passed the consistency check',
+  recordReferenceSnapshot:
+    'moving the reference baseline — only the user does this, even with auto-approval on (after re-checking the affected concepts, on their explicit request)',
+  recordUnresolved:
+    'a call whose command name is a variable, so it cannot be told before running which record command it is — it may be an approval, a settlement or a judgment record (write the command name literally and this question goes away)',
   humanRecordCommand: (records, meanings) =>
     `[HUMAN RECORD] ${records} — ${meanings}. This must be recorded with a person's confirmation — check that the reason is right, then proceed.`,
   gateFailureChecks: (count, names) =>
@@ -138,8 +152,6 @@ const en: GateText = {
     `[CONFLICTED PENDING] ${detail}. This pending concept conflicts with another concept and cannot become green yet. Resolve the conflict (revise or split the concepts), then commit.`,
   unapprovedRed: (list) =>
     `[WARNING] Reference to an unapproved concept (status=red) — ${list}. This references a concept the user has not approved yet. Approval happens only when the user asks for it directly (update-concepts approval flow) — never approve just to get a commit through.`,
-  staleArtifacts: (list) =>
-    `[WARNING] Uncommitted generated artifacts — ${list}. Artifacts the plugin synced automatically are not part of this commit. Stage them together with git add.`,
   quality: (detail) =>
     `[WARNING] Green concept below the quality floor — ${detail}. A green concept needs a managed subject, an operating principle, and enforceable rules, and each rule must be decidable without naming other concepts. Fill in the missing parts together with the user using update-concepts.`,
 
@@ -153,7 +165,7 @@ const en: GateText = {
     'the content to be committed differs from the record on disk (changed after staging, or left out of this commit)',
   evidenceGone: 'a record that does not exist on disk is being committed',
   evidence: (detail) =>
-    `[EVIDENCE] The judgment-evidence records do not match this commit — ${detail}. A commit that engages a changed concept must include the current contents of the attestation, test-review and no-code records so they persist in the repository (a record that exists only on disk is not evidence). Stage the record files again and commit them together.`,
+    `[EVIDENCE] The judgment-evidence records do not match this commit — ${detail}. A commit that engages a changed concept must include the current contents of the attestation, test-review, no-code and settlement records so they persist in the repository (a record that exists only on disk is not evidence). Stage the record files again and commit them together.`,
 
   testFollowNone: (slug) => `${slug} -> no tests are linked`,
   testFollowSome: (slug, shown, more) =>
@@ -188,6 +200,8 @@ const en: GateText = {
   govUnreadable: (label) => `${label} (unreadable)`,
   govHumanRecord: (list) =>
     `[HUMAN RECORD] Judgment records that let a changed concept pass without code changes (no-code) or via test review (test-review) are in this commit — ${list}. Confirm they were recorded with a person's confirmation.`,
+  govAutoSettleOff: (list) =>
+    `[HUMAN RECORD] Auto-approval is off, yet new records saying a concept was settled by the auto-approver are in this commit — ${list}. Only the user turns auto-approval on or off. Ask whether the user confirmed these settlements.`,
   govConfigUncommitted: (rel) =>
     `[GOVERNANCE CONFIG] The governance settings (${rel}) differ from the last commit but are not part of this commit — the gate judges by these uncommitted settings (strength, check scope, ignore list, untagged-code allowance). Confirm the user changed them.`,
   govEditConfig: (shown) =>
@@ -196,6 +210,8 @@ const en: GateText = {
     `[GOVERNANCE RECORD] About to edit the evidence/baseline record (${shown}) directly — records are written only by the official commands (attest-consistency, attest-test-review, attest-no-code) and the post-commit reconcile.`,
   govEditConceptDoc: (shown) =>
     `[CONCEPT DOC] About to edit the concept document (${shown}) directly — changes to a concept document's content go through a person's confirmation.`,
+  govEditConceptGreen: (shown) =>
+    `[CONCEPT DOC] About to write the concept document (${shown}) directly in the settled (green) state — even with auto-approval on, settling goes only through the official commands (settle / approve), which verify the attestation.`,
 };
 
 export const gateText: Record<Locale, GateText> = { ko, en };

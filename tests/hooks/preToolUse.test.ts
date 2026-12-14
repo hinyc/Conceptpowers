@@ -963,7 +963,9 @@ describe('참고자료 기준점 커밋 확인', () => {
   });
 });
 
-it('viewer 생성 산출물이 unstaged dirty면 최종 allow 대신 ask한다', async () => {
+// 생성물(뷰어 manifest 등)은 개념이 바뀔 때마다 다시 그려진다 — 커밋에 빠졌다고 사람에게 물으면 커밋마다 같은 질문이
+// 반복된다(ccs-front 세션 분석). 묻지 않고 안내만 덧붙인다(generated-not-hand-edited: 원본에서 다시 만드는 생성물).
+it('viewer 생성 산출물이 unstaged dirty여도 묻지 않고 포함 안내만 덧붙인다', async () => {
   await scaffoldInit(root, { locale: 'ko' });
   execSync('git init', { cwd: root });
   execSync('git config user.email "test@test.com"', { cwd: root });
@@ -979,9 +981,10 @@ it('viewer 생성 산출물이 unstaged dirty면 최종 allow 대신 ask한다',
     input: { command: 'git commit -m x' },
     changedFiles: [],
   });
-  expect(r!.hookSpecificOutput.permissionDecision).toBe('ask');
-  expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('미커밋 생성 산출물');
-  expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('manifest.json');
+  expect(r!.hookSpecificOutput.permissionDecision).toBeUndefined();
+  expect(r!.hookSpecificOutput.additionalContext).toContain('[GENERATED ARTIFACTS]');
+  expect(r!.hookSpecificOutput.additionalContext).toContain('manifest.json');
+  expect(r!.hookSpecificOutput.additionalContext).toContain('git add');
 });
 
 it('viewer 산출물 dirty여도 실질 위반(unknownTag)이 우선한다', async () => {
@@ -1032,7 +1035,7 @@ describe('standard·strict에서 결과가 서로 가려지지 않는다', () =>
   });
 
   for (const level of ['standard', 'strict'] as const) {
-    it(`${level}: 항상 묻는 항목(설정 변경)이 정리 안내(미커밋 생성 산출물)를 가리지 않는다`, async () => {
+    it(`${level}: 항상 묻는 항목(설정 변경)이 생성물 안내를 가리지 않는다`, async () => {
       await scaffoldInit(root, { locale: 'ko' });
       const initFile = join(root, 'docs/conceptpowers/init.json');
       const cfg = JSON.parse(readFileSync(initFile, 'utf8'));
@@ -1052,7 +1055,8 @@ describe('standard·strict에서 결과가 서로 가려지지 않는다', () =>
       });
       expect(r!.hookSpecificOutput.permissionDecision).toBe('ask');
       expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('init.json');
-      expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('manifest.json');
+      expect(r!.hookSpecificOutput.permissionDecisionReason).not.toContain('manifest.json');
+      expect(r!.hookSpecificOutput.additionalContext).toContain('manifest.json');
     });
   }
 });

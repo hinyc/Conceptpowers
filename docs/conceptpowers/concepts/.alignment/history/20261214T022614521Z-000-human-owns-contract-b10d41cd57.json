@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:a8048eb5f6c6",
+  "prevHash": "3:b4513fdeca2d",
+  "reason": "자동 승인이 켜져 있을 때 승인 에이전트가 개념 내용의 저장·수정 확인도 대신한다는 것을 분명히 함 — 사용자의 2026-12-11 위임에 따라 매니저 추천안으로 정함(사용자 사후 확인 대상)",
+  "at": "2026-12-14T02:26:14.521Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

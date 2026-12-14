@@ -14,6 +14,9 @@ prohibitions stay in the skill's `SKILL.md`.
 - Before saving, always go through the **duplicate check** and the **qualification gate** (define.md) — if a
   concept with the same purpose exists, do not create a new one; widen that concept through `references/edit.md`.
 - Approval to save and confirmation to settle are separate: the concept is saved as `pending`, checked, and only then
-  offered for confirmation with its viewer link (define.md steps 6-9, or checkpoints 2-3 of batch.md).
+  settled by "Settlement paths" of `SKILL.md` — offered to the user with its viewer link when the auto-approve switch
+  is off, or passed to the approver agent when it is on (define.md steps 6-9, or checkpoints 2-3 of batch.md).
+- Write the concept in the shape of the "Concept shape" section of `SKILL.md`. To merge repetition that already
+  exists across concepts, hand off to `conceptpowers:dedupe`.
 - If there is no feature spec (`features/`), create it together (define.md step 1) — a concept is connected to the
   knowledge map only when a feature points at it.

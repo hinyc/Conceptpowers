@@ -1,0 +1,11 @@
+{
+  "slug": "governance-mode",
+  "hash": "3:2f3f8f9d937a",
+  "prevHash": "3:26fc5e05cd86",
+  "reason": "자동 승인과 강도의 경계를 밝히고, 켜져 있어도 검사 항목은 줄지 않으며 승인 에이전트가 남긴 기록도 같은 검사를 받는다는 규칙 추가",
+  "at": "2026-12-11T08:47:47.161Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

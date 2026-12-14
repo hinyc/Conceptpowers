@@ -7,7 +7,8 @@
     "concept-scope",
     "globally-unique-slug",
     "human-owns-contract",
-    "concept-provenance"
+    "concept-provenance",
+    "concept-shape"
   ],
   "codePaths": [
     "skills/update-concepts/references/define.md",

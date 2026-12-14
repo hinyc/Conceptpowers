@@ -27,11 +27,12 @@ interface StubNode {
   tagName: string;
   attrs: Record<string, string>;
   children: StubNode[];
-  readonly textContent: string;
+  textContent: string;
   setAttribute(k: string, v: string): void;
   getAttribute(k: string): string | null;
   appendChild(c: StubNode): StubNode;
   addEventListener(ev: string, fn: () => void): void;
+  handlers?: Record<string, () => void>;
 }
 
 function makeDocument() {
@@ -41,6 +42,10 @@ function makeDocument() {
     children: [],
     get textContent(): string {
       return this.children.map((c) => c.textContent).join('');
+    },
+    // 실제 DOM처럼 비어 있는 문자열을 넣으면 자식을 모두 비운다.
+    set textContent(_value: string) {
+      this.children = [];
     },
     setAttribute(k, v) {
       this.attrs[k] = String(v);
@@ -52,13 +57,17 @@ function makeDocument() {
       this.children.push(c);
       return c;
     },
-    addEventListener() {},
+    addEventListener(ev, fn) {
+      this.handlers = { ...(this.handlers ?? {}), [ev]: fn };
+    },
   });
   const text = (s: string): StubNode =>
     ({ tagName: '#text', attrs: {}, children: [], textContent: s }) as unknown as StubNode;
   return {
     createElementNS: (_ns: string, tag: string) => element(tag),
     createTextNode: (s: string) => text(s),
+    getElementById: () => null,
+    body: element('body'),
     addEventListener: () => {},
   };
 }
@@ -99,8 +108,9 @@ type Ctx = Record<string, unknown> & {
   h(tag: string, attrs: unknown, children?: unknown): StubNode;
 };
 
-function load(): Ctx {
+function load(extra: Record<string, unknown> = {}): Ctx {
   const ctx: Record<string, unknown> = {
+    ...extra,
     window: { localStorage: { getItem: () => null, setItem: () => {} } },
     document: makeDocument(),
   };
@@ -173,5 +183,147 @@ describe('상태 단추는 서버가 보낸 전이표를 따른다 (settled-stat
     const ctx = load();
     ctx.state.transitions = null;
     expect(enabled(ctx.statusControl('x', { status: 'pending' }))).toEqual([]);
+  });
+});
+
+// 확정이 안 될 때는 화면이 이유를 계속 보여 준다 — 잠깐 뜨는 알림(toast)만으로는 놓친다(settled-status).
+describe('상태 단추: 확정이 막히면 이유가 화면에 남는다 (settled-status)', () => {
+  const TABLE = { red: ['red', 'green'], pending: ['pending', 'green', 'red'], green: ['green'] };
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const reply = (ok: boolean, status: number, json: unknown) =>
+    Promise.resolve({ ok, status, json: () => Promise.resolve(json) });
+  const button = (ctrl: StubNode, label: string) =>
+    everyNode(ctrl).find((n) => n.tagName === 'button' && n.textContent === label) as StubNode;
+  const message = (ctrl: StubNode) => byClass(ctrl, 'st-msg')[0];
+
+  function setup(fetchImpl: (url: string, init?: { method?: string }) => Promise<unknown>) {
+    const ctx = load({ fetch: fetchImpl, setTimeout });
+    ctx.state.transitions = TABLE;
+    return ctx;
+  }
+
+  it('미리 확인해 막혀 있으면 green 단추를 끄고 이유를 보여 준다', async () => {
+    const ctx = setup((url) =>
+      url.endsWith('/settle-check')
+        ? reply(true, 200, { canSettle: false, blockers: [{ code: 'no-attest' }] })
+        : reply(false, 500, {})
+    );
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    const t = ctx.state.t;
+    expect(button(ctrl, t.statusGreen).getAttribute('disabled')).not.toBeNull();
+    expect(message(ctrl).textContent).toContain(t.blockerNoAttest);
+  });
+
+  it('남은 충돌 사유(pending-conflict)로 막히면 그 문구를 보여 준다', async () => {
+    const ctx = setup((url) =>
+      url.endsWith('/settle-check')
+        ? reply(true, 200, {
+            canSettle: false,
+            blockers: [{ code: 'pending-conflict', message: 'an unresolved conflict' }],
+          })
+        : reply(false, 500, {})
+    );
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    expect(message(ctrl).textContent).toContain(ctx.state.t.blockerPendingConflict);
+  });
+
+  it('남은 충돌 사유 문구는 사유를 지우는 명령을 ko·en 모두 알린다', () => {
+    const i18n = load().I18N as Record<string, Record<string, string>>;
+    expect(i18n.ko.blockerPendingConflict).toContain('resolve-conflict');
+    expect(i18n.en.blockerPendingConflict).toContain('resolve-conflict');
+  });
+
+  it('비교 범위가 모자라면(attest-scope) 빠진 개념 이름과 함께 알린다', async () => {
+    const ctx = setup((url) =>
+      url.endsWith('/settle-check')
+        ? reply(true, 200, {
+            canSettle: false,
+            blockers: [{ code: 'attest-scope', message: 'm', missing: ['gamma', 'delta'] }],
+          })
+        : reply(false, 500, {})
+    );
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    expect(message(ctrl).textContent).toContain(ctx.state.t.blockerAttestScope);
+    expect(message(ctrl).textContent).toContain('gamma, delta');
+  });
+
+  it('확정할 수 있으면 green 단추가 켜져 있고 이유 칸은 비어 있다', async () => {
+    const ctx = setup(() => reply(true, 200, { canSettle: true, blockers: [] }));
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    expect(button(ctrl, ctx.state.t.statusGreen).getAttribute('disabled')).toBeNull();
+    expect(message(ctrl).textContent).toBe('');
+  });
+
+  it('미리 확인이 실패해도 단추는 그대로 켜 둔다(서버가 최종 판정)', async () => {
+    const ctx = setup(() => reply(false, 500, {}));
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    expect(button(ctrl, ctx.state.t.statusGreen).getAttribute('disabled')).toBeNull();
+  });
+
+  it('저장이 거절되면 이유를 화면에 남기고(알림만 아님) 단추를 다시 쓸 수 있다', async () => {
+    const ctx = setup((url, init) =>
+      init?.method === 'POST'
+        ? reply(false, 400, {
+            error: 'Cannot promote to green — no fresh passing consistency attestation',
+            blockers: [{ code: 'attest-stale' }],
+          })
+        : reply(true, 200, { canSettle: true, blockers: [] })
+    );
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    button(ctrl, ctx.state.t.statusGreen).handlers?.click();
+    await flush();
+    const msg = message(ctrl);
+    expect(msg.getAttribute('role')).toBe('alert');
+    expect(msg.textContent).toContain(ctx.state.t.saveFailed);
+    expect(msg.textContent).toContain(ctx.state.t.blockerStaleAttest);
+  });
+
+  it('이유 목록이 없는 거절도 서버가 준 메시지를 화면에 남긴다', async () => {
+    const ctx = setup((url, init) =>
+      init?.method === 'POST'
+        ? reply(false, 403, { error: 'forbidden: non-local request' })
+        : reply(true, 200, { canSettle: true, blockers: [] })
+    );
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    button(ctrl, ctx.state.t.statusGreen).handlers?.click();
+    await flush();
+    expect(message(ctrl).textContent).toContain('forbidden: non-local request');
+  });
+
+  it('서버가 성공이라 했어도 돌려준 상태가 요청과 다르면 반영 안 됨을 알린다', async () => {
+    const ctx = setup((url, init) =>
+      init?.method === 'POST'
+        ? reply(true, 200, { ok: true, concept: { status: 'pending' } })
+        : reply(true, 200, { canSettle: true, blockers: [] })
+    );
+    const ctrl = ctx.statusControl('x', { status: 'pending' });
+    await flush();
+    button(ctrl, ctx.state.t.statusGreen).handlers?.click();
+    await flush();
+    expect(message(ctrl).textContent).toContain(ctx.state.t.statusNotApplied);
+  });
+
+  it('ko·en 문구표에 같은 이유 문구가 모두 있다', () => {
+    const i18n = load().I18N as Record<string, Record<string, string>>;
+    for (const key of [
+      'blockerNoAttest',
+      'blockerStaleAttest',
+      'blockerConflict',
+      'blockerPendingConflict',
+      'blockerAttestScope',
+      'blockerQuality',
+      'statusNotApplied',
+      'settleBlockedTitle',
+    ]) {
+      expect(i18n.ko[key], key).toBeTruthy();
+      expect(i18n.en[key], key).toBeTruthy();
+    }
   });
 });

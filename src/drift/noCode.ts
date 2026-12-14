@@ -1,4 +1,4 @@
-// @concept:drift-reconcile
+// @concept:drift-reconcile @concept:human-owns-contract
 // src/drift/noCode.ts
 // 개념 수정이 코드 변경을 필요로 하지 않는다는 사람의 판단을 남기는 코드무관 기록.
 // 문서만 커밋해도 문지기(driftGate)가 막지 않는 정식 통과 근거이며, 결산(reconcile)은
@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { relative, sep } from 'node:path';
 import { cpPaths } from '../paths.js';
-import { NoCodeEntry, NoCodeLog } from '../schema/alignment.js';
+import { NoCodeEntry, NoCodeLog, type Approver } from '../schema/alignment.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 import { git, isGitRepo } from '../util/git.js';
 import { contractHash } from './hash.js';
@@ -36,13 +36,16 @@ export async function readCommittedNoCodeLog(root: string): Promise<NoCodeLog> {
 export async function recordNoCode(
   root: string,
   concept: Concept,
-  note: string
+  note: string,
+  by: Approver = 'human'
 ): Promise<NoCodeEntry> {
   // 스키마(zod)가 유일한 검문소: 빈 사유는 여기서 throw로 끝나고 기존 로그는 손대지 않는다.
+  // 자동 승인이 남긴 기록에만 by를 적는다 — 사람의 기록은 예전 모양 그대로 둔다(human-owns-contract).
   const entry: NoCodeEntry = NoCodeEntry.parse({
     hash: contractHash(concept),
     note,
     at: new Date().toISOString(),
+    ...(by === 'auto-approver' ? { by } : {}),
   });
   const next: NoCodeLog = { ...(await readNoCodeLog(root)), [concept.slug]: entry };
   await writeFileAtomic(cpPaths(root).noCodeFile, JSON.stringify(next, null, 2) + '\n');

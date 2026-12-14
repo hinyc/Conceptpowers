@@ -1,0 +1,11 @@
+{
+  "slug": "concept-driven-tests",
+  "hash": "3:5b8fabc208b0",
+  "prevHash": "3:9586918a0891",
+  "reason": "자동 승인이 켜져 있으면 승인 에이전트가 테스트 검토 기록을 사람 대신 확인해 남길 수 있게 함",
+  "at": "2026-12-11T08:47:46.707Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

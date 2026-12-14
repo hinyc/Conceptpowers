@@ -1,4 +1,4 @@
-// @concept:init-gate @concept:plugin-version-sync @concept:governance-mode @concept:human-owns-contract
+// @concept:init-gate @concept:plugin-version-sync @concept:governance-mode @concept:human-owns-contract @concept:settled-status
 import { Command } from 'commander';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -22,7 +22,15 @@ import { readInitConfig, readProjectLocale } from './init/readConfig.js';
 import { defaultIgnoreGlobs, NEW_PROJECT_LOCALE } from './schema/initConfig.js';
 import { matchesAny } from './util/glob.js';
 import { isMainModule } from './util/isMain.js';
-import { approveConcept } from './concept/approve.js';
+import { approveWithRecord } from './concept/settle.js';
+import {
+  assertApproverAllowed,
+  assertTouchedForApprover,
+  collectApprover,
+  parseApprover,
+} from './concept/approver.js';
+import { registerConceptCommands } from './concept/commands.js';
+import { computeCompareScope } from './concept/compareScope.js';
 import { computeDrift } from './drift/detect.js';
 import { noteChange } from './drift/note.js';
 import { setPendingConflict, clearPendingConflict } from './concept/pendingConflicts.js';
@@ -212,11 +220,16 @@ export async function runCli(
   program
     .command('approve')
     .option('--root <dir>', 'project root', process.cwd())
+    .option(
+      '--by <who>',
+      'human|auto-approver — 누가 확인했는가 (기본 human, 정착 기록에 남는다, 한 번만 적는다)',
+      collectApprover
+    )
     .argument('<slug>')
     .action(async (slug, o) => {
-      await approveConcept(o.root, slug);
+      const { record } = await approveWithRecord(o.root, slug, parseApprover(o.by));
       await renderViewerToDisk(o.root);
-      out(JSON.stringify({ ok: true, slug, ...viewerHint() }));
+      out(JSON.stringify({ ok: true, slug, by: record.by, ...viewerHint() }));
     });
 
   program
@@ -380,9 +393,10 @@ export async function runCli(
       if (!slug) {
         const concepts = await listConcepts(o.root);
         const allSlugs = concepts.map((c) => c.slug);
+        const locale = await readProjectLocale(o.root);
         const reports = concepts.map((c) => ({
           slug: c.slug,
-          ...checkConceptQuality(c, allSlugs),
+          ...checkConceptQuality(c, allSlugs, locale),
         }));
         const failed = reports.filter((r) => !r.ok).length;
         const warned = reports.filter((r) => r.warnings.length > 0).length;
@@ -398,7 +412,8 @@ export async function runCli(
       }
       const r = checkConceptQuality(
         concept,
-        (await listConcepts(o.root)).map((c) => c.slug)
+        (await listConcepts(o.root)).map((c) => c.slug),
+        await readProjectLocale(o.root)
       );
       out(JSON.stringify(r));
       if (!r.ok) code = 1;
@@ -482,8 +497,9 @@ export async function runCli(
     .requiredOption('--result <result>', 'pass|conflict')
     .requiredOption(
       '--compared <slugs>',
-      '비교한 대상 개념 slug 목록 (쉼표 구분) — 다른 개념 전부여야 하며 all 로 전부를 지정할 수 있다'
+      '비교한 대상 개념 slug 목록 (쉼표 구분) — compare-scope의 비교 대상을 모두 담아야 하며(없으면 다른 개념 전부) all 로 전부를 지정할 수 있다'
     )
+    .option('--for-dedupe', '개념 문서 중복 정리 실행 중의 검사 — 다른 모든 개념과 견줘야 한다')
     .option('--note <text>', '판단 요약')
     .option('--root <dir>', 'project root', process.cwd())
     .action(async (slug, o) => {
@@ -499,9 +515,13 @@ export async function runCli(
       if (requested.length === 0) {
         throw new Error('--compared must list at least one concept slug (or "all")');
       }
-      // 증빙은 자기 자신이 아닌, 그때 있는 다른 모든 개념과 견준 기록이어야 한다(settled-status).
+      // 증빙은 비교 대상(서로 가리킴·같은 코드·같은 묶음) 전부와 견준 기록이어야 한다 — 비교 대상이 없거나
+      // 중복 정리 실행이면 다른 모든 개념(settled-status).
       const knownSlugs = (await listConcepts(o.root)).map((c) => c.slug);
-      const compared = resolveComparedScope(slug, requested, knownSlugs);
+      const scope = requested.includes('all')
+        ? undefined
+        : await computeCompareScope(o.root, slug, { forDedupe: o.forDedupe === true });
+      const compared = resolveComparedScope(slug, requested, knownSlugs, scope);
       const entry = await recordAttest(o.root, concept, o.result, {
         compared,
         note: o.note,
@@ -516,14 +536,23 @@ export async function runCli(
     .requiredOption('--result <result>', 'updated|no-impact|no-tests')
     .option('--tests <paths>', '검토·수정한 검사 파일 경로 목록 (쉼표 구분)')
     .option('--note <text>', '판단 요약 (no-impact·no-tests는 사유를 반드시 적는다)')
+    .option(
+      '--by <who>',
+      'human|auto-approver — 누가 확인했는가 (기본 human, 한 번만 적는다)',
+      collectApprover
+    )
     .option('--root <dir>', 'project root', process.cwd())
     .action(async (slug, o) => {
+      const by = parseApprover(o.by);
+      await assertApproverAllowed(o.root, by);
       const results = ['updated', 'no-impact', 'no-tests'];
       if (!results.includes(o.result)) {
         throw new Error(`--result must be ${results.join('|')}, got: ${o.result}`);
       }
       const concept = await readConcept(o.root, slug);
       if (!concept) throw new Error(`Concept not found: ${slug}`);
+      const untouched = await assertTouchedForApprover(o.root, slug, by);
+      if (untouched) throw new Error(untouched);
       const tests = ((o.tests as string) ?? '')
         .split(',')
         .map((s: string) => s.trim())
@@ -550,7 +579,7 @@ export async function runCli(
       if (o.result !== 'updated' && !o.note) {
         throw new Error(`--note is required when --result ${o.result}`);
       }
-      const entry = await recordTestReview(o.root, concept, o.result, { tests, note: o.note });
+      const entry = await recordTestReview(o.root, concept, o.result, { tests, note: o.note, by });
       out(JSON.stringify({ ok: true, slug, ...entry }));
     });
 
@@ -561,13 +590,30 @@ export async function runCli(
     )
     .argument('<slug>')
     .requiredOption('--note <text>', '사유 (필수 — 기록의 목적이 사유 보존이다)')
+    .option(
+      '--by <who>',
+      'human|auto-approver — 누가 확인했는가 (기본 human, 한 번만 적는다)',
+      collectApprover
+    )
     .option('--root <dir>', 'project root', process.cwd())
     .action(async (slug, o) => {
+      const by = parseApprover(o.by);
+      await assertApproverAllowed(o.root, by);
       const concept = await readConcept(o.root, slug);
       if (!concept) throw new Error(`Concept not found: ${slug}`);
-      const entry = await recordNoCode(o.root, concept, o.note);
+      const untouched = await assertTouchedForApprover(o.root, slug, by);
+      if (untouched) throw new Error(untouched);
+      const entry = await recordNoCode(o.root, concept, o.note, by);
       out(JSON.stringify({ ok: true, slug, ...entry }));
     });
+
+  // 정착·비교 범위·중복 탐지·바뀐 개념 목록(human-owns-contract·settled-status·concept-shape)
+  registerConceptCommands(program, {
+    out,
+    fail: () => {
+      code = 1;
+    },
+  });
 
   try {
     await program.parseAsync(argv, { from: 'user' });

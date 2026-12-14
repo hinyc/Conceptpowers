@@ -1,0 +1,11 @@
+{
+  "slug": "reference-first-duty",
+  "hash": "3:8be01c697e0c",
+  "prevHash": "3:02792f6ccd4e",
+  "reason": "사용자 질문 보드 답(Q2): 참고자료와 어긋난 개념을 고칠지의 사람 판단을 자동 승인이 켜져 있으면 그 승인으로 갈음함(기준점 이동은 제외) — 참고자료 변경 추적과의 충돌 해소",
+  "at": "2026-12-11T09:08:53.752Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

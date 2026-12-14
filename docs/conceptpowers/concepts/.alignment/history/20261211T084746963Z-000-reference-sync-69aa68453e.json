@@ -1,0 +1,11 @@
+{
+  "slug": "reference-sync",
+  "hash": "3:f7e337ed0c5d",
+  "prevHash": "3:2766aa2fbad0",
+  "reason": "자동 승인이 켜져 있으면 영향 개념 수정은 승인 에이전트 통과로 정착 가능(기준점 이동은 계속 사람); 규칙 문장의 '근거 목록'을 '출처 좌표'로 바꿈(뜻 같음)",
+  "at": "2026-12-11T08:47:46.963Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

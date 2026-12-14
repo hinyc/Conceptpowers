@@ -14,6 +14,7 @@ import { ALLOWED_STATUS_TRANSITIONS, editConceptContent } from '../store/concept
 import { refreshManifestData } from './render.js';
 import { SLUG_RE } from '../schema/concept.js';
 import { handleStatusApi, engineErrorStatus } from './statusApi.js';
+import { handleSettleCheckApi } from './settleCheckApi.js';
 import { handleApprovedApi } from './approvedApi.js';
 import { readProjectLocale } from '../init/readConfig.js';
 import { SERVER_MESSAGES } from './i18n.js';
@@ -199,6 +200,10 @@ export async function handleApi(projectRoot: string, req: ApiRequest): Promise<A
   // POST /api/concept/:slug/status  { status }
   const statusMatch = path.match(/^\/api\/concept\/([^/]+)\/status$/);
   if (statusMatch) return handleStatusApi(projectRoot, req.method, statusMatch[1], req.body);
+
+  // GET /api/concept/:slug/settle-check — 확정(green) 가능 여부와 막는 이유(읽기 전용)
+  const settleMatch = path.match(/^\/api\/concept\/([^/]+)\/settle-check$/);
+  if (settleMatch) return handleSettleCheckApi(projectRoot, req.method, settleMatch[1]);
 
   // GET /api/concept/:slug/approved — 마지막 승인본(읽기 전용, pending-diff)
   const approvedMatch = path.match(/^\/api\/concept\/([^/]+)\/approved$/);

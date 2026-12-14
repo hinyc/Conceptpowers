@@ -102,11 +102,14 @@ knowledge graph — enumerate features, infer concepts, and wire all three links
   (`update-concepts`); verification skills (`review`, `scan`) judge against concept rules alone.
 - The language can be changed later by editing `locale` in `init.json`.
 - If `init.json` already exists, it is not overwritten (user settings are preserved).
+- `autoApprove` (default off; a missing key also means off) lets an approver agent stand in for the user's
+  confirmation on concepts written in a task. **Only a person turns it on or off by editing `init.json`** — never
+  set it yourself, never offer to flip it to get past a blocked step.
 - Concept `status` (3-state model):
   - `green` — settled contract: user-authored, consistency-checked, user-confirmed. It states what
     must hold, not that the current code already complies.
-  - `pending` — user-authored draft; settles to `green` after a passing consistency check and the
-    user's confirmation,
+  - `pending` — user-authored draft; settles to `green` (with `settle`) after a passing consistency check and
+    the user's confirmation, or an approver agent's when the user has turned `autoApprove` on,
     else stays pending until resolved. See `conceptpowers:update-concepts`.
   - `red` — auto-inferred (full scan) proposal awaiting user review and approval.
     See the approve flow (D) of `conceptpowers:update-concepts`.

@@ -1,23 +1,54 @@
 {
   "human-owns-contract": {
-    "hash": "3:e25c7ac1f12a",
+    "hash": "3:2bf5abaa5b9e",
     "result": "pass",
-    "at": "2026-11-18T06:22:47.741Z",
+    "at": "2026-12-14T02:26:49.394Z",
+    "compared": [
+      "concept-code-binding",
+      "concept-code-mapping",
+      "concept-driven-tests",
+      "concept-inline-edit",
+      "concept-provenance",
+      "concept-scope",
+      "concept-shape",
+      "drift-reconcile",
+      "feature-spec-bridge",
+      "globally-unique-slug",
+      "governance-mode",
+      "init-gate",
+      "output-locale",
+      "pending-diff",
+      "plugin-version-sync",
+      "redteam-review",
+      "reference-first-duty",
+      "reference-privacy",
+      "reference-sync",
+      "settled-status",
+      "skill-surface",
+      "viewer-navigation",
+      "viewer-readability"
+    ]
+  },
+  "settled-status": {
+    "hash": "3:5e7aafa5b090",
+    "result": "pass",
+    "at": "2026-12-11T09:14:51.657Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
       "concept-driven-tests",
       "concept-provenance",
       "concept-scope",
+      "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
       "globally-unique-slug",
       "governance-mode",
+      "human-owns-contract",
       "output-locale",
       "redteam-review",
       "reference-first-duty",
       "reference-sync",
-      "settled-status",
       "generated-not-hand-edited",
       "init-gate",
       "plugin-version-sync",
@@ -31,40 +62,8 @@
       "pending-diff",
       "viewer-navigation",
       "viewer-readability"
-    ]
-  },
-  "settled-status": {
-    "hash": "3:ef837556c633",
-    "result": "pass",
-    "at": "2026-09-14T22:15:34.540Z",
-    "compared": [
-      "concept-code-binding",
-      "concept-code-mapping",
-      "concept-driven-tests",
-      "concept-provenance",
-      "concept-scope",
-      "drift-reconcile",
-      "feature-spec-bridge",
-      "globally-unique-slug",
-      "governance-mode",
-      "human-owns-contract",
-      "output-locale",
-      "reference-first-duty",
-      "reference-sync",
-      "generated-not-hand-edited",
-      "init-gate",
-      "plugin-version-sync",
-      "reference-privacy",
-      "skill-surface",
-      "untrusted-text-sanitization",
-      "concept-inline-edit",
-      "home-search",
-      "knowledge-graph-view",
-      "list-filter",
-      "viewer-navigation",
-      "viewer-readability"
     ],
-    "note": "8단계 규칙 추가(안내 목록 상한) — 다른 25개 개념과 대조. 참고자료 목록 상한·결정론 CLI 전체 목록과 같은 방향, 허용·제한·불변 충돌 없음"
+    "note": "독립 검사(별도 에이전트): 초록 개념과 충돌 없음. 자동 승인 단서는 소유권 원칙을 가리키기만 하고, 정합성 검사 비교 범위(서로 가리킴·같은 코드·같은 묶음, 중복 정리 때는 전체)를 이 개념이 맡아 사용자 결정과 맞음."
   },
   "home-search": {
     "hash": "3:0a8841576155",
@@ -145,20 +144,22 @@
     "note": "sources(근거) 항목의 문구만 다듬은 편집(결정 사유를 프로젝트 목적에서 유추해 채움, 유추임을 명시) — 계약 지문 불변(drift 0), 규칙 변경 없음 → 충돌 불가"
   },
   "drift-reconcile": {
-    "hash": "3:77e958c1ec0f",
+    "hash": "3:83156f6b3009",
     "result": "pass",
-    "at": "2026-09-14T22:19:45.640Z",
+    "at": "2026-12-11T08:55:49.169Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
       "concept-driven-tests",
       "concept-provenance",
       "concept-scope",
+      "concept-shape",
       "feature-spec-bridge",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
       "output-locale",
+      "redteam-review",
       "reference-first-duty",
       "reference-sync",
       "settled-status",
@@ -172,10 +173,10 @@
       "home-search",
       "knowledge-graph-view",
       "list-filter",
+      "pending-diff",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "8단계 규칙 추가(이력은 더하기만) — 다른 25개 개념과 대조. 무시함 기록 의무·기준선 규칙과 같은 방향, 허용·제한·불변 충돌 없음"
+    ]
   },
   "concept-code-mapping": {
     "hash": "3:5eb7ff2fac8c",
@@ -234,14 +235,40 @@
     "note": "sources 결정 근거의 유추 표시를 사용자 확인(2026-09-12)으로 확정한 편집 — 계약 지문 불변(drift 0), 규칙 변경 없음 → 충돌 불가"
   },
   "reference-first-duty": {
-    "hash": "3:02792f6ccd4e",
+    "hash": "3:46fae1313070",
     "result": "pass",
-    "at": "2026-09-12T10:47:54.736Z",
+    "at": "2026-12-11T09:14:51.602Z",
     "compared": [
+      "concept-code-binding",
+      "concept-code-mapping",
+      "concept-driven-tests",
+      "concept-provenance",
+      "concept-scope",
+      "concept-shape",
+      "drift-reconcile",
+      "feature-spec-bridge",
+      "globally-unique-slug",
+      "governance-mode",
       "human-owns-contract",
-      "reference-privacy"
+      "output-locale",
+      "redteam-review",
+      "reference-sync",
+      "settled-status",
+      "generated-not-hand-edited",
+      "init-gate",
+      "plugin-version-sync",
+      "reference-privacy",
+      "skill-surface",
+      "untrusted-text-sanitization",
+      "concept-inline-edit",
+      "home-search",
+      "knowledge-graph-view",
+      "list-filter",
+      "pending-diff",
+      "viewer-navigation",
+      "viewer-readability"
     ],
-    "note": "sources 결정 근거의 유추 표시를 사용자 확인(2026-09-12)으로 확정한 편집 — 계약 지문 불변(drift 0), 규칙 변경 없음 → 충돌 불가"
+    "note": "독립 검사(별도 에이전트): 초록 개념 전부와 충돌 없음. 참고자료와 어긋나면 개념이 우선이고 사람에게 알리며, 그 때문에 고친 개념의 확인만 자동 승인으로 갈음하고 조건은 소유권 원칙을 따름. 기준점 이동은 사람이 함."
   },
   "output-locale": {
     "hash": "3:6be3ee832a35",
@@ -350,20 +377,22 @@
     "note": "기준점(파일 이름·지문 목록) 공유는 설정으로만 허용하고 내용은 어느 설정에서도 안 올림 — reference-sync의 '내용 없음' 불변과 일치; governance-mode의 기밀 확인은 참고자료 문서 대상이며 기준점은 설정 자체가 사람의 동의라 충돌 없음"
   },
   "concept-driven-tests": {
-    "hash": "3:9586918a0891",
+    "hash": "3:25136c386483",
     "result": "pass",
-    "at": "2026-09-14T16:08:54.480Z",
+    "at": "2026-12-11T08:55:49.226Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
       "concept-provenance",
       "concept-scope",
+      "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
       "output-locale",
+      "redteam-review",
       "reference-first-duty",
       "reference-sync",
       "settled-status",
@@ -377,26 +406,28 @@
       "home-search",
       "knowledge-graph-view",
       "list-filter",
+      "pending-diff",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "레드팀 5단계 규칙 추가 — 다른 25개 개념과 대조, 허용/제한/불변 충돌 없음(문지기 강도·소유권·어긋남 결산·개념 기반 테스트·연결 개념의 역할 경계 유지)"
+    ]
   },
   "governance-mode": {
-    "hash": "3:26fc5e05cd86",
+    "hash": "3:2dd7d83231c2",
     "result": "pass",
-    "at": "2026-09-14T19:47:15.588Z",
+    "at": "2026-12-11T08:55:49.344Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
       "concept-driven-tests",
       "concept-provenance",
       "concept-scope",
+      "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
       "globally-unique-slug",
       "human-owns-contract",
       "output-locale",
+      "redteam-review",
       "reference-first-duty",
       "reference-sync",
       "settled-status",
@@ -410,10 +441,10 @@
       "home-search",
       "knowledge-graph-view",
       "list-filter",
+      "pending-diff",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "6단계 리뷰 반영 문구 조정 — 다른 25개 개념과 대조. 소유권 원칙(승격은 사람 확인 뒤)과 같은 방향, 허용·제한·불변 충돌 없음"
+    ]
   },
   "concept-scope": {
     "hash": "3:606006c0b6fa",
@@ -565,19 +596,40 @@
     ]
   },
   "reference-sync": {
-    "hash": "3:2766aa2fbad0",
+    "hash": "3:d92328ce0fa7",
     "result": "pass",
-    "at": "2026-09-14T05:48:41.416Z",
+    "at": "2026-12-11T09:14:51.546Z",
     "compared": [
-      "reference-privacy",
-      "reference-first-duty",
+      "concept-code-binding",
+      "concept-code-mapping",
+      "concept-driven-tests",
       "concept-provenance",
+      "concept-scope",
+      "concept-shape",
       "drift-reconcile",
+      "feature-spec-bridge",
+      "globally-unique-slug",
+      "governance-mode",
       "human-owns-contract",
+      "output-locale",
+      "redteam-review",
+      "reference-first-duty",
       "settled-status",
-      "governance-mode"
+      "generated-not-hand-edited",
+      "init-gate",
+      "plugin-version-sync",
+      "reference-privacy",
+      "skill-surface",
+      "untrusted-text-sanitization",
+      "concept-inline-edit",
+      "home-search",
+      "knowledge-graph-view",
+      "list-filter",
+      "pending-diff",
+      "viewer-navigation",
+      "viewer-readability"
     ],
-    "note": "근거·코드 연결만 갱신, 규칙 불변; reference-privacy의 새 허용 행동과 맞물림"
+    "note": "독립 검사(별도 에이전트): 초록 개념과 충돌 없음. 영향 개념 수정은 자동 승인으로 갈음하고, 기준점 이동은 사람의 명시적 명령으로만 남아 사용자 결정과 맞음."
   },
   "skill-surface": {
     "hash": "3:2e94214646b3",
@@ -679,5 +731,41 @@
       "viewer-readability"
     ],
     "note": "다른 모든 개념과 권한·용어·불변 규칙·상호작용을 견줌. 개념 상태, 뷰어에서 개념 고치기, 누구나 같은 품으로 읽기, 사람 선택 우선, 찾아오기, 목록 좁히기와 충돌 없음. 이 개념은 읽기 전용 비교이며 상태 전이와 저장 절차를 바꾸지 않는다. 기능 기록 연결은 내용 충돌이 아닌 후속 작업으로 남김"
+  },
+  "concept-shape": {
+    "hash": "3:7ea4bc99501e",
+    "result": "pass",
+    "at": "2026-12-11T09:29:52.944Z",
+    "compared": [
+      "concept-code-binding",
+      "concept-code-mapping",
+      "concept-driven-tests",
+      "concept-provenance",
+      "concept-scope",
+      "drift-reconcile",
+      "feature-spec-bridge",
+      "globally-unique-slug",
+      "governance-mode",
+      "human-owns-contract",
+      "output-locale",
+      "redteam-review",
+      "reference-first-duty",
+      "reference-sync",
+      "settled-status",
+      "generated-not-hand-edited",
+      "init-gate",
+      "plugin-version-sync",
+      "reference-privacy",
+      "skill-surface",
+      "untrusted-text-sanitization",
+      "concept-inline-edit",
+      "home-search",
+      "knowledge-graph-view",
+      "list-filter",
+      "pending-diff",
+      "viewer-navigation",
+      "viewer-readability"
+    ],
+    "note": "독립 검사(별도 에이전트): 초록 개념 28개와 충돌 없음. 예외 목록에 제목·분류·별칭·관련 개념 목록·코드 연결 목록을 더해 개념 자격 기준의 코드 연결 목록, 개념 이름의 별칭, 개념 상태의 비교 범위와 맞음. 자동 승인 단서의 반복이 '같은 규칙 되풀이'에 드는지는 해석 여지로 남음(충돌 아님)."
   }
 }

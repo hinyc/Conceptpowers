@@ -9,9 +9,13 @@ Run **only when the user explicitly asked** — never edit a concept on your own
 2. **When editing a concept** — before proposing the sentence to change, check only the reference locators among
    that concept's `sources` (the same scope as Reference first in `references/upgrade.md` — do not read the whole
    folder). If reference material disagrees with a green concept, the concept wins. Show the user the sentence to
-   change, get approval, then:
+   change, get approval, then (auto-approve switch on: ask the user only for rule content they have not already
+   given — never invent a rule — and let the approver's pass in "Settlement paths" of `SKILL.md` replace the user's
+   approval of the finished sentence):
    - Build a patch JSON holding only the changed fields (a top-level field is replaced whole — include the entire
-     section you touch).
+     section you touch). Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
+     term / role concept, one owner per rule (point to it by name in `actions.interaction`), no history inside a rule
+     sentence, and nothing beyond allowed, not allowed, a brief function and why it is needed.
    - Apply it through the engine so the pending demotion and the reason record are guaranteed:
      `node "<cli>" edit-concept <slug> --file <patch.json> --reason "<why it changes>" --root .`
      `--reason` is required — if empty, the engine changes nothing. The reason stays as is in the drift notice and
@@ -19,23 +23,29 @@ Run **only when the user explicitly asked** — never edit a concept on your own
      red and pending keep their status (`"downgradedToPending": false`) — red is still an unapproved proposal after
      the edit, so say so at the end (D runs only if the user asks for approval); pending settles after a consistency
      check, as in G.
-   - **Never hand-edit the JSON to keep it green.** Go through the common wrap-up of `SKILL.md` (consistency check
-     → attestation → ask with the viewer link → re-settle to green after the user confirms).
+   - **Never hand-edit the JSON to keep it green.** Go through the common wrap-up of `SKILL.md` (`compare-scope` →
+     consistency check → `attest-consistency --compared <compared>` → "Settlement paths": the user confirms with the
+     viewer link when the switch is off, then `settle <slug>`; the approver agent runs
+     `settle <slug> --by auto-approver` when it is on).
    - **When only fields outside the contract fingerprint changed** (`sources`, `codeLinks`, `title`, `aliases`,
      `actions.interaction` — e.g. a broken source locator handed over by `scan`): **only if it was green before the
      edit, its last consistency attestation is pass, and it has no conflict reason**, the fingerprint is unchanged
-     and the existing pass attestation stays valid. In that case do not re-run the consistency check; ask by the "Viewer link
-     procedure" of `SKILL.md` and re-settle to green after the user confirms (the fingerprint is unchanged, so code and tests are not required to follow
-     either). If any one of the three does not hold, go through the common wrap-up as usual.
+     and the existing pass attestation stays valid. In that case do not re-run the consistency check; re-settle by
+     "Settlement paths" of `SKILL.md` (the fingerprint is unchanged, so code and tests are not required to follow
+     either). If any one of the three does not hold, go through the common wrap-up as usual. The same goes when
+     `actions.interaction`, `relations` or `codeLinks` changed and `compare-scope` now names a concept the old
+     attestation's `compared` does not cover — re-run the check (the engine refuses `settle`/`approve` and names the
+     missing concepts).
    - When a concept changes, report the code impact (`@concept` tags, feature `codePaths`). If related code must
      change too, put it in the same commit; if truly no code change is needed, record that after the user
-     confirms:
+     confirms (switch on: the approver agent records it, adding `--by auto-approver`):
      `node "<cli>" attest-no-code <slug> --note "<why>" --root .`
    - **Review that concept's tests in the same commit** (conceptDrivenTests, commit gate `concept-test-follow` —
      strict denies, standard asks, light warns): find the tests through the mapping cache and `@concept` tags.
      Re-derive scenarios from the new rules, fix the tests that verified the old rules, and stage them together —
      staged tests alone pass the gate, so leave no record. Only when there is nothing to fix or no tests exist yet,
-     record it after the user confirms (this record asks the human both when written and at commit):
+     record it after the user confirms (switch off: this record asks the human both when written and at commit;
+     switch on: the approver agent records it with `--by auto-approver`):
      `node "<cli>" attest-test-review <slug> --result no-impact|no-tests --tests <paths> --note "<why>" --root .`
      (Use `--result updated` only when the tests were already fixed in an earlier commit.)
      Tests stay within the concept's scope — if a check outside the concept is needed, that is yet another concept
@@ -43,5 +53,6 @@ Run **only when the user explicitly asked** — never edit a concept on your own
 3. **When editing a feature spec, architecture or infra** — the top-level baseline documents constrain the concepts below them,
    so review with the user which concepts must change along with it. Save only after the user confirms.
 4. Report a summary and **restate the current status of the edited concept** — if pending, it governs no code until
-   it re-settles to green via a passing consistency check + the user's confirmation; if red, until the user requests
-   and completes D.
+   it re-settles to green via a passing consistency check + the user's confirmation (switch on: the approver
+   agent's); if red, until D completes (the user's request, or the approver on a concept written or edited in this
+   task). With the switch on, finish by showing the `changed` list ("Settlement paths" of `SKILL.md`).

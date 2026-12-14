@@ -81,8 +81,11 @@ function frontmatter(text: string): { name: string; description: string; lines: 
   return { name: get('name') ?? '', description: get('description') ?? '', lines };
 }
 
+// 명령은 src/cli.ts와, 거기서 등록하는 src/concept/commands.ts(정착·비교 범위·중복 탐지·바뀐 개념 목록)에 나뉘어 있다.
 function cliSubcommands(): Set<string> {
-  const src = readFileSync('src/cli.ts', 'utf8');
+  const src = ['src/cli.ts', 'src/concept/commands.ts']
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n');
   return new Set([...src.matchAll(/\.command\('([a-z-]+)'\)/g)].map((m) => m[1]));
 }
 
@@ -204,7 +207,7 @@ describe('skill cross-references', () => {
     }
   });
 
-  it('node "<cli>" <subcommand> 호출은 src/cli.ts에 정의된 명령이다', () => {
+  it('node "<cli>" <subcommand> 호출은 CLI에 정의된 명령이다', () => {
     const known = cliSubcommands();
     for (const doc of allDocs) {
       for (const m of doc.text.matchAll(/node "<cli>" ([a-z-]+)/g)) {

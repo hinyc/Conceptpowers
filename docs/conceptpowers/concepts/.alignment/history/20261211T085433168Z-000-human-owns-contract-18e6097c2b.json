@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:755a814607d3",
+  "prevHash": "3:b454981cf53a",
+  "reason": "정합성 검사 지적 반영: 존재 이유를 자동 승인(사람이 켜는 위임과 사후 확인)과 맞추고, 참고자료 영향 개념 수정은 자동 승인 대상에서 뺌",
+  "at": "2026-12-11T08:54:33.168Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

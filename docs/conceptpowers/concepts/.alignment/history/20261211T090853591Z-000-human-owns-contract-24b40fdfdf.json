@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:b4513fdeca2d",
+  "prevHash": "3:403f027531b5",
+  "reason": "사용자 질문 보드 답(Q2): 참고자료가 바뀌어 고친 영향 개념의 확인을 자동 승인에 포함하고, 참고자료 기준점 이동만 사람이 하는 일로 남김",
+  "at": "2026-12-11T09:08:53.591Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

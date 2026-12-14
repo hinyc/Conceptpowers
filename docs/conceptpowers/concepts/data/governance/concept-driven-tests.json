@@ -49,9 +49,9 @@
     "restrict": [
       "검사 파일에 '해당 개념 없음' 표시를 달거나 아무 개념도 가리키지 않은 채 두는 것 — 검사는 반드시 어떤 개념을 가리켜야 한다",
       "대상 개념이 말하지 않는 동작을 검사로 못박는 것",
-      "사람의 확인 없이 검토 기록을 남겨 통과시키는 것"
+      "사람의 확인 없이 검토 기록을 남겨 통과시키는 것 — 자동 승인이 켜져 있으면 그 승인으로 갈음한다"
     ],
-    "interaction": "코드 판정(review)의 개념 찾기 절차를 그대로 재사용한다 — 이름표, 색인, 표적 읽기 순. 개념이 없으면 개념 정의(update-concepts)로 먼저 만든다. 문지기 강도(governance-mode)는 붙잡는 방식만 정하고 무엇을 붙잡을지는 이 개념이 정한다. 어긋남 결산(drift-reconcile)이 계산한 '바뀐 개념과 그에 연결된 코드'를 그대로 재료로 쓴다."
+    "interaction": "코드 판정(review)의 개념 찾기 절차를 그대로 재사용한다 — 이름표, 색인, 표적 읽기 순. 개념이 없으면 개념 정의(update-concepts)로 먼저 만든다. 문지기 강도(governance-mode)는 붙잡는 방식만 정하고 무엇을 붙잡을지는 이 개념이 정한다. 어긋남 결산(drift-reconcile)이 계산한 '바뀐 개념과 그에 연결된 코드'를 그대로 재료로 쓴다. 검토 기록을 사람 대신 남길 수 있는 자동 승인의 조건은 소유권 원칙(human-owns-contract)이 정한다."
   },
   "principle": {
     "immutableRules": [
@@ -73,7 +73,8 @@
     "related": [
       "concept-code-mapping",
       "governance-mode",
-      "drift-reconcile"
+      "drift-reconcile",
+      "human-owns-contract"
     ]
   },
   "codeLinks": [
@@ -114,6 +115,12 @@
       "path": "app_design_with_alloy (2).pdf",
       "locator": "p.71–72",
       "supports": "개념이 바뀌면 그 개념에 딸린 검사를 반드시 다시 봐야 한다는 우리 규칙의 형식적 원형"
+    },
+    {
+      "kind": "decision",
+      "path": "",
+      "locator": "2026-12-11 사용자 승인",
+      "supports": "사람만 켜는 자동 승인이 켜져 있으면 별도 승인 에이전트가 테스트 검토 기록을 사람 대신 확인해 남길 수 있게 하기로 사용자가 승인함"
     }
   ]
 }

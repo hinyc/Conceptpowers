@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "3:1a96c0e5db7a",
+  "prevHash": "3:77e958c1ec0f",
+  "reason": "자동 승인이 켜져 있으면 승인 에이전트가 코드무관 기록을 사람 대신 확인해 남기고 문지기는 그 기록에 묻지 않게 함; 규칙 문장의 '근거' 표현 정리",
+  "at": "2026-12-11T08:47:46.478Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

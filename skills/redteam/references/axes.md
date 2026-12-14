@@ -36,7 +36,8 @@ every finding.
    security, performance and readability findings, tagged `general quality`.
 3. **Duplication** — code or documents that do the same thing in two or more places, including building something new
    while an existing utility already exists. Propose one place to merge into. Flag only cases where the two places can
-   change separately and drift apart — a one-line summary pointing to the original is not duplication.
+   change separately and drift apart — a one-line summary pointing to the original is not duplication. Rules or terms
+   repeated between **concept documents** are not this axis — hand them off to `conceptpowers:dedupe`.
 4. **Overreach and purpose drift** — the per-branch yardstick in the classification table. Features, options or
    settings that were not in the purpose of the work, unused code, unrelated changes that crept in along the way.
 5. **Side effects** — follow the changed code out to its callers and look for unintended behavior changes (changes in

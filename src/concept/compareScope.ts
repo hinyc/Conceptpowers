@@ -1,0 +1,149 @@
+// @concept:settled-status @concept:concept-shape
+// src/concept/compareScope.ts
+// 정합성 검사가 견줄 비교 대상(settled-status) — 고치기 전이나 후의 어느 판에서든
+//  1) 관련 개념 목록이나 상호작용 설명에서 어느 한쪽이 다른 쪽을 이름표로 가리키는 개념,
+//  2) 코드 연결 목록이나 코드 첫머리 표식으로 같은 코드 파일에 함께 연결된 개념,
+//  3) 묶음이 똑같은 개념.
+// 비교 대상이 하나도 없거나 개념 문서의 중복 정리를 실행할 때는 다른 모든 개념과 견준다(requiresAll).
+import { listConceptEntries } from '../store/conceptStore.js';
+import { readApprovedSnapshot } from '../store/approvedSnapshot.js';
+import { readConceptsAtRef } from '../store/conceptAtRef.js';
+import { currentCodeTags } from '../mapping/currentTags.js';
+import { COMPARED_ALL } from './attestScope.js';
+import type { Mapping } from '../mapping/scan.js';
+import { normalizeRel } from '../drift/safe.js';
+import type { Concept } from '../schema/concept.js';
+
+export type ScopeReason = 'names' | 'named-by' | 'shared-code' | 'same-group';
+
+export interface CompareScope {
+  slug: string;
+  /** 비교 대상 개념(자기 자신 제외), 이름표 순 */
+  related: string[];
+  /** 비교 대상마다 왜 대상인지 */
+  reasons: Record<string, ScopeReason[]>;
+  /** 다른 모든 개념과 견줘야 하는가 — 비교 대상이 없거나 중복 정리 실행 */
+  requiresAll: boolean;
+  /** requiresAll일 때 견줄 다른 모든 개념 */
+  all: string[];
+}
+
+/** 개념 하나의 여러 판(지금·승인본·마지막 커밋) */
+export type ConceptVersions = ReadonlyMap<string, readonly Concept[]>;
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// 이름표 경계 — 앞뒤가 영문·숫자·붙임표면 더 긴 이름의 일부다.
+function mentions(text: string, slug: string): boolean {
+  return new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp(slug)}(?![A-Za-z0-9-])`).test(text);
+}
+
+function names(version: Concept, slug: string): boolean {
+  const r = version.relations;
+  return (
+    r.related.includes(slug) ||
+    r.prev === slug ||
+    r.next === slug ||
+    mentions(version.actions.interaction, slug)
+  );
+}
+
+// 코드 연결 목록의 경로 — 줄 범위·자리 표기 꼬리(`:12`, `#L3`)는 떼고 파일만 본다.
+function linkedFile(link: string): string {
+  return normalizeRel(
+    link
+      .trim()
+      .replace(/#.*$/, '')
+      .replace(/:\d.*$/, '')
+  );
+}
+
+function codeFilesOf(versions: readonly Concept[], slug: string, tags: Mapping): Set<string> {
+  const fromLinks = versions.flatMap((v) => v.codeLinks.map(linkedFile));
+  const fromTags = Object.prototype.hasOwnProperty.call(tags, slug) ? tags[slug] : [];
+  return new Set([...fromLinks, ...fromTags.map(normalizeRel)].filter(Boolean));
+}
+
+function groupsOf(versions: readonly Concept[]): Set<string> {
+  return new Set(versions.map((v) => v.group).filter((g) => g !== ''));
+}
+
+function addReason(reasons: Map<string, ScopeReason[]>, slug: string, reason: ScopeReason): void {
+  const list = reasons.get(slug) ?? [];
+  if (!list.includes(reason)) reasons.set(slug, [...list, reason]);
+}
+
+/** 순수 계산 — 판 묶음과 표식 지도로 비교 대상을 정한다. */
+export function computeCompareScopeFrom(
+  slug: string,
+  versions: ConceptVersions,
+  tags: Mapping,
+  opts: { forDedupe?: boolean } = {}
+): CompareScope {
+  const mine = versions.get(slug) ?? [];
+  const myFiles = codeFilesOf(mine, slug, tags);
+  const myGroups = groupsOf(mine);
+  const reasons = new Map<string, ScopeReason[]>();
+  for (const [other, theirs] of versions) {
+    if (other === slug) continue;
+    if (mine.some((v) => names(v, other))) addReason(reasons, other, 'names');
+    if (theirs.some((v) => names(v, slug))) addReason(reasons, other, 'named-by');
+    const theirFiles = codeFilesOf(theirs, other, tags);
+    if ([...theirFiles].some((f) => myFiles.has(f))) addReason(reasons, other, 'shared-code');
+    if ([...groupsOf(theirs)].some((g) => myGroups.has(g))) addReason(reasons, other, 'same-group');
+  }
+  const related = [...reasons.keys()].sort();
+  const all = [...versions.keys()].filter((s) => s !== slug).sort();
+  return {
+    slug,
+    related,
+    reasons: Object.fromEntries(related.map((s) => [s, reasons.get(s) ?? []])),
+    requiresAll: opts.forDedupe === true || related.length === 0,
+    all,
+  };
+}
+
+// 개념마다의 판: 지금 판, 확정본이 검토 중으로 내려가기 직전의 승인본, 마지막 커밋의 판(있으면).
+async function collectVersions(root: string): Promise<Map<string, Concept[]>> {
+  const [entries, head] = await Promise.all([
+    listConceptEntries(root),
+    readConceptsAtRef(root, 'HEAD'),
+  ]);
+  const versions = new Map<string, Concept[]>();
+  for (const { concept } of entries) {
+    const approved = await readApprovedSnapshot(root, concept.slug).catch(() => null);
+    const committed = head.get(concept.slug)?.concept;
+    versions.set(
+      concept.slug,
+      [concept, approved?.concept, committed].filter((c): c is Concept => c !== undefined)
+    );
+  }
+  return versions;
+}
+
+export async function computeCompareScope(
+  root: string,
+  slug: string,
+  opts: { forDedupe?: boolean } = {}
+): Promise<CompareScope> {
+  const [versions, tags] = await Promise.all([collectVersions(root), currentCodeTags(root)]);
+  if (!versions.has(slug)) throw new Error(`Concept not found: ${slug}`);
+  return computeCompareScopeFrom(slug, versions, tags, opts);
+}
+
+/**
+ * 증빙의 비교 목록이 지금의 비교 대상 가운데 덮지 못한 개념. `all`로 적힌 증빙은 모두 덮은 것이고,
+ * 비교 목록이 없는 옛 증빙은 무엇과 견줬는지 알 수 없으므로 여기서 판단하지 않는다(빈 목록).
+ */
+export async function uncoveredScope(
+  root: string,
+  slug: string,
+  compared: readonly string[] | undefined
+): Promise<string[]> {
+  if (compared === undefined || compared.includes(COMPARED_ALL)) return [];
+  const scope = await computeCompareScope(root, slug);
+  const covered = new Set(compared);
+  return (scope.requiresAll ? scope.all : scope.related).filter((s) => !covered.has(s));
+}

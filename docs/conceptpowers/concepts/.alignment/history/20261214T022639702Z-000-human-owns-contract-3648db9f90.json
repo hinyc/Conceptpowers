@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:2bf5abaa5b9e",
+  "prevHash": "3:a026c63a94a0",
+  "reason": "나눈 규칙 문장이 원래처럼 '사람이 한다'는 약속으로 읽히도록 다듬음",
+  "at": "2026-12-14T02:26:39.702Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

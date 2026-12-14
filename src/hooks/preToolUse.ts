@@ -1,4 +1,4 @@
-// @concept:governance-mode @concept:concept-driven-tests
+// @concept:governance-mode @concept:concept-driven-tests @concept:human-owns-contract
 // src/hooks/preToolUse.ts
 import { isInitialized } from '../init/scaffold.js';
 import { readInitConfig, readProjectLocale } from '../init/readConfig.js';
@@ -15,7 +15,7 @@ import { checkQualityFloor } from './gates/qualityGate.js';
 import { checkAttest } from './gates/attestGate.js';
 import { checkConflictedPending } from './gates/conflictedPendingGate.js';
 import { checkUnapprovedRed } from './gates/unapprovedRedGate.js';
-import { checkStaleArtifacts } from './gates/staleArtifactsGate.js';
+import { staleArtifactsNote } from './gates/staleArtifactsGate.js';
 import { checkEvidenceStaged } from './gates/evidenceGate.js';
 import {
   checkGovernanceFiles,
@@ -23,7 +23,9 @@ import {
   checkPendingGovernance,
   checkUncommittedConfig,
   governedEditFinding,
+  autoApprovedConceptEdit,
 } from './gates/governanceFilesGate.js';
+import { greenConceptEditFinding, type ConceptEditInput } from './gates/conceptEditGate.js';
 import { mergeAlwaysAsk } from './gates/alwaysAsk.js';
 import { noConceptReviewNote } from './gates/noConceptNote.js';
 import type { GateCheck, GateFinding, GateInput } from './gates/types.js';
@@ -31,7 +33,7 @@ import { describeError } from '../drift/safe.js';
 import { isMainModule } from '../util/isMain.js';
 import { exitAfterWrite } from '../util/exitAfterWrite.js';
 import { planCommit } from './command/commitPlan.js';
-import { findHumanRecordCommands } from './command/recordCommands.js';
+import { recordCommandsToAsk, UNRESOLVED_RECORD_COMMAND } from './command/recordCommands.js';
 import { pendingOptionsAt } from './command/stagingReach.js';
 import { createRepoLocator, locateCommit } from './command/commitLocation.js';
 import type { CommitTarget } from './command/commitFiles.js';
@@ -42,7 +44,7 @@ import { hookRootOf } from './hookRoot.js';
 
 export interface PreToolEvent {
   tool: string;
-  input: { file_path?: string; notebook_path?: string; command?: string };
+  input: ConceptEditInput & { command?: string };
   /** 테스트·호출자 주입용: 커밋에 들어갈 파일(ACMR). 주어지면 git을 묻지 않는다 */
   changedFiles?: string[];
   /** 테스트·호출자 주입용: 커밋으로 삭제되는 파일(D) */
@@ -112,12 +114,14 @@ function appendFailedGatesNote(output: PreToolOutput, failedGates: string[]): Pr
 // 않은 커밋은 막지 않는다). ask도 사용자가 승인하면 커밋이 진행되므로 안내를 잃지 않는다.
 // deny는 어차피 커밋이 막히므로 덧붙이지 않는다.
 // best-effort — 안내 계산 실패가 커밋을 막지 않는다. 불변 패턴: 새 객체를 반환한다.
-// 통과·질문 응답에 덧붙이는 검토 안내들(어긋남 검토·개념 없음 표식 다수). 차단(deny) 응답에는 붙이지 않는다.
+// 통과·질문 응답에 덧붙이는 검토 안내들(어긋남 검토·개념 없음 표식 다수·커밋에 빠진 뷰어 생성물). 차단(deny) 응답에는 붙이지 않는다.
 // 안내 계산 실패는 응답을 바꾸지 않는다 — 안내는 판정이 아니다.
 async function withReviewNotes(output: PreToolOutput, input: GateInput): Promise<PreToolOutput> {
   if (output.hookSpecificOutput.permissionDecision === 'deny') return output;
   const notes = await Promise.all(
-    [driftReviewNote, noConceptReviewNote].map((note) => note(input).catch(() => null))
+    [driftReviewNote, noConceptReviewNote, staleArtifactsNote].map((note) =>
+      note(input).catch(() => null)
+    )
   );
   const joined = notes.filter((n): n is string => !!n).join('');
   if (!joined) return output;
@@ -218,9 +222,10 @@ export async function decidePreToolUse(
     const command = ev.input.command ?? '';
     // 사람의 판단을 남기는 기록 명령(검토 기록·코드무관 기록)은 실행 전에 묻는다. 커밋과 한 명령에 섞여 있어도
     // 커밋 판정은 그대로 하고 질문을 함께 싣는다 — 기록 질문이 커밋 판정을 가리지 않는다.
-    const records = findHumanRecordCommands(command);
     // 설정은 한 번만 읽는다 — 사람에게 보이는 사유의 언어(locale)와 강도를 정한다. 못 읽으면(null) 기존 프로젝트 기본 언어.
     const cfg = await readInitConfig(root);
+    // 자동 승인이 켜져 있으면 승인 에이전트로 남기는 기록 명령(--by auto-approver)은 묻지 않는다(human-owns-contract).
+    const records = recordCommandsToAsk(command, cfg?.autoApprove === true);
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
     const recordAsk = records.length > 0 ? recordCommandFinding(records, t) : null;
@@ -241,7 +246,10 @@ export async function decidePreToolUse(
         recordAsk,
         await checkPendingGovernance(
           root,
-          await pendingOptionsAt(command, root, ev.cwd, locator),
+          {
+            ...(await pendingOptionsAt(command, root, ev.cwd, locator)),
+            autoApprove: cfg?.autoApprove === true,
+          },
           locale
         )
       );
@@ -255,11 +263,12 @@ export async function decidePreToolUse(
     // 거버넌스를 정하는 파일(설정·개념 문서·증빙 기록)의 직접 편집은 사람에게 묻는다(human-owns-contract).
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
-    const governed = governedEditFinding(
-      root,
-      ev.input.file_path ?? ev.input.notebook_path,
-      locale
-    );
+    const autoApprove = (await readInitConfig(root))?.autoApprove === true;
+    // 자동 승인이 켜져 있어도 초록으로 직접 쓰는 편집은 묻는다 — 확정은 정식 명령으로만 한다.
+    const governed =
+      governedEditFinding(root, ev.input.file_path ?? ev.input.notebook_path, locale, {
+        autoApprove,
+      }) ?? (autoApprove ? await greenConceptEditFinding(root, ev.input, locale) : null);
     if (governed) {
       return {
         hookSpecificOutput: {
@@ -270,11 +279,19 @@ export async function decidePreToolUse(
         },
       };
     }
+    const autoNote = autoApprovedConceptEdit(
+      root,
+      ev.input.file_path ?? ev.input.notebook_path,
+      autoApprove
+    )
+      ? " Auto-approval is on (init.json autoApprove, set by the user): this concept-document write is not asked. The content must still come from the user's request or the reference material — never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass."
+      : '';
     return {
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
         additionalContext:
-          "If this is a new feature or behavior change, first run conceptpowers:review (pre-change mode) to verify related concepts aren't violated, and update the @concept tags/mapping together with the code change.",
+          "If this is a new feature or behavior change, first run conceptpowers:review (pre-change mode) to verify related concepts aren't violated, and update the @concept tags/mapping together with the code change." +
+          autoNote,
       },
     };
   }
@@ -287,6 +304,9 @@ const recordMeaning = (record: string, t: GateText): string =>
     'attest-no-code': t.recordNoCode,
     'attest-test-review': t.recordTestReview,
     approve: t.recordApprove,
+    settle: t.recordSettle,
+    'reference-snapshot': t.recordReferenceSnapshot,
+    [UNRESOLVED_RECORD_COMMAND]: t.recordUnresolved,
   })[record] ?? record;
 
 function recordCommandFinding(records: string[], t: GateText): GateFinding {
@@ -297,7 +317,7 @@ function recordCommandFinding(records: string[], t: GateText): GateFinding {
       records.map((r) => recordMeaning(r, t)).join(' / ')
     ),
     context:
-      "This command records a human judgment: letting a changed concept pass the commit gate without code or test changes (attest-no-code / attest-test-review), or approving a red concept to green (approve — only on the user's explicit request). The record must reflect the user's confirmation, so it asks every time in every enforcement mode. State the concept and the exact reason to the user; proceed only if they confirm.",
+      "This command records a human judgment: letting a changed concept pass the commit gate without code or test changes (attest-no-code / attest-test-review), approving a red concept to green (approve — only on the user's explicit request), or settling a pending concept to green (settle). The record must reflect the user's confirmation, so it asks every time in every enforcement mode. State the concept and the exact reason to the user; proceed only if they confirm. (When the user has turned auto-approval on in init.json, a separate auto-approver agent runs these with --by auto-approver and is not asked.)",
   };
 }
 
@@ -377,7 +397,9 @@ async function decideCommit(
     checkGovernanceFiles(files, deleted, locale),
     // 디스크의 설정이 커밋과 다르면 문지기가 커밋되지 않은 설정으로 판정한다 — 항상 묻는다(governance-mode).
     await checkUncommittedConfig(root, files, locale),
-    await checkHumanRecords(root, files, commit, locale),
+    await checkHumanRecords(root, files, commit, locale, {
+      autoApprove: cfg?.autoApprove === true,
+    }),
     recordAsk
   );
   // 무시 목록의 생성물(docs/conceptpowers/** 등)에 실려 온 태그는 정합성 검사 대상이 아니다 —
@@ -397,25 +419,22 @@ async function decideCommit(
 async function decideStandard(input: GateInput, ref: GateFinding | null): Promise<PreToolOutput> {
   const t = gateText[input.locale];
   const { findings, failedGates } = await runGates(input);
-  const stale = await checkStaleArtifacts(input);
   if (findings.length > 0) {
     const merged = mergeAlwaysAsk(ref, findings[0]) ?? findings[0];
-    const others = stale ? [...findings.slice(1), stale] : findings.slice(1);
     return withReviewNotes(
-      askOutput(withOtherFindings(merged, others), t, {
+      askOutput(withOtherFindings(merged, findings.slice(1)), t, {
         warningsNote: failedGatesNote(failedGates),
       }),
       input
     );
   }
-  const always = mergeAlwaysAsk(ref, stale);
   if (failedGates.length > 0) {
     return withReviewNotes(
-      escalateWithAsk(failedGatesOutput('standard', failedGates, t), always, t),
+      escalateWithAsk(failedGatesOutput('standard', failedGates, t), ref, t),
       input
     );
   }
-  if (always) return withReviewNotes(askOutput(always, t), input);
+  if (ref) return withReviewNotes(askOutput(ref, t), input);
   return withReviewNotes(PASS_DEFAULT, input);
 }
 
@@ -447,14 +466,11 @@ async function decideStrict(input: GateInput, ref: GateFinding | null): Promise<
   if (blocking.length > 0) return denyOutput(findings, t, { ref, failedGates });
   if (failedGates.length > 0)
     return escalateWithAsk(failedGatesOutput('strict', failedGates, t), ref, t);
-  // 정리용 게이트(stale)는 strict에서도 차단하지 않되, 항상 묻는 항목에 가려지지 않게 함께 담는다.
-  const stale = await checkStaleArtifacts(input);
   if (findings.length > 0) {
-    const first = mergeAlwaysAsk(ref, findings[0], stale) ?? findings[0];
+    const first = mergeAlwaysAsk(ref, findings[0]) ?? findings[0];
     return withReviewNotes(askOutput(first, t), input);
   }
-  const always = mergeAlwaysAsk(ref, stale);
-  if (always) return withReviewNotes(askOutput(always, t), input);
+  if (ref) return withReviewNotes(askOutput(ref, t), input);
   return withReviewNotes(PASS_DEFAULT, input);
 }
 
@@ -462,20 +478,13 @@ async function decideStrict(input: GateInput, ref: GateFinding | null): Promise<
 async function decideLight(input: GateInput, ref: GateFinding | null): Promise<PreToolOutput> {
   const t = gateText[input.locale];
   const { findings, failedGates } = await runGates(input);
-  let stale: GateFinding | null = null;
-  try {
-    stale = await checkStaleArtifacts(input);
-  } catch {
-    stale = null;
-  }
-  const all = stale ? [...findings, stale] : findings;
   if (ref) {
     return withReviewNotes(
-      askOutput(ref, t, { warningsNote: buildWarningsNote(all, failedGates) }),
+      askOutput(ref, t, { warningsNote: buildWarningsNote(findings, failedGates) }),
       input
     );
   }
-  if (all.length > 0) return withReviewNotes(lightOutput(all, failedGates), input);
+  if (findings.length > 0) return withReviewNotes(lightOutput(findings, failedGates), input);
   return withReviewNotes(appendFailedGatesNote(PASS_DEFAULT, failedGates), input);
 }
 
@@ -562,13 +571,13 @@ export async function decidePreToolUseSafe(
     if (ev.tool !== 'Bash') return null;
     const command = ev.input.command ?? '';
     // 판정이 무너져도 기록 명령 질문은 잃지 않는다.
+    const cfg = await readInitConfig(root);
     let records: string[] = [];
     try {
-      records = findHumanRecordCommands(command);
+      records = recordCommandsToAsk(command, cfg?.autoApprove === true);
     } catch {
       records = [];
     }
-    const cfg = await readInitConfig(root);
     const t = gateText[await readProjectLocale(root)];
     const recordAsk = records.length > 0 ? recordCommandFinding(records, t) : null;
     // 해석조차 실패하면 글자로라도 커밋 가능성을 본다(보수적으로 대응).

@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:a026c63a94a0",
+  "prevHash": "3:a8048eb5f6c6",
+  "reason": "길이 상한을 넘은 규칙 한 문장을 뜻은 그대로 두고 대신하는 일과 사람이 하는 일 두 문장으로 나눔",
+  "at": "2026-12-14T02:26:24.735Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

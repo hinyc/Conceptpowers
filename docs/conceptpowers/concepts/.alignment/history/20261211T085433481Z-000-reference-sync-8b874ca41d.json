@@ -1,0 +1,11 @@
+{
+  "slug": "reference-sync",
+  "hash": "3:b1664127f33a",
+  "prevHash": "3:f7e337ed0c5d",
+  "reason": "정합성 검사 지적 반영: 참고자료 확인 의무(개념 우선·사람에게 알림)와 맞추려고 영향 개념 수정의 자동 승인 예외를 되돌리고, 정의·관리 대상의 표현을 출처로 통일",
+  "at": "2026-12-11T08:54:33.481Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

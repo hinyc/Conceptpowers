@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "3:a0f2fc1bcdd3",
+  "prevHash": "3:35ca6fa948d2",
+  "reason": "사용자 질문 보드 답(Q4·Q5·Q6): 권한 분류는 행동 틀, 분류가 둘 이상이면 두 틀의 칸 모두 허용, 행동·기능 개념에도 불변 규칙 칸 허용, 정리 기능 실행 때의 비교 범위는 개념 상태를 가리킴",
+  "at": "2026-12-11T09:08:53.816Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

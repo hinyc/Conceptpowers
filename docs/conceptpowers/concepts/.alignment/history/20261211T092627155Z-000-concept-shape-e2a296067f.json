@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "3:7ea4bc99501e",
+  "prevHash": "3:a0f2fc1bcdd3",
+  "reason": "제한 '분류에 정해진 칸 밖의 칸' 예외 목록에 제목·분류·별칭·관련 개념 목록·코드 연결 목록을 더함 — 개념 자격 기준·개념 이름과의 충돌 해소 (2026-12-11 사용자 승인)",
+  "at": "2026-12-11T09:26:27.155Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

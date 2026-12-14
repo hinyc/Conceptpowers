@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:b454981cf53a",
+  "prevHash": "3:e25c7ac1f12a",
+  "reason": "자동 승인 모드 도입: 사람만 켜는 스위치(기본 꺼짐), 개념을 쓴 쪽과 다른 승인 에이전트의 정착, 작업 끝 바뀐 개념 목록과 사후 확인, 켜져 있어도 사람이 하는 일을 이 개념에 주인으로 둠",
+  "at": "2026-12-11T08:47:45.719Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

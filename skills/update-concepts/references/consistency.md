@@ -14,8 +14,12 @@ When adding or modifying a concept, verify there is no conflict or violation aga
 > **External paths · precedence:** follow `references/reference-read.md` (reading the external paths in
 > `reference/paths.md`; the concept wins when material disagrees with a green concept).
 
-1. Load all concepts in `concepts/data/` (or obtain the list as the step before `node "<cli>" render`).
-2. Compare the target (new/modified) concept against existing concepts and check for:
+1. Fix the comparison set: `node "<cli>" compare-scope <slug> --root .` prints `{slug, related, reasons, requiresAll,
+all, compared}`. `related` are the concepts that name each other, are linked to the same code file, or share a
+   group (read either the version before or after the edit); `compared` is what you must attest later. When there is
+   nothing related — and always when the run is part of `conceptpowers:dedupe` (`--for-dedupe`) — the set is every
+   other concept. Load those concepts from `concepts/data/`.
+2. Compare the target (new/modified) concept against the concepts of that set and check for:
    - **Permission/role conflict**: does one concept allow a capability that another restricts?
    - **Term conflict**: is the same term defined differently?
    - **Immutable-rule violation**: does the target concept break another concept's immutableRules?
@@ -24,16 +28,21 @@ When adding or modifying a concept, verify there is no conflict or violation aga
    - **green is the settled contract.** When a newly approved (green) concept conflicts with a `red`
      (unapproved) concept, the red one yields: revise it to remove the contradiction, or re-flag it
      `red` for the user. The green concept is not weakened to accommodate a red one.
-   - **green ↔ green conflict → stop and ask the user.** Two user-approved concepts contradicting each
-     other is a real contradiction the agent must not auto-resolve. Present both and the conflict.
+   - **green ↔ green conflict → stop and ask the user — even with the auto-approve switch on.** Two user-approved
+     concepts contradicting each other is a real contradiction no agent, the approver included, may auto-resolve (the
+     engine cannot detect this). Present both and the conflict.
    - **red ↔ red conflict** → report both as unresolved proposals; resolve when the user approves one.
-   - Pending(🟡) concepts are user-authored drafts under check. On a clean result, the caller asks for confirmation by the "Viewer link procedure" of `SKILL.md` and settles them to green after the user confirms; on a conflict, they stay pending and the reason is recorded via
-     `note-conflict`. Settled green/red concepts are never auto-changed by this check.
+   - Pending(🟡) concepts are drafts under check. On a clean result, the caller settles them by "Settlement paths" of
+     `SKILL.md` (the user confirms when the switch is off, the approver agent when it is on); on a conflict, they stay
+     pending and the reason is recorded via `note-conflict`. Settled green/red concepts are never auto-changed by this
+     check.
 4. **Record the attestation (always, regardless of outcome):**
-   `node "<cli>" attest-consistency <slug> --result pass|conflict --compared all --root .`
-   `--compared` must name **every other existing concept** (`all` expands to exactly that list and the
-   record stores the expanded slugs). The engine rejects a list that includes the concept itself or
-   leaves any other concept out — a self-comparison or a partial comparison is not an attestation.
+   `node "<cli>" attest-consistency <slug> --result pass|conflict --compared <compared> --root .`
+   Pass the `compared` value from step 1 as is (a comma list, or `all`, which expands to every other concept; the
+   record stores the expanded slugs). It must hold every concept `compare-scope` named — and every other concept
+   when the set is "all" or the run is a dedupe run (add `--for-dedupe`, or write `--compared all`). The engine
+   rejects a list that includes the concept itself or leaves a required concept out — a self-comparison or a partial
+   comparison is not an attestation.
    The attestation is bound to the concept's contract hash — editing the concept invalidates
    it, so re-run this check (and re-attest) after any revision. On a conflict, also record
    the reason via `note-conflict` as before.
@@ -42,10 +51,9 @@ When adding or modifying a concept, verify there is no conflict or violation aga
    concept change — the commit gate (`evidence-staged`) catches a record left unstaged. A record that
    exists only on disk is not evidence.
 6. Settle or commit only when there are zero unresolved conflicts. A new concept is already saved as `pending` when
-   this check runs, and it stays pending while a conflict remains. Green promotion
-   through the engine (`approve` / `setConceptStatus`) requires a fresh `pass` attestation for that
-   concept; a concept edited directly to `green` on disk (define.md step 9) skips that check and is
-   backstopped at the commit gate instead.
+   this check runs, and it stays pending while a conflict remains. Green promotion through the engine
+   (`settle` for pending, `approve` for red) requires a fresh `pass` attestation for that concept, the quality floor
+   and no recorded conflict — never edit `status` to `green` by hand.
 
 ## Commit gate (D17)
 

@@ -85,5 +85,7 @@ export function cpPaths(root: string) {
     testReviewFile: join(base, 'concepts', '.alignment', 'test-review.json'),
     noCodeFile: join(base, 'concepts', '.alignment', 'no-code.json'),
     referenceLock: join(base, 'concepts', '.alignment', 'reference.lock.json'),
+    // 초록으로 올린 기록 — 누가(사람·자동 승인) 어느 지문을 확정했는지(human-owns-contract)
+    settledFile: join(base, 'concepts', '.alignment', 'settled.json'),
   } as const;
 }

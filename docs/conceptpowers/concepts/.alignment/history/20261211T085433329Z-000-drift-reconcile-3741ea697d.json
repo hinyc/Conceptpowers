@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "3:83156f6b3009",
+  "prevHash": "3:1a96c0e5db7a",
+  "reason": "정합성 검사 지적 반영: 자동 승인 예외를 짧은 단서로 줄여 커밋 게이트 강도 규칙과 맞춤",
+  "at": "2026-12-11T08:54:33.329Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

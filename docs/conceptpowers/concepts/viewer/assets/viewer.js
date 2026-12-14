@@ -62,6 +62,18 @@ var I18N = {
     statusYellow: '보류(pending)',
     statusRed: '미승인(red)',
     greenSettled: 'green은 정착 상태라 강등할 수 없습니다(사람이 직접 JSON 편집 시에만).',
+    settleBlockedTitle: '지금은 승인(green)할 수 없습니다',
+    blockerNoAttest:
+      '정합성 검사 증빙이 없습니다. 정합성 검사를 한 뒤 증빙을 남겨야 승인할 수 있습니다.',
+    blockerStaleAttest:
+      '정합성 검사 뒤에 개념 내용이 바뀌었습니다. 다시 검사하고 증빙을 남겨야 승인할 수 있습니다.',
+    blockerConflict:
+      '가장 최근 정합성 검사에서 충돌이 나왔습니다. 충돌을 해결한 뒤 다시 검사해야 합니다.',
+    blockerPendingConflict:
+      '풀리지 않은 충돌이 기록되어 있습니다. 충돌을 해결하고 다시 검사한 뒤 승인할 수 있습니다.',
+    blockerQuality: '개념에 꼭 채워야 할 항목이 비어 있습니다',
+    statusNotApplied:
+      '요청은 보냈지만 상태가 바뀌지 않았습니다. 화면을 새로 고쳐 실제 상태를 확인하세요.',
     downgradedNotice:
       '내용이 바뀌어 상태가 보류(pending)로 내려갔습니다. 다음 세션에서 일관성 재검토 후 승인됩니다.',
     title: '제목',
@@ -169,6 +181,18 @@ var I18N = {
     statusYellow: 'Pending',
     statusRed: 'Unapprove (red)',
     greenSettled: 'green is settled and cannot be demoted (only by editing the JSON directly).',
+    settleBlockedTitle: 'Cannot approve (green) right now',
+    blockerNoAttest:
+      'There is no consistency-check evidence. Run the consistency check and record it before approving.',
+    blockerStaleAttest:
+      'The concept changed after its consistency check. Re-check it and record the evidence before approving.',
+    blockerConflict:
+      'The latest consistency check found a conflict. Resolve it and check again before approving.',
+    blockerPendingConflict:
+      'An unresolved conflict is on record. Resolve it and check again before approving.',
+    blockerQuality: 'Required parts of the concept are missing',
+    statusNotApplied:
+      'The request was sent but the status did not change. Reload the page to see the real status.',
     downgradedNotice:
       'Content changed, so status was lowered to pending. It will be re-approved after a consistency re-check next session.',
     title: 'Title',
@@ -438,7 +462,11 @@ function sendJson(method, url, body) {
         return {};
       })
       .then(function (j) {
-        if (!r.ok) throw new Error((j && j.error) || 'HTTP ' + r.status);
+        if (!r.ok) {
+          var err = new Error((j && j.error) || 'HTTP ' + r.status);
+          if (j && Array.isArray(j.blockers)) err.blockers = j.blockers;
+          throw err;
+        }
         return j;
       });
   });
@@ -1047,16 +1075,61 @@ function renderConcept(slug) {
   return renderConceptRead(slug);
 }
 
+// 확정을 막는 이유(서버가 준 blockers)를 사람이 읽는 문장 목록으로 바꾼다.
+function blockerLines(t, blockers) {
+  return (blockers || []).map(function (b) {
+    if (b.code === 'no-attest') return t.blockerNoAttest;
+    if (b.code === 'attest-stale') return t.blockerStaleAttest;
+    if (b.code === 'attest-conflict') return t.blockerConflict;
+    if (b.code === 'pending-conflict') return t.blockerPendingConflict;
+    if (b.code === 'quality') {
+      return t.blockerQuality + (b.message ? ': ' + b.message : '');
+    }
+    return String(b.code);
+  });
+}
+// 확정 가능 여부 미리 보기. 어떤 실패든 null(=모름)로 돌려 단추를 막지 않는다 — 최종 판정은 서버다.
+function fetchSettleCheck(slug) {
+  if (typeof fetch !== 'function') return Promise.resolve(null);
+  var url = '/api/concept/' + encodeURIComponent(slug) + '/settle-check';
+  return Promise.resolve()
+    .then(function () {
+      return fetch(url, { cache: 'no-store' });
+    })
+    .then(function (r) {
+      return r && r.ok ? r.json() : null;
+    })
+    .then(function (j) {
+      return j && typeof j.canSettle === 'boolean' && Array.isArray(j.blockers) ? j : null;
+    })
+    .catch(function () {
+      return null;
+    });
+}
+
 // 상태 전이 컨트롤: 허용 전이만 활성. green은 비활성(정착) + 사유 툴팁.
+// 승인(green)이 막힌 이유와 저장 실패 이유는 .st-msg에 계속 남긴다 — 잠깐 뜨는 알림만으로는 놓친다.
 function statusControl(slug, c) {
   var t = state.t;
   var table = state.transitions || {};
   var allowed = Object.prototype.hasOwnProperty.call(table, c.status) ? table[c.status] : [];
+  var msg = h('div', { class: 'st-msg', 'aria-live': 'polite' });
+  function showMessage(title, lines, isError) {
+    msg.textContent = '';
+    if (isError) msg.setAttribute('role', 'alert');
+    else msg.setAttribute('role', 'status');
+    append(msg, [h('strong', null, title)].concat(
+      lines.map(function (line) {
+        return h('div', null, line);
+      })
+    ));
+  }
   var defs = [
     ['green', t.statusGreen],
     ['pending', t.statusYellow],
     ['red', t.statusRed],
   ];
+  var greenBtn = null;
   var btns = defs.map(function (d) {
     var target = d[0];
     var isCurrent = target === c.status;
@@ -1068,24 +1141,40 @@ function statusControl(slug, c) {
     if (!canDo || isCurrent) attrs.disabled = 'disabled';
     if (c.status === 'green' && !isCurrent) attrs.title = t.greenSettled;
     var btn = h('button', attrs, d[1]);
+    if (target === 'green' && canDo && !isCurrent) greenBtn = btn;
     if (canDo && !isCurrent) {
       btn.addEventListener('click', function () {
         sendJson('POST', '/api/concept/' + encodeURIComponent(slug) + '/status', { status: target })
-          .then(function () {
+          .then(function (j) {
+            // 서버가 성공이라 했어도 돌려준 상태가 요청과 다르면 조용히 넘기지 않는다.
+            if (!j || !j.concept || j.concept.status !== target) {
+              showMessage(t.saveFailed, [t.statusNotApplied], true);
+              return;
+            }
+            msg.textContent = '';
             toast(t.saved, 'ok');
             return reloadConcept(slug);
           })
           .catch(function (e) {
-            toast(t.saveFailed + ': ' + e.message, 'err');
+            var lines = e && e.blockers && e.blockers.length ? blockerLines(t, e.blockers) : [];
+            showMessage(t.saveFailed, lines.length ? lines : [e && e.message ? e.message : ''], true);
+            toast(t.saveFailed + ': ' + (e && e.message ? e.message : ''), 'err');
           });
       });
     }
     return btn;
   });
+  if (greenBtn && c.status !== 'green') {
+    fetchSettleCheck(slug).then(function (check) {
+      if (!check || check.canSettle || !check.blockers.length) return;
+      greenBtn.setAttribute('disabled', 'disabled');
+      showMessage(t.settleBlockedTitle, blockerLines(t, check.blockers), false);
+    });
+  }
   return h(
     'div',
     { class: 'st-ctrl' },
-    [h('span', { class: 'st-ctrl__label' }, t.setStatus + ':')].concat(btns)
+    [h('span', { class: 'st-ctrl__label' }, t.setStatus + ':')].concat(btns, [msg])
   );
 }
 

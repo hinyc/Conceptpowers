@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "3:a0f2fc1bcdd3",
+  "prevHash": "3:a0f2fc1bcdd3",
+  "reason": "독립 정합성 검사 지적 반영(Q6): 비교 범위를 되풀이하지 않고 개념 상태를 이름으로만 가리킴",
+  "at": "2026-12-11T09:14:18.688Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

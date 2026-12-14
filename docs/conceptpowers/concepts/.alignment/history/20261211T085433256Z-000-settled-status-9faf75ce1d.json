@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "3:76510120ef34",
+  "prevHash": "3:0c16bfc26cac",
+  "reason": "정합성 검사 지적 반영: 자동 승인 예외를 짧은 단서로 줄이고 비교 대상의 기준(어느 판, 가리킴, 같은 코드, 같은 묶음)을 분명히 함; 노랑을 검토 중인 초안으로 정의",
+  "at": "2026-12-11T08:54:33.256Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

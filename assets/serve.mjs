@@ -9,7 +9,7 @@ import { createServer } from "node:http";
 import { readFile as readFile9, realpath } from "node:fs/promises";
 import { realpathSync as realpathSync2 } from "node:fs";
 import { spawn } from "node:child_process";
-import { extname, normalize, resolve as resolve4, sep as sep2 } from "node:path";
+import { extname as extname2, normalize, resolve as resolve4, sep as sep3 } from "node:path";
 import { fileURLToPath as fileURLToPath2, pathToFileURL } from "node:url";
 
 // src/store/conceptStore.ts
@@ -46,7 +46,9 @@ function cpPaths(root) {
     attestFile: join(base, "concepts", ".alignment", "attest.json"),
     testReviewFile: join(base, "concepts", ".alignment", "test-review.json"),
     noCodeFile: join(base, "concepts", ".alignment", "no-code.json"),
-    referenceLock: join(base, "concepts", ".alignment", "reference.lock.json")
+    referenceLock: join(base, "concepts", ".alignment", "reference.lock.json"),
+    // 초록으로 올린 기록 — 누가(사람·자동 승인) 어느 지문을 확정했는지(human-owns-contract)
+    settledFile: join(base, "concepts", ".alignment", "settled.json")
   };
 }
 
@@ -4301,6 +4303,167 @@ function describeConceptReference(f) {
   return `rule depends on another concept's slug \u2014 ${f.field}: "${f.slug}" (concept independence: move the cross-concept coordination to actions.interaction and state the rule so it stands alone)`;
 }
 
+// src/i18n/conceptTools.ts
+var ko = {
+  // --- 품질: 문서 모양 경고(concept-shape) ---------------------------------------
+  shapeTermOnlyActions: (field) => `[\uBAA8\uC591] \uC6A9\uC5B4\xB7\uC5ED\uD560\uB85C\uB9CC \uBD84\uB958\uB41C \uAC1C\uB150\uC5D0 \uD5C8\uC6A9\xB7\uC81C\uD55C \uCE78\uC774 \uC788\uC2B5\uB2C8\uB2E4 \u2014 ${field}. \uC774 \uBD84\uB958\uB294 \uC815\uC758\xB7\uAD6C\uC131 \uBAA9\uB85D\xB7\uBD88\uBCC0 \uADDC\uCE59\uC73C\uB85C \uC501\uB2C8\uB2E4.`,
+  shapeOutside: (field) => `[\uBAA8\uC591] \uBD84\uB958\uC5D0 \uC815\uD574\uC9C4 \uCE78 \uBC16\uC758 \uCE78\uC744 \uC501\uB2C8\uB2E4 \u2014 ${field}. \uACF5\uD1B5 \uCE78\uC774\uB098 \uBD84\uB958\uC5D0 \uB9DE\uB294 \uCE78\uC73C\uB85C \uC62E\uAE30\uAC70\uB098 \uC9C0\uC6B0\uB294 \uAC83\uC744 \uAC80\uD1A0\uD558\uC138\uC694.`,
+  shapeRuleTooLong: (field, length, max) => `[\uAE38\uC774] \uADDC\uCE59 \uD55C \uBB38\uC7A5\uC774 \uC0C1\uD55C(${max}\uC790)\uC744 \uB118\uC2B5\uB2C8\uB2E4 \u2014 ${field}: ${length}\uC790.`,
+  shapeDefinitionTooLong: (length, max) => `[\uAE38\uC774] \uC815\uC758\uAC00 \uC0C1\uD55C(${max}\uC790)\uC744 \uB118\uC2B5\uB2C8\uB2E4 \u2014 description.definition: ${length}\uC790.`,
+  shapeConceptTooLong: (length, max) => `[\uAE38\uC774] \uAC1C\uB150 \uC804\uCCB4(\uCD9C\uCC98\xB7\uCF54\uB4DC \uC5F0\uACB0 \uC81C\uC678)\uAC00 \uC0C1\uD55C(${max}\uC790)\uC744 \uB118\uC2B5\uB2C8\uB2E4 \u2014 ${length}\uC790.`,
+  shapeRuleHistory: (field, token) => `[\uC774\uB825] \uADDC\uCE59 \uBB38\uC7A5\uC5D0 \uBCC0\uACBD \uB0B4\uB825\uC73C\uB85C \uBCF4\uC774\uB294 \uD45C\uAE30\uAC00 \uC788\uC2B5\uB2C8\uB2E4 \u2014 ${field}: "${token}". \uACBD\uC704\xB7\uB0A0\uC9DC\xB7\uC774\uC288 \uBC88\uD638\uB294 \uBCC0\uACBD \uAE30\uB85D(\uCD9C\uCC98\xB7\uC774\uB825)\uC5D0 \uB461\uB2C8\uB2E4.`,
+  // --- 바뀐 개념 목록(changed) ----------------------------------------------------
+  changedTitle: (base) => `\uBC14\uB010 \uAC1C\uB150 (\uAE30\uC900: ${base})`,
+  changedBaseApproved: "\uC791\uC5C5 \uC804 \uC2B9\uC778\uBCF8(.approved) \u2014 \uC5C6\uC73C\uBA74 \uB9C8\uC9C0\uB9C9 \uCEE4\uBC0B",
+  changedNone: "\uBC14\uB010 \uAC1C\uB150\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+  changedHeader: ["", "\uAC1C\uB150", "\uC0C1\uD0DC", "\uC815\uCC29", "\uBC14\uB010 \uC774\uC720", "\uCC28\uC774 \uBCF4\uAE30"],
+  changedNew: "\uC0C8 \uAC1C\uB150",
+  changedDeleted: "\uC0AD\uC81C\uB428",
+  changedStatusOnly: "\uB0B4\uC6A9 \uADF8\uB300\uB85C",
+  changedResettled: "\uB0B4\uC6A9 \uADF8\uB300\uB85C, \uB2E4\uC2DC \uC815\uCC29",
+  changedFlagLoosened: "\uAE08\uC9C0\xB7\uBD88\uBCC0 \uADDC\uCE59\uC774 \uC904\uAC70\uB098 \uBB38\uC7A5\uC774 \uBE60\uC9D0",
+  changedFlagCode: "\uAC19\uC740 \uC791\uC5C5\uC5D0\uC11C \uC5F0\uACB0 \uCF54\uB4DC\uB3C4 \uBC14\uB01C",
+  changedLegend: "\u26A0 \uD45C\uC2DC: R = \uAE08\uC9C0\xB7\uBD88\uBCC0 \uADDC\uCE59\uC774 \uC904\uAC70\uB098 \uBB38\uC7A5\uC774 \uBE60\uC9D0, C = \uAC19\uC740 \uC791\uC5C5\uC5D0\uC11C \uC5F0\uACB0 \uCF54\uB4DC\uB3C4 \uBC14\uB01C",
+  settledByHuman: "\uC0AC\uB78C",
+  settledByAuto: "\uC790\uB3D9 \uC2B9\uC778",
+  // --- 중복 탐지(dedupe-scan) -----------------------------------------------------
+  dedupeTitle: (concepts, rules) => `\uAC1C\uB150 \uBB38\uC11C \uC911\uBCF5 \uD0D0\uC9C0 \u2014 \uAC1C\uB150 ${concepts}\uAC1C, \uADDC\uCE59 ${rules}\uBB38\uC7A5`,
+  dedupePairsTitle: (n) => `\uBE44\uC2B7\uD55C \uADDC\uCE59 \uC30D ${n}\uAC74`,
+  dedupeTermsTitle: (n) => `\uC5EC\uB7EC \uAC1C\uB150\uC758 \uADDC\uCE59\uC5D0 \uBC18\uBCF5 \uB4F1\uC7A5\uD558\uB294 \uC774\uB984\xB7\uC6A9\uC5B4 ${n}\uAC74`,
+  dedupeOwner: (owner) => `\uCD94\uC815 \uC8FC\uC778: ${owner}`,
+  dedupeOwnerUnknown: "\uCD94\uC815 \uC8FC\uC778: \uD310\uB2E8 \uBABB \uD568",
+  dedupeDefinedBy: (slug3) => `\uC815\uC758\uD55C \uAC1C\uB150: ${slug3}`,
+  dedupeUndefined: "\uC815\uC758\uD55C \uAC1C\uB150 \uC5C6\uC74C",
+  dedupeNone: "\uCC3E\uC740 \uAC83\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+};
+var en = {
+  shapeTermOnlyActions: (field) => `[shape] A concept categorized only as term/role has an allow/restrict field \u2014 ${field}. This category uses a definition, a component list and immutable rules.`,
+  shapeOutside: (field) => `[shape] Field outside the shape for this category \u2014 ${field}. Consider moving it to a common field or one that fits the category, or removing it.`,
+  shapeRuleTooLong: (field, length, max) => `[length] A rule sentence exceeds the limit (${max} chars) \u2014 ${field}: ${length} chars.`,
+  shapeDefinitionTooLong: (length, max) => `[length] The definition exceeds the limit (${max} chars) \u2014 description.definition: ${length} chars.`,
+  shapeConceptTooLong: (length, max) => `[length] The whole concept (excluding sources and code links) exceeds the limit (${max} chars) \u2014 ${length} chars.`,
+  shapeRuleHistory: (field, token) => `[history] A rule sentence contains what looks like change history \u2014 ${field}: "${token}". Keep rationale, dates and issue numbers in the change record (sources / history).`,
+  changedTitle: (base) => `Changed concepts (base: ${base})`,
+  changedBaseApproved: "pre-work approved copy (.approved) \u2014 else the last commit",
+  changedNone: "No changed concepts.",
+  changedHeader: ["", "Concept", "Status", "Settled by", "Reason", "Diff"],
+  changedNew: "new concept",
+  changedDeleted: "deleted",
+  changedStatusOnly: "content unchanged",
+  changedResettled: "content unchanged, settled again",
+  changedFlagLoosened: "restrict/immutable rules shrank or a sentence was removed",
+  changedFlagCode: "linked code also changed in this work",
+  changedLegend: "\u26A0 flags: R = restrict/immutable rules shrank or a sentence was removed, C = linked code also changed in this work",
+  settledByHuman: "human",
+  settledByAuto: "auto-approver",
+  dedupeTitle: (concepts, rules) => `Concept-document duplication scan \u2014 ${concepts} concepts, ${rules} rule sentences`,
+  dedupePairsTitle: (n) => `${n} similar rule pair(s)`,
+  dedupeTermsTitle: (n) => `${n} name(s)/term(s) repeated across the rules of several concepts`,
+  dedupeOwner: (owner) => `likely owner: ${owner}`,
+  dedupeOwnerUnknown: "likely owner: undetermined",
+  dedupeDefinedBy: (slug3) => `defined by: ${slug3}`,
+  dedupeUndefined: "not defined by any concept",
+  dedupeNone: "Nothing found."
+};
+var conceptToolText = { ko, en };
+
+// src/concept/shapeLimits.ts
+var RULE_MAX_CHARS = 200;
+var DEFINITION_MAX_CHARS = 300;
+var CONCEPT_MAX_CHARS = 1e4;
+
+// src/concept/shape.ts
+var TERM_FRAME = /* @__PURE__ */ new Set(["term", "role"]);
+var BEHAVIOR_FRAME = /* @__PURE__ */ new Set(["behavior", "feature", "permission"]);
+function framesOf(c) {
+  return {
+    term: c.category.some((k) => TERM_FRAME.has(k)),
+    behavior: c.category.some((k) => BEHAVIOR_FRAME.has(k)),
+    hasTerm: c.category.includes("term")
+  };
+}
+var filledText = (s) => s.trim() !== "";
+var filledList = (items) => items.some(filledText);
+var FIELD_RULES = [
+  {
+    field: "description.components",
+    filled: (c) => filledList(c.description.components),
+    allowed: (f) => f.term
+  },
+  {
+    field: "description.example",
+    filled: (c) => filledText(c.description.example),
+    allowed: (f) => f.hasTerm
+  },
+  { field: "description.analogy", filled: (c) => filledText(c.description.analogy), allowed: no },
+  { field: "purpose.benefits", filled: (c) => filledList(c.purpose.benefits), allowed: no },
+  { field: "purpose.vision", filled: (c) => filledText(c.purpose.vision), allowed: no },
+  { field: "purpose.painPoints", filled: (c) => filledList(c.purpose.painPoints), allowed: no },
+  { field: "principle.tradeoffs", filled: (c) => filledText(c.principle.tradeoffs), allowed: no },
+  { field: "principle.lifecycle", filled: (c) => filledList(c.principle.lifecycle), allowed: no },
+  { field: "relations.prev", filled: (c) => filledText(c.relations.prev), allowed: no },
+  { field: "relations.next", filled: (c) => filledText(c.relations.next), allowed: no }
+];
+function no() {
+  return false;
+}
+function fieldWarnings(c, frames, t) {
+  const actions = ["allow", "restrict"].filter((k) => filledList(c.actions[k])).map((k) => `actions.${k}`);
+  const actionWarnings = frames.behavior ? [] : actions.map((f) => t.shapeTermOnlyActions(f));
+  const outside = FIELD_RULES.filter((r) => r.filled(c) && !r.allowed(frames)).map(
+    (r) => t.shapeOutside(r.field)
+  );
+  return [...actionWarnings, ...outside];
+}
+function ruleSentences(c) {
+  const list = (field, items) => items.map((text, i) => ({ field: `${field}[${i}]`, text }));
+  return [
+    ...list("actions.allow", c.actions.allow),
+    ...list("actions.restrict", c.actions.restrict),
+    ...list("principle.immutableRules", c.principle.immutableRules)
+  ];
+}
+function conceptBodyChars(c) {
+  const { sources: _sources, codeLinks: _codeLinks, ...body } = c;
+  return JSON.stringify(body, null, 2).length;
+}
+function lengthWarnings(c, t) {
+  const rules = ruleSentences(c).filter((r) => r.text.trim().length > RULE_MAX_CHARS).map((r) => t.shapeRuleTooLong(r.field, r.text.trim().length, RULE_MAX_CHARS));
+  const definition = c.description.definition.trim().length;
+  const body = conceptBodyChars(c);
+  return [
+    ...rules,
+    ...definition > DEFINITION_MAX_CHARS ? [t.shapeDefinitionTooLong(definition, DEFINITION_MAX_CHARS)] : [],
+    ...body > CONCEPT_MAX_CHARS ? [t.shapeConceptTooLong(body, CONCEPT_MAX_CHARS)] : []
+  ];
+}
+var HISTORY_PATTERNS = [
+  /근거\s*[:：]/,
+  /\b(?:rationale|background)\s*:/i,
+  /\b(?:19|20)\d{2}[-./](?:0?[1-9]|1[0-2])[-./](?:0?[1-9]|[12]\d|3[01])\b/,
+  /(?:19|20)\d{2}\s*년\s*\d{1,2}\s*월(?:\s*\d{1,2}\s*일)?/,
+  /(?:이슈|지라|티켓|issue|jira|ticket|PR)\s*[A-Z]*-?#?\d+/i,
+  /(?<![\w&])#\d+\b/,
+  /(?:커밋|commit)\s+[0-9a-f]{7,40}\b/i
+];
+function findRuleHistory(text) {
+  for (const pattern of HISTORY_PATTERNS) {
+    const m = pattern.exec(text);
+    if (m) return m[0].trim();
+  }
+  return null;
+}
+function historyWarnings(c, t) {
+  return ruleSentences(c).flatMap((r) => {
+    const token = findRuleHistory(r.text);
+    return token ? [t.shapeRuleHistory(r.field, token)] : [];
+  });
+}
+function findShapeWarnings(c, locale = "ko") {
+  const t = conceptToolText[locale];
+  return [...fieldWarnings(c, framesOf(c), t), ...lengthWarnings(c, t), ...historyWarnings(c, t)];
+}
+
 // src/concept/quality.ts
 var MIN_RULE_LENGTH = 10;
 function checkTermConcept(c) {
@@ -4326,7 +4489,7 @@ function checkFullConcept(c, rules) {
 function checkSources(c) {
   return c.sources.length === 0 ? ["no source: sources must name at least 1 origin (code / reference / decision)"] : [];
 }
-function checkConceptQuality(c, knownSlugs = []) {
+function checkConceptQuality(c, knownSlugs = [], locale = "ko") {
   const rules = [...c.actions.allow, ...c.actions.restrict, ...c.principle.immutableRules];
   const termOnly = c.category.length === 1 && c.category[0] === "term";
   const deficiencies = [
@@ -4336,11 +4499,15 @@ function checkConceptQuality(c, knownSlugs = []) {
     // 개념 독립성 — 규칙이 다른 개념의 이름을 불러야 판별된다면 혼자 서지 못하는 개념이다.
     ...findConceptReferences(c, knownSlugs).map(describeConceptReference)
   ];
-  const warnings = findImplementationLeaks(c).map(describeLeak);
+  const warnings = [
+    ...findImplementationLeaks(c).map(describeLeak),
+    ...findShapeWarnings(c, locale)
+  ];
   return { ok: deficiencies.length === 0, deficiencies, warnings };
 }
 
 // src/schema/alignment.ts
+var Approver = external_exports.enum(["human", "auto-approver"]);
 var ReferenceLockEntry = external_exports.object({
   hash: external_exports.string(),
   // sha256 앞 12 hex
@@ -4386,16 +4553,27 @@ var TestReviewEntry = external_exports.object({
   at: external_exports.string(),
   tests: external_exports.array(external_exports.string()).optional(),
   // 검토·수정한 검사 파일 경로
-  note: external_exports.string().max(1e3).optional()
+  note: external_exports.string().max(1e3).optional(),
   // 판단 요약
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다. 없으면 사람의 확인을 거친 기록이다(옛 기록 포함).
+  by: Approver.optional()
 });
 var TestReviewLog = external_exports.record(external_exports.string(), TestReviewEntry);
 var NoCodeEntry = external_exports.object({
   hash: external_exports.string(),
   note: external_exports.string().min(1).max(1e3),
-  at: external_exports.string()
+  at: external_exports.string(),
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다(검토 기록과 같은 규칙).
+  by: Approver.optional()
 });
 var NoCodeLog = external_exports.record(external_exports.string(), NoCodeEntry);
+var SettleEntry = external_exports.object({
+  hash: external_exports.string(),
+  by: Approver,
+  from: external_exports.enum(["red", "pending"]),
+  at: external_exports.string()
+});
+var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
 import { createHash } from "node:crypto";
@@ -4675,7 +4853,7 @@ async function editConceptContent(root, slug3, patch) {
 
 // src/viewer/render.ts
 import { mkdir as mkdir3, writeFile as writeFile3, readFile as readFile8 } from "node:fs/promises";
-import { join as join6, dirname as dirname4 } from "node:path";
+import { join as join7, dirname as dirname4 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // src/viewer/graph.ts
@@ -4789,7 +4967,147 @@ async function listFeatures(root) {
 
 // src/mapping/scan.ts
 import { readFile as readFile5 } from "node:fs/promises";
+import { join as join5 } from "node:path";
+
+// src/mapping/leadingComment.ts
+var LEADING_COMMENT_LINE_RE = /^\s*(\/\/|\/\*|#|<!--)/;
+var BLOCK_OPENER_RE = /^\s*(\/\*|<!--)/;
+var CLOSER = { "/*": "*/", "<!--": "-->" };
+function leadingCommentBlock(content) {
+  const lines = content.split("\n");
+  const kept = [];
+  let openBlock = null;
+  outer: for (const line of lines) {
+    let pos = 0;
+    let lineBuf = "";
+    for (; ; ) {
+      if (openBlock) {
+        const closeAt = line.indexOf(CLOSER[openBlock], pos);
+        if (closeAt === -1) {
+          lineBuf += line.slice(pos);
+          break;
+        }
+        const closeEnd = closeAt + CLOSER[openBlock].length;
+        lineBuf += line.slice(pos, closeEnd);
+        pos = closeEnd;
+        openBlock = null;
+        continue;
+      }
+      const rest = line.slice(pos);
+      if (rest.trim() === "") {
+        lineBuf += rest;
+        break;
+      }
+      if (!LEADING_COMMENT_LINE_RE.test(rest)) {
+        if (lineBuf !== "") kept.push(lineBuf);
+        break outer;
+      }
+      const openMatch = rest.match(BLOCK_OPENER_RE);
+      if (openMatch) {
+        const opener = openMatch[1];
+        const openStart = pos + (openMatch[0].length - opener.length);
+        const closeAt = line.indexOf(CLOSER[opener], openStart + opener.length);
+        if (closeAt === -1) {
+          lineBuf += line.slice(pos);
+          openBlock = opener;
+          break;
+        }
+        const closeEnd = closeAt + CLOSER[opener].length;
+        lineBuf += line.slice(pos, closeEnd);
+        pos = closeEnd;
+        continue;
+      }
+      lineBuf += rest;
+      break;
+    }
+    kept.push(lineBuf);
+  }
+  return kept.join("\n");
+}
+var TRIVIAL_LINE = /^\s*(?:[;{}()[\],]*|export\s*\{\s*\}\s*;?|pass|\.\.\.|\/\/.*|#.*|\/\*.*\*\/)\s*$/;
+var DOC_STRING = /("""|''')[\s\S]*?\1/g;
+function hasCodeAfterLeadingComment(content) {
+  const rest = content.slice(leadingCommentBlock(content).length).replace(DOC_STRING, "");
+  return rest.split("\n").some((line) => !TRIVIAL_LINE.test(line));
+}
+
+// src/drift/safe.ts
+function normalizeRel(p) {
+  return p.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/{2,}/g, "/").replace(/^\/+/, "");
+}
+
+// src/util/glob.ts
+var REGEX_SPECIAL = "\\^$.|?+()[]{}";
+function globToRegExp(glob) {
+  let re = "";
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i];
+    if (c === "*") {
+      if (glob[i + 1] === "*") {
+        i++;
+        if (glob[i + 1] === "/") {
+          re += "(?:.*/)?";
+          i++;
+        } else {
+          re += ".*";
+        }
+      } else {
+        re += "[^/]*";
+      }
+    } else if (REGEX_SPECIAL.includes(c)) {
+      re += "\\" + c;
+    } else {
+      re += c;
+    }
+  }
+  return new RegExp("^" + re + "$");
+}
+function normalizeGlob(glob) {
+  const raw = normalizeRel(glob.trim());
+  const g = raw.replace(/\/+$/, "");
+  if (!g) return [];
+  if (g !== raw) return [`${g}/**`];
+  return g.includes("*") ? [g] : [g, `${g}/**`];
+}
+function matchesAny(path, globs) {
+  const p = normalizeRel(path);
+  return globs.flatMap(normalizeGlob).some((g) => globToRegExp(g).test(p));
+}
+
+// src/mapping/scan.ts
 var MappingSchema = external_exports.record(external_exports.string(), external_exports.array(external_exports.string()));
+var TAG_RE = "@concept:([a-z0-9]+(?:-[a-z0-9]+)*)";
+function conceptTagSlugs(text) {
+  return [...text.matchAll(new RegExp(TAG_RE, "g"))].map((m) => m[1]);
+}
+var NO_CONCEPT_TAG = "none";
+async function scanTags(root, files, ignoreGlobs = [], opts = {}) {
+  const result = {};
+  for (const rel of files) {
+    if (matchesAny(rel, ignoreGlobs)) continue;
+    let content;
+    try {
+      content = await readFile5(join5(root, rel), "utf8");
+    } catch {
+      continue;
+    }
+    if (opts.requireCode && !hasCodeAfterLeadingComment(content)) continue;
+    const slugs = [];
+    for (const slug3 of conceptTagSlugs(leadingCommentBlock(content))) {
+      if (slug3 !== NO_CONCEPT_TAG) slugs.push(slug3);
+    }
+    if (slugs.length) result[rel] = slugs;
+  }
+  return result;
+}
+async function buildMapping(root, files, ignoreGlobs = [], opts = {}) {
+  const tags = await scanTags(root, files, ignoreGlobs, opts);
+  const mapping = {};
+  for (const [file, slugs] of Object.entries(tags)) {
+    for (const slug3 of slugs) mapping[slug3] = [...mapping[slug3] ?? [], file];
+  }
+  return mapping;
+}
 async function readMappingCache(root) {
   try {
     return MappingSchema.parse(JSON.parse(await readFile5(cpPaths(root).mappingCache, "utf8")));
@@ -4852,10 +5170,28 @@ var InitConfigSchema = external_exports.object({
   // 표시 생략 허용(concept-code-mapping) — 켜면 표식 없는 코드 파일을 프로젝트 전체에서 "없음"으로 친다.
   // 기본은 꺼짐이고 사람만 켠다(도구·에이전트는 켜지 않는다). 감사에서 빼지는 않으므로 단 표식은 그대로
   // 검사하며, 검사 파일은 이 값과 무관하게 실제 개념을 가리켜야 한다(concept-driven-tests).
-  allowUntagged: external_exports.boolean().default(false)
+  allowUntagged: external_exports.boolean().default(false),
+  // 자동 승인 스위치(human-owns-contract) — 사람만 켜고 끈다. 켜져 있으면 개념을 쓴 쪽과 다른 승인 에이전트가
+  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 없거나 깨졌으면(불리언이 아니면) 꺼짐이다 —
+  // 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다. 도구는 기존 init.json에 이 키를 써 넣지 않는다.
+  autoApprove: external_exports.boolean().catch(false)
 });
+function defaultIgnoreGlobs() {
+  return InitConfigSchema.shape.ignoreGlobs.parse(void 0);
+}
+function parseInitConfig(input) {
+  return InitConfigSchema.parse(input);
+}
 
 // src/init/readConfig.ts
+async function readInitConfig(root) {
+  try {
+    const raw = await readFile6(cpPaths(root).initFile, "utf8");
+    return parseInitConfig(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
 async function readProjectLocale(root) {
   try {
     const raw = JSON.parse(await readFile6(cpPaths(root).initFile, "utf8"));
@@ -4865,17 +5201,20 @@ async function readProjectLocale(root) {
     return LEGACY_LOCALE;
   }
 }
+async function readAutoApprove(root) {
+  return (await readInitConfig(root))?.autoApprove === true;
+}
 
 // src/version/checkUpdate.ts
 import { readFileSync } from "node:fs";
 import { readFile as readFile7, writeFile as writeFile2, mkdir as mkdir2 } from "node:fs/promises";
-import { join as join5, dirname as dirname3 } from "node:path";
+import { join as join6, dirname as dirname3 } from "node:path";
 var MAX_PLUGIN_ROOT_DEPTH = 6;
 function findPluginRoot(startDir) {
   let dir = startDir;
   for (let i = 0; i < MAX_PLUGIN_ROOT_DEPTH; i++) {
     try {
-      readFileSync(join5(dir, ".claude-plugin", "plugin.json"));
+      readFileSync(join6(dir, ".claude-plugin", "plugin.json"));
       return dir;
     } catch {
       const parent = dirname3(dir);
@@ -4887,7 +5226,7 @@ function findPluginRoot(startDir) {
 }
 async function readInstalledVersion(pluginRoot) {
   try {
-    const text = await readFile7(join5(pluginRoot, ".claude-plugin", "plugin.json"), "utf8");
+    const text = await readFile7(join6(pluginRoot, ".claude-plugin", "plugin.json"), "utf8");
     const v = JSON.parse(text)?.version;
     return typeof v === "string" ? v : null;
   } catch {
@@ -4912,14 +5251,14 @@ async function writeManifest(root, stampVersion) {
     generatorVersion: stampVersion === void 0 ? await readPluginVersion() : stampVersion
   };
   await writeFile3(
-    join6(p.conceptsViewer, "manifest.json"),
+    join7(p.conceptsViewer, "manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
     "utf8"
   );
 }
 async function readExistingStamp(root) {
   try {
-    const raw = await readFile8(join6(cpPaths(root).conceptsViewer, "manifest.json"), "utf8");
+    const raw = await readFile8(join7(cpPaths(root).conceptsViewer, "manifest.json"), "utf8");
     const stamp = JSON.parse(raw).generatorVersion;
     return typeof stamp === "string" && stamp !== "" ? stamp : null;
   } catch {
@@ -4928,6 +5267,397 @@ async function readExistingStamp(root) {
 }
 async function refreshManifestData(root) {
   await writeManifest(root, await readExistingStamp(root));
+}
+
+// src/store/conceptAtRef.ts
+import { relative as relative3, sep as sep2 } from "node:path";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+async function isGitRepo(cwd) {
+  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
+}
+
+// src/store/conceptAtRef.ts
+function dataRel(root) {
+  return relative3(root, cpPaths(root).conceptsData).split(sep2).join("/");
+}
+async function listBlobs(root, ref) {
+  const out = await git(root, ["ls-tree", "-r", "-z", ref, "--", dataRel(root)]);
+  return out.split("\0").filter(Boolean).map((line) => {
+    const [meta, rel] = line.split("	");
+    const [, type, oid] = meta.split(" ");
+    return { type, oid, rel };
+  }).filter((b) => b.type === "blob" && b.rel.endsWith(".json")).map(({ oid, rel }) => ({ oid, rel }));
+}
+function splitBatch(output, count) {
+  const contents = [];
+  let at = 0;
+  for (let i = 0; i < count; i++) {
+    const headerEnd = output.indexOf(10, at);
+    if (headerEnd < 0) break;
+    const header2 = output.subarray(at, headerEnd).toString("utf8");
+    const size = Number(header2.split(" ")[2]);
+    if (!Number.isFinite(size)) break;
+    contents.push(output.subarray(headerEnd + 1, headerEnd + 1 + size).toString("utf8"));
+    at = headerEnd + 1 + size + 1;
+  }
+  return contents;
+}
+async function readBlobs(root, blobs) {
+  if (blobs.length === 0) return [];
+  const raw = await git(root, ["cat-file", "--batch"], {
+    input: blobs.map((b) => b.oid).join("\n") + "\n"
+  });
+  return splitBatch(Buffer.from(raw, "utf8"), blobs.length);
+}
+async function readConceptsAtRef(root, ref) {
+  const result = /* @__PURE__ */ new Map();
+  if (!await isGitRepo(root)) return result;
+  let blobs;
+  try {
+    blobs = await listBlobs(root, ref);
+  } catch {
+    return result;
+  }
+  const contents = await readBlobs(root, blobs);
+  contents.forEach((text, i) => {
+    try {
+      const concept = parseConcept(JSON.parse(text));
+      result.set(concept.slug, { concept, rel: blobs[i].rel });
+    } catch {
+    }
+  });
+  return result;
+}
+
+// src/audit/tracked.ts
+async function listTrackedFiles(root) {
+  const stdout = await git(root, ["ls-files", "-z"]);
+  return stdout.split("\0").map((l) => l.trim()).filter(Boolean);
+}
+
+// src/audit/gaps.ts
+import { join as join8, extname } from "node:path";
+var CODE_EXT = /* @__PURE__ */ new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".mts",
+  ".cts",
+  ".py",
+  ".go",
+  ".rs",
+  ".java",
+  ".rb",
+  ".php",
+  ".kt",
+  ".swift"
+]);
+function isCodeFile(rel) {
+  return CODE_EXT.has(extname(rel).toLowerCase());
+}
+
+// src/mapping/currentTags.ts
+async function currentCodeTags(root) {
+  const ignoreGlobs = (await readInitConfig(root))?.ignoreGlobs ?? defaultIgnoreGlobs();
+  try {
+    const files = (await listTrackedFiles(root)).filter(
+      (f) => isCodeFile(f) && !matchesAny(f, ignoreGlobs)
+    );
+    return await buildMapping(root, files, ignoreGlobs);
+  } catch {
+    return readMappingCache(root);
+  }
+}
+
+// src/concept/attestScope.ts
+var COMPARED_ALL = "all";
+
+// src/concept/compareScope.ts
+function escapeRegExp2(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function mentions(text, slug3) {
+  return new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp2(slug3)}(?![A-Za-z0-9-])`).test(text);
+}
+function names(version, slug3) {
+  const r = version.relations;
+  return r.related.includes(slug3) || r.prev === slug3 || r.next === slug3 || mentions(version.actions.interaction, slug3);
+}
+function linkedFile(link) {
+  return normalizeRel(
+    link.trim().replace(/#.*$/, "").replace(/:\d.*$/, "")
+  );
+}
+function codeFilesOf(versions, slug3, tags) {
+  const fromLinks = versions.flatMap((v) => v.codeLinks.map(linkedFile));
+  const fromTags = Object.prototype.hasOwnProperty.call(tags, slug3) ? tags[slug3] : [];
+  return new Set([...fromLinks, ...fromTags.map(normalizeRel)].filter(Boolean));
+}
+function groupsOf(versions) {
+  return new Set(versions.map((v) => v.group).filter((g) => g !== ""));
+}
+function addReason(reasons, slug3, reason) {
+  const list = reasons.get(slug3) ?? [];
+  if (!list.includes(reason)) reasons.set(slug3, [...list, reason]);
+}
+function computeCompareScopeFrom(slug3, versions, tags, opts = {}) {
+  const mine = versions.get(slug3) ?? [];
+  const myFiles = codeFilesOf(mine, slug3, tags);
+  const myGroups = groupsOf(mine);
+  const reasons = /* @__PURE__ */ new Map();
+  for (const [other, theirs] of versions) {
+    if (other === slug3) continue;
+    if (mine.some((v) => names(v, other))) addReason(reasons, other, "names");
+    if (theirs.some((v) => names(v, slug3))) addReason(reasons, other, "named-by");
+    const theirFiles = codeFilesOf(theirs, other, tags);
+    if ([...theirFiles].some((f) => myFiles.has(f))) addReason(reasons, other, "shared-code");
+    if ([...groupsOf(theirs)].some((g) => myGroups.has(g))) addReason(reasons, other, "same-group");
+  }
+  const related = [...reasons.keys()].sort();
+  const all = [...versions.keys()].filter((s) => s !== slug3).sort();
+  return {
+    slug: slug3,
+    related,
+    reasons: Object.fromEntries(related.map((s) => [s, reasons.get(s) ?? []])),
+    requiresAll: opts.forDedupe === true || related.length === 0,
+    all
+  };
+}
+async function collectVersions(root) {
+  const [entries, head] = await Promise.all([
+    listConceptEntries(root),
+    readConceptsAtRef(root, "HEAD")
+  ]);
+  const versions = /* @__PURE__ */ new Map();
+  for (const { concept } of entries) {
+    const approved = await readApprovedSnapshot(root, concept.slug).catch(() => null);
+    const committed = head.get(concept.slug)?.concept;
+    versions.set(
+      concept.slug,
+      [concept, approved?.concept, committed].filter((c) => c !== void 0)
+    );
+  }
+  return versions;
+}
+async function computeCompareScope(root, slug3, opts = {}) {
+  const [versions, tags] = await Promise.all([collectVersions(root), currentCodeTags(root)]);
+  if (!versions.has(slug3)) throw new Error(`Concept not found: ${slug3}`);
+  return computeCompareScopeFrom(slug3, versions, tags, opts);
+}
+async function uncoveredScope(root, slug3, compared) {
+  if (compared === void 0 || compared.includes(COMPARED_ALL)) return [];
+  const scope = await computeCompareScope(root, slug3);
+  const covered = new Set(compared);
+  return (scope.requiresAll ? scope.all : scope.related).filter((s) => !covered.has(s));
+}
+
+// src/concept/settleLog.ts
+function readSettleLogStrict(root) {
+  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C");
+}
+async function recordSettle(root, concept, from, by) {
+  const entry = SettleEntry.parse({
+    hash: contractHash(concept),
+    by,
+    from,
+    at: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  const next = { ...await readSettleLogStrict(root), [concept.slug]: entry };
+  await writeFileAtomic(cpPaths(root).settledFile, JSON.stringify(next, null, 2) + "\n");
+  return entry;
+}
+
+// src/concept/approver.ts
+async function assertApproverAllowed(root, by) {
+  if (by !== "auto-approver") return;
+  if (!await readAutoApprove(root)) {
+    throw new Error(
+      "auto-approval is off \u2014 only the user turns it on (init.json autoApprove: true). Ask the user to confirm instead, and record it without --by auto-approver."
+    );
+  }
+}
+async function conceptTouchedInWork(root, slug3) {
+  if (!await isGitRepo(root)) return true;
+  const entry = (await listConceptEntries(root)).find((e) => e.concept.slug === slug3);
+  if (!entry) return false;
+  const rel = normalizeRel(entry.rel);
+  const status = await tryGit(root, ["status", "--porcelain", "-z", "--", rel]);
+  return status !== null && status.trim() !== "";
+}
+async function assertTouchedForApprover(root, slug3, by) {
+  if (by !== "auto-approver") return null;
+  return await conceptTouchedInWork(root, slug3) ? null : `the auto-approver acts only on concepts written or changed in this work \u2014 ${slug3} has no uncommitted change; ask the user to confirm it instead`;
+}
+
+// src/concept/approve.ts
+async function approveConcept(root, slug3) {
+  const concept = await readConcept(root, slug3);
+  if (!concept) throw new Error(`Concept not found: ${slug3}`);
+  if (concept.status !== "red") {
+    throw new Error(
+      concept.status === "green" ? `Concept already approved (green): ${slug3}` : `Cannot approve a pending concept: ${slug3} \u2014 approve promotes red\u2192green; a pending concept settles to green via a passing consistency check and the user's confirmation.`
+    );
+  }
+  return setConceptStatus(root, slug3, "green");
+}
+
+// src/concept/settle.ts
+function attestRefusal(entry, concept) {
+  if (!entry) {
+    return {
+      code: "no-attest",
+      message: `no consistency attestation \u2014 run the consistency check, then attest-consistency ${concept.slug} --result pass --compared <compare-scope list|all>`
+    };
+  }
+  if (entry.result !== "pass") {
+    return {
+      code: "attest-conflict",
+      message: "the latest consistency attestation is a conflict, not a pass"
+    };
+  }
+  if (entry.hash !== contractHash(concept)) {
+    return {
+      code: "attest-stale",
+      message: "the consistency attestation is for an older version of the concept \u2014 re-run the check and attest again"
+    };
+  }
+  return null;
+}
+async function scopeRefusal(root, concept) {
+  const log = await readAttestLog(root);
+  if (!freshPassAttest(log, concept)) return null;
+  const missing = await uncoveredScope(root, concept.slug, log[concept.slug].compared);
+  if (missing.length === 0) return null;
+  return {
+    code: "attest-scope",
+    message: `the consistency attestation does not cover the current comparison scope \u2014 not compared: ${missing.join(", ")}. Re-run the check against compare-scope ${concept.slug} and attest again`,
+    missing
+  };
+}
+async function settleRefusals(root, concept, by) {
+  const reasons = [];
+  if (concept.status !== "pending") {
+    reasons.push({
+      code: "not-pending",
+      message: concept.status === "green" ? "already settled (green)" : "the concept is red \u2014 red\u2192green goes through approve, not settle"
+    });
+  }
+  const attest = attestRefusal((await readAttestLog(root))[concept.slug], concept);
+  if (attest) reasons.push(attest);
+  const scope = await scopeRefusal(root, concept);
+  if (scope) reasons.push(scope);
+  const knownSlugs = (await listConcepts(root)).map((c) => c.slug);
+  const quality = checkConceptQuality(concept, knownSlugs);
+  if (!quality.ok) {
+    reasons.push({ code: "quality", message: quality.deficiencies.join("; ") });
+  }
+  const conflicts = await readPendingConflictsStrict(root);
+  if (Object.prototype.hasOwnProperty.call(conflicts, concept.slug)) {
+    reasons.push({
+      code: "pending-conflict",
+      message: `an unresolved conflict is recorded: ${conflicts[concept.slug]} \u2014 passing the check again does not clear it: after resolving the conflict, clear the reason with resolve-conflict ${concept.slug}`
+    });
+  }
+  const untouched = await assertTouchedForApprover(root, concept.slug, by);
+  if (untouched) reasons.push({ code: "not-touched", message: untouched });
+  return reasons;
+}
+async function inspectSettle(root, slug3, by = "human") {
+  const concept = await readConcept(root, slug3);
+  return concept ? settleRefusals(root, concept, by) : null;
+}
+async function settleConcept(root, slug3, by = "human") {
+  await assertApproverAllowed(root, by);
+  const concept = await readConcept(root, slug3);
+  if (!concept) throw new Error(`Concept not found: ${slug3}`);
+  const reasons = await settleRefusals(root, concept, by);
+  if (reasons.length > 0) return { ok: false, reasons };
+  await readSettleLogStrict(root);
+  const settled = await setConceptStatus(root, slug3, "green");
+  const record = await recordSettle(root, settled, "pending", by);
+  return { ok: true, concept: settled, record };
+}
+async function approveWithRecord(root, slug3, by = "human") {
+  await assertApproverAllowed(root, by);
+  const untouched = await assertTouchedForApprover(root, slug3, by);
+  if (untouched) throw new Error(untouched);
+  const current = await readConcept(root, slug3);
+  const scope = current?.status === "red" ? await scopeRefusal(root, current) : null;
+  if (scope) throw new Error(`Cannot approve ${slug3}: ${scope.message}`);
+  await Promise.all([readSettleLogStrict(root), readPendingConflictsStrict(root)]);
+  const concept = await approveConcept(root, slug3);
+  const record = await recordSettle(root, concept, "red", by);
+  return { concept, record };
+}
+
+// src/viewer/settleCheckApi.ts
+var NOT_APPLICABLE_TO_RED = /* @__PURE__ */ new Set([
+  "not-pending",
+  "pending-conflict"
+]);
+async function inspectSettle2(root, slug3) {
+  const concept = await readConcept(root, slug3);
+  if (!concept) return null;
+  if (concept.status === "green") return { status: concept.status, blockers: [] };
+  const reasons = await inspectSettle(root, slug3, "human") ?? [];
+  const blockers = concept.status === "red" ? reasons.filter((r) => !NOT_APPLICABLE_TO_RED.has(r.code)) : reasons;
+  return { status: concept.status, blockers };
+}
+async function handleSettleCheckApi(projectRoot, method, rawSlug) {
+  if (method !== "GET") return { status: 405, json: { error: "method not allowed" } };
+  let slug3;
+  try {
+    slug3 = decodeURIComponent(rawSlug);
+  } catch {
+    return { status: 400, json: { error: "invalid slug" } };
+  }
+  if (!SLUG_RE.test(slug3)) return { status: 400, json: { error: "invalid slug" } };
+  try {
+    const found = await inspectSettle2(projectRoot, slug3);
+    if (!found) return { status: 404, json: { error: `Concept not found: ${slug3}` } };
+    return {
+      status: 200,
+      json: {
+        slug: slug3,
+        status: found.status,
+        canSettle: found.status !== "green" && found.blockers.length === 0,
+        blockers: found.blockers
+      }
+    };
+  } catch (error) {
+    return { status: 400, json: { error: error.message } };
+  }
 }
 
 // src/viewer/statusApi.ts
@@ -4947,11 +5677,38 @@ async function handleStatusApi(projectRoot, method, rawSlug, body) {
   const status = ConceptStatus.safeParse(parsed?.status);
   if (!status.success) return { status: 400, json: { error: "status must be green|pending|red" } };
   try {
-    const concept = await setConceptStatus(projectRoot, slug3, status.data);
+    const current = await readConcept(projectRoot, slug3);
+    if (current?.status === "pending" && status.data === "green") {
+      const settled = await settleConcept(projectRoot, slug3, "human");
+      if (!settled.ok) {
+        return {
+          status: 400,
+          json: {
+            error: `Cannot settle ${slug3}: ${settled.reasons.map((r) => r.message).join("; ")}`,
+            blockers: settled.reasons
+          }
+        };
+      }
+      await refreshManifestData(projectRoot);
+      return { status: 200, json: { ok: true, concept: settled.concept } };
+    }
+    const concept = current?.status === "red" && status.data === "green" ? (await approveWithRecord(projectRoot, slug3, "human")).concept : await setConceptStatus(projectRoot, slug3, status.data);
     await refreshManifestData(projectRoot);
     return { status: 200, json: { ok: true, concept } };
   } catch (error) {
-    return { status: engineErrorStatus(error), json: { error: error.message } };
+    const code = engineErrorStatus(error);
+    const blockers = code === 400 && status.data === "green" ? await blockersAfterRefusal(projectRoot, slug3) : [];
+    return {
+      status: code,
+      json: { error: error.message, ...blockers.length > 0 ? { blockers } : {} }
+    };
+  }
+}
+async function blockersAfterRefusal(projectRoot, slug3) {
+  try {
+    return (await inspectSettle2(projectRoot, slug3))?.blockers ?? [];
+  } catch {
+    return [];
   }
 }
 
@@ -4995,7 +5752,7 @@ var SERVER_MESSAGES = {
 // src/viewer/projectIdentity.ts
 import { createHash as createHash2 } from "node:crypto";
 import { readFileSync as readFileSync2, realpathSync } from "node:fs";
-import { basename as basename2, join as join7, resolve as resolve3 } from "node:path";
+import { basename as basename2, join as join9, resolve as resolve3 } from "node:path";
 var VIEWER_PORT_FIRST = 4173;
 var VIEWER_PORT_LAST = 4192;
 var VIEWER_PORTS = Object.freeze(
@@ -5013,7 +5770,7 @@ function canonicalPath(root) {
 }
 function packageName(root) {
   try {
-    const parsed = JSON.parse(readFileSync2(join7(root, "package.json"), "utf8"));
+    const parsed = JSON.parse(readFileSync2(join9(root, "package.json"), "utf8"));
     const name = parsed?.name;
     return typeof name === "string" && name.trim() !== "" ? name.trim() : null;
   } catch {
@@ -5046,7 +5803,7 @@ var MAX_BODY = 256 * 1024;
 var DRAIN_LIMIT = 4 * MAX_BODY;
 var DRAIN_TIMEOUT_MS = 2e3;
 function contentType(pathname) {
-  return MIME[extname(pathname).toLowerCase()] ?? "application/octet-stream";
+  return MIME[extname2(pathname).toLowerCase()] ?? "application/octet-stream";
 }
 function safeResolve(root, urlPath) {
   const base = resolve4(root);
@@ -5063,8 +5820,8 @@ function safeResolve(root, urlPath) {
   return isServable(base, resolved) ? resolved : null;
 }
 function isServable(base, target) {
-  if (target !== base && !target.startsWith(base + sep2)) return false;
-  const segs = target.slice(base.length + 1).split(sep2).filter(Boolean);
+  if (target !== base && !target.startsWith(base + sep3)) return false;
+  const segs = target.slice(base.length + 1).split(sep3).filter(Boolean);
   if (segs.some((seg) => seg.startsWith("."))) return false;
   return !segs.some((seg) => PRIVATE_DIRS.has(seg.replace(/[. ]+$/, "").toLowerCase()));
 }
@@ -5150,6 +5907,8 @@ async function handleApi(projectRoot, req) {
   }
   const statusMatch = path.match(/^\/api\/concept\/([^/]+)\/status$/);
   if (statusMatch) return handleStatusApi(projectRoot, req.method, statusMatch[1], req.body);
+  const settleMatch = path.match(/^\/api\/concept\/([^/]+)\/settle-check$/);
+  if (settleMatch) return handleSettleCheckApi(projectRoot, req.method, settleMatch[1]);
   const approvedMatch = path.match(/^\/api\/concept\/([^/]+)\/approved$/);
   if (approvedMatch) return handleApprovedApi(projectRoot, req.method, approvedMatch[1]);
   const editMatch = path.match(/^\/api\/concept\/([^/]+)$/);

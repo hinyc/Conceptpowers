@@ -2,15 +2,31 @@
 
 > 매니저가 작업이 끝날 때마다 바뀐 절만 고친다. 통째로 다시 쓰지 않는다. 끝난 내용은 최근 완료에 한 줄만 남긴다.
 
-갱신: 2026-12-03
+갱신: 2026-12-14
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
 - 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
 - 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
+- 개념 자동 승인·개념 틀 슬림화·중복 정리 스킬 (2026-12-11 사용자 승인, 상). 단계: 1 기준 개념(concept-steward) → 2 엔진(autoApprove 스위치·settle CLI·훅 질문 생략·정합성 비교 범위 축소·칸 길이/근거 검사·중복 탐지·바뀐 목록 명령·manifest 권한 질문, engine) + 뷰어 확정 미저장 버그(viewer) → 3 스킬 자동 흐름·새 dedupe 스킬(skill-author) → 4 레드팀. 다른 프로젝트 개념 정리는 그다음
+  - 제약: 이 저장소의 훅과 게이트는 설치판 1.22.0으로 돈다. 개념·init.json·스키마 변경은 구버전 게이트로도 커밋되게 하위 호환으로 하고, 새 자동 승인은 릴리스와 plugin update 뒤에야 이 저장소에 적용된다. 사용자 지시(2026-12-11): 1단계가 끝나면 `.claude/settings.local.json`에 `enabledPlugins."conceptpowers@conceptpowers-dev": false`를 넣어 플러그인을 끄고 /reload-plugins → 2~4단계 진행·릴리스·plugin update → 그 줄을 지워 다시 켠다. 꺼진 동안 개념 작업은 저장소 skills/·dist CLI를 직접 읽고 쓴다
+  - 1단계 완료(2026-12-11, 커밋 전): 기준 개념 8개(human-owns-contract·settled-status·drift-reconcile·concept-driven-tests·reference-sync·governance-mode·reference-first-duty·새 concept-shape) green·증빙 fresh·quality 실패 0·pending-conflicts 비어 있음. 개념 변경은 strict drift 때문에 2단계 엔진 변경과 같은 커밋에 넣는다(.approved/ 포함 여부는 커밋 때 확인). 구버전 플러그인은 settings.local.json에서 끔(enabledPlugins false)
+  - 사용자 위임(2026-12-11): 추천안대로 진행해 릴리스까지, 모든 권한 위임(커밋·릴리스·push·plugin update·플러그인 다시 켜기 포함). 결정은 추천안으로 정하고 보고에 적는다
+  - 2단계 완료(2026-12-11, 커밋 전): engine(autoApprove·settle·compare-scope·quality 경고 3종·dedupe-scan·changed·stale-artifacts 질문→안내) + viewer(확정 막힘 이유 표시, settle-check API). 합동 기능 점검 10/10 통과: typecheck 0, test 147파일·2082개, build, quality failed 0·warned 28(옛 칸 경고), ccs-front clean
+  - skill-author · 3단계 스킬 자동 흐름·새 dedupe 스킬·README · 중 · 시도 1/1 · 기능 점검 통과(2026-12-14: typecheck 0, test 147파일·2087개, build, format:check, quality failed 0, CLI 23개 실재) · 남은 확인: 켜짐일 때 저장·문장 승인도 갈음한다고 쓴 것이 human-owns-contract(갈음은 셋뿐)와 맞는지(레드팀 질문 4), tests/compat/skillFrontmatter.test.ts를 범위 밖으로 고침
+  - viewer · 3단계 뷰어 pending→green 판정을 엔진 inspectSettle/settleConcept로 통일(pending-conflict 포함) · 중 · 시도 1/1 · 기능 점검 통과(2026-12-14 합동) · 기준은 위임 프롬프트(이 대화)
+  - redteam-reviewer · 4단계 커밋 전 변경 전체 비판 검토 완료(2026-12-14): 지적 12건, 모두 반영하기로 함
+  - 5단계 완료(2026-12-14): engine(지적 1·2·4·5·6·7·8·10·11 + 세션 시작 안내)·skill-author(지적 3·8·9·12)·매니저(auto·update-concepts 스킬 문구). 합동 재점검 통과: typecheck 0, test 152파일·2163개, format, build 산출물 최신, quality failed 0, audit ok, 레드팀 사례 a~i 재현 막힘, 복사본에서 pnpm release minor 성공. 남은 승인본 6개(모두 green 개념)는 커밋하지 않고 스크래치로 옮김(엔진이 결산 때 지우는 대상)
+  - concept-steward · 5단계 human-owns-contract 넓힘 · 상 · 시도 1/1 · green 재정착 완료(2026-12-14, 지문 3:2bf5abaa5b9e, quality failed 0). 바뀐 문구를 최종 보고에 싣기(사용자 사후 확인 대상)
+  - 2단계에 반영할 사용자 답(질문 보드 2026-12-11): 권한 분류=행동 틀, 다중 분류=두 틀 칸 모두 허용 / 행동 개념도 불변 규칙 허용 / 정합성 비교는 관련 개념으로 축소하되 중복 정리 실행 때는 전체 비교 / 참고자료 영향 개념 수정은 자동 승인 대상, 기준점 이동만 사람 / 공통 칸: 제목·분류·별칭·관련 개념 목록·코드 연결 목록·존재 이유·관리 대상·작동 원리·상호작용·출처·용어 예시
 
 ## 다음 할 일
 
+- 개념 자동 승인: 커밋 → v1.23.0 릴리스·push → plugin update → settings.local.json enabledPlugins 줄 지워 다시 켜기
+- engine 후속(검토): 셸(`sed` 등)로 init.json을 고쳐 autoApprove를 켜면 실행 전에 묻지 않고 이어지는 `--by auto-approver`도 통과함. 커밋할 때는 설정 변경으로 물음
+- concept-steward 후속: governance-mode의 '함께 들어와야 할 기록'에 정착 기록을 적을지(구현은 이미 봄)
+- engine 후속(선택): CLI 하위 명령 `--help`가 exit 1과 {"error":"(outputHelp)"}를 냄
+- concept-steward 후속(사용자 확인 필요): 자동 승인 단서가 개념 5개에 반복돼 concept-shape '규칙 반복 금지'에 걸릴 수 있음, concept-shape 정의 '찾아 고친다' vs 허용 '찾아 알린다' 어긋남, 그 밖 관찰(도장 비유·'노랑(사람 초안)' 낡은 표현, '주인' 두 뜻, 기존 개념 비유·생애 단계 칸이 새 틀 밖) — human-owns-contract의 auto 스킬 출처 설명 "확정은 언제나 사람의 몫"을 새 금지 절에 맞추기 — 3단계 dedupe 스킬 첫 실행 때 함께 정리
 - 비용 후속(선택): 릴리스 스크립트가 format:check를 맨 먼저 돌리고 init.json 기본값 누락을 시작 전에 알리기, sessionStart 테스트의 5초 제한 완화
 - 롤 문서 참고(선택): 결함 정의에 "요구 기준·요청 미충족" 넣기(권장). 그 밖: init.json 승인 커밋 예외를 manager.md 개념 줄에 적기, 직접 실행 예외에 push·권한·마이그레이션 명시, 기준선 임시 worktree의 위치·의존성 설치
 - engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts:336` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
@@ -34,6 +50,14 @@
 - 없음
 
 ## 점검할 결정 (중·상 일에서 매니저가 정한 결정. 형식: 날짜 · 작업 · 결정 · 이유 · 되돌리는 법. 점검이 끝나면 지우고, 다시 쓸 때도 이어서 남긴다. 10KB를 넘겨도 옮기거나 자르지 않는다)
+- 2026-12-14 · 개념 자동 승인 커밋 · green 개념의 남은 승인본(.approved) 6개를 커밋하지 않고 스크래치(approved-backup)로 옮김, 생성물 게이트의 질문→안내 변경(2단계)은 의도한 것으로 수용 · 승인본은 green이면 결산이 지우는 대상이고 릴리스는 깨끗한 트리가 필요함 · 스크래치의 파일을 .approved/로 되돌리기
+- 2026-12-14 · 개념 자동 승인 5단계 · 켜짐일 때 승인 에이전트가 개념 내용의 저장·수정 확인까지 대신하도록 기준 개념을 고침(스킬이 아니라 개념을 고침) · 사용자 의도 "opus가 자동 수정 및 승인", 2026-12-11 전권 위임 · human-owns-contract를 앞 문구로 되돌리고 스킬에 저장 승인 질문을 되살림
+- 2026-12-14 · 개념 자동 승인 5단계 · 작업 중 커밋하면 바뀐 목록이 비는 문제는 스킬이 시작 커밋을 적어 두고 `changed --since`로 부르게 함. 엔진에 "아직 안 보여 준 정착" 상태는 두지 않음 · 새 상태를 늘리지 않으려고 · 엔진 기본 목록에 커밋된 자동 정착을 싣기
+- 2026-12-14 · 개념 자동 승인 5단계 · 뷰어 빨강→초록 단추도 엔진 approve와 같은 길로 바꿔 `settled.json`에 남김(앞서 "red→green은 그대로"로 둔 결정을 뒤집음) · 비교 범위 검사가 빠지지 않게 · statusApi.ts의 해당 갈래 되돌리기
+- 2026-12-14 · 개념 자동 승인 3단계 · 뷰어의 pending 확정은 엔진 settleConcept로 합치고 red→green은 그대로 둠, 새 스킬 이름은 dedupe, tests/compat/skillFrontmatter.test.ts의 범위 밖 수정 수용 · 판정이 둘로 갈라지지 않게, 검사가 약해지지 않음 · 각 변경 되돌리기
+- 2026-12-11 · 개념 자동 승인 2단계 · 새 칸·길이·이력 검사는 결격 아닌 경고, autoApprove는 질문만 생략하고 커밋 검사는 유지, 스위치 없으면 false·기존 init.json에 자동 기입 안 함 · 다른 프로젝트 커밋이 갑자기 막히지 않게, governance-mode(검사 항목 안 줄임) · 경고를 결격으로 올리는 상수 변경
+- 2026-12-11 · 개념 자동 승인 1단계 · Q2 답(영향 개념 수정 자동 승인 포함)을 반영하며 충돌하는 reference-first-duty도 함께 고쳐 green 확정 · 질문 맥락에 충돌을 적어 두고 사용자가 그 답을 고름 · reference-first-duty를 .approved 승인본으로 되돌리고 재정착
+- 2026-12-11 · 개념 자동 승인 1단계 · 보드 답으로 다시 고친 개념도 Q1 승인 범위로 보고 green 확정, 대신 바뀐 목록을 사용자에게 보여줌 · 사용자가 원한 흐름(자동 수정·승인 후 목록 보고·지적) · 지적받은 개념을 다시 edit-concept
 
 - 2026-11-26 · allowUntagged · 검사 파일 판별은 testGlobs(비면 스키마 기본값), conceptDrivenTests와 무관하게 허용에서 제외 · 개념 불변 "허용과 무관하게 검사 파일은 개념을 가리켜야" · gaps.ts의 testGlobs 인자 제거
 - 2026-11-26 · allowUntagged 참고 지적 · 게이트 사람용 ko/en 문구에는 "표식 생략 허용"만 넣고 검사 파일 예외 단서는 에이전트용 안내에만 둠 · 사람용 한 줄 문구가 길어지지 않게, 판정 에이전트 동의 · gateMessages.ts에 단서 추가

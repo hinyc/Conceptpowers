@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "3:0c16bfc26cac",
+  "prevHash": "3:ef837556c633",
+  "reason": "자동 승인이 켜져 있으면 승인 에이전트 통과가 사람 확인·빨강 승인 요청을 대신하게 하고, 정합성 검사 비교 범위를 모든 개념에서 비교 대상(서로 가리킴·같은 코드·같은 묶음)으로 좁힘",
+  "at": "2026-12-11T08:47:46.087Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -450,6 +450,13 @@ describe('handleApi', () => {
     expect((r.json as { editable: boolean }).editable).toBe(true);
   });
 
+  it('GET settle-check: 확정 가능 여부와 이유를 돌려준다(통로가 이어져 있다)', async () => {
+    await writeConcept(root, { ...base, status: 'pending' } as never);
+    const r = await handleApi(root, req({ url: '/api/concept/admin-role/settle-check' }));
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ slug: 'admin-role', canSettle: false });
+  });
+
   it('POST status: red→green 승인 + 디스크 반영', async () => {
     const qualified = {
       ...base,

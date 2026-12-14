@@ -14,8 +14,11 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { handleStatusApi } from '../../src/viewer/statusApi.js';
+import { handleSettleCheckApi } from '../../src/viewer/settleCheckApi.js';
 import { writeConcept, readConcept } from '../../src/store/conceptStore.js';
 import { recordAttest } from '../../src/concept/attest.js';
+import { setPendingConflict } from '../../src/concept/pendingConflicts.js';
+import { readSettleLog } from '../../src/concept/settleLog.js';
 import { parseConcept } from '../../src/schema/concept.js';
 
 const base = {
@@ -88,5 +91,125 @@ describe('handleStatusApi — HTTP 계약', () => {
   });
   it('없는 개념은 404', async () => {
     expect((await handleStatusApi(root, 'POST', 'ghost', body('green'))).status).toBe(404);
+  });
+});
+
+// 확정이 안 될 때 "왜"가 응답에 실려야 화면이 이유를 보여 줄 수 있다 — 조용한 실패 금지(settled-status).
+describe('handleStatusApi — 확정이 거절될 때 이유를 싣는다', () => {
+  const blockerCodes = (json: unknown) =>
+    ((json as { blockers?: { code: string }[] }).blockers ?? []).map((b) => b.code);
+
+  it('증빙이 없어 거절하면 응답에 no-attest 이유가 담긴다', async () => {
+    await writeConcept(root, { ...qualified, status: 'pending' });
+    const r = await handleStatusApi(root, 'POST', 'admin-role', body('green'));
+    expect(r.status).toBe(400);
+    expect(blockerCodes(r.json)).toEqual(['no-attest']);
+  });
+
+  it('증빙 뒤에 내용이 바뀌었으면 attest-stale 이유가 담긴다', async () => {
+    await writeConcept(root, { ...qualified, status: 'pending' });
+    await recordAttest(root, parseConcept({ ...qualified, status: 'pending' }), 'pass');
+    const changed = {
+      ...qualified,
+      status: 'pending',
+      purpose: { reason: '증빙을 남긴 뒤에 바뀐 목적' },
+    };
+    await writeConcept(root, changed);
+    const r = await handleStatusApi(root, 'POST', 'admin-role', body('green'));
+    expect(r.status).toBe(400);
+    expect(blockerCodes(r.json)).toEqual(['attest-stale']);
+    expect((await readConcept(root, 'admin-role'))?.status).toBe('pending');
+  });
+});
+
+describe('엔진 정착 판정과 하나 — 남은 충돌 사유(pending-conflict)', () => {
+  const pendingPassed = async () => {
+    await writeConcept(root, { ...qualified, status: 'pending' });
+    await recordAttest(root, parseConcept({ ...qualified, status: 'pending' }), 'pass');
+  };
+
+  it('충돌 사유가 남은 pending은 미리 보기가 pending-conflict를 돌려주고 canSettle=false', async () => {
+    await pendingPassed();
+    await setPendingConflict(root, 'admin-role', '다른 개념과 충돌');
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    expect(r.json).toMatchObject({ canSettle: false, blockers: [{ code: 'pending-conflict' }] });
+  });
+
+  it('충돌 사유가 남은 pending은 POST green이 400이고 이유를 싣고 상태·정착 기록은 그대로다', async () => {
+    await pendingPassed();
+    await setPendingConflict(root, 'admin-role', '다른 개념과 충돌');
+    const r = await handleStatusApi(root, 'POST', 'admin-role', body('green'));
+    expect(r.status).toBe(400);
+    expect(
+      ((r.json as { blockers: { code: string }[] }).blockers ?? []).map((b) => b.code)
+    ).toEqual(['pending-conflict']);
+    expect((await readConcept(root, 'admin-role'))?.status).toBe('pending');
+    expect(await readSettleLog(root)).toEqual({});
+  });
+
+  it('정상 pending은 POST green이 200이고 정착 기록에 by human이 남는다', async () => {
+    await pendingPassed();
+    const r = await handleStatusApi(root, 'POST', 'admin-role', body('green'));
+    expect(r.status).toBe(200);
+    expect((await readConcept(root, 'admin-role'))?.status).toBe('green');
+    expect((await readSettleLog(root))['admin-role']).toMatchObject({
+      by: 'human',
+      from: 'pending',
+    });
+    const manifest = JSON.parse(
+      readFileSync(join(root, 'docs/conceptpowers/concepts/viewer/manifest.json'), 'utf8')
+    );
+    expect(manifest.concepts[0].status).toBe('green');
+  });
+
+  it('red→green은 정착(settle)이 아니라 승인 길이라 충돌 사유 이유를 붙이지 않는다', async () => {
+    await writeConcept(root, qualified);
+    await recordAttest(root, parseConcept(qualified), 'pass');
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    expect(r.json).toMatchObject({ status: 'red', canSettle: true, blockers: [] });
+  });
+});
+
+describe('handleSettleCheckApi — 확정 가능 여부 미리 보기', () => {
+  it('pending이고 최신 pass 증빙이 있으면 canSettle=true', async () => {
+    await writeConcept(root, { ...qualified, status: 'pending' });
+    await recordAttest(root, parseConcept({ ...qualified, status: 'pending' }), 'pass');
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ slug: 'admin-role', status: 'pending', canSettle: true });
+    expect((r.json as { blockers: unknown[] }).blockers).toEqual([]);
+  });
+
+  it('증빙이 없으면 canSettle=false와 이유(no-attest)', async () => {
+    await writeConcept(root, { ...qualified, status: 'pending' });
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    expect(r.json).toMatchObject({ canSettle: false, blockers: [{ code: 'no-attest' }] });
+  });
+
+  it('충돌로 기록된 증빙이면 attest-conflict 이유', async () => {
+    await writeConcept(root, { ...qualified, status: 'pending' });
+    await recordAttest(root, parseConcept({ ...qualified, status: 'pending' }), 'conflict');
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    expect(r.json).toMatchObject({ canSettle: false, blockers: [{ code: 'attest-conflict' }] });
+  });
+
+  it('품질 최소치를 못 채우면 quality 이유와 결격 목록', async () => {
+    await writeConcept(root, { ...base, status: 'pending' });
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    const blockers = (r.json as { blockers: { code: string; message?: string }[] }).blockers;
+    expect(blockers.map((b) => b.code)).toContain('quality');
+    expect(blockers.find((b) => b.code === 'quality')?.message?.length).toBeGreaterThan(0);
+  });
+
+  it('이미 green이면 canSettle=false이고 이유는 비어 있다', async () => {
+    await writeConcept(root, { ...base, status: 'green' });
+    const r = await handleSettleCheckApi(root, 'GET', 'admin-role');
+    expect(r.json).toMatchObject({ status: 'green', canSettle: false, blockers: [] });
+  });
+
+  it('GET이 아니면 405, 모양이 틀린 이름표는 400, 없는 개념은 404', async () => {
+    expect((await handleSettleCheckApi(root, 'POST', 'admin-role')).status).toBe(405);
+    expect((await handleSettleCheckApi(root, 'GET', 'Bad_Slug')).status).toBe(400);
+    expect((await handleSettleCheckApi(root, 'GET', 'ghost')).status).toBe(404);
   });
 });

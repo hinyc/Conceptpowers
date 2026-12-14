@@ -7,8 +7,11 @@ concept defined here.
 
 ## Batch flow (define everything at once)
 
-Human-owns-contract still applies: the AI drafts and asks; the user confirms. Batch reduces the
-interaction to three checkpoints, not zero.
+Human-owns-contract still applies: the AI drafts and asks; the user confirms — or, when the user has turned the
+auto-approve switch on, a separate approver agent does ("Settlement paths" in `SKILL.md`; checkpoint 3 is then the
+approver's, and the user sees the `changed` list at the end). Batch reduces the interaction to three checkpoints,
+not zero. Each draft follows the "Concept shape" section of `SKILL.md` (short, one owner per rule, no allow /
+restrict fields on a term or role).
 
 **The qualification gate applies unchanged** (the "Qualification gate" section of `define.md`, concept
 `concept-scope`). Batch definition means **gathering many candidates**, not turning every candidate into a
@@ -53,14 +56,16 @@ confirms that verdict at checkpoint 1.
 5. **Batch review (checkpoint 2)**: the user approves saving / edits / drops each draft. Approval here means **save as
    under review**, not settle (define.md step 6).
    - Drafts of **new** concepts approved for saving → decide slugs and save **all** of them with
-     `"status": "pending"` (define.md steps 5 and 7), then `render` — saving first lets `--compared all` cover the
-     whole batch. Then run define.md step 8: `quality` per concept, one consistency check across the batch, and an
-     attestation for each. `red` is reserved for proposals the full scan **auto-inferred**, so never put it on a
+     `"status": "pending"` (define.md steps 5 and 7), then `render` — saving first lets the comparison set cover the
+     whole batch. Then run define.md step 8: `quality` per concept, `compare-scope` per concept, one consistency check
+     across the batch, and an attestation for each with its own `--compared <compared>`. `red` is reserved for proposals the full scan **auto-inferred**, so never put it on a
      human-written draft (concept `settled-status`).
    - Dropped drafts → do not save.
-6. **Settling (checkpoint 3)**: for the concepts that passed, ask for confirmation by the "Viewer link procedure" of
-   `SKILL.md`, with one link per concept. The choices may include "All that passed"; list every link in that question
-   too. Answers follow define.md step 9 per concept. Concepts the user wants to keep without deciding now stay
+6. **Settling (checkpoint 3)**: for the concepts that passed — switch off: ask for confirmation by the "Viewer link
+   procedure" of `SKILL.md`, with one link per concept. The choices may include "All that passed"; list every link in
+   that question too. Switch on: hand the passed slugs to the approver agent, which settles each with
+   `settle <slug> --by auto-approver` and leaves the rest pending, then show the `changed` list. Answers follow
+   define.md step 9 per concept. Concepts the user wants to keep without deciding now stay
    `pending`, and concepts with a conflict stay `pending` with their reason reported.
 7. Wire each saved concept to a feature spec (single-flow step 1) and `@concept` tags, then
    regenerate the viewer once at the end: `node "<cli>" render --root .`

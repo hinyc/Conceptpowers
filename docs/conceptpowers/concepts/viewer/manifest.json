@@ -138,6 +138,18 @@
       ]
     },
     {
+      "slug": "concept-shape",
+      "group": "governance",
+      "title": "개념 문서 모양",
+      "status": "green",
+      "category": [
+        "behavior"
+      ],
+      "aliases": [],
+      "url": "../data/governance/concept-shape.json",
+      "codeLinks": []
+    },
+    {
       "slug": "drift-reconcile",
       "group": "governance",
       "title": "개념·코드 어긋남",
@@ -911,7 +923,8 @@
         "concept-scope",
         "globally-unique-slug",
         "human-owns-contract",
-        "concept-provenance"
+        "concept-provenance",
+        "concept-shape"
       ]
     },
     {
@@ -1656,6 +1669,13 @@
         "type": "file",
         "href": "",
         "title": "tests/concept/implementationLeak.test.ts"
+      },
+      {
+        "id": "c:concept-shape",
+        "label": "개념 문서 모양",
+        "type": "concept",
+        "href": "#/concept/concept-shape",
+        "title": "concept-shape"
       },
       {
         "id": "c:drift-reconcile",
@@ -3249,6 +3269,11 @@
       {
         "source": "f:concept-definition",
         "target": "c:concept-provenance",
+        "kind": "feature-concept"
+      },
+      {
+        "source": "f:concept-definition",
+        "target": "c:concept-shape",
         "kind": "feature-concept"
       },
       {

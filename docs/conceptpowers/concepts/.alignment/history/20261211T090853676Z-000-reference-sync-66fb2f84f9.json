@@ -1,0 +1,11 @@
+{
+  "slug": "reference-sync",
+  "hash": "3:d92328ce0fa7",
+  "prevHash": "3:b1664127f33a",
+  "reason": "사용자 질문 보드 답(Q2): 영향 개념 수정은 자동 승인이 켜져 있으면 그 승인으로 갈음하고, 기준점 이동만 사람이 함",
+  "at": "2026-12-11T09:08:53.676Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}
