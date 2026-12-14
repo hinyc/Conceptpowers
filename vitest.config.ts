@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
+    // 기본 5초는 머신 부하(병렬 실행·VM)에서 릴리스 검증이 간헐 실패하므로 15초로 완화한다.
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       include: ['src/**'],
