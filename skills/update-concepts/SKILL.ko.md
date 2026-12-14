@@ -109,7 +109,7 @@ G pending 재검사·정착 `settle.md`.
 ## 정착 경로 (자동 승인 스위치)
 
 정착은 pending → green이며, 지금까지 매번 사용자를 기다리던 단계다. 작업마다 한 번 `docs/conceptpowers/init.json`의
-`autoApprove`를 읽는다: **키가 없거나 불리언이 아니면 꺼짐이다.** 스위치는 사람만 켜고 끈다 — 직접 쓰지 말고, 막힌
+`autoApprove`를 읽는다: **키가 없거나 불리언이 아니면 꺼짐이다. 켠 값을 아직 커밋하지 않았어도 꺼짐이다.** 스위치는 사람만 켜고 끈다 — 직접 쓰지 말고, 막힌
 단계를 넘기려고 바꿔 보자고 제안하지도 않는다. 이 스킬의 모든 흐름(define·edit·upgrade·batch·settle·consistency)은
 아래 두 갈래 중 하나로 끝난다.
 

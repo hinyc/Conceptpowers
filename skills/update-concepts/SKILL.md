@@ -130,7 +130,8 @@ it; the concept text itself is read-only here.
 ## Settlement paths (auto-approve switch)
 
 Settling is pending → green, and it is the step that used to wait on the user every time. Read `autoApprove` in
-`docs/conceptpowers/init.json` once per task: **a missing key, or any value that is not a boolean, means off.** Only
+`docs/conceptpowers/init.json` once per task: **a missing key, any value that is not a boolean, or an
+`init.json` change not yet committed means off.** Only
 the human turns the switch on or off — never write it, and never suggest flipping it as a way past a blocked step.
 Every flow in this skill (define, edit, upgrade, batch, settle, consistency) ends in one of the two branches below.
 

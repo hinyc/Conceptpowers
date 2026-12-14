@@ -4,7 +4,7 @@ import { hookRootOf } from './hookRoot.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isInitialized } from '../init/scaffold.js';
-import { readInitConfig, readProjectLocale } from '../init/readConfig.js';
+import { readAutoApprove, readInitConfig, readProjectLocale } from '../init/readConfig.js';
 import { syncIfStale, findPluginRoot, type AutoSyncResult } from '../version/autoSync.js';
 import { formatFailedSteps } from '../init/syncGenerated.js';
 import { listConcepts } from '../store/conceptStore.js';
@@ -123,11 +123,16 @@ export async function buildSessionStartOutput(
             '- Commit gate enforcement: light — governance issues do NOT stop commits; they pass with warnings in additionalContext. After each commit, summarize any passed warnings to the user in one concise line. Confidential-reference checks still ask. Only the user may change the enforcement level.',
           ]
         : [];
-  // 자동 승인 스위치(human-owns-contract) — 켜짐·꺼짐을 한 줄로 알린다. 없거나 깨졌으면 꺼짐이다.
-  const autoApproveLine =
-    config?.autoApprove === true
-      ? `- Auto-approval: ON (init.json autoApprove, set by the user — never turn it on or off yourself). A separate auto-approver agent at the deepest reasoning level — never the agent that wrote or edited the concept — stands in for the user's confirmation in exactly three things: settling concepts written or changed in this work (approve <slug> / settle <slug> --by auto-approver, only after the consistency check passes, the quality floor holds and the attestation is fresh), the no-code record (attest-no-code --by auto-approver) and the test-review record (attest-test-review --by auto-approver); those commands, concept-document edits and auto-approver records in a commit are not asked. Still asked of the user even when on: resolving a conflict between green concepts, init.json changes, moving the reference baseline (reference-snapshot), reference confidentiality, and deleting concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD; when it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root . — without --since the list goes empty once the work is committed) with each concept's one-line reason, and flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.`
-      : `- Auto-approval: OFF (default; only the user turns it on in init.json autoApprove). Settling a concept, the no-code record and the test-review record need the user's confirmation.`;
+  // 자동 승인 스위치(human-owns-contract) — 켜짐·꺼짐을 한 줄로 알린다. 없거나 깨졌으면 꺼짐이다. 켜짐은 사람이 켜고
+  // 커밋한 값뿐이다(readAutoApprove) — 작업 트리에서만 켜져 있으면 꺼짐으로 알리고 커밋해야 적용된다고 밝힌다.
+  const autoApproveOn = await readAutoApprove(root);
+  const autoApproveUncommitted =
+    !autoApproveOn && config?.autoApprove === true
+      ? ' init.json says autoApprove: true, but that change is not committed, so it is not in effect — it applies only after the user commits init.json. Never commit or change it yourself.'
+      : '';
+  const autoApproveLine = autoApproveOn
+    ? `- Auto-approval: ON (init.json autoApprove, set by the user — never turn it on or off yourself). A separate auto-approver agent at the deepest reasoning level — never the agent that wrote or edited the concept — stands in for the user's confirmation in exactly three things: settling concepts written or changed in this work (approve <slug> / settle <slug> --by auto-approver, only after the consistency check passes, the quality floor holds and the attestation is fresh), the no-code record (attest-no-code --by auto-approver) and the test-review record (attest-test-review --by auto-approver); those commands, concept-document edits and auto-approver records in a commit are not asked. Still asked of the user even when on: resolving a conflict between green concepts, init.json changes, moving the reference baseline (reference-snapshot), reference confidentiality, and deleting concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD; when it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root . — without --since the list goes empty once the work is committed) with each concept's one-line reason, and flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.`
+    : `- Auto-approval: OFF (default; only the user turns it on in init.json autoApprove). Settling a concept, the no-code record and the test-review record need the user's confirmation.${autoApproveUncommitted}`;
   const all = await listConcepts(root);
   const reds = all.filter((c) => (c.status ?? 'red') === 'red').map((c) => c.slug);
   const pendings = all.filter((c) => c.status === 'pending').map((c) => c.slug);

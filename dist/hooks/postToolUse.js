@@ -4743,6 +4743,40 @@ async function readMappingCache(root) {
 
 // src/init/readConfig.ts
 import { readFile as readFile6 } from "node:fs/promises";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+async function isGitRepo(cwd) {
+  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
+}
+
+// src/init/readConfig.ts
 async function readInitConfig(root) {
   try {
     const raw = await readFile6(cpPaths(root).initFile, "utf8");
@@ -4995,40 +5029,6 @@ import { relative as relative6, sep as sep3 } from "node:path";
 
 // src/drift/pendingDocs.ts
 import { relative as relative4 } from "node:path";
-
-// src/util/git.ts
-import { execFile } from "node:child_process";
-var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
-var GIT_MAX_BUFFER = 64 * 1024 * 1024;
-function git(cwd, args, opts = {}) {
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      "git",
-      [...SAFE_CONFIG, "--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: GIT_MAX_BUFFER,
-        env: opts.env ? { ...process.env, ...opts.env } : process.env,
-        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
-      },
-      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
-    );
-    if (opts.input !== void 0) child.stdin?.end(opts.input);
-    else child.stdin?.end();
-  });
-}
-async function tryGit(cwd, args, opts = {}) {
-  try {
-    return await git(cwd, args, opts);
-  } catch {
-    return null;
-  }
-}
-async function isGitRepo(cwd) {
-  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
-}
-
-// src/drift/pendingDocs.ts
 async function pendingConceptDocs(root) {
   const dataRel = normalizeRel(relative4(root, cpPaths(root).conceptsData));
   try {

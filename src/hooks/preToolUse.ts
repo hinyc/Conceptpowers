@@ -1,7 +1,7 @@
 // @concept:governance-mode @concept:concept-driven-tests @concept:human-owns-contract
 // src/hooks/preToolUse.ts
 import { isInitialized } from '../init/scaffold.js';
-import { readInitConfig, readProjectLocale } from '../init/readConfig.js';
+import { readAutoApprove, readInitConfig, readProjectLocale } from '../init/readConfig.js';
 import { defaultIgnoreGlobs, type InitConfig, type Locale } from '../schema/initConfig.js';
 import { gateText, type GateText } from '../i18n/gateMessages.js';
 import { auditIntegrity } from '../audit/audit.js';
@@ -26,6 +26,7 @@ import {
   autoApprovedConceptEdit,
 } from './gates/governanceFilesGate.js';
 import { greenConceptEditFinding, type ConceptEditInput } from './gates/conceptEditGate.js';
+import { configShellWriteFinding } from './gates/configWriteGate.js';
 import { mergeAlwaysAsk } from './gates/alwaysAsk.js';
 import { noConceptReviewNote } from './gates/noConceptNote.js';
 import type { GateCheck, GateFinding, GateInput } from './gates/types.js';
@@ -225,10 +226,12 @@ export async function decidePreToolUse(
     // 설정은 한 번만 읽는다 — 사람에게 보이는 사유의 언어(locale)와 강도를 정한다. 못 읽으면(null) 기존 프로젝트 기본 언어.
     const cfg = await readInitConfig(root);
     // 자동 승인이 켜져 있으면 승인 에이전트로 남기는 기록 명령(--by auto-approver)은 묻지 않는다(human-owns-contract).
-    const records = recordCommandsToAsk(command, cfg?.autoApprove === true);
+    // 켜짐은 사람이 켜고 커밋한 값뿐이다 — 작업 트리에서만 켠 스위치는 꺼짐으로 본다(readAutoApprove).
+    const autoApprove = await readAutoApprove(root);
+    const records = recordCommandsToAsk(command, autoApprove);
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
-    const recordAsk = records.length > 0 ? recordCommandFinding(records, t) : null;
+    const recordAsk = commandAsk(command, records, t, locale);
     // 명령 글자가 아니라 실제로 실행될 커밋 호출을 해석하고, 실제로 커밋될 파일을 검사한다
     // (governance-mode 불변: 실행 전에 그 파일들을 확정할 수 없으면 강도에 맞춰 대응).
     const plan = await planCommit(command, { resolveAlias: createAliasResolver(root) });
@@ -248,7 +251,7 @@ export async function decidePreToolUse(
           root,
           {
             ...(await pendingOptionsAt(command, root, ev.cwd, locator)),
-            autoApprove: cfg?.autoApprove === true,
+            autoApprove,
           },
           locale
         )
@@ -256,14 +259,15 @@ export async function decidePreToolUse(
       const level = ask && enforcement === 'light' ? 'standard' : enforcement;
       return escalateWithAsk(unresolvedCommitOutput(level, target.reason(locale), t), ask, t);
     }
-    return decideCommit(root, ev, target, cfg, locale, recordAsk);
+    return decideCommit(root, ev, target, { cfg, autoApprove }, locale, recordAsk);
   }
 
   if (EDIT_TOOLS.has(ev.tool)) {
     // 거버넌스를 정하는 파일(설정·개념 문서·증빙 기록)의 직접 편집은 사람에게 묻는다(human-owns-contract).
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
-    const autoApprove = (await readInitConfig(root))?.autoApprove === true;
+    // 자동 승인 스위치는 사람이 켜고 커밋한 값만 켜짐이다(readAutoApprove) — 작업 트리에서만 켠 값으로는 묻기를 생략하지 않는다.
+    const autoApprove = await readAutoApprove(root);
     // 자동 승인이 켜져 있어도 초록으로 직접 쓰는 편집은 묻는다 — 확정은 정식 명령으로만 한다.
     const governed =
       governedEditFinding(root, ev.input.file_path ?? ev.input.notebook_path, locale, {
@@ -319,6 +323,20 @@ function recordCommandFinding(records: string[], t: GateText): GateFinding {
     context:
       "This command records a human judgment: letting a changed concept pass the commit gate without code or test changes (attest-no-code / attest-test-review), approving a red concept to green (approve — only on the user's explicit request), or settling a pending concept to green (settle). The record must reflect the user's confirmation, so it asks every time in every enforcement mode. State the concept and the exact reason to the user; proceed only if they confirm. (When the user has turned auto-approval on in init.json, a separate auto-approver agent runs these with --by auto-approver and is not asked.)",
   };
+}
+
+// 명령 자체에 대해 실행 전에 묻는 항목 — 사람의 판단을 남기는 기록 명령과, 셸로 거버넌스 설정 파일을 쓰려는 명령.
+// 둘 다 있으면 한 질문에 합친다(서로 가리지 않는다).
+function commandAsk(
+  command: string,
+  records: string[],
+  t: GateText,
+  locale: Locale
+): GateFinding | null {
+  return mergeAlwaysAsk(
+    records.length > 0 ? recordCommandFinding(records, t) : null,
+    configShellWriteFinding(command, locale)
+  );
 }
 
 function recordAskOutput(finding: GateFinding, t: GateText): PreToolOutput {
@@ -378,10 +396,11 @@ async function decideCommit(
   root: string,
   ev: PreToolEvent,
   target: CommitTarget,
-  cfg: InitConfig | null,
+  settings: { cfg: InitConfig | null; autoApprove: boolean },
   locale: Locale,
   recordAsk: GateFinding | null
 ): Promise<PreToolOutput> {
+  const { cfg, autoApprove } = settings;
   // 커밋될 트리를 미리 만들어 목록과 파일마다 커밋될 내용을 git에게서 받는다. 호출자가 목록을 준 경우(테스트)는
   // 목록에 든 파일은 디스크 내용, 나머지는 마지막 커밋 내용이 커밋된다고 본다.
   const snapshot = ev.changedFiles ? null : await snapshotCommit(root, target);
@@ -397,9 +416,8 @@ async function decideCommit(
     checkGovernanceFiles(files, deleted, locale),
     // 디스크의 설정이 커밋과 다르면 문지기가 커밋되지 않은 설정으로 판정한다 — 항상 묻는다(governance-mode).
     await checkUncommittedConfig(root, files, locale),
-    await checkHumanRecords(root, files, commit, locale, {
-      autoApprove: cfg?.autoApprove === true,
-    }),
+    // 판단·정착 기록의 질문 생략도 같은 기준(사람이 켜고 커밋한 스위치)으로 정한다.
+    await checkHumanRecords(root, files, commit, locale, { autoApprove }),
     recordAsk
   );
   // 무시 목록의 생성물(docs/conceptpowers/** 등)에 실려 온 태그는 정합성 검사 대상이 아니다 —
@@ -572,14 +590,21 @@ export async function decidePreToolUseSafe(
     const command = ev.input.command ?? '';
     // 판정이 무너져도 기록 명령 질문은 잃지 않는다.
     const cfg = await readInitConfig(root);
+    const autoApprove = await readAutoApprove(root).catch(() => false);
     let records: string[] = [];
     try {
-      records = recordCommandsToAsk(command, cfg?.autoApprove === true);
+      records = recordCommandsToAsk(command, autoApprove);
     } catch {
       records = [];
     }
-    const t = gateText[await readProjectLocale(root)];
-    const recordAsk = records.length > 0 ? recordCommandFinding(records, t) : null;
+    const locale = await readProjectLocale(root);
+    const t = gateText[locale];
+    let recordAsk: GateFinding | null = null;
+    try {
+      recordAsk = commandAsk(command, records, t, locale);
+    } catch {
+      recordAsk = records.length > 0 ? recordCommandFinding(records, t) : null;
+    }
     // 해석조차 실패하면 글자로라도 커밋 가능성을 본다(보수적으로 대응).
     const plan = await planCommit(command).catch(() => null);
     const maybeCommit = plan ? plan.kind !== 'none' : /\bgit\b[\s\S]*\bcommit\b/.test(command);
