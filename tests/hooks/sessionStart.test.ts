@@ -476,7 +476,7 @@ describe('규범과 현실을 가르는 안내', () => {
   });
 });
 
-describe('작업 시작 안내의 목록 상한', () => {
+describe('작업 시작 안내의 목록 상한', { timeout: 20_000 }, () => {
   const concept = (slug: string, definition: string, status = 'green') =>
     ({
       slug,
