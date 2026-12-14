@@ -8,7 +8,6 @@
 
 - 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
 - 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
-- engine · 자동 승인 셸 우회 구멍 수정(질문 생략은 HEAD init.json 기준, init.json 쓰는 셸 명령은 ask) → 합동 점검 → 1.23.1 릴리스·push · 상 · 시도 1/2 · 구현 완료·human-owns-contract 불변 문구 자동 승인 정착·합동 점검 통과(test 156파일·2235, 재현 a~g, quality failed 0, audit ok), 1.23.1 릴리스 중 · 기준 5개(typecheck·test 새 실패 0·build/format·재현 a~e·단정 약화 없음) · 위임 프롬프트(이 대화, 2026-12-14)
 
 ## 다음 할 일
 
@@ -17,7 +16,7 @@
 - concept-steward 후속: governance-mode의 '함께 들어와야 할 기록'에 정착 기록을 적을지(구현은 이미 봄)
 - engine 후속(선택): CLI 하위 명령 `--help`가 exit 1과 {"error":"(outputHelp)"}를 냄
 - concept-steward 후속(사용자 확인 필요): 자동 승인 단서가 개념 5개에 반복돼 concept-shape '규칙 반복 금지'에 걸릴 수 있음, concept-shape 정의 '찾아 고친다' vs 허용 '찾아 알린다' 어긋남, 그 밖 관찰(도장 비유·'노랑(사람 초안)' 낡은 표현, '주인' 두 뜻, 기존 개념 비유·생애 단계 칸이 새 틀 밖) — human-owns-contract의 auto 스킬 출처 설명 "확정은 언제나 사람의 몫"을 새 금지 절에 맞추기 — 3단계 dedupe 스킬 첫 실행 때 함께 정리
-- 비용 후속(선택): 릴리스 스크립트가 format:check를 맨 먼저 돌리고 init.json 기본값 누락을 시작 전에 알리기, sessionStart 테스트의 5초 제한 완화
+- 비용 후속(선택): 릴리스 스크립트가 format:check를 맨 먼저 돌리고 init.json 기본값 누락을 시작 전에 알리기 (테스트 시간 제한은 1.23.1에서 전역 15초로 완화함)
 - 롤 문서 참고(선택): 결함 정의에 "요구 기준·요청 미충족" 넣기(권장). 그 밖: init.json 승인 커밋 예외를 manager.md 개념 줄에 적기, 직접 실행 예외에 push·권한·마이그레이션 명시, 기준선 임시 worktree의 위치·의존성 설치
 - engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts:336` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
 - skill-author 후속(선택): init·scan 스킬의 "test-file rules do not change"를 "검사 파일은 허용이 켜져도 마커가 필요하다"처럼 직접적인 표현으로
