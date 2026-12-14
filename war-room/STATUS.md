@@ -8,12 +8,12 @@
 
 - 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
 - 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
+- engine · 자동 승인 셸 우회 구멍 수정(질문 생략은 HEAD init.json 기준, init.json 쓰는 셸 명령은 ask) → 합동 점검 → 1.23.1 릴리스·push · 상 · 시도 1/2 · 구현 완료·human-owns-contract 불변 문구 자동 승인 정착·합동 점검 통과(test 156파일·2235, 재현 a~g, quality failed 0, audit ok), 1.23.1 릴리스 중 · 기준 5개(typecheck·test 새 실패 0·build/format·재현 a~e·단정 약화 없음) · 위임 프롬프트(이 대화, 2026-12-14)
 
 ## 다음 할 일
 
 - 사용자 사후 확인: v1.23.0 개념 자동 승인으로 바뀐 기준 개념 8개(`node dist/cli.js changed --since 46597a3`)와 human-owns-contract 새 문구. 지적이 있으면 update-concepts로 고침
-- 다음 단계: 다른 프로젝트(ccs-front 등) 개념 정리 — 새 dedupe·자동 승인 흐름으로
-- engine 후속(검토): 셸(`sed` 등)로 init.json을 고쳐 autoApprove를 켜면 실행 전에 묻지 않고 이어지는 `--by auto-approver`도 통과함. 커밋할 때는 설정 변경으로 물음
+- concept-steward 후속(사용자 확인): concept-code-mapping의 allowUntagged 스위치는 작업 트리 값만으로 켜짐 — autoApprove(커밋 기준)와 맞출지
 - concept-steward 후속: governance-mode의 '함께 들어와야 할 기록'에 정착 기록을 적을지(구현은 이미 봄)
 - engine 후속(선택): CLI 하위 명령 `--help`가 exit 1과 {"error":"(outputHelp)"}를 냄
 - concept-steward 후속(사용자 확인 필요): 자동 승인 단서가 개념 5개에 반복돼 concept-shape '규칙 반복 금지'에 걸릴 수 있음, concept-shape 정의 '찾아 고친다' vs 허용 '찾아 알린다' 어긋남, 그 밖 관찰(도장 비유·'노랑(사람 초안)' 낡은 표현, '주인' 두 뜻, 기존 개념 비유·생애 단계 칸이 새 틀 밖) — human-owns-contract의 auto 스킬 출처 설명 "확정은 언제나 사람의 몫"을 새 금지 절에 맞추기 — 3단계 dedupe 스킬 첫 실행 때 함께 정리

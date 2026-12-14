@@ -15,7 +15,7 @@
 //    → git 저장소에서 마지막 커밋과 같은(손대지 않은) 개념은 승인 에이전트가 올리지 못한다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scaffoldInit } from '../../src/init/scaffold.js';
@@ -26,6 +26,7 @@ import { approveWithRecord, inspectSettle, settleConcept } from '../../src/conce
 import { readSettleLog } from '../../src/concept/settleLog.js';
 import { parseConcept } from '../../src/schema/concept.js';
 import { contractHash } from '../../src/drift/hash.js';
+import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 const pending = {
   slug: 'pay-rule',
@@ -41,10 +42,9 @@ const pending = {
   status: 'pending',
 };
 
+// 스위치는 사람이 켜고 커밋한 값만 켜짐이다 — 설정 파일만 커밋해 둔다(개념 문서는 이번 작업의 변경으로 남는다).
 function setAutoApprove(root: string, on: unknown): void {
-  const file = join(root, 'docs/conceptpowers/init.json');
-  const cfg = JSON.parse(readFileSync(file, 'utf8'));
-  writeFileSync(file, JSON.stringify({ ...cfg, autoApprove: on }, null, 2) + '\n');
+  commitAutoApprove(root, on);
 }
 
 describe('settleConcept', () => {

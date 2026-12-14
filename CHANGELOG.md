@@ -7,6 +7,12 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 ## [Unreleased]
 
+### Fixed
+
+- `autoApprove` now counts as on only when `init.json` in the last commit and in the working tree both say `true`; a value set only in the working tree (for example written by a shell command) no longer lets `--by auto-approver` commands, concept-document edits or approver records skip the question, and the CLI rejects `--by auto-approver` as if the switch were off.
+- The PreToolUse hook now asks before shell commands that appear to write `docs/conceptpowers/init.json` (`sed -i`, redirects, `tee`, `cp`/`mv`, inline scripts).
+- If you turned on `autoApprove` without committing `init.json`, auto-approval now stays off until that change is committed.
+
 ## [1.23.0] - 2026-12-14
 
 ### Added

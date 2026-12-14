@@ -1,7 +1,8 @@
 // @concept:output-locale @concept:human-owns-contract
 // src/init/readConfig.ts
 import { readFile } from 'node:fs/promises';
-import { cpPaths } from '../paths.js';
+import { CP_REL, cpPaths } from '../paths.js';
+import { tryGit } from '../util/git.js';
 import {
   LEGACY_LOCALE,
   LocaleSchema,
@@ -33,8 +34,27 @@ export async function readProjectLocale(root: string): Promise<Locale> {
   }
 }
 
-// 자동 승인 스위치(human-owns-contract). 설정 파일이 없거나 검증을 통과하지 못하면 꺼짐이다 — 켜짐은 사람이 적은
-// true 하나로만 성립한다(안전한 쪽).
+// 마지막 커밋(HEAD)의 init.json에 적힌 자동 승인 스위치. 읽지 못하면 꺼짐이다 — git이 없거나, 첫 커밋 전이거나,
+// 파일이 커밋에 없거나, 커밋의 JSON·검증이 깨졌으면(fail closed). 경로는 프로젝트 루트 기준(./)으로 적어 프로젝트가
+// 저장소의 하위 폴더여도 그 프로젝트의 설정을 읽는다.
+export async function readCommittedAutoApprove(root: string): Promise<boolean> {
+  const raw = await tryGit(root, ['cat-file', 'blob', `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
+
+// 자동 승인 스위치(human-owns-contract) — 판정에 쓰는 유일한 값. 사람이 켜고 커밋한 true만 켜짐이다: 마지막 커밋과
+// 작업 트리의 init.json 둘 다에서 true여야 한다. 작업 트리에서만 켠 값(에이전트가 셸로 써 넣었을 수 있는, 커밋되지
+// 않은 켜짐)은 꺼짐이고, 커밋은 켜짐이어도 작업 트리에서 끄면 바로 꺼짐이다. 설정이 없거나 검증을 통과하지 못해도
+// 꺼짐이다(안전한 쪽).
 export async function readAutoApprove(root: string): Promise<boolean> {
-  return (await readInitConfig(root))?.autoApprove === true;
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root),
+  ]);
+  return working?.autoApprove === true && committed;
 }

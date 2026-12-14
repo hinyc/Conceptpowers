@@ -104,6 +104,8 @@ const ko = {
     `[GOVERNANCE CONFIG] 거버넌스 설정(${rel})이 마지막 커밋과 다른데 이번 커밋에 들어오지 않습니다 — 문지기는 이 커밋되지 않은 설정(강도·검사 범위·무시 목록·표식 생략 허용)으로 판정합니다. 사용자가 직접 바꾼 설정인지 확인하세요.`,
   govEditConfig: (shown: string) =>
     `[GOVERNANCE CONFIG] 거버넌스 설정 파일(${shown})을 직접 고치려 합니다 — 문지기 강도·검사 범위·무시 목록·표식 생략 허용은 사용자만 바꿉니다.`,
+  govShellWriteConfig: (rel: string) =>
+    `[GOVERNANCE CONFIG] 셸 명령으로 거버넌스 설정 파일(${rel})을 쓰려는 것으로 보입니다 — 문지기 강도·검사 범위·자동 승인 스위치 같은 설정은 사용자만 바꿉니다.`,
   govEditRecord: (shown: string) =>
     `[GOVERNANCE RECORD] 증빙·기준선 기록(${shown})을 직접 고치려 합니다 — 기록은 정식 명령(attest-consistency·attest-test-review·attest-no-code)과 커밋 뒤 결산만 씁니다.`,
   govEditConceptDoc: (shown: string) =>
@@ -206,6 +208,8 @@ const en: GateText = {
     `[GOVERNANCE CONFIG] The governance settings (${rel}) differ from the last commit but are not part of this commit — the gate judges by these uncommitted settings (strength, check scope, ignore list, untagged-code allowance). Confirm the user changed them.`,
   govEditConfig: (shown) =>
     `[GOVERNANCE CONFIG] About to edit the governance settings file (${shown}) directly — only the user changes the gate strength, check scope, ignore list and untagged-code allowance.`,
+  govShellWriteConfig: (rel) =>
+    `[GOVERNANCE CONFIG] This shell command appears to write the governance settings file (${rel}) — only the user changes settings such as the gate strength, check scope and the auto-approval switch.`,
   govEditRecord: (shown) =>
     `[GOVERNANCE RECORD] About to edit the evidence/baseline record (${shown}) directly — records are written only by the official commands (attest-consistency, attest-test-review, attest-no-code) and the post-commit reconcile.`,
   govEditConceptDoc: (shown) =>

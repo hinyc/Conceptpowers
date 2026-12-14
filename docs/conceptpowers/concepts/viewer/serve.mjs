@@ -5119,6 +5119,38 @@ async function readMappingCache(root) {
 // src/init/readConfig.ts
 import { readFile as readFile6 } from "node:fs/promises";
 
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+async function isGitRepo(cwd) {
+  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
+}
+
 // src/schema/initConfig.ts
 var LocaleSchema = external_exports.enum(["ko", "en"]);
 var LEGACY_LOCALE = "ko";
@@ -5201,8 +5233,21 @@ async function readProjectLocale(root) {
     return LEGACY_LOCALE;
   }
 }
+async function readCommittedAutoApprove(root) {
+  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
 async function readAutoApprove(root) {
-  return (await readInitConfig(root))?.autoApprove === true;
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root)
+  ]);
+  return working?.autoApprove === true && committed;
 }
 
 // src/version/checkUpdate.ts
@@ -5271,40 +5316,6 @@ async function refreshManifestData(root) {
 
 // src/store/conceptAtRef.ts
 import { relative as relative3, sep as sep2 } from "node:path";
-
-// src/util/git.ts
-import { execFile } from "node:child_process";
-var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
-var GIT_MAX_BUFFER = 64 * 1024 * 1024;
-function git(cwd, args, opts = {}) {
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      "git",
-      [...SAFE_CONFIG, "--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: GIT_MAX_BUFFER,
-        env: opts.env ? { ...process.env, ...opts.env } : process.env,
-        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
-      },
-      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
-    );
-    if (opts.input !== void 0) child.stdin?.end(opts.input);
-    else child.stdin?.end();
-  });
-}
-async function tryGit(cwd, args, opts = {}) {
-  try {
-    return await git(cwd, args, opts);
-  } catch {
-    return null;
-  }
-}
-async function isGitRepo(cwd) {
-  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
-}
-
-// src/store/conceptAtRef.ts
 function dataRel(root) {
   return relative3(root, cpPaths(root).conceptsData).split(sep2).join("/");
 }
@@ -5503,7 +5514,7 @@ async function assertApproverAllowed(root, by) {
   if (by !== "auto-approver") return;
   if (!await readAutoApprove(root)) {
     throw new Error(
-      "auto-approval is off \u2014 only the user turns it on (init.json autoApprove: true). Ask the user to confirm instead, and record it without --by auto-approver."
+      "auto-approval is off \u2014 only the user turns it on (init.json autoApprove: true, committed; an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
     );
   }
 }

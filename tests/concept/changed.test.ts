@@ -11,7 +11,7 @@
 //  - --since <git 시점> 기준 → 그 시점 이후 바뀐 개념과 지워진 개념 / 없는 시점이면 거부
 import { describe, it, expect, beforeEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scaffoldInit } from '../../src/init/scaffold.js';
@@ -23,6 +23,7 @@ import { settleConcept } from '../../src/concept/settle.js';
 import { readConcept } from '../../src/store/conceptStore.js';
 import { parseConcept } from '../../src/schema/concept.js';
 import { runCli } from '../../src/cli.js';
+import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 const make = (slug: string, extra: Record<string, unknown> = {}) => ({
   slug,
@@ -136,11 +137,8 @@ describe('listChangedConcepts (기본 기준: 승인본, 없으면 마지막 커
 
   // 정착하면 승인본은 지워진다(pending-diff) — 커밋 전이면 마지막 커밋의 판이 작업 전 기준이다.
   it('자동 승인으로 정착했으면 누가 정착시켰는지 싣는다', async () => {
-    const file = join(root, 'docs/conceptpowers/init.json');
-    writeFileSync(
-      file,
-      JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), autoApprove: true }, null, 2)
-    );
+    // 켜짐은 사람이 켜고 커밋한 값뿐이다 — 설정 파일만 커밋한다(개념은 그 뒤에 고친다)
+    commitAutoApprove(root, true);
     await editConceptWithNote(
       root,
       'pay-rule',

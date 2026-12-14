@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { decidePreToolUse, type PreToolEvent } from '../../src/hooks/preToolUse.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 import { writeConcept } from '../../src/store/conceptStore.js';
+import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 const INIT = 'docs/conceptpowers/init.json';
 const SETTLED = 'docs/conceptpowers/concepts/.alignment/settled.json';
@@ -132,7 +133,8 @@ describe('켜져 있을 때 개념 문서 직접 편집', () => {
   const toGreen = { old_string: '"status": "pending"', new_string: '"status": "green"' };
   const define = { old_string: '"definition": "정의"', new_string: '"definition": "새 정의"' };
 
-  beforeEach(() => setSwitch(true));
+  // 켜짐은 사람이 켜고 커밋한 값뿐이다
+  beforeEach(() => commitAutoApprove(root, true));
 
   it('검토 중 → 초록으로 직접 쓰면 묻는다 [규칙: 증빙이 모두 갖춰졌을 때만 통과]', async () => {
     await writeConcept(root, concept('pending'));

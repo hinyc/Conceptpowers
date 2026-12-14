@@ -4682,6 +4682,37 @@ async function readMappingCache(root) {
 
 // src/init/readConfig.ts
 import { readFile as readFile4 } from "node:fs/promises";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+
+// src/init/readConfig.ts
 async function readInitConfig(root) {
   try {
     const raw = await readFile4(cpPaths(root).initFile, "utf8");
@@ -4698,6 +4729,22 @@ async function readProjectLocale(root) {
   } catch {
     return LEGACY_LOCALE;
   }
+}
+async function readCommittedAutoApprove(root) {
+  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
+async function readAutoApprove(root) {
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root)
+  ]);
+  return working?.autoApprove === true && committed;
 }
 
 // src/version/checkUpdate.ts
@@ -5859,7 +5906,9 @@ async function buildSessionStartOutput(root, pluginRoot, deps = {}) {
   ] : enforcement === "light" ? [
     "- Commit gate enforcement: light \u2014 governance issues do NOT stop commits; they pass with warnings in additionalContext. After each commit, summarize any passed warnings to the user in one concise line. Confidential-reference checks still ask. Only the user may change the enforcement level."
   ] : [];
-  const autoApproveLine = config?.autoApprove === true ? `- Auto-approval: ON (init.json autoApprove, set by the user \u2014 never turn it on or off yourself). A separate auto-approver agent at the deepest reasoning level \u2014 never the agent that wrote or edited the concept \u2014 stands in for the user's confirmation in exactly three things: settling concepts written or changed in this work (approve <slug> / settle <slug> --by auto-approver, only after the consistency check passes, the quality floor holds and the attestation is fresh), the no-code record (attest-no-code --by auto-approver) and the test-review record (attest-test-review --by auto-approver); those commands, concept-document edits and auto-approver records in a commit are not asked. Still asked of the user even when on: resolving a conflict between green concepts, init.json changes, moving the reference baseline (reference-snapshot), reference confidentiality, and deleting concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD; when it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root . \u2014 without --since the list goes empty once the work is committed) with each concept's one-line reason, and flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.` : `- Auto-approval: OFF (default; only the user turns it on in init.json autoApprove). Settling a concept, the no-code record and the test-review record need the user's confirmation.`;
+  const autoApproveOn = await readAutoApprove(root);
+  const autoApproveUncommitted = !autoApproveOn && config?.autoApprove === true ? " init.json says autoApprove: true, but that change is not committed, so it is not in effect \u2014 it applies only after the user commits init.json. Never commit or change it yourself." : "";
+  const autoApproveLine = autoApproveOn ? `- Auto-approval: ON (init.json autoApprove, set by the user \u2014 never turn it on or off yourself). A separate auto-approver agent at the deepest reasoning level \u2014 never the agent that wrote or edited the concept \u2014 stands in for the user's confirmation in exactly three things: settling concepts written or changed in this work (approve <slug> / settle <slug> --by auto-approver, only after the consistency check passes, the quality floor holds and the attestation is fresh), the no-code record (attest-no-code --by auto-approver) and the test-review record (attest-test-review --by auto-approver); those commands, concept-document edits and auto-approver records in a commit are not asked. Still asked of the user even when on: resolving a conflict between green concepts, init.json changes, moving the reference baseline (reference-snapshot), reference confidentiality, and deleting concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD; when it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root . \u2014 without --since the list goes empty once the work is committed) with each concept's one-line reason, and flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.` : `- Auto-approval: OFF (default; only the user turns it on in init.json autoApprove). Settling a concept, the no-code record and the test-review record need the user's confirmation.${autoApproveUncommitted}`;
   const all = await listConcepts(root);
   const reds = all.filter((c) => (c.status ?? "red") === "red").map((c) => c.slug);
   const pendings = all.filter((c) => c.status === "pending").map((c) => c.slug);

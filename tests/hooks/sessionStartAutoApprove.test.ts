@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildSessionStartOutput } from '../../src/hooks/sessionStart.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
+import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 let root: string;
 const setAutoApprove = (value: unknown) => {
@@ -37,7 +38,8 @@ describe('작업 시작 안내의 자동 승인 줄', () => {
     expect(await context()).toContain('- Auto-approval: OFF');
   });
   it('true면 ON과 사람에게 남는 일, 작업 끝 바뀐 개념 목록을 알린다', async () => {
-    setAutoApprove(true);
+    // 켜짐은 사람이 켜고 커밋한 값뿐이다
+    commitAutoApprove(root, true);
     const ctx = await context();
     expect(ctx).toContain('- Auto-approval: ON');
     expect(ctx).toContain('--by auto-approver');

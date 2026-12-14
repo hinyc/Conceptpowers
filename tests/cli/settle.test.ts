@@ -9,7 +9,7 @@
 //  - human-owns-contract 허용 "자동 승인이 켜져 있을 때, 승인 에이전트가 코드 변경이 필요 없다는 기록과 테스트 검토
 //    기록을 사람 대신 남기는 것" → 켜져 있으면 기록에 by: auto-approver가 남는다 / 사람의 기록에는 by를 적지 않는다
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runCli } from '../../src/cli.js';
@@ -19,6 +19,7 @@ import { recordAttest } from '../../src/concept/attest.js';
 import { readNoCodeLog } from '../../src/drift/noCode.js';
 import { readTestReviewLog } from '../../src/concept/testReview.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 const concept = (status: string) => ({
   slug: 'pay-rule',
@@ -44,11 +45,8 @@ describe('cli: settle / --by', () => {
     const code = await runCli([...args, '--root', root], out);
     return { code, json: JSON.parse(output) };
   };
-  const setAutoApprove = async (on: boolean) => {
-    const file = join(root, 'docs/conceptpowers/init.json');
-    const cfg = JSON.parse(await readFile(file, 'utf8'));
-    await writeFile(file, JSON.stringify({ ...cfg, autoApprove: on }, null, 2) + '\n');
-  };
+  // 스위치는 사람이 켜고 커밋한 값만 켜짐이다 — 설정 파일만 커밋해 둔다(개념 문서는 이번 작업의 변경으로 남는다).
+  const setAutoApprove = async (on: boolean) => commitAutoApprove(root, on);
 
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'cp-cli-settle-'));

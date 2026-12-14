@@ -1,8 +1,8 @@
 {
   "human-owns-contract": {
-    "hash": "3:2bf5abaa5b9e",
+    "hash": "3:a73b57335e05",
     "result": "pass",
-    "at": "2026-12-14T02:26:49.394Z",
+    "at": "2026-12-14T08:15:57.127Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",

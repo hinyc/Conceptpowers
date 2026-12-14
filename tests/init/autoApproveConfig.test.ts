@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { parseInitConfig } from '../../src/schema/initConfig.js';
 import { readAutoApprove, readInitConfig } from '../../src/init/readConfig.js';
 import { ensureInitConfigDefaults } from '../../src/init/ensureConfigDefaults.js';
+import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 let root: string;
 let initPath: string;
@@ -54,7 +55,9 @@ describe('readAutoApprove', () => {
     expect(await readAutoApprove(root)).toBe(false);
   });
   it('사람이 적은 true면 켜짐, 깨진 값이면 꺼짐', async () => {
+    // 켜짐은 사람이 켜고 커밋한 값뿐이다(커밋되지 않은 켜짐은 tests/init/committedAutoApprove.test.ts)
     writeConfig({ ...base, autoApprove: true });
+    commitAutoApprove(root, true);
     expect(await readAutoApprove(root)).toBe(true);
     writeConfig({ ...base, autoApprove: 'on' });
     expect(await readAutoApprove(root)).toBe(false);
