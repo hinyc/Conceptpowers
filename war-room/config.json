@@ -1,7 +1,7 @@
 {
   "enabled": true,
-  "templateVersion": 8,
-  "maxAttempts": 1,
+  "templateVersion": 14,
+  "maxAttempts": 2,
   "suggestRoles": true,
   "roles": {
     "manager": true,
