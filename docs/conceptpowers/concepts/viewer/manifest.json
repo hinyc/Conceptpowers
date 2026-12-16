@@ -299,7 +299,6 @@
         "src/hooks/gates/qualityGate.ts",
         "src/hooks/gates/types.ts",
         "src/hooks/gates/unapprovedRedGate.ts",
-        "src/init/scaffold.ts",
         "src/util/exitAfterWrite.ts",
         "src/util/isMain.ts",
         "tests/cli/cli.test.ts",
@@ -342,7 +341,8 @@
         "tests/hooks/pendingReach.test.ts",
         "tests/hooks/governanceFiles.test.ts",
         "src/cli.ts",
-        "src/hooks/sessionStart.ts"
+        "src/hooks/sessionStart.ts",
+        "src/init/scaffold.ts"
       ]
     },
     {
@@ -379,7 +379,8 @@
         "tests/viewer/serve.test.ts",
         "tests/store/approvedSnapshot.test.ts",
         "tests/concept/viewerLink.test.ts",
-        "tests/viewer/projectIdentity.test.ts"
+        "tests/viewer/projectIdentity.test.ts",
+        "src/init/scaffold.ts"
       ]
     },
     {
@@ -2133,13 +2134,6 @@
         "title": "src/hooks/gates/unapprovedRedGate.ts"
       },
       {
-        "id": "p:src/init/scaffold.ts",
-        "label": "scaffold.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/init/scaffold.ts"
-      },
-      {
         "id": "p:src/util/exitAfterWrite.ts",
         "label": "exitAfterWrite.ts",
         "type": "file",
@@ -2334,6 +2328,13 @@
         "type": "file",
         "href": "",
         "title": "src/cli.ts"
+      },
+      {
+        "id": "p:src/init/scaffold.ts",
+        "label": "scaffold.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/init/scaffold.ts"
       },
       {
         "id": "c:human-owns-contract",
@@ -4248,11 +4249,6 @@
       },
       {
         "source": "c:governance-mode",
-        "target": "p:src/init/scaffold.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:governance-mode",
         "target": "p:src/util/exitAfterWrite.ts",
         "kind": "concept-file"
       },
@@ -4467,6 +4463,11 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:governance-mode",
+        "target": "p:src/init/scaffold.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:human-owns-contract",
         "target": "p:skills/update-concepts/references/define.md",
         "kind": "concept-file"
@@ -4579,6 +4580,11 @@
       {
         "source": "c:human-owns-contract",
         "target": "p:tests/viewer/projectIdentity.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/init/scaffold.ts",
         "kind": "concept-file"
       },
       {
@@ -5893,5 +5899,5 @@
       }
     ]
   },
-  "generatorVersion": "1.24.0"
+  "generatorVersion": "1.24.1"
 }
