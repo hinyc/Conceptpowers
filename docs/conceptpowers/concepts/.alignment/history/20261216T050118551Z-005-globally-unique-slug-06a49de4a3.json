@@ -1,0 +1,11 @@
+{
+  "slug": "globally-unique-slug",
+  "hash": "3:eb5ee7990868",
+  "prevHash": "3:eb5ee7990868",
+  "reason": "별칭 결정도 개념 내용이므로 자동 승인이 켜져 있으면 그 승인으로 갈음한다는 단서를 붙임(2026-12-16 사용자 지시와 맞춤)",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

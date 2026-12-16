@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-readability",
+  "hash": "3:6b632e335601",
+  "prevHash": "3:6b632e335601",
+  "reason": "제한의 '또 다른 이름(부제)'을 불변과 같게 '은유적 부제'로 좁혀, 개념 이름(globally-unique-slug)이 허용한 별칭 함께 보여주기와 겹치지 않게 한다 (2026-12-16 사용자 승인)",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

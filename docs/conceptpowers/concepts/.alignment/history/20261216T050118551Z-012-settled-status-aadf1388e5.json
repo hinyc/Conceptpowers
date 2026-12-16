@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "3:8a29b3381cdb",
+  "prevHash": "3:8a29b3381cdb",
+  "reason": "자동 승인 아래에서는 에이전트가 초안을 쓰므로 노랑으로 태어나는 초안을 '사람이 쓴' 것으로 한정하지 않음(2026-12-16 사용자 지시와 맞춤)",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

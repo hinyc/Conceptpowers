@@ -1,0 +1,11 @@
+{
+  "slug": "pending-diff",
+  "hash": "3:3e344a32df2f",
+  "prevHash": "3:3e344a32df2f",
+  "reason": "확정 개념을 고치면 검토 중으로 내려가는 규칙의 주인이 개념 상태로 옮겨져 상호작용의 가리킴을 고침",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:5d71ca46c597",
+  "prevHash": "3:5d71ca46c597",
+  "reason": "자동 승인 단서를 가진 개념 목록에 개념 이름(globally-unique-slug)을 더한다: 별칭으로 거둬들일 말을 정하는 일을 자동 승인이 켜져 있으면 그 승인으로 갈음한다고 이미 적혀 있으나 이 개념의 목록에 빠져 있었다 (2026-12-16 사용자 승인)",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

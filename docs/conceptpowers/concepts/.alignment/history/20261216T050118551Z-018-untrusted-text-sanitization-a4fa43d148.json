@@ -1,0 +1,11 @@
+{
+  "slug": "untrusted-text-sanitization",
+  "hash": "3:43f33d45b2fe",
+  "prevHash": "3:43f33d45b2fe",
+  "reason": "불변 규칙의 '따옴표로 감싼다'는 방법이라 약속(믿을 수 없는 입력 표시로 지시와 섞어 읽지 않게 함)으로 바꿈. 방법은 상위 기준 문서(비신뢰 입력을 걷어내는 방법)에 있음",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

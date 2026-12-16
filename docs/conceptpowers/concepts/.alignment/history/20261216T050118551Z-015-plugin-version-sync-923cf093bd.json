@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "3:4bdb7ae90061",
+  "prevHash": "3:4bdb7ae90061",
+  "reason": "기준 문서는 사용자가 아니라 AI가 쓰므로, 보호 대상을 '사람이 쓴 문서'가 아니라 '생성물이 아닌 문서'(누가 썼든)로 고친다 — 불변 규칙의 '생성물이 아닌 이미 존재하는 파일'과 같은 말",
+  "at": "2026-12-16T05:01:18.551Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
