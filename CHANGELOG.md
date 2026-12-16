@@ -5,7 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Versions before 1.14.0 are not summarized here; see the git history and tags.
 
-## [Unreleased]
+## [1.24.0] - 2026-12-16
+
+### Changed
+
+- Concepts no longer restrict the look, placement or wording of the screen. A rule may name a UI form only when the concept itself is about a specific form of UI element (a modal, a carousel), and even then it names only the form, never layout, wording or table format. Screen details go to a feature spec or a top-level baseline document instead.
+- This check now runs on every path that adds or changes concept rules, not only when defining a new concept: concept edits, resolving undecidable concepts, consistency checks (which report such rules as candidates to move out, not as conflicts) and rule additions while fixing redteam findings.
+
+## [1.23.1] - 2026-12-14
 
 ### Fixed
 

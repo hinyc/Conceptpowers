@@ -65,15 +65,17 @@ Also check **every time**:
   `references/edit.md`** — the reason record and the pending demotion happen together, so do not call
   `note-change` separately. The consistency check (step 8) is where conflicts are caught, not where purpose
   duplicates are absorbed — finish the duplicate check here.
-- **Exclude UI elements**: a rule that only fixes the look, placement or wording of a specific screen element is
-  not kept as a concept.
+- **UI elements**: a concept does not restrict the look, placement or wording of the screen. Only when the concept
+  itself is about a specific form of UI element (a modal, a carousel) may a rule name that form — and even then it
+  names only the form, never layout, wording or table format. A rule that fixes screen detail without naming such a
+  form is not kept as a concept; the detail goes to a feature spec or a top-level baseline document.
 - **No partial split**: do not split off part of one concept's behavior into a separate concept.
 
 **Where a failed candidate goes** — decide the destination together with the user:
 
 | Where it failed                                      | Where it goes                                                              |
 | ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| Q4 (method) · Q6 (notation) · UI element             | One line in a top-level baseline document (`architecture.md` / `infra.md`) |
+| Q4 (method) · Q6 (notation) · screen detail          | One line in a top-level baseline document (`architecture.md` / `infra.md`) |
 | Q1 (purpose) — it is merely a user surface           | A feature spec (the "Recording a feature spec" of `conceptpowers:scan`)    |
 | Duplicate — a concept with the same purpose exists   | An edit widening that concept (`references/edit.md`)                       |
 | Q5 (independence) — holds only by leaning on another | That concept's `actions.interaction`, as an interlock                      |

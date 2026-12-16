@@ -16,6 +16,9 @@ Run **only when the user explicitly asked** — never edit a concept on your own
      section you touch). Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
      term / role concept, one owner per rule (point to it by name in `actions.interaction`), no history inside a rule
      sentence, and nothing beyond allowed, not allowed, a brief function and why it is needed.
+   - **Screen-detail check**: if a new or changed rule fixes the look, placement or wording of the screen without
+     naming a specific form of UI element (a modal, a carousel), it does not belong in a concept — apply the "UI
+     elements" check of `references/define.md` and send the detail to a feature spec or top-level baseline document.
    - Apply it through the engine so the pending demotion and the reason record are guaranteed:
      `node "<cli>" edit-concept <slug> --file <patch.json> --reason "<why it changes>" --root .`
      `--reason` is required — if empty, the engine changes nothing. The reason stays as is in the drift notice and
