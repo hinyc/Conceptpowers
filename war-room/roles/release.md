@@ -40,6 +40,7 @@ refs:
 - `pnpm release`는 깨끗한 작업 트리가 필요하다. 남은 변경은 먼저 커밋한다.
 - GitHub 계정 전환처럼 컴퓨터마다 다른 커밋·push 설정은 매니저가 작업 지시에 따로 적어 준다. 계정 전환·원복을 포함해 적혀 있으면 그대로 따른다.
 - 커밋 게이트는 PreToolUse에서 돈다. `git add`와 `git commit`은 반드시 별도 명령으로 실행한다.
+- 파일 수정은 셸 인라인 명령(heredoc·python -c) 대신 Edit/Write로 한다. 명령 본문의 `git commit`·`init.json` 글자를 게이트가 실제 커밋·설정 쓰기로 보고 막거나 묻는다.
 - Codex 마켓플레이스 source는 url `"./"`만 동작한다. 설치 검증은 `CODEX_HOME`을 격리해서 한다.
 - 훅 수정은 릴리스 뒤 plugin update를 해야 반영된다고 보고에 적는다.
 - `pnpm release` 전후로 typecheck·test·build를 따로 돌리지 않는다 (성공 뒤에도). 스크립트 안의 검증(typecheck·test:coverage·format:check)과 빌드가 검사이고, 렌더와 함께 우회하지 않는다.

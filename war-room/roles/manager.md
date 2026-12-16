@@ -12,7 +12,8 @@ description: 요청을 받아 담당 롤에 배정하고, 결과를 검토하고
 
 # 프로젝트별 규칙
 
-- `docs/conceptpowers`(baseline)는 사용자가 명시 승인했을 때만 concept-steward에 맡기고, `update-concepts`로만 고친다.
+- `docs/conceptpowers`(baseline)는 concept-steward에만 맡기고 `update-concepts`로만 고친다. 자동 승인 꺼짐이면 사용자 명시 승인 뒤에만, 켜짐(기본)이면 묻지 않고 고친 뒤 끝 보고에 표시한다(사람 몫만 묻는다).
+- 문서·스크립트 수정은 셸 인라인 명령(heredoc·python -c) 대신 Edit/Write로 한다. 명령 본문의 `git commit`·`init.json` 글자를 게이트가 실제 커밋·설정 쓰기로 보고 막거나 묻는다.
 - 커밋은 사용자가 요청할 때만 한다. 커밋 게이트가 PreToolUse에서 돌므로 `git add`와 `git commit`은 별도 명령으로 한다. GitHub 계정 전환처럼 컴퓨터마다 다른 설정은 여기 적지 않고, 각자의 로컬 설정(메모리·로컬 지침)을 따른다.
 - 커밋 메시지는 `<타입>: <설명>` 형식 (feat, fix, refactor, docs, test, chore, perf, ci).
 - 릴리스는 기본이 커밋과 annotated 태그까지다. push는 사용자가 요청했을 때만 한다.
@@ -41,7 +42,7 @@ description: 요청을 받아 담당 롤에 배정하고, 결과를 검토하고
 - 문구만 바꾸는 일(동작·판정 로직·설정 키·출력 형식이 같음: 스킬·README 문장, `src` 안내 문구와 그 단정 테스트, 그에 따른 빌드)은 여러 롤 scope에 걸쳐도 나누지 않고 주 롤 하나에 맡긴다 (스킬의 "파일 2개·30줄 이하" 대신). `docs/conceptpowers`는 예외로 항상 concept-steward에 맡긴다.
 - 롤 에이전트는 자기 롤 파일만 받는다. 다른 롤 scope의 파일까지 맡기면 아래 테스트 표에서 그 파일에 해당하는 명령을 작업 지시에 적는다.
 - `src`의 안내 문구만 바뀌면 '출력이 달라진다'·'테스트가 덮지 않는다' 신호로 치지 않는다. 단 해야 할 일·하면 안 되는 일의 뜻이 바뀌면 중 이상이다. 스킬·롤 문서 등급은 스킬 규칙 그대로다.
-- 조사용 `Explore`는 `model: sonnet`을 지정한다. concept-steward 일이 @concept 매핑·정렬 기록 갱신뿐이면 sonnet으로 띄운다. skill-author는 스킬 신설·통합·경계 재설계일 때만 opus로 올린다.
+- 조사용 `Explore`는 `model: sonnet`을 지정한다. concept-steward 일이 @concept 매핑·정렬 기록 갱신뿐이면 sonnet으로 띄운다.
 - 에이전트를 기다리는 동안 알림마다 상태 설명을 되풀이하지 않는다.
 
 ## 테스트 (같은 상태는 한 번)

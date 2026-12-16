@@ -6,32 +6,28 @@
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
-- 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
-- 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
-- release · v1.24.1 릴리스 + develop·main·태그 push (사용자 승인 2026-12-16) · 상 · 시도 1/2 · 전부 · war-room/roles/release.md
+- 없음 (최신 v1.24.1, 2026-12-16 develop·main·태그 push 완료)
 
 ## 다음 할 일
 
+- release 후속(선택): .prettierignore에 .playwright-mcp 추가 — 남은 Playwright 기록 파일이 릴리스 format:check를 실패시킴
 - engine 후속: init.json 쓰기 셸 게이트가 스킬 문서를 고치는 python 인라인 명령(본문에 init.json 글자 포함)을 init.json 쓰기로 오인해 막음 — 오탐 줄이기 (2026-12-16 skill-author가 스크립트 파일로 우회, init.json은 안 씀)
 - engine 후속(선택): settle·approve·attest-* 가 남는 인자를 조용히 무시함(`settle a b`는 a만 처리) — CLI에서 거부(allowExcessArguments(false))하면 훅 판단과 일치
-- 사용자 판단: CLAUDE.md "기준 문서 임의 수정 금지" 문구가 autoApprove 켜짐 방침(에이전트가 고치고 표시)과 맞지 않음
 - 사용자 판단: 참고자료와 green 개념이 어긋날 때 켜짐이어도 사람 몫으로 둘지 (답 전까지 사람 몫)
 - skill-author 후속: reference-change.md 2단계에 autoApprove 켜짐 분기 없음
 - concept-steward 후속(선택): concept-shape 상호작용 요약 "규칙 문장에 코드 표기를 쓰지 않는다"를 concept-scope의 "주어나 서술어로"에 맞추기
 - viewer 후속(선택): viewer.js 주석의 "폭맞춤"과 실제 동작 불일치
 - engine 후속(선택): normalizeRel 3개 검사가 개념·기준 문서에 근거 없음 — 검사 위치 정리(src 변경 필요)
-- 사용자 사후 확인: v1.23.0 개념 자동 승인으로 바뀐 기준 개념 8개(`node dist/cli.js changed --since 46597a3`)와 human-owns-contract 새 문구. 지적이 있으면 update-concepts로 고침
+- 사용자 사후 확인(선택): 개념 29개 일괄 정비와 자동 승인 기본 켜짐으로 바뀐 개념(`node dist/cli.js changed --since a967af1`). 지적이 있으면 update-concepts로 고침
 - concept-steward 후속(사용자 확인): concept-code-mapping의 allowUntagged 스위치는 작업 트리 값만으로 켜짐 — autoApprove(커밋 기준)와 맞출지
 - concept-steward 후속: governance-mode의 '함께 들어와야 할 기록'에 정착 기록을 적을지(구현은 이미 봄)
 - engine 후속(선택): CLI 하위 명령 `--help`가 exit 1과 {"error":"(outputHelp)"}를 냄
-- concept-steward 후속(사용자 확인 필요): 자동 승인 단서가 개념 5개에 반복돼 concept-shape '규칙 반복 금지'에 걸릴 수 있음, concept-shape 정의 '찾아 고친다' vs 허용 '찾아 알린다' 어긋남, 그 밖 관찰(도장 비유·'노랑(사람 초안)' 낡은 표현, '주인' 두 뜻, 기존 개념 비유·생애 단계 칸이 새 틀 밖) — human-owns-contract의 auto 스킬 출처 설명 "확정은 언제나 사람의 몫"을 새 금지 절에 맞추기 — 3단계 dedupe 스킬 첫 실행 때 함께 정리
+- concept-steward 후속: dedupe 첫 실행 — "자동 승인" 단서가 개념 여러 개에 반복됨(concept-shape '규칙 반복 금지'), '주인' 두 뜻 정리
 - 비용 후속(선택): 릴리스 스크립트가 format:check를 맨 먼저 돌리고 init.json 기본값 누락을 시작 전에 알리기 (테스트 시간 제한은 1.23.1에서 전역 15초로 완화함)
 - 롤 문서 참고(선택): 결함 정의에 "요구 기준·요청 미충족" 넣기(권장). 그 밖: init.json 승인 커밋 예외를 manager.md 개념 줄에 적기, 직접 실행 예외에 push·권한·마이그레이션 명시, 기준선 임시 worktree의 위치·의존성 설치
-- engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts:336` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
-- skill-author 후속(선택): init·scan 스킬의 "test-file rules do not change"를 "검사 파일은 허용이 켜져도 마커가 필요하다"처럼 직접적인 표현으로
+- engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
 - engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
-- 단계마다 검증 통과 후 develop에 커밋. main 정리·릴리스는 마지막에 사용자 확인
-- push는 사용자가 요청할 때만 (일반 릴리스는 매니저가 계정 전환·원복까지)
+- 사용자: claude.ai/directory/manage 포털에 플러그인 제출 (최신 v1.24.1)
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
 - 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
 - release 후속: Codex marketplace authentication ON_INSTALL 값 확인, Windows 검증
@@ -56,7 +52,7 @@
 - 2026-12-14 · 개념 자동 승인 5단계 · 작업 중 커밋하면 바뀐 목록이 비는 문제는 스킬이 시작 커밋을 적어 두고 `changed --since`로 부르게 함. 엔진에 "아직 안 보여 준 정착" 상태는 두지 않음 · 새 상태를 늘리지 않으려고 · 엔진 기본 목록에 커밋된 자동 정착을 싣기
 - 2026-12-14 · 개념 자동 승인 5단계 · 뷰어 빨강→초록 단추도 엔진 approve와 같은 길로 바꿔 `settled.json`에 남김(앞서 "red→green은 그대로"로 둔 결정을 뒤집음) · 비교 범위 검사가 빠지지 않게 · statusApi.ts의 해당 갈래 되돌리기
 - 2026-12-14 · 개념 자동 승인 3단계 · 뷰어의 pending 확정은 엔진 settleConcept로 합치고 red→green은 그대로 둠, 새 스킬 이름은 dedupe, tests/compat/skillFrontmatter.test.ts의 범위 밖 수정 수용 · 판정이 둘로 갈라지지 않게, 검사가 약해지지 않음 · 각 변경 되돌리기
-- 2026-12-11 · 개념 자동 승인 2단계 · 새 칸·길이·이력 검사는 결격 아닌 경고, autoApprove는 질문만 생략하고 커밋 검사는 유지, 스위치 없으면 false·기존 init.json에 자동 기입 안 함 · 다른 프로젝트 커밋이 갑자기 막히지 않게, governance-mode(검사 항목 안 줄임) · 경고를 결격으로 올리는 상수 변경
+- 2026-12-11 · 개념 자동 승인 2단계 · 새 칸·길이·이력 검사는 결격 아닌 경고, autoApprove는 질문만 생략하고 커밋 검사는 유지, 스위치 없으면 false(2026-12-16 켜짐으로 바뀜)·기존 init.json에 자동 기입 안 함 · 다른 프로젝트 커밋이 갑자기 막히지 않게, governance-mode(검사 항목 안 줄임) · 경고를 결격으로 올리는 상수 변경
 - 2026-12-11 · 개념 자동 승인 1단계 · Q2 답(영향 개념 수정 자동 승인 포함)을 반영하며 충돌하는 reference-first-duty도 함께 고쳐 green 확정 · 질문 맥락에 충돌을 적어 두고 사용자가 그 답을 고름 · reference-first-duty를 .approved 승인본으로 되돌리고 재정착
 - 2026-12-11 · 개념 자동 승인 1단계 · 보드 답으로 다시 고친 개념도 Q1 승인 범위로 보고 green 확정, 대신 바뀐 목록을 사용자에게 보여줌 · 사용자가 원한 흐름(자동 수정·승인 후 목록 보고·지적) · 지적받은 개념을 다시 edit-concept
 
