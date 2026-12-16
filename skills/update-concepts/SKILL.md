@@ -131,24 +131,16 @@ it; the concept text itself is read-only here.
 ## Settlement paths (auto-approve switch)
 
 Settling is pending → green, and it is the step that used to wait on the user every time. Read `autoApprove` in
-`docs/conceptpowers/init.json` once per task: **a missing key, any value that is not a boolean, or an
-`init.json` change not yet committed means off.** Only
-the human turns the switch on or off — never write it, and never suggest flipping it as a way past a blocked step.
-Every flow in this skill (define, edit, upgrade, batch, settle, consistency) ends in one of the two branches below.
+`docs/conceptpowers/init.json` once per task. **It is on by default: a new project's `init.json` has `true`, and a
+missing key also means on.**
+It is off when the value is `false` or not a boolean, when `init.json` cannot be read, and when there is no git
+repository, no commit yet, or no `init.json` in `HEAD`. **It is on only when the working tree
+and `HEAD` both read on** — an uncommitted change can turn it off but never on. Only the human turns the switch on or
+off (writing `false` and committing it turns it off) — never write it, and never suggest flipping it as a way past a
+blocked step. Every flow in this skill (define, edit, upgrade, batch, settle, consistency) ends in one of the two
+branches below.
 
-**Off (default) — the user confirms.**
-
-1. Pass the consistency check (wrap-up 1) and `quality`.
-2. Ask the user to confirm, by the "Viewer link procedure" below. Only the user's answer confirms.
-3. After the user says yes: `node "<cli>" settle <slug> --root .` (`--by` defaults to `human`; the commit hook asks the
-   user once more before it runs — expected). If a conflict reason was recorded earlier and the fix now passes, run
-   `resolve-conflict <slug>` first.
-4. `settle` prints `{"ok":true,"status":"green",…}`, or `{"ok":false,"reasons":[{"code","message"}]}` with exit 1 and
-   nothing changed. On a refusal, show the reasons and fix their cause — `no-attest` / `attest-stale` / `attest-scope` (the comparison scope grew past the attested one) → re-run the
-   check and attest again; `attest-conflict` / `pending-conflict` → resolve the conflict with the user; `quality` →
-   complete the concept; `not-pending` → red goes through D. Never work around a refusal by editing the JSON.
-
-**On — a separate approver agent confirms.** The agent that wrote or edited the concept (the **writer**) never settles
+**On (default) — a separate approver agent confirms.** The agent that wrote or edited the concept (the **writer**) never settles
 it: it saves the concept as pending through the normal flow, then hands the slugs written or changed **in this task**
 to a different agent (the **approver**) running at the deepest-reasoning tier available (for example a subagent on the
 Opus model). The approver, for each slug:
@@ -209,11 +201,23 @@ section · the concept it left), **boundary decided** (what was decided · reaso
 wrong: a flagged concept, new rule or boundary call is reworked through `references/edit.md` and goes through the same
 approval again; a flagged moved line is rewritten or removed at its place.
 
+**Off — the user confirms.** A project that set `false`, and every other off case above, takes this branch.
+
+1. Pass the consistency check (wrap-up 1) and `quality`.
+2. Ask the user to confirm, by the "Viewer link procedure" below. Only the user's answer confirms.
+3. After the user says yes: `node "<cli>" settle <slug> --root .` (`--by` defaults to `human`; the commit hook asks the
+   user once more before it runs — expected). If a conflict reason was recorded earlier and the fix now passes, run
+   `resolve-conflict <slug>` first.
+4. `settle` prints `{"ok":true,"status":"green",…}`, or `{"ok":false,"reasons":[{"code","message"}]}` with exit 1 and
+   nothing changed. On a refusal, show the reasons and fix their cause — `no-attest` / `attest-stale` / `attest-scope` (the comparison scope grew past the attested one) → re-run the
+   check and attest again; `attest-conflict` / `pending-conflict` → resolve the conflict with the user; `quality` →
+   complete the concept; `not-pending` → red goes through D. Never work around a refusal by editing the JSON.
+
 ## Prohibited
 
 - Saving or editing a concept body without the user's approval (switch off) or the approver agent's pass (switch on) —
-  presenting a draft is allowed; confirming is the human's call, or the approver's only when the human turned the
-  switch on. With the switch on, a line moved out of a concept into a feature spec or top-level baseline document is
+  presenting a draft is allowed; confirming is the human's call, or the approver's only while the switch is
+  on. With the switch on, a line moved out of a concept into a feature spec or top-level baseline document is
   saved without asking and marked "line moved" ("Settlement paths").
 - Filling in empty rules yourself while the switch is off — ask concrete questions and let the human write them. With
   the switch on, write a rule only from its grounds and mark it "new rule written"; with no ground at all, do not

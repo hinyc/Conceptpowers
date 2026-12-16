@@ -91,10 +91,10 @@ Call `conceptpowers:update-concepts`. The diagnosis decides the trigger:
   definition and review are done.
 - Checkpoints inside the skill (confirming candidate scope, batch review, consistency check, settling) follow that skill's rules
   as written — auto does not answer them on the user's behalf. Settling depends on `autoApprove` in `init.json`
-  (a missing key means off): off, the user confirms; on, a separate approver agent settles what was written in this
+  (on by default, also when the key is absent; `false` turns it off): off, the user confirms; on, a separate approver agent settles what was written in this
   run and the user sees the `changed` list at the end, with the marks "new rule written", "line moved" and "boundary
   decided" for what that skill did without asking ("Settlement paths" of `conceptpowers:update-concepts`). Only the
-  user turns the switch on or off, and it takes effect only once that `init.json` is committed.
+  user turns the switch on or off, and it reads on only when the working tree and the committed `init.json` both say on.
 
 ## Stage 2b — Dedupe (optional)
 

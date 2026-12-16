@@ -222,7 +222,6 @@
     "tests/viewer/renderDisk.test.ts"
   ],
   "init-gate": [
-    "src/init/scaffold.ts",
     "tests/cli/attestScope.test.ts",
     "tests/cli/audit.test.ts",
     "tests/cli/cli.test.ts",
@@ -251,7 +250,8 @@
     "tests/hooks/postToolUse.test.ts",
     "tests/hooks/sessionStart.test.ts",
     "tests/version/autoSync.test.ts",
-    "src/cli.ts"
+    "src/cli.ts",
+    "src/init/scaffold.ts"
   ],
   "governance-mode": [
     "src/hooks/command/commitArgs.ts",
@@ -269,7 +269,6 @@
     "src/hooks/gates/qualityGate.ts",
     "src/hooks/gates/types.ts",
     "src/hooks/gates/unapprovedRedGate.ts",
-    "src/init/scaffold.ts",
     "src/schema/initConfig.ts",
     "src/util/exitAfterWrite.ts",
     "src/util/isMain.ts",
@@ -315,7 +314,8 @@
     "tests/hooks/pendingReach.test.ts",
     "tests/hooks/governanceFiles.test.ts",
     "src/cli.ts",
-    "src/hooks/sessionStart.ts"
+    "src/hooks/sessionStart.ts",
+    "src/init/scaffold.ts"
   ],
   "human-owns-contract": [
     "tests/cli/cli.test.ts",
@@ -332,7 +332,8 @@
     "src/concept/viewerLink.ts",
     "src/viewer/projectIdentity.ts",
     "tests/concept/viewerLink.test.ts",
-    "tests/viewer/projectIdentity.test.ts"
+    "tests/viewer/projectIdentity.test.ts",
+    "src/init/scaffold.ts"
   ],
   "concept-scope": [
     "src/concept/conceptReference.ts",

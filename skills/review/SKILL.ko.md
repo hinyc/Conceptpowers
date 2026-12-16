@@ -67,7 +67,7 @@
 - **① 위반 없음** → 진행. 코드를 바꿀 때는 `@concept` 태그·매핑도 함께 갱신한다(`map`).
 - **② 위반** → **코드를 임의로 고치지 않는다.** 사용자에게 보고하고 고르게 한다:
   (a) **개념 수정** — 사용자가 정확한 변경을 승인할 때만 `conceptpowers:update-concepts`(C 흐름, `edit-concept`).
-  green이 pending으로 내려가 정합성 검사와 사용자 확인(사용자가 `autoApprove`를 켰다면 승인 에이전트의 확인 —
+  green이 pending으로 내려가 정합성 검사와 사용자 확인(`autoApprove`가 켜져 있으면 승인 에이전트의 확인 —
   `update-concepts` 참고) 뒤에야 다시 코드를 다스린다.
   (b) **기능/개념 분리** — 새 기능 명세(`conceptpowers:scan`의 기능 명세 기록)나 개념(`update-concepts` 계기 B, 기존
   개념을 좁히면 계기 C)으로 나눈다. 코드를 통과시키려고 개념을 조용히 고치지 않는다.

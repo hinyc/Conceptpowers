@@ -6,8 +6,8 @@ sentence is applied. The common wrap-up and prohibitions stay in the skill's `SK
 Run **only when the user explicitly asked** — never edit a concept on your own initiative during code work. With the
 auto-approve switch on ("Settlement paths" of `SKILL.md`), a hand-over of "trigger C, target `<slug>`" for a concept
 found off the current concept criteria (by `conceptpowers:scan`, `conceptpowers:auto` or the screen-detail item of
-`references/consistency.md`) counts as that request: the user turned the switch on so such fixes run without a
-question each time.
+`references/consistency.md`) counts as that request: with the switch on, such fixes run without a question each
+time (a user who wants each one asked sets the switch to `false`).
 
 1. Confirm what is being edited: a concept / a feature spec / `architecture.md` / `infra.md`.
 2. **When editing a concept** — before proposing the sentence to change, check only the reference locators among

@@ -27,7 +27,7 @@
 
 ## 단계
 
-1. **정착 스위치를 읽는다.** `init.json`의 `autoApprove`(키가 없으면 꺼짐)가 7단계에서 누가 확인하는지를 정한다 —
+1. **정착 스위치를 읽는다.** `init.json`의 `autoApprove`(기본 켜짐 — 키가 없어도 켜짐, `false`면 꺼짐)가 7단계에서 누가 확인하는지를 정한다 —
    `conceptpowers:update-concepts`의 「정착 경로」. 스위치는 사람만 켜고 끈다. 8단계를 위해 지금 `git rev-parse HEAD` 값도 적어 둔다.
 2. **스캔.** `node "<cli>" dedupe-scan --json --root .`는 비슷한 규칙 쌍(`a`, `b`, `similarity`, `owner` — 추정 주인,
    "판단 못 함"이면 `null`)과 반복된 용어(`term`, `definedBy`, 그것을 되풀이한 개념들)를 낸다. 결정적이며 아무것도

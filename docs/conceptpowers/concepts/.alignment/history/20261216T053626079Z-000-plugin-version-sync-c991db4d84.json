@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "3:4bdb7ae90061",
+  "prevHash": "3:4bdb7ae90061",
+  "reason": "자동 승인 기본값 변경에 따라, 빠진 설정을 채울 때 자동 승인 스위치는 예외이며 소유권 원칙이 정한다는 것을 상호작용에 밝힘",
+  "at": "2026-12-16T05:36:26.079Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

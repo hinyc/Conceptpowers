@@ -81,8 +81,8 @@ needed, hand off to `conceptpowers:update-concepts`.
    - 🔴 red (auto-inferred, unapproved) → show the list. Only if the user asks to approve one, go to
      `conceptpowers:update-concepts` (trigger D). **scan neither suggests nor grants approval on its own.**
    - 🟡 pending (user-authored draft, not yet settled) → show the list and recommend `update-concepts` (trigger G,
-     consistency re-check and settling — the user confirms, or the approver agent does when the user has turned
-     `autoApprove` on in `init.json` and the concept was written or edited in that same task). Do not call pending
+     consistency re-check and settling — the user confirms, or the approver agent does when
+     `autoApprove` in `init.json` is on and the concept was written or edited in that same task). Do not call pending
      "unapproved" — it is a draft, not an inference. scan never settles or approves anything itself.
 5. **Green quality floor**: `node "<cli>" quality --root .` (no slug — every concept). If there are deficiencies,
    report them and recommend filling them in with the user (no automatic filling; demotion is also the human's call).

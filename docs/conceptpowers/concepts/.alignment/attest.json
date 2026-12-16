@@ -1,8 +1,8 @@
 {
   "human-owns-contract": {
-    "hash": "3:5d71ca46c597",
+    "hash": "3:8bf69ee28b8a",
     "result": "pass",
-    "at": "2026-12-16T04:42:06.048Z",
+    "at": "2026-12-16T05:59:03.257Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -13,6 +13,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
       "init-gate",
@@ -342,7 +343,7 @@
   "plugin-version-sync": {
     "hash": "3:4bdb7ae90061",
     "result": "pass",
-    "at": "2026-12-16T04:42:14.069Z",
+    "at": "2026-12-16T05:59:03.639Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",

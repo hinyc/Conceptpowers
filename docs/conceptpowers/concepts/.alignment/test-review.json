@@ -149,22 +149,20 @@
     "by": "auto-approver"
   },
   "human-owns-contract": {
-    "hash": "3:5d71ca46c597",
+    "hash": "3:8bf69ee28b8a",
     "result": "updated",
-    "at": "2026-12-16T04:55:25.030Z",
+    "at": "2026-12-16T06:06:36.729Z",
     "tests": [
-      "tests/cli/cli.test.ts",
-      "tests/hooks/entrypoint.e2e.test.ts",
-      "tests/store/conceptEdit.test.ts",
-      "tests/store/conceptStore.test.ts",
-      "tests/hooks/governanceFiles.test.ts",
-      "tests/viewer/serve.test.ts",
-      "tests/store/approvedSnapshot.test.ts",
-      "tests/concept/viewerLink.test.ts",
-      "tests/viewer/projectIdentity.test.ts",
-      "tests/hooks/recordCommands.test.ts"
+      "tests/helpers/autoApproveSwitch.ts",
+      "tests/hooks/autoApprove.test.ts",
+      "tests/hooks/autoApproveGates.test.ts",
+      "tests/hooks/configShellWrite.test.ts",
+      "tests/hooks/sessionStartAutoApprove.test.ts",
+      "tests/init/autoApproveConfig.test.ts",
+      "tests/init/committedAutoApprove.test.ts",
+      "tests/init/scaffold.test.ts"
     ],
-    "note": "자동 승인 아래 쓴 쪽이 하는 일과 표시를 더한 개념 변경에 맞춰 딸린 검사의 규칙 인용을 지금 불변 문장으로 갱신했다(단언은 그대로). 기록 명령을 실행하기 전에 묻는 시점(recordCommands 검사)은 개념이 말하지 않는 구현 세부(개념은 커밋 때를 말한다)라 개념이 뺀 세부를 지키는 회귀 검사이며 개념 규칙으로 못박은 것이 아니다",
+    "note": "자동 승인 기본 켜짐 변경에 맞춰 딸린 검사를 고쳤다: 키 없음=켜짐, false=꺼짐, 불리언 아닌 값·깨진 파일·git 없음/첫 커밋 전/HEAD에 파일 없음·커밋 안 된 변경=꺼짐(작업 트리와 HEAD 둘 다 켜짐이어야 켜짐), 새 init은 autoApprove true 기록, 재init·설정 보충은 기존 init.json에 키를 써 넣지 않음을 시나리오로 단언한다",
     "by": "auto-approver"
   },
   "output-locale": {
@@ -265,22 +263,9 @@
   },
   "plugin-version-sync": {
     "hash": "3:4bdb7ae90061",
-    "result": "updated",
-    "at": "2026-12-16T04:55:47.549Z",
-    "tests": [
-      "tests/cli/cli.test.ts",
-      "tests/init/ensureConfigDefaults.test.ts",
-      "tests/init/packageScript.test.ts",
-      "tests/schema/initConfig.test.ts",
-      "tests/version/checkUpdate.test.ts",
-      "tests/version/compareSemver.test.ts",
-      "tests/init/syncGenerated.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/version/autoSync.test.ts",
-      "tests/viewer/renderStamp.test.ts",
-      "tests/viewer/serve.test.ts"
-    ],
-    "note": "보호 대상을 생성물이 아닌 문서로 고친 변경에 맞춰 검사 인용을 불변[1]·[2]·[3] 문장으로 갱신했다(ensureConfigDefaults의 사라진 허용·제한 옛 인용 포함, 단언은 그대로). 맞추다 실패해도 작업을 막지 않는 처리(autoSync)와 건너뛰었다고 알리는 문구(cli)는 개념이 뺀 세부를 지키는 회귀 검사이며 개념 규칙으로 못박은 것이 아니다",
+    "result": "no-impact",
+    "at": "2026-12-16T06:06:37.509Z",
+    "note": "이번 변경은 상호작용에 '빠진 설정을 채울 때 자동 승인 스위치는 채우지 않는다, 주인은 소유권 원칙' 지시 한 줄을 더한 것뿐이라 허용·불변 규칙과 딸린 검사(ensureConfigDefaults·syncGenerated·checkUpdate 등)의 단언은 그대로 맞다. 스위치를 채우지 않는 동작 자체는 소유권 원칙에 딸린 tests/init/autoApproveConfig.test.ts가 이미 단언한다",
     "by": "auto-approver"
   },
   "reference-privacy": {

@@ -266,7 +266,7 @@ export async function decidePreToolUse(
     // 거버넌스를 정하는 파일(설정·개념 문서·증빙 기록)의 직접 편집은 사람에게 묻는다(human-owns-contract).
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
-    // 자동 승인 스위치는 사람이 켜고 커밋한 값만 켜짐이다(readAutoApprove) — 작업 트리에서만 켠 값으로는 묻기를 생략하지 않는다.
+    // 자동 승인 스위치는 커밋된 값과 작업 트리 둘 다 켜져 있어야 켜짐이다(readAutoApprove, 키가 없으면 켜짐) — 작업 트리에서만 켠 값으로는 묻기를 생략하지 않는다.
     const autoApprove = await readAutoApprove(root);
     // 자동 승인이 켜져 있어도 초록으로 직접 쓰는 편집은 묻는다 — 확정은 정식 명령으로만 한다.
     const governed =
@@ -288,7 +288,7 @@ export async function decidePreToolUse(
       ev.input.file_path ?? ev.input.notebook_path,
       autoApprove
     )
-      ? " Auto-approval is on (init.json autoApprove, set by the user): this concept-document write is not asked. The content must still come from the user's request or the reference material — never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass."
+      ? " Auto-approval is on (init.json autoApprove — on by default; only the user turns it off): this concept-document write is not asked. The content must still come from the user's request or the reference material — never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass."
       : '';
     return {
       hookSpecificOutput: {

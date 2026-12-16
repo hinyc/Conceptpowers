@@ -31,7 +31,7 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
 
 ## Steps
 
-1. **Read the settlement switch.** `autoApprove` in `init.json` (a missing key means off) decides who confirms in
+1. **Read the settlement switch.** `autoApprove` in `init.json` (on by default, also when the key is absent; `false` turns it off) decides who confirms in
    step 7 — see "Settlement paths" in `conceptpowers:update-concepts`. Only the user turns it on or off. Also write
    down `git rev-parse HEAD` now, for step 8.
 2. **Scan.** `node "<cli>" dedupe-scan --json --root .` prints similar rule pairs (`a`, `b`, `similarity`, `owner` —

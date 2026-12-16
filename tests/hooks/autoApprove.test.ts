@@ -3,7 +3,9 @@
 // 자동 승인 스위치에 따라 문지기가 사람에게 묻는지를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
 //  - human-owns-contract 불변 "자동 승인이 꺼져 있으면 개념 문서의 내용 변경은 반드시 사람의 확인을 거친다"
-//    → 꺼져 있으면 approve·settle·attest-no-code·attest-test-review 실행, 개념 문서 편집, 새 판단 기록 커밋을 묻는다
+//    → 꺼져 있으면(false) approve·settle·attest-no-code·attest-test-review 실행, 개념 문서 편집, 새 판단 기록 커밋을 묻는다
+//  - human-owns-contract 불변[0] "자동 승인 스위치는 사람만 켜고 끈다" — 기본은 켜짐(키가 없으면 켜짐)
+//    → 키가 없는 설정이 커밋돼 있으면 켜짐과 같이 --by auto-approver 명령과 개념 문서 편집을 묻지 않는다
 //  - human-owns-contract 불변 "자동 승인이 켜져 있으면 승인 에이전트의 통과가 사람의 확인을 대신한다" + 허용
 //    "승인 에이전트가 코드 변경이 필요 없다는 기록과 테스트 검토 기록을 사람 대신 남기는 것"
 //    → 켜져 있으면 --by auto-approver 명령, 개념 문서 편집, auto-approver가 남긴 판단 기록의 커밋은 묻지 않는다
@@ -69,8 +71,8 @@ beforeEach(async () => {
   git('init', '-q');
 });
 
-describe('자동 승인이 꺼져 있으면(기본) 지금처럼 묻는다', () => {
-  beforeEach(() => commitConfig(undefined));
+describe('자동 승인이 꺼져 있으면(false) 지금처럼 묻는다', () => {
+  beforeEach(() => commitConfig(false));
 
   for (const command of RECORD_COMMANDS) {
     it(`${command.split(' ')[2]} 실행을 묻는다`, async () => {
@@ -175,6 +177,19 @@ describe('자동 승인이 켜져 있으면 승인 에이전트의 일은 묻지
     const r = await bash('git commit -m x', ['src/pay.ts']);
     expect(decision(r)).toBe('ask');
     expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('pay-rule');
+  });
+});
+
+describe('키가 없으면(기본) 켜짐으로 본다', () => {
+  beforeEach(() => commitConfig(undefined));
+
+  it('--by auto-approver 명령은 묻지 않는다 [규칙: 기본은 켜짐]', async () => {
+    for (const command of RECORD_COMMANDS) {
+      expect(await bash(`${command} --by auto-approver`)).toBeNull();
+    }
+  });
+  it('개념 문서 편집은 묻지 않는다', async () => {
+    expect(decision(await edit(DOC))).toBeUndefined();
   });
 });
 

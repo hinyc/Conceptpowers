@@ -65,7 +65,7 @@
    - 🔴 red(자동 추론, 미승인) → 목록을 보인다. 사용자가 승인을 요청할 때만 `conceptpowers:update-concepts`(계기 D)로.
      **scan이 스스로 승인을 권하거나 승인하지 않는다.**
    - 🟡 pending(사람이 쓴 초안, 미정착) → 목록을 보이고 `update-concepts`(계기 G, 정합성 재검사·정착 — 사용자가
-     확인하거나, 사용자가 `init.json`의 `autoApprove`를 켰고 그 개념을 같은 작업에서 쓰거나 고쳤다면 승인 에이전트가
+     확인하거나, `init.json`의 `autoApprove`가 켜져 있고 그 개념을 같은 작업에서 쓰거나 고쳤다면 승인 에이전트가
      한다)를 권한다. pending을 "미승인"이라 부르지 않는다 — 초안이지 추론이 아니다. scan은 스스로 정착·승인하지
      않는다.
 5. **green 품질 최소치**: `node "<cli>" quality --root .`(slug 없이 전수). 결격이 있으면 보고하고 사용자와 함께

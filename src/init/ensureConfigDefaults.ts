@@ -7,7 +7,7 @@ import { cpPaths } from '../paths.js';
 import { parseInitConfig } from '../schema/initConfig.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 
-// 사람만 켜고 끄는 스위치는 보충하지 않는다 — 없으면 꺼진 것으로 읽히므로 써 넣을 이유가 없고,
+// 사람만 켜고 끄는 스위치는 보충하지 않는다 — 없으면 기본값(켜짐)으로 읽히므로 써 넣을 이유가 없고,
 // 도구가 이 키를 건드리는 일 자체를 만들지 않는다(human-owns-contract: 스위치는 사람만 켜고 끈다).
 const NEVER_FILLED_KEYS: ReadonlySet<string> = new Set(['autoApprove']);
 

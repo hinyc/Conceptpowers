@@ -87,6 +87,10 @@ describe('PreToolUse Bash — init.json 쓰기 명령은 실행 전에 묻는다
   beforeEach(async () => {
     root = mkdtempSync(join(tmpdir(), 'cp-config-shell-'));
     await scaffoldInit(root, { locale: 'ko' });
+    // 자동 승인이 꺼진 프로젝트를 전제로 한다(기본은 켜짐이므로 false를 명시한다)
+    const init = join(root, 'docs/conceptpowers/init.json');
+    const cfg = JSON.parse(readFileSync(init, 'utf8'));
+    writeFileSync(init, JSON.stringify({ ...cfg, autoApprove: false }, null, 2) + '\n');
     git('init', '-q');
     git('add', '-A');
     git('commit', '-qm', 'base');

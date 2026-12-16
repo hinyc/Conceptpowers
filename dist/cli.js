@@ -7187,9 +7187,10 @@ var InitConfigSchema = external_exports.object({
   // 검사하며, 검사 파일은 이 값과 무관하게 실제 개념을 가리켜야 한다(concept-driven-tests).
   allowUntagged: external_exports.boolean().default(false),
   // 자동 승인 스위치(human-owns-contract) — 사람만 켜고 끈다. 켜져 있으면 개념을 쓴 쪽과 다른 승인 에이전트가
-  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 없거나 깨졌으면(불리언이 아니면) 꺼짐이다 —
-  // 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다. 도구는 기존 init.json에 이 키를 써 넣지 않는다.
-  autoApprove: external_exports.boolean().catch(false)
+  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 기본은 켜짐이다 — 키가 없으면 true, 끄려면 false.
+  // 키는 있는데 불리언이 아니면(깨진 값) 꺼짐이다 — 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다.
+  // 새 init만 이 키를 true로 적고, 도구는 기존 init.json에 이 키를 써 넣지 않는다(ensureConfigDefaults).
+  autoApprove: external_exports.boolean().default(true).catch(false)
 });
 function defaultIgnoreGlobs() {
   return InitConfigSchema.shape.ignoreGlobs.parse(void 0);
@@ -9300,7 +9301,9 @@ async function scaffoldInit(root, opts) {
     version: "0.1.0",
     enabled: true,
     locale,
-    enforcement: opts.enforcement ?? "standard"
+    enforcement: opts.enforcement ?? "standard",
+    // 자동 승인 기본은 켜짐(human-owns-contract) — 사람이 파일만 보고 false로 끌 수 있게 새 init.json에 명시한다.
+    autoApprove: true
   });
   await writeFile8(p.initFile, JSON.stringify(config, null, 2) + "\n", "utf8");
   const seed = seedTemplates[locale];
@@ -10163,7 +10166,7 @@ async function assertApproverAllowed(root, by) {
   if (by !== "auto-approver") return;
   if (!await readAutoApprove(root)) {
     throw new Error(
-      "auto-approval is off \u2014 only the user turns it on (init.json autoApprove: true, committed; an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
+      "auto-approval is off \u2014 only the user turns it on or off (init.json autoApprove: true or the key absent, committed; false or a non-boolean value turns it off, and an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
     );
   }
 }

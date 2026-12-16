@@ -86,7 +86,8 @@ describe('정착 기록의 커밋 검사', () => {
     expect(text(await commit())).not.toContain('settled.json');
   });
 
-  it('꺼져 있는데 새 auto-approver 정착 기록이 들어오면 묻는다 [규칙: 기본은 꺼짐]', async () => {
+  it('꺼져 있는데(false) 새 auto-approver 정착 기록이 들어오면 묻는다 [규칙: 사람만 켜고 끈다]', async () => {
+    setSwitch(false);
     commitAll();
     writeSettled('auto-approver');
     git('add', SETTLED);

@@ -32,14 +32,14 @@ export function collectApprover(value: string, previous: string | undefined): st
 }
 
 /**
- * 자동 승인 스위치가 꺼져 있으면 승인 에이전트는 아무것도 대신하지 못한다. 켜짐은 사람이 켜고 커밋한 값뿐이다 —
- * 작업 트리에서만 켠 값은 꺼짐과 똑같이 거부한다(readAutoApprove).
+ * 자동 승인 스위치가 꺼져 있으면 승인 에이전트는 아무것도 대신하지 못한다. 기본은 켜짐(키가 없으면 켜짐)이지만 켜짐은
+ * 커밋된 값과 작업 트리 둘 다 켜져 있을 때뿐이다 — 작업 트리에서만 켠 값은 꺼짐과 똑같이 거부한다(readAutoApprove).
  */
 export async function assertApproverAllowed(root: string, by: Approver): Promise<void> {
   if (by !== 'auto-approver') return;
   if (!(await readAutoApprove(root))) {
     throw new Error(
-      'auto-approval is off — only the user turns it on (init.json autoApprove: true, committed; an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver.'
+      'auto-approval is off — only the user turns it on or off (init.json autoApprove: true or the key absent, committed; false or a non-boolean value turns it off, and an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver.'
     );
   }
 }

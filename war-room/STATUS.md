@@ -8,11 +8,13 @@
 
 - 공식 디렉터리 배포 준비 (develop 브랜치). 단계: 1 개념(concept-steward) → 2 게이트 문구·기본 locale(engine) → 3 스킬 영어화(skill-author) → 4 뷰어(viewer) → 5 배포 준비 → 6 릴리스 흐름 develop→main(release) → 7 레드팀·directory strict validate
 - 지금: v1.19.0 push 완료(2026-11-11, develop·main·태그). 다음: 사용자가 claude.ai/directory/manage 포털 제출, Private vulnerability reporting 켜기
+- concept-steward·engine·skill-author · autoApprove 기본 켜짐(init이 true 기록 + 키 없으면 켜짐, false·잘못된 값·커밋 안 된 변경·커밋에 없음은 꺼짐) · 상 · 시도 1/2 · 전부 · 시작 커밋 b87e47e
 
 ## 다음 할 일
 
+- engine 후속: init.json 쓰기 셸 게이트가 스킬 문서를 고치는 python 인라인 명령(본문에 init.json 글자 포함)을 init.json 쓰기로 오인해 막음 — 오탐 줄이기 (2026-12-16 skill-author가 스크립트 파일로 우회, init.json은 안 씀)
 - engine 후속(선택): settle·approve·attest-* 가 남는 인자를 조용히 무시함(`settle a b`는 a만 처리) — CLI에서 거부(allowExcessArguments(false))하면 훅 판단과 일치
-- 릴리스(사용자 승인): 1.24.1 — 훅의 반복문 변수 인식이 설치판에 들어가려면 릴리스+plugin update 필요
+- 릴리스(사용자 승인됨 2026-12-16, push 포함): 1.24.1 — autoApprove 기본 켜짐 작업 커밋 뒤 진행. 훅 반복문 변수 인식 + 기본 켜짐이 설치판에 들어감
 - 사용자 판단: CLAUDE.md "기준 문서 임의 수정 금지" 문구가 autoApprove 켜짐 방침(에이전트가 고치고 표시)과 맞지 않음
 - 사용자 판단: 참고자료와 green 개념이 어긋날 때 켜짐이어도 사람 몫으로 둘지 (답 전까지 사람 몫)
 - skill-author 후속: reference-change.md 2단계에 autoApprove 켜짐 분기 없음

@@ -1,4 +1,4 @@
-// @concept:init-gate @concept:output-locale @concept:concept-driven-tests @concept:generated-not-hand-edited @concept:reference-privacy
+// @concept:init-gate @concept:human-owns-contract @concept:output-locale @concept:concept-driven-tests @concept:generated-not-hand-edited @concept:reference-privacy
 // tests/init/scaffold.test.ts
 // 초기화 스캐폴드(scaffoldInit)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
@@ -12,6 +12,9 @@
 //    → 두 언어 seed 모두 "직접 작성/Fill in" 같은 사람에게 쓰라는 표시 줄 없이 제목만 둔다
 //  - concept-driven-tests 관리 대상[0] "시나리오 도출을 강제할지 정하는 스위치 값" + 불변[7] "스위치 값이
 //    없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다" → 새 init.json에 conceptDrivenTests: true를 기록한다
+//  - human-owns-contract 불변[0] "자동 승인 스위치는 사람만 켜고 끈다" — 기본은 켜짐
+//    → 새 init.json에 autoApprove: true를 기록한다(사람이 파일만 보고 false로 끌 수 있다)
+//    → 이미 초기화된 프로젝트를 다시 init해도 autoApprove 키를 써 넣지 않는다(도구가 스위치를 건드리지 않는다)
 //  - generated-not-hand-edited 정의 "원본(사람이 고치는 곳)에서 자동으로 만들어지는 생성물 — 뷰어 화면 파일,
 //    배포용 실행 파일 같은 것 — 은 손으로 고치지 않는다"
 //    → init 시 빈 상태 뷰어(index.html + viewer.js + serve.mjs + css + manifest)를 미리 생성한다
@@ -59,6 +62,19 @@ describe('scaffoldInit', () => {
     await scaffoldInit(root, {});
     const cfg = JSON.parse(readFileSync(join(root, 'docs/conceptpowers/init.json'), 'utf8'));
     expect(cfg.conceptDrivenTests).toBe(true);
+  });
+  it('새 init.json에 autoApprove: true를 기록한다 [규칙: 자동 승인 기본은 켜짐]', async () => {
+    await scaffoldInit(root, {});
+    const cfg = JSON.parse(readFileSync(join(root, 'docs/conceptpowers/init.json'), 'utf8'));
+    expect(cfg.autoApprove).toBe(true);
+  });
+  it('이미 초기화된 프로젝트를 다시 init해도 autoApprove 키를 써 넣지 않는다', async () => {
+    const dir = join(root, 'docs/conceptpowers');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'init.json'), JSON.stringify({ version: '0.1.0', enabled: true }));
+    await scaffoldInit(root, {});
+    const cfg = JSON.parse(readFileSync(join(dir, 'init.json'), 'utf8'));
+    expect(cfg).not.toHaveProperty('autoApprove');
   });
   it('isInitialized가 마커 존재를 감지한다', async () => {
     expect(await isInitialized(root)).toBe(false);

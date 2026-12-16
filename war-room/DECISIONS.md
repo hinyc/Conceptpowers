@@ -10,6 +10,12 @@
 - 영향: 관련 롤·파일
 -->
 
+## 2026-12-16 · autoApprove 기본값 켜짐
+- 결정: 새 init은 init.json에 true를 적고, 키가 없어도 켜짐. false·잘못된 값·파일 깨짐·git 없음/첫 커밋 전/HEAD에 파일 없음·커밋 안 된 변경은 꺼짐(작업 트리와 HEAD 둘 다 켜짐이어야 켜짐). 예전 init이 false를 적어 둔 기존 프로젝트는 그대로 둔다(안내·권유 없음)
+- 이유: 사용자 지시("자동승인을 디폴트로", 범위 "둘 다", 기존 false "그대로 둔다"). 도구는 기존 init.json에 스위치를 쓰지 않는다(human-owns-contract)
+- 정한 사람: 사용자
+- 영향: human-owns-contract, src/schema/initConfig.ts, src/init/scaffold.ts, skills·README
+
 ## 2026-12-16 · 롤별 모델: 판단이 무거운 롤 opus, 나머지 sonnet (effort 모두 high)
 - 결정: concept-steward·engine·redteam-reviewer·skill-author는 opus, viewer·release는 sonnet. 승인(auto-approver) 에이전트는 opus. 임시 작업 에이전트는 sonnet. 특정 일에 사용자가 다른 모델을 말하면 따른다
 - 이유: 사용자 지시("sonnet은 부족할 것 같다, 롤 확인하고 opus가 적절한 것은 opus로"). 개념 규칙 작성·커밋 게이트·적대 검토·스킬 규칙 문구는 해석에 따라 결과가 갈리고, 승인 에이전트는 human-owns-contract가 가장 깊은 추론 등급을 요구함. 화면 구현·릴리스 스크립트는 정형 작업이라 sonnet
