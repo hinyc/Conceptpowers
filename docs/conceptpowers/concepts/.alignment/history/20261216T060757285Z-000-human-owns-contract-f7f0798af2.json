@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:8bf69ee28b8a",
+  "prevHash": "3:8bf69ee28b8a",
+  "reason": "사용자 결정(2026-12-16): 자동 승인 스위치의 기본값을 켜짐으로 바꿈 — 값이 없으면 켜짐, 꺼짐으로 보는 경우와 도구가 기존 설정에 값을 써 넣지 않는 규칙을 명시",
+  "at": "2026-12-16T06:07:57.285Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
