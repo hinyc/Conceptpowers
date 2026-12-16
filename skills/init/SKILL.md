@@ -36,7 +36,7 @@ below are templates to render in the user's language.
 4. Scaffold via the CLI (the CLI path is in the `CONCEPTPOWERS-ACTIVE` session context or the plugin dist):
    `node "<cli>" init --root . --lang <ko|en> --enforcement <strict|standard|light>`
 5. Report the result to the user: the 5 elements under `docs/conceptpowers/` (init/features/concepts/architecture/infra).
-6. **Guide the user to fill in architecture.md / infra.md** (the high-level basis for concepts).
+6. **Tell the user that architecture.md / infra.md** (the high-level basis for concepts) **are filled in by the AI when concepts are defined** — the user does not need to write them.
 7. **Ask for reference material paths (skippable).** "Are there document folders or files to consult when writing
    concepts? Tell me the paths and I'll register them (several are fine — you can also skip this). Give material
    outside the repository as an absolute path (`~/…` if under your home) and material inside the repository as a
@@ -102,14 +102,15 @@ knowledge graph — enumerate features, infer concepts, and wire all three links
   (`update-concepts`); verification skills (`review`, `scan`) judge against concept rules alone.
 - The language can be changed later by editing `locale` in `init.json`.
 - If `init.json` already exists, it is not overwritten (user settings are preserved).
-- `autoApprove` (default off; a missing key also means off) lets an approver agent stand in for the user's
-  confirmation on concepts written in a task. **Only a person turns it on or off by editing `init.json`** — never
-  set it yourself, never offer to flip it to get past a blocked step.
+- `autoApprove` (default on: a new project's `init.json` gets `true`, and a missing key also means on) lets an
+  approver agent stand in for the user's confirmation on concepts written in a task; it takes effect once `init.json`
+  is committed. **Only a person turns it on or off by editing `init.json`** (`false` turns it off) — never set it
+  yourself, never offer to flip it to get past a blocked step.
 - Concept `status` (3-state model):
   - `green` — settled contract: user-authored, consistency-checked, user-confirmed. It states what
     must hold, not that the current code already complies.
   - `pending` — user-authored draft; settles to `green` (with `settle`) after a passing consistency check and
-    the user's confirmation, or an approver agent's when the user has turned `autoApprove` on,
+    the user's confirmation, or an approver agent's while `autoApprove` is on,
     else stays pending until resolved. See `conceptpowers:update-concepts`.
   - `red` — auto-inferred (full scan) proposal awaiting user review and approval.
     See the approve flow (D) of `conceptpowers:update-concepts`.

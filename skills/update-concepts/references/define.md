@@ -71,7 +71,9 @@ Also check **every time**:
   form is not kept as a concept; the detail goes to a feature spec or a top-level baseline document.
 - **No partial split**: do not split off part of one concept's behavior into a separate concept.
 
-**Where a failed candidate goes** — decide the destination together with the user:
+**Where a failed candidate goes** — decide the destination together with the user (auto-approve switch on: the writer
+decides it by this table without asking, saves the moved line without asking, and marks it "line moved" — "Settlement
+paths" of `SKILL.md`):
 
 | Where it failed                                      | Where it goes                                                              |
 | ---------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -81,7 +83,8 @@ Also check **every time**:
 | Q5 (independence) — holds only by leaning on another | That concept's `actions.interaction`, as an interlock                      |
 
 **Report** the gate result to the user — whether to set up or move down a concept is the human's call each time a
-case is borderline (concept `human-owns-contract`). The agent never deletes a candidate silently.
+case is borderline (concept `human-owns-contract`). With the switch on, the writer calls a borderline case by the six
+questions and marks it "boundary decided" in the end-of-task report. The agent never deletes a candidate silently.
 
 A redefinition (sharpening an existing concept after an undecidable report or a reference change) follows
 `references/upgrade.md`, not this file.
@@ -100,7 +103,8 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      already used to refer to it differently** — never coin new names (it is collection, not invention). Saving is
      refused if an alias collides with any concept's slug or another concept's alias. If nothing is used
      interchangeably, leave it empty — an empty list is normal.
-3. Fill in the following structure together with the user. A concept stands on four legs —
+3. Fill in the following structure together with the user (switch on: draft it yourself; rule content nobody gave is
+   handled by the quality self-check in step 4). A concept stands on four legs —
    **purpose, managed state, actions, operational principle** — and the engine refuses green
    promotion when the state or the operational principle is missing:
    - **Description** (`description`): core definition, analogy, components, example
@@ -143,6 +147,10 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      - A rule a human decided with nothing in code or reference is marked `decision` — fill in only `locator`
        (when / in which discussion) and `supports` (what the decision rested on), without `path`. **Writing
        honestly that "a human decided" beats inventing a source that does not exist.**
+     - Never record a rule a human did not decide as a human decision. With the switch on, a rule the agent wrote
+       from its grounds points at the code location or reference locator it rests on; if it rests only on the
+       context of another concept or of the request, record it as `decision` and say in `supports` that it is the
+       agent's judgment and which concept or request it rested on.
      - Sources are not inputs to code judgment (`review` / `scan`) — fill them in only when creating or editing a
        concept. A reference locator's `path` is also the key reference-change tracking (`reference-diff`) uses to
        find affected concepts — write the document name, or the relative path under a registered path, matching
@@ -159,7 +167,9 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    - Bad: "payments must be safe" (not decidable) → Good: "after checkout completes, the
      `price` field must not change through any path" (decidable).
    - If a rule is vague or a section is empty, **do not fill it in yourself** — ask the user
-     a concrete question and let them author it (the human owns the contract).
+     a concrete question and let them author it (the human owns the contract). Switch on: do not ask — write the most
+     plausible rule from its grounds (code, reference material, other concepts, the request) and mark it "new rule
+     written"; only when there is no ground at all, ask ("Settlement paths" of `SKILL.md`).
    - **Implementation independence (concept `concept-scope`):** in the concept body (description/purpose/actions/principle),
      do not use file paths, function names or how-to-call details as the subject or predicate of a rule sentence.
      A concept must outlive the code; if a function name is baked into a rule, merely renaming it makes the concept
@@ -207,7 +217,8 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    (`pending`)**. Say that saving does not settle it: it governs no code until a separate confirmation in step 9.
    Write nothing before this approval. If the user wants changes, revise and ask again; if they drop it, do not save.
    (Auto-approve switch on: the approver agent's pass in step 9 stands in for this approval — save the pending
-   draft, but still ask the user for any rule content they have not given; never invent a rule.)
+   draft; rule content nobody gave is written from its grounds and marked "new rule written", and with no ground at
+   all you do not invent it but ask.)
 7. **Save as `pending`**: write the concept data file with `"status": "pending"` stated explicitly — the schema turns
    a missing `status` into `red`, which would mark a human-authored concept as an unapproved proposal. Then regenerate
    the viewer: `node "<cli>" render --root .`

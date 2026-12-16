@@ -20,7 +20,8 @@ export const ConceptStatus = z.enum(['green', 'pending', 'red']);
 export type ConceptStatus = z.infer<typeof ConceptStatus>;
 
 // 개념이 어디서 왔는지 밝히는 근거 하나(concept-provenance). code/reference는 path로
-// 코드 자리·참고자료 좌표를 가리키고, decision은 path 없이 사람의 판단만으로 성립한다.
+// 코드 자리·참고자료 좌표를 가리키고, decision은 path 없이 판단만으로 성립한다 — 사람이 정한 것이
+// 아니면(에이전트가 다른 개념·요청의 맥락에 기대 쓴 규칙) supports에 에이전트의 판단임과 기댄 것을 밝힌다.
 export const ConceptSourceKind = z.enum(['code', 'reference', 'decision']);
 export type ConceptSourceKind = z.infer<typeof ConceptSourceKind>;
 

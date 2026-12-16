@@ -7187,9 +7187,10 @@ var InitConfigSchema = external_exports.object({
   // 검사하며, 검사 파일은 이 값과 무관하게 실제 개념을 가리켜야 한다(concept-driven-tests).
   allowUntagged: external_exports.boolean().default(false),
   // 자동 승인 스위치(human-owns-contract) — 사람만 켜고 끈다. 켜져 있으면 개념을 쓴 쪽과 다른 승인 에이전트가
-  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 없거나 깨졌으면(불리언이 아니면) 꺼짐이다 —
-  // 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다. 도구는 기존 init.json에 이 키를 써 넣지 않는다.
-  autoApprove: external_exports.boolean().catch(false)
+  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 기본은 켜짐이다 — 키가 없으면 true, 끄려면 false.
+  // 키는 있는데 불리언이 아니면(깨진 값) 꺼짐이다 — 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다.
+  // 새 init만 이 키를 true로 적고, 도구는 기존 init.json에 이 키를 써 넣지 않는다(ensureConfigDefaults).
+  autoApprove: external_exports.boolean().default(true).catch(false)
 });
 function defaultIgnoreGlobs() {
   return InitConfigSchema.shape.ignoreGlobs.parse(void 0);
@@ -7311,14 +7312,14 @@ var REFERENCE_PATHS_EN = [
 ].join("\n");
 var seedTemplates = {
   ko: {
-    architecture: "# \uC544\uD0A4\uD14D\uCC98\n\n<!-- \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC791\uC131: \uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900 -->\n",
-    infra: "# \uC778\uD504\uB77C\n\n<!-- \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC791\uC131 -->\n",
+    architecture: "# \uC544\uD0A4\uD14D\uCC98\n",
+    infra: "# \uC778\uD504\uB77C\n",
     reference: REFERENCE_README_KO,
     referencePaths: REFERENCE_PATHS_KO
   },
   en: {
-    architecture: "# Architecture\n\n<!-- Fill in: the high-level basis for concepts -->\n",
-    infra: "# Infrastructure\n\n<!-- Fill in -->\n",
+    architecture: "# Architecture\n",
+    infra: "# Infrastructure\n",
     reference: REFERENCE_README_EN,
     referencePaths: REFERENCE_PATHS_EN
   }
@@ -7328,7 +7329,7 @@ var initHintStrings = {
     done: "Conceptpowers \uCD08\uAE30\uD654 \uC644\uB8CC",
     created: "\uC0DD\uC131\uB428 (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
     next: "\uB2E4\uC74C \uB2E8\uACC4",
-    fillDocs: "architecture.md / infra.md\uB97C \uCC44\uC6CC \uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900\uC744 \uC791\uC131\uD558\uC138\uC694",
+    fillDocs: "\uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900(architecture.md / infra.md)\uC740 \uAC1C\uB150\uC744 \uC815\uC758\uD560 \uB54C AI\uAC00 \uCC44\uC6C1\uB2C8\uB2E4",
     reference: "\uCC38\uACE0\uC790\uB8CC(\uC6A9\uC5B4\uC9D1\xB7\uC678\uBD80 \uBA85\uC138\xB7\uAE30\uD68D \uBB38\uC11C \uB4F1)\uB294 reference/ \uD3F4\uB354\uC5D0 \uB123\uC73C\uBA74 \uAC1C\uB150 \uC791\uC5C5 \uC2DC \uCC38\uACE0\uD569\uB2C8\uB2E4",
     referencePaths: "\uD3F4\uB354 \uBC16\uC758 \uC790\uB8CC\uB294 \uACBD\uB85C\uB9CC \uB4F1\uB85D\uD558\uBA74 \uB429\uB2C8\uB2E4: /conceptpowers:update-concepts \uB85C \uCD94\uAC00\uD558\uAC70\uB098 reference/paths.md\uC5D0 \uD55C \uC904\uC529 \uC9C1\uC811 \uC801\uC73C\uC138\uC694 (\uAC74\uB108\uB6F0\uC5B4\uB3C4 \uB098\uC911\uC5D0 \uC5B8\uC81C\uB4E0 \uAC00\uB2A5)",
     viewerScript: "\uBDF0\uC5B4 \uC5F4\uAE30:",
@@ -7339,7 +7340,7 @@ var initHintStrings = {
     done: "Conceptpowers initialized",
     created: "Created (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
     next: "Next steps",
-    fillDocs: "Fill in architecture.md / infra.md \u2014 the high-level basis for concepts",
+    fillDocs: "The high-level basis for concepts (architecture.md / infra.md) is filled in by the AI when concepts are defined",
     reference: "Drop reference material (glossary, external specs, PRDs) into reference/ \u2014 it is consulted during concept work",
     referencePaths: "Material outside that folder only needs its path: register it with /conceptpowers:update-concepts, or list one path per line in reference/paths.md (skippable \u2014 you can add it anytime)",
     viewerScript: "Open the viewer:",
@@ -9300,7 +9301,9 @@ async function scaffoldInit(root, opts) {
     version: "0.1.0",
     enabled: true,
     locale,
-    enforcement: opts.enforcement ?? "standard"
+    enforcement: opts.enforcement ?? "standard",
+    // 자동 승인 기본은 켜짐(human-owns-contract) — 사람이 파일만 보고 false로 끌 수 있게 새 init.json에 명시한다.
+    autoApprove: true
   });
   await writeFile8(p.initFile, JSON.stringify(config, null, 2) + "\n", "utf8");
   const seed = seedTemplates[locale];
@@ -10163,7 +10166,7 @@ async function assertApproverAllowed(root, by) {
   if (by !== "auto-approver") return;
   if (!await readAutoApprove(root)) {
     throw new Error(
-      "auto-approval is off \u2014 only the user turns it on (init.json autoApprove: true, committed; an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
+      "auto-approval is off \u2014 only the user turns it on or off (init.json autoApprove: true or the key absent, committed; false or a non-boolean value turns it off, and an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
     );
   }
 }

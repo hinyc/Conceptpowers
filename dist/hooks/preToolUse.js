@@ -4177,9 +4177,10 @@ var InitConfigSchema = external_exports.object({
   // 검사하며, 검사 파일은 이 값과 무관하게 실제 개념을 가리켜야 한다(concept-driven-tests).
   allowUntagged: external_exports.boolean().default(false),
   // 자동 승인 스위치(human-owns-contract) — 사람만 켜고 끈다. 켜져 있으면 개념을 쓴 쪽과 다른 승인 에이전트가
-  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 없거나 깨졌으면(불리언이 아니면) 꺼짐이다 —
-  // 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다. 도구는 기존 init.json에 이 키를 써 넣지 않는다.
-  autoApprove: external_exports.boolean().catch(false)
+  // 개념 정착·코드무관 기록·검토 기록에서 사람의 확인을 대신한다. 기본은 켜짐이다 — 키가 없으면 true, 끄려면 false.
+  // 키는 있는데 불리언이 아니면(깨진 값) 꺼짐이다 — 다른 항목의 검증을 깨뜨리지 않게 잘못된 값은 false로 받는다.
+  // 새 init만 이 키를 true로 적고, 도구는 기존 init.json에 이 키를 써 넣지 않는다(ensureConfigDefaults).
+  autoApprove: external_exports.boolean().default(true).catch(false)
 });
 function defaultIgnoreGlobs() {
   return InitConfigSchema.shape.ignoreGlobs.parse(void 0);
@@ -6361,7 +6362,7 @@ function configShellWriteFinding(command, locale) {
   return {
     gate: "governance-files",
     reason: gateText[locale].govShellWriteConfig(INIT_REL2),
-    context: "This shell command appears to write docs/conceptpowers/init.json (in-place edit, redirect, tee, copy/move, or a script that writes the file). The settings in it \u2014 enforcement level, check scope, ignore lists and the auto-approval switch (autoApprove) \u2014 are user-owned; the agent must never change them on its own, and must never turn autoApprove on or off. Proceed only if the user explicitly asked for this exact change. Auto-approval takes effect only once the user commits init.json with autoApprove: true."
+    context: "This shell command appears to write docs/conceptpowers/init.json (in-place edit, redirect, tee, copy/move, or a script that writes the file). The settings in it \u2014 enforcement level, check scope, ignore lists and the auto-approval switch (autoApprove) \u2014 are user-owned; the agent must never change them on its own, and must never turn autoApprove on or off. Proceed only if the user explicitly asked for this exact change. Auto-approval (on by default when the key is absent; false turns it off) takes effect only once the user commits init.json with it on."
   };
 }
 
@@ -7796,6 +7797,7 @@ var LEADS = new Set(
 );
 var ASSIGNMENT2 = /^([A-Za-z_]\w*)=(.*)$/s;
 var VARIABLE = /^\$(?:(\w+)|\{(\w+)\})$/;
+var VARIABLE_NAME = /^[A-Za-z_]\w*$/;
 var baseName = (word) => word.slice(word.lastIndexOf("/") + 1);
 var atLead = (words, j) => words.slice(0, j).every((w) => LEADS.has(w) || ASSIGNMENT2.test(w));
 function onlyRunnerOptions(between, packageRunner) {
@@ -7821,12 +7823,34 @@ var isCliTarget = (seg, j) => CLI_WORD.test(seg.words[j]) && atTarget(seg, j);
 var isVariableTarget = (seg, j) => seg.dynamicWords[j] && !CLI_WORD.test(seg.words[j]) && atTarget(seg, j);
 function assignedValues(segments) {
   const values = /* @__PURE__ */ new Map();
-  for (const word of segments.flatMap((s) => s.words)) {
-    const m = ASSIGNMENT2.exec(word);
-    if (m) values.set(m[1], [...values.get(m[1]) ?? [], m[2]]);
+  const add = (name, more) => values.set(name, [...values.get(name) ?? [], ...more]);
+  for (const { words } of segments) {
+    if (words[0] === "for" && words[2] === "in" && VARIABLE_NAME.test(words[1])) {
+      add(words[1], words.slice(3));
+    }
+    for (const word of words) {
+      const m = ASSIGNMENT2.exec(word);
+      if (m) add(m[1], [m[2]]);
+    }
   }
   return values;
 }
+var PLAIN_VALUE = /^[\p{L}\p{N}_.][\p{L}\p{N}_.:@%+=,/-]*$/u;
+var reboundElsewhere = (segments, name) => segments.some(
+  ({ words }) => words.some((w, n) => w === name && !(n === 1 && words[0] === "for"))
+);
+function plainVariables(segments, assigned) {
+  const plain = /* @__PURE__ */ new Set();
+  for (const [name, values] of assigned) {
+    const known = values.length > 0 && values.every((v) => PLAIN_VALUE.test(v));
+    if (known && !reboundElsewhere(segments, name)) plain.add(name);
+  }
+  return plain;
+}
+var isPlainVariable = (word, plain) => {
+  const m = VARIABLE.exec(word);
+  return m !== null && plain.has(m[1] ?? m[2]);
+};
 var isPluginCliPath = (path) => CLI_WORD.test(path) && /conceptpowers/i.test(path);
 function isPluginCliTarget(seg, j, assigned) {
   const word = seg.words[j];
@@ -7835,9 +7859,12 @@ function isPluginCliTarget(seg, j, assigned) {
   return paths.some(isPluginCliPath) && atTarget(seg, j);
 }
 var VALUE_OPTIONS = /* @__PURE__ */ new Set(["--by", "--root", "--note", "--tests", "--result"]);
-function signsAsAutoApprover(seg, at) {
+function signsAsAutoApprover(seg, at, plain = /* @__PURE__ */ new Set()) {
   const { words, splitWords } = seg;
-  if (splitWords.slice(Math.max(0, at - 1)).some(Boolean)) return false;
+  const from = Math.max(0, at - 1);
+  if (splitWords.slice(from).some((split, n) => split && !isPlainVariable(words[from + n], plain))) {
+    return false;
+  }
   const approvers = [];
   let concepts = 0;
   for (let i = at + 1; i < words.length; i++) {
@@ -7870,7 +7897,7 @@ var SHELLS2 = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh"]);
 var SHELL_C_FLAG = /^-[a-z]*c[a-z]*$/;
 var MAX_DEPTH2 = 4;
 var isCommandSlot = (words, target, at) => at > target && words.slice(target + 1, at).every((w) => w === "--");
-function callsIn(seg, assigned) {
+function callsIn(seg, assigned, plain) {
   const { words, dynamicWords, splitWords } = seg;
   const calls = [];
   for (let i = 1; i < words.length; i++) {
@@ -7881,7 +7908,7 @@ function callsIn(seg, assigned) {
       );
       if (!hit) continue;
       const adjacent = isCliTarget(seg, i - 1) || isVariableTarget(seg, i - 1);
-      const auto = adjacent && signsAsAutoApprover(seg, i);
+      const auto = adjacent && signsAsAutoApprover(seg, i, plain);
       calls.push({ command: words[i], byAutoApprover: auto });
       if (auto) return calls;
     } else if ((dynamicWords[i] || splitWords[i]) && targets.some((j) => isCommandSlot(words, j, i) && isPluginCliTarget(seg, j, assigned))) {
@@ -7894,9 +7921,10 @@ function scan(command, depth, outer, found) {
   if (depth > MAX_DEPTH2) return;
   const { segments } = parseShellCommand(command);
   const assigned = new Map([...outer, ...assignedValues(segments)]);
+  const plain = plainVariables(segments, assigned);
   for (const seg of segments) {
     for (const sub of seg.substitutions) scan(sub, depth + 1, assigned, found);
-    found.push(...callsIn(seg, assigned));
+    found.push(...callsIn(seg, assigned, plain));
     const words = seg.words;
     words.forEach((w, i) => {
       const base = w.slice(w.lastIndexOf("/") + 1);
@@ -8553,7 +8581,7 @@ async function decidePreToolUse(root, ev) {
       root,
       ev.input.file_path ?? ev.input.notebook_path,
       autoApprove
-    ) ? " Auto-approval is on (init.json autoApprove, set by the user): this concept-document write is not asked. The content must still come from the user's request or the reference material \u2014 never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass." : "";
+    ) ? " Auto-approval is on (init.json autoApprove \u2014 on by default; only the user turns it off): this concept-document write is not asked. The content must still come from the user's request or the reference material \u2014 never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass." : "";
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",

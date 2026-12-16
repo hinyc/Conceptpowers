@@ -1,4 +1,4 @@
-// @concept:init-gate @concept:governance-mode
+// @concept:init-gate @concept:governance-mode @concept:human-owns-contract
 // src/init/scaffold.ts
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -56,6 +56,8 @@ export async function scaffoldInit(root: string, opts: ScaffoldOptions): Promise
     enabled: true,
     locale,
     enforcement: opts.enforcement ?? 'standard',
+    // 자동 승인 기본은 켜짐(human-owns-contract) — 사람이 파일만 보고 false로 끌 수 있게 새 init.json에 명시한다.
+    autoApprove: true,
   });
   await writeFile(p.initFile, JSON.stringify(config, null, 2) + '\n', 'utf8');
   const seed = seedTemplates[locale];

@@ -1,6 +1,6 @@
 ---
 name: scan
-description: Use when the user wants to find what is NOT yet covered by concepts in a governance-active project ("상태 탐색", "개념 전수 점검", "audit", "감사", "개념 없는 코드 찾기", "구멍 찾기", "기능 명세", "feature spec", "매핑 갱신", "태그 달기") and after modifying, moving, or deleting code to resync @concept tags — concept-less code, broken @concept links, features missing a spec, unapproved red / lingering pending concepts — and to wire @concept tags and the mapping cache. Finds gaps; it does not judge code against rules (that is review), nor critique finished work (that is redteam).
+description: Use when the user wants to find what is NOT yet covered by concepts in a governance-active project ("상태 탐색", "개념 전수 점검", "audit", "감사", "개념 없는 코드 찾기", "구멍 찾기", "기능 명세", "feature spec", "매핑 갱신", "태그 달기") and after modifying, moving, or deleting code to resync @concept tags — concept-less code, broken @concept links, features missing a spec, unapproved red / lingering pending concepts, green concepts that no longer meet the current concept criteria — and to wire @concept tags and the mapping cache. Finds gaps; it does not judge code against rules (that is review), nor critique finished work (that is redteam).
 ---
 
 # Conceptpowers: Scan (find what no concept covers)
@@ -81,16 +81,44 @@ needed, hand off to `conceptpowers:update-concepts`.
    - 🔴 red (auto-inferred, unapproved) → show the list. Only if the user asks to approve one, go to
      `conceptpowers:update-concepts` (trigger D). **scan neither suggests nor grants approval on its own.**
    - 🟡 pending (user-authored draft, not yet settled) → show the list and recommend `update-concepts` (trigger G,
-     consistency re-check and settling — the user confirms, or the approver agent does when the user has turned
-     `autoApprove` on in `init.json` and the concept was written or edited in that same task). Do not call pending
+     consistency re-check and settling — the user confirms, or the approver agent does when
+     `autoApprove` in `init.json` is on and the concept was written or edited in that same task). Do not call pending
      "unapproved" — it is a draft, not an inference. scan never settles or approves anything itself.
 5. **Green quality floor**: `node "<cli>" quality --root .` (no slug — every concept). If there are deficiencies,
    report them and recommend filling them in with the user (no automatic filling; demotion is also the human's call).
-6. **Tagging + mapping refresh** (rules below), then `node "<cli>" render --root .`.
-7. **Report**: gaps / broken tags / missing feature specs / red / pending / quality deficiencies + the recommended
-   action for each. The baseline is read-only, so concepts are created or edited only in `update-concepts` after the
-   user confirms. Whether code follows its concepts was not judged here — for a full judgment continue with
-   `conceptpowers:review` in whole-project mode.
+6. **Green concepts against the current criteria (content)**: step 4 sorts concepts by status; this step reads the
+   rule sentences of 🟢 green concepts and compares them with the criteria a new concept must meet now. Those
+   criteria run only when a concept is written or edited, so a concept settled before a criterion existed can stay
+   green while failing it. Do not restate the criteria here — judge by the new-concept definition procedure of
+   `conceptpowers:update-concepts` (its qualification gate and UI-elements check, e.g. a rule that fixes screen look,
+   placement or wording without the concept being about a specific form such as a modal) and the "Concept shape"
+   section of that skill (fields that fit the category, no history in a rule, one rule with one owning concept).
+   Start from the `warnings` of the `quality` run in step 5, then read each green concept's rule fields.
+   - Show **one line per concept**: slug · which criterion it misses · where the rule sentence is (field and item,
+     e.g. `actions.restrict` item 2). A borderline case — e.g. a rule promising accessibility or findability that may
+     or may not be screen detail — is shown as a **candidate** for the user to decide when the switch is off; with
+     it on, scan decides it by the same criteria and marks it "boundary decided" (one-line reason).
+   - scan never edits a concept or changes its status itself — it hands a concept to `conceptpowers:update-concepts`
+     with "trigger C, target `<slug>`" (the edit demotes it green → pending, and it settles again only after a fresh
+     consistency check and confirmation). A rule repeated in another concept goes to `conceptpowers:dedupe` instead.
+     Who picks follows the auto-approve switch, read as "Settlement paths" of `conceptpowers:update-concepts` says:
+     - **Switch on — do not ask which to fix.** Hand over every listed concept, borderline ones included.
+       update-concepts fixes each (the writer never settles it) and a separate approver agent settles it; end with
+       that section's `changed --since <start commit>` list, one line per concept on why it changed, and the three
+       marks of "Make first, report after" there: **new rule written**, **line moved** (a screen detail taken out of a
+       concept is saved into a feature spec or top-level baseline document without asking — file and section) and
+       **boundary decided**. Stop and ask only for that section's human-only matters (a green ↔ green conflict,
+       `init.json` or other settings, the reference snapshot or confidentiality, deleting a concept, hand-editing
+       `.alignment`) and for rule content with no ground at all — rule content nobody has given is otherwise written
+       from its grounds.
+     - **Switch off — list only.** Hand over only the concepts the user picks.
+   - This compares concept text with the criteria only — it does not read reference and does not judge code.
+7. **Tagging + mapping refresh** (rules below), then `node "<cli>" render --root .`.
+8. **Report**: gaps / broken tags / missing feature specs / red / pending / quality deficiencies / green concepts off
+   the current criteria + the recommended action for each. The baseline is read-only, so concepts are created or
+   edited only in `update-concepts` — after the user confirms, or with the switch on through the approver agent
+   (step 6; the report then carries the `changed` list and the three marks). Whether code follows its concepts was not judged here —
+   for a full judgment continue with `conceptpowers:review` in whole-project mode.
 
 ## Tag rules and mapping refresh
 

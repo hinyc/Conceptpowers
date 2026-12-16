@@ -44,7 +44,8 @@ confirms that verdict at checkpoint 1.
    the user picks one, widen that concept through `references/edit.md` (`edit-concept --reason`).
 3. **Scope confirmation (checkpoint 1)**: ask which candidates to proceed with. **Show the concept candidates that
    passed the gate together with the ones that failed (including where they go)**, and let the user overturn any
-   verdict — borderline cases are the human's call. The choices
+   verdict — borderline cases are the human's call (switch on: the writer has already called them by the gate and
+   marked each "boundary decided" on its candidate line; the user can still overturn any verdict here). The choices
    **MUST include "All (define all candidates)" as the first option**, in addition to
    multi-selecting individual candidates — never force the user to tick every item one by one.
    Also allow adding candidates the list missed (free-form).
@@ -64,7 +65,7 @@ confirms that verdict at checkpoint 1.
 6. **Settling (checkpoint 3)**: for the concepts that passed — switch off: ask for confirmation by the "Viewer link
    procedure" of `SKILL.md`, with one link per concept. The choices may include "All that passed"; list every link in
    that question too. Switch on: hand the passed slugs to the approver agent, which settles each with
-   `settle <slug> --by auto-approver` and leaves the rest pending, then show the `changed` list. Answers follow
+   `settle <slug> --by auto-approver` and leaves the rest pending, then show the `changed` list and the marks. Answers follow
    define.md step 9 per concept. Concepts the user wants to keep without deciding now stay
    `pending`, and concepts with a conflict stay `pending` with their reason reported.
 7. Wire each saved concept to a feature spec (single-flow step 1) and `@concept` tags, then
@@ -73,7 +74,9 @@ confirms that verdict at checkpoint 1.
    feature spec" procedure of `conceptpowers:scan`) — not becoming a concept must not make them vanish from the
    knowledge map. For candidates that **moved down to the top-level baseline documents**, propose to the user to leave one
    line in `architecture.md` / `infra.md` (that is a baseline edit, so saving goes through trigger C of
-   `update-concepts`, only with the user's approval).
+   `update-concepts`, only with the user's approval). Switch on: do not propose — save the line through trigger C
+   without asking, and mark it, like the feature-spec records, "line moved" with its file and section ("Settlement
+   paths" of `SKILL.md`).
 
 ### Concepts from UI surfaces (may be short, but must be a promise)
 

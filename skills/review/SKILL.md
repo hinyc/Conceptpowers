@@ -77,7 +77,7 @@ change) one of three verdicts:
 - **② Violation** → **do not fix the code on your own.** Report it to the user and let them choose:
   (a) **Edit the concept** — only when the user approves the exact change, via `conceptpowers:update-concepts` (flow C,
   `edit-concept`). Green drops to pending and governs code again only after a consistency check and the user's
-  confirmation (or the approver agent's, when the user has turned `autoApprove` on — see `update-concepts`).
+  confirmation (or the approver agent's, while `autoApprove` is on — see `update-concepts`).
   (b) **Split the feature/concept** — split into a new feature spec (the "Recording a feature spec" procedure of
   `conceptpowers:scan`) or concept (`update-concepts` trigger B, or trigger C when narrowing an existing concept). Never
   quietly edit a concept to let the code pass.

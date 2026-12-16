@@ -10,6 +10,7 @@ import {
   isCliTarget,
   isPluginCliTarget,
   isVariableTarget,
+  plainVariables,
   signsAsAutoApprover,
   type SegmentWords,
 } from './recordTarget.js';
@@ -48,7 +49,12 @@ const isCommandSlot = (words: readonly string[], target: number, at: number): bo
 //  - CLI 경로 뒤에 기록 명령 이름이 온다(사이에 무엇이 있든 보수적으로 잡는다)
 //  - 실행 대상이 변수면 명령 이름 자리에 기록 명령 이름이 올 때만 잡는다
 //  - 명령 이름 자체가 변수면 이 플러그인의 CLI임이 분명할 때만 잡는다
-function callsIn(seg: SegmentWords, assigned: Assigned): HumanRecordCall[] {
+// `plain`은 따옴표 없이 써도 한 단어로 읽히는 변수 이름들이다(값이 같은 명령에 글자로 다 적힌 평범한 값).
+function callsIn(
+  seg: SegmentWords,
+  assigned: Assigned,
+  plain: ReadonlySet<string>
+): HumanRecordCall[] {
   const { words, dynamicWords, splitWords } = seg;
   const calls: HumanRecordCall[] = [];
   for (let i = 1; i < words.length; i++) {
@@ -59,7 +65,7 @@ function callsIn(seg: SegmentWords, assigned: Assigned): HumanRecordCall[] {
       );
       if (!hit) continue;
       const adjacent = isCliTarget(seg, i - 1) || isVariableTarget(seg, i - 1);
-      const auto = adjacent && signsAsAutoApprover(seg, i);
+      const auto = adjacent && signsAsAutoApprover(seg, i, plain);
       calls.push({ command: words[i], byAutoApprover: auto });
       // 끝까지 확실히 읽은 호출이면 뒤의 단어는 모두 그 인자다(`--note settle`).
       if (auto) return calls;
@@ -77,9 +83,10 @@ function scan(command: string, depth: number, outer: Assigned, found: HumanRecor
   if (depth > MAX_DEPTH) return;
   const { segments } = parseShellCommand(command);
   const assigned = new Map([...outer, ...assignedValues(segments)]);
+  const plain = plainVariables(segments, assigned);
   for (const seg of segments) {
     for (const sub of seg.substitutions) scan(sub, depth + 1, assigned, found);
-    found.push(...callsIn(seg, assigned));
+    found.push(...callsIn(seg, assigned, plain));
     const words = seg.words;
     words.forEach((w, i) => {
       const base = w.slice(w.lastIndexOf('/') + 1);

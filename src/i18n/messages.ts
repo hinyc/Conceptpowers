@@ -130,14 +130,14 @@ const REFERENCE_PATHS_EN = [
 
 export const seedTemplates: Record<Locale, SeedTemplates> = {
   ko: {
-    architecture: '# 아키텍처\n\n<!-- 사용자가 직접 작성: 개념의 상위 기준 -->\n',
-    infra: '# 인프라\n\n<!-- 사용자가 직접 작성 -->\n',
+    architecture: '# 아키텍처\n',
+    infra: '# 인프라\n',
     reference: REFERENCE_README_KO,
     referencePaths: REFERENCE_PATHS_KO,
   },
   en: {
-    architecture: '# Architecture\n\n<!-- Fill in: the high-level basis for concepts -->\n',
-    infra: '# Infrastructure\n\n<!-- Fill in -->\n',
+    architecture: '# Architecture\n',
+    infra: '# Infrastructure\n',
     reference: REFERENCE_README_EN,
     referencePaths: REFERENCE_PATHS_EN,
   },
@@ -165,7 +165,7 @@ export const initHintStrings: Record<Locale, InitHintStrings> = {
     created:
       '생성됨 (docs/conceptpowers/): init.json · features · concepts · architecture · infra · reference',
     next: '다음 단계',
-    fillDocs: 'architecture.md / infra.md를 채워 개념의 상위 기준을 작성하세요',
+    fillDocs: '개념의 상위 기준(architecture.md / infra.md)은 개념을 정의할 때 AI가 채웁니다',
     reference:
       '참고자료(용어집·외부 명세·기획 문서 등)는 reference/ 폴더에 넣으면 개념 작업 시 참고합니다',
     referencePaths:
@@ -180,7 +180,8 @@ export const initHintStrings: Record<Locale, InitHintStrings> = {
     created:
       'Created (docs/conceptpowers/): init.json · features · concepts · architecture · infra · reference',
     next: 'Next steps',
-    fillDocs: 'Fill in architecture.md / infra.md — the high-level basis for concepts',
+    fillDocs:
+      'The high-level basis for concepts (architecture.md / infra.md) is filled in by the AI when concepts are defined',
     reference:
       'Drop reference material (glossary, external specs, PRDs) into reference/ — it is consulted during concept work',
     referencePaths:

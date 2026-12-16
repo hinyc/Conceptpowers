@@ -17,6 +17,6 @@ export function configShellWriteFinding(command: string, locale: Locale): GateFi
     gate: 'governance-files',
     reason: gateText[locale].govShellWriteConfig(INIT_REL),
     context:
-      'This shell command appears to write docs/conceptpowers/init.json (in-place edit, redirect, tee, copy/move, or a script that writes the file). The settings in it — enforcement level, check scope, ignore lists and the auto-approval switch (autoApprove) — are user-owned; the agent must never change them on its own, and must never turn autoApprove on or off. Proceed only if the user explicitly asked for this exact change. Auto-approval takes effect only once the user commits init.json with autoApprove: true.',
+      'This shell command appears to write docs/conceptpowers/init.json (in-place edit, redirect, tee, copy/move, or a script that writes the file). The settings in it — enforcement level, check scope, ignore lists and the auto-approval switch (autoApprove) — are user-owned; the agent must never change them on its own, and must never turn autoApprove on or off. Proceed only if the user explicitly asked for this exact change. Auto-approval (on by default when the key is absent; false turns it off) takes effect only once the user commits init.json with it on.',
   };
 }

@@ -31,7 +31,7 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
 
 ## Steps
 
-1. **Read the settlement switch.** `autoApprove` in `init.json` (a missing key means off) decides who confirms in
+1. **Read the settlement switch.** `autoApprove` in `init.json` (on by default, also when the key is absent; `false` turns it off) decides who confirms in
    step 7 — see "Settlement paths" in `conceptpowers:update-concepts`. Only the user turns it on or off. Also write
    down `git rev-parse HEAD` now, for step 8.
 2. **Scan.** `node "<cli>" dedupe-scan --json --root .` prints similar rule pairs (`a`, `b`, `similarity`, `owner` —
@@ -43,12 +43,17 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    - `owner` given → check it against the two concepts' purpose and use it unless it is clearly wrong.
    - `owner` is `null` ("cannot tell") → decide on evidence (which concept's purpose and managed state this rule
      serves, which one the other already points at) and say the grounds in one line. If the evidence does not settle
-     it, **ask the user** — do not guess.
+     it, **ask the user** — do not guess. Switch on: do not ask — take the concept whose purpose and managed state the
+     rule serves more closely and mark the call "boundary decided" (one-line reason); if neither is closer, leave the
+     pair undecided in the report.
    - If the non-owner's sentence says something the owner's does not (an extra condition), the meanings differ: do
-     not merge, ask the user.
+     not merge, ask the user. Switch on: do not merge and do not ask — leave the pair and list it as skipped, with
+     the extra condition named.
 4. **Judge each repeated term.** `definedBy` names the concept that defines the term; the other concepts should point
    at it rather than explain it again. If `definedBy` is `null`, the phrase has no defining concept — ask the user
-   whether it deserves one (hand to `update-concepts` trigger B) or is ordinary wording (skip).
+   whether it deserves one (hand to `update-concepts` trigger B) or is ordinary wording (skip). Switch on: do not ask
+   — judge it by the new-concept qualification gate of `conceptpowers:update-concepts` and mark the call "boundary
+   decided"; a phrase that passes goes to trigger B, the rest is skipped.
 5. **Plan the edits.** One line per edit: the rule or term, the owner, the concept to change. Switch off: show the plan
    and let the user cut or change it before anything is edited. Switch on: continue, and the end-of-task `changed` list
    is where the user looks.
@@ -76,13 +81,15 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    (skipped, asked, or undecided). Then show `node "<cli>" changed --since <the HEAD noted in step 1> --root .` (if you lost it, the commit before this
    run's first commit from `git log`; in a repository with no commit yet, the bare command). A non-owner concept will carry `⚠R`
    (rules shrank) — say that is expected here because the owner still holds the rule; point out any `⚠C` and any owner
-   whose rules shrank. The user flags only what looks wrong; a flagged concept is reworked through the same edit path.
+   whose rules shrank. With the switch on, also show the marks of "Settlement paths" that this run made (boundary
+   decided, and any new rule written or line moved from a concept it handed to trigger B). The user flags only what
+   looks wrong; a flagged concept is reworked through the same edit path.
    End with the viewer link by the "Viewer link procedure" of `conceptpowers:update-concepts`.
 
 ## Prohibited
 
 - Deleting a rule the owner does not already hold with the same meaning, or changing a rule's meaning while tidying —
-  differing meanings go to the user.
+  differing meanings go to the user (switch on: they are left alone and listed as skipped).
 - Choosing an owner without evidence when `dedupe-scan` says it cannot tell.
 - Comparing the edited concept with only its related concepts — a dedupe run always compares with all others.
 - Settling or approving a concept this run edited by the same agent that edited it; writing `--by auto-approver` while

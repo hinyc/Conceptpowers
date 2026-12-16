@@ -20,6 +20,7 @@ const LEADS = new Set(
 );
 const ASSIGNMENT = /^([A-Za-z_]\w*)=(.*)$/s;
 const VARIABLE = /^\$(?:(\w+)|\{(\w+)\})$/;
+const VARIABLE_NAME = /^[A-Za-z_]\w*$/;
 
 const baseName = (word: string): string => word.slice(word.lastIndexOf('/') + 1);
 
@@ -58,15 +59,55 @@ export const isCliTarget = (seg: SegmentWords, j: number): boolean =>
 export const isVariableTarget = (seg: SegmentWords, j: number): boolean =>
   seg.dynamicWords[j] && !CLI_WORD.test(seg.words[j]) && atTarget(seg, j);
 
-/** 명령 전체에서 `이름=값`으로 적힌 값들. */
+/** 명령 전체에서 변수가 가질 수 있다고 글자로 적힌 값들 — `이름=값`과 `for 이름 in 값…`의 목록. */
 export function assignedValues(segments: readonly SegmentWords[]): Map<string, string[]> {
   const values = new Map<string, string[]>();
-  for (const word of segments.flatMap((s) => s.words)) {
-    const m = ASSIGNMENT.exec(word);
-    if (m) values.set(m[1], [...(values.get(m[1]) ?? []), m[2]]);
+  const add = (name: string, more: readonly string[]) =>
+    values.set(name, [...(values.get(name) ?? []), ...more]);
+  for (const { words } of segments) {
+    if (words[0] === 'for' && words[2] === 'in' && VARIABLE_NAME.test(words[1])) {
+      add(words[1], words.slice(3));
+    }
+    for (const word of words) {
+      const m = ASSIGNMENT.exec(word);
+      if (m) add(m[1], [m[2]]);
+    }
   }
   return values;
 }
+
+// 한 단어로만 읽히고 옵션으로 보일 수 없는 평범한 값(슬러그·경로 모양) — 변수의 값이 모두 이런 글자면 따옴표 없이 써도
+// 그 변수는 한 단어 한 자리로 읽힌다. 따옴표·`$`·글자 패턴·중괄호·공백이 있거나 `-`로 시작하면 아니다.
+const PLAIN_VALUE = /^[\p{L}\p{N}_.][\p{L}\p{N}_.:@%+=,/-]*$/u;
+
+// 이 이름을 `for` 반복의 이름 자리 밖에서 단어로 적는 명령(`read s`·`printf -v s`·`select s in`·`unset s` …)이 있는가 —
+// 글자로 다 읽히지 않는 방법으로 값이 바뀔 수 있다.
+const reboundElsewhere = (segments: readonly SegmentWords[], name: string): boolean =>
+  segments.some(({ words }) =>
+    words.some((w, n) => w === name && !(n === 1 && words[0] === 'for'))
+  );
+
+/**
+ * 따옴표 없이 써도 한 단어로 읽히는 변수 이름들 — 같은 명령에 가질 수 있는 값이 글자로 다 적혀 있고(`이름=값`·
+ * `for 이름 in 값…`) 모두 평범한 한 단어이며, 그 밖의 방법으로 값이 바뀌지 않는 변수. 선언이 없거나 명령 치환·글자 패턴·
+ * 옵션처럼 읽히는 값이 하나라도 있으면 들지 않는다.
+ */
+export function plainVariables(
+  segments: readonly SegmentWords[],
+  assigned: ReadonlyMap<string, readonly string[]>
+): Set<string> {
+  const plain = new Set<string>();
+  for (const [name, values] of assigned) {
+    const known = values.length > 0 && values.every((v) => PLAIN_VALUE.test(v));
+    if (known && !reboundElsewhere(segments, name)) plain.add(name);
+  }
+  return plain;
+}
+
+const isPlainVariable = (word: string, plain: ReadonlySet<string>): boolean => {
+  const m = VARIABLE.exec(word);
+  return m !== null && plain.has(m[1] ?? m[2]);
+};
 
 // 이 플러그인의 CLI임이 분명한 경로인가 — 다른 프로젝트의 cli.js와 가르기 위해 경로에 플러그인 이름이 있어야 한다.
 const isPluginCliPath = (path: string): boolean =>
@@ -90,11 +131,21 @@ const VALUE_OPTIONS = new Set(['--by', '--root', '--note', '--tests', '--result'
 /**
  * 기록 명령 이름(words[at]) 뒤의 인자를 CLI와 같은 방식으로 읽어, 승인 에이전트로 남는 호출임이 확실한지 답한다.
  * `--by auto-approver`가 정확히 한 번, `--` 앞에, 다른 옵션의 값이 아닌 자리에 있어야 한다. 여러 단어로 갈라질 수
- * 있는 단어, 모르는 옵션, 남는 인자가 있으면 확실하지 않다.
+ * 있는 단어, 모르는 옵션, 남는 인자가 있으면 확실하지 않다. 갈라질 수 있어 보여도 `plain`에 든 변수(값이 같은
+ * 명령에 글자로 다 적혀 있고 모두 평범한 한 단어 — `for s in a b; do … settle $s …`)를 그대로 쓴 단어는 한 단어다.
  */
-export function signsAsAutoApprover(seg: SegmentWords, at: number): boolean {
+export function signsAsAutoApprover(
+  seg: SegmentWords,
+  at: number,
+  plain: ReadonlySet<string> = new Set()
+): boolean {
   const { words, splitWords } = seg;
-  if (splitWords.slice(Math.max(0, at - 1)).some(Boolean)) return false;
+  const from = Math.max(0, at - 1);
+  if (
+    splitWords.slice(from).some((split, n) => split && !isPlainVariable(words[from + n], plain))
+  ) {
+    return false;
+  }
   const approvers: string[] = [];
   let concepts = 0;
   for (let i = at + 1; i < words.length; i++) {
