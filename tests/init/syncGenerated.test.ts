@@ -2,14 +2,15 @@
 // tests/init/syncGenerated.test.ts
 // 생성물 동기화(syncGenerated)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - plugin-version-sync 구성요소 "맞추는 대상: 뷰어 화면 파일, 실행 스크립트 같은 생성물"
+//  - plugin-version-sync 정의 "도구를 새 버전으로 올리면, 작업을 시작할 때 프로젝트에 깔린 껍데기(뷰어 화면
+//    파일, 실행 스크립트 같은 생성물)만 따라 올린다"
 //    → 뷰어 에셋과 manifest를 (재)생성한다 / 옛 concepts:view 스크립트를 표준 명령으로 교체한다
-//  - plugin-version-sync 불변 "이미 존재하는 파일의 내용은 지우거나 바꾸지 않는다 — … 설정 파일은
-//    빠진 항목만 기본값으로 채워 넣는다" → 구버전 init.json의 빠진 설정 항목만 보충한다
-//  - plugin-version-sync 불변 "채울 항목이 하나도 없으면 설정 파일을 다시 쓰지 않는다"
+//  - plugin-version-sync 불변[1] "생성물이 아닌 이미 존재하는 파일의 내용은 지우거나 바꾸지 않는다 — … 설정
+//    파일은 빠진 항목만 기본값으로 채워 넣는다" → 구버전 init.json의 빠진 설정 항목만 보충한다
+//  - plugin-version-sync 불변[3] "채울 항목이 하나도 없으면 설정 파일을 다시 쓰지 않는다"
 //    → 보충할 항목이 없으면 configFieldsAdded가 비어 있다
-//  - generated-not-hand-edited 불변 "생성물은 직접 고치지 않고 원본을 고쳐 다시 만드는 방식으로만
-//    바꾼다" → 옛 포맷 고아 *.html은 정리하고 index.html은 보존한다
+//  - generated-not-hand-edited 불변[0] "생성물은 직접 고치지 않고 원본을 고쳐 다시 만드는 방식으로만 바꾼다" →
+//    옛 포맷 고아 *.html은 정리하고 index.html은 보존한다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -40,7 +41,7 @@ describe('syncGenerated', () => {
     expect(r.referencePathsCreated).toBe(false); // scaffoldInit가 이미 생성
   });
 
-  // 규칙 검증: "설정 파일에 아직 없는 설정 항목만 기본값으로 추가하는 것" (plugin-version-sync allow)
+  // 규칙 검증: plugin-version-sync 불변[1] "… 설정 파일은 빠진 항목만 기본값으로 채워 넣는다"
   it('구버전 init.json의 빠진 설정 항목을 기본값으로 보충한다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const initPath = join(root, 'docs/conceptpowers/init.json');
@@ -63,7 +64,8 @@ describe('syncGenerated', () => {
     expect((await syncGenerated(root)).configFieldsAdded).toEqual([]);
   });
 
-  // reference-privacy 허용 "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점을 저장소에 함께 올리는 것"
+  // reference-privacy 허용[2] "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점(파일 이름과 지문의 목록)을
+  //   저장소에 함께 올리는 것"
   it('참고자료 기준점 공유 설정에 맞춰 .alignment/.gitignore를 맞춘다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const gi = join(root, 'docs/conceptpowers/concepts/.alignment/.gitignore');
@@ -113,7 +115,7 @@ describe('syncGenerated', () => {
   });
 });
 
-// reference-privacy 불변 "파일 이름과 지문의 목록(기준점)은 프로젝트 설정으로 공유를 택했을 때만 함께 올린다" —
+// reference-privacy 불변[0] "… 파일 이름과 지문의 목록(기준점)은 프로젝트 설정으로 공유를 택했을 때만 함께 올리고, …" —
 // 설정을 읽지 못하면 공유를 택했다고 볼 수 없으므로 .alignment/.gitignore에 손대지 않는다.
 describe('syncGenerated — 설정을 읽지 못할 때', () => {
   it('init.json이 깨졌으면 기준점 제외 줄을 빼지 않는다(unchanged)', async () => {
@@ -157,7 +159,8 @@ describe('syncGenerated — 단계별 실패 격리', () => {
     expect(manifest().generatorVersion).toBe('0.0.1');
   });
 
-  // plugin-version-sync 목적 "도구를 올렸는데 화면이 옛 버전"을 막는다 — 앞 단계가 실패해도 뷰어는 새로 쓰고
+  // plugin-version-sync 목적 "도구를 올려도 생성물이 옛 버전이면 새 기능이 안 보이거나 화면이 깨진다"를 막는다
+  //   — 앞 단계가 실패해도 뷰어는 새로 쓰고
   // 도장만 보류한다(옛 도장 유지 → 다음 동기화가 다시 시도).
   it('앞 단계가 실패해도 뷰어는 새로 쓰고 도장만 옛것으로 둔다', async () => {
     await brokenPackageSetup();

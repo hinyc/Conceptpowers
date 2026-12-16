@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "3:5c888adcc2de",
+  "prevHash": "3:cbccbd315464",
+  "reason": "구성요소의 '약속 밖' 목록을 실제 지문 계산 항목과 맞춤(분류·묶음·장단점·출처 추가). 코드무관 기록 구성요소의 자동 승인 단서는 같은 개념의 불변 규칙에 이미 있어 반복을 뺌",
+  "at": "2026-12-16T04:07:10.755Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

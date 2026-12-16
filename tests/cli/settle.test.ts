@@ -2,7 +2,9 @@
 // tests/cli/settle.test.ts
 // 정착·승인·판단 기록 명령의 `--by`(누가 확인했는가)를 CLI로 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - settled-status 불변 "초록이 되려면 품질 최소치와 검사 증빙" → settle이 조건을 못 채우면 이유를 JSON으로 알리고 exit 1
+//  - settled-status 불변[0] "초록이 되려면 두 가지가 갖춰져야 한다 — … 지킬 수 있는 규칙이 실제로 적혀 있을
+//    것(품질 최소치), … 검사한 기록이 있을 것(검사 증빙)" → settle이 조건을 못 채우면 이유를 JSON으로 알리고
+//    exit 1
 //    → 조건을 채우면 exit 0, 초록, 뷰어를 다시 그린다(manifest에 초록으로 실린다)
 //  - human-owns-contract 불변 "자동 승인 스위치는 사람만 켜고 끈다 — 기본은 꺼짐"
 //    → 꺼져 있으면 approve·settle·attest-no-code·attest-test-review의 --by auto-approver를 모두 거부한다

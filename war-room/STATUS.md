@@ -11,7 +11,14 @@
 
 ## 다음 할 일
 
-- 사용자 판단: 새 화면 규칙 기준에 어긋날 수 있는 green 개념 — globally-unique-slug(별칭 표시 위치), knowledge-graph-view(점 색·크기·배치, 첫 화면 맞춤), viewer-readability·feature-spec-bridge·pending-diff(경계). 고칠지 정하면 concept-steward
+- engine 후속(선택): settle·approve·attest-* 가 남는 인자를 조용히 무시함(`settle a b`는 a만 처리) — CLI에서 거부(allowExcessArguments(false))하면 훅 판단과 일치
+- 릴리스(사용자 승인): 1.24.1 — 훅의 반복문 변수 인식이 설치판에 들어가려면 릴리스+plugin update 필요
+- 사용자 판단: CLAUDE.md "기준 문서 임의 수정 금지" 문구가 autoApprove 켜짐 방침(에이전트가 고치고 표시)과 맞지 않음
+- 사용자 판단: 참고자료와 green 개념이 어긋날 때 켜짐이어도 사람 몫으로 둘지 (답 전까지 사람 몫)
+- skill-author 후속: reference-change.md 2단계에 autoApprove 켜짐 분기 없음
+- concept-steward 후속(선택): concept-shape 상호작용 요약 "규칙 문장에 코드 표기를 쓰지 않는다"를 concept-scope의 "주어나 서술어로"에 맞추기
+- viewer 후속(선택): viewer.js 주석의 "폭맞춤"과 실제 동작 불일치
+- engine 후속(선택): normalizeRel 3개 검사가 개념·기준 문서에 근거 없음 — 검사 위치 정리(src 변경 필요)
 - 사용자 사후 확인: v1.23.0 개념 자동 승인으로 바뀐 기준 개념 8개(`node dist/cli.js changed --since 46597a3`)와 human-owns-contract 새 문구. 지적이 있으면 update-concepts로 고침
 - concept-steward 후속(사용자 확인): concept-code-mapping의 allowUntagged 스위치는 작업 트리 값만으로 켜짐 — autoApprove(커밋 기준)와 맞출지
 - concept-steward 후속: governance-mode의 '함께 들어와야 할 기록'에 정착 기록을 적을지(구현은 이미 봄)
@@ -39,7 +46,10 @@
 - 없음
 
 ## 점검할 결정 (중·상 일에서 매니저가 정한 결정. 형식: 날짜 · 작업 · 결정 · 이유 · 되돌리는 법. 점검이 끝나면 지우고, 다시 쓸 때도 이어서 남긴다)
-- 2026-12-16 · 화면 규칙 기준 · 다른 기존 개념 중 새 기준에 어긋나는 것은 고치지 않고 목록만 남김, concept-scope는 autoApprove로 승인 에이전트가 green 정착(R·C 표시) · 사용자가 이번에 승인한 범위는 concept-scope 문장뿐 · 목록 개념을 update-concepts로 고치거나 concept-scope를 앞 문구로 되돌리기
+- 2026-12-16 · 개념 일괄 정비 · 승인·test-review·no-code 기록을 sonnet 에이전트로 남김(이후 롤별 opus 결정 전), test-review는 `updated`로 기록 · 당시 사용자 지시 "sonnet으로 빠르게" · opus 승인 에이전트로 재검토 후 다시 기록
+- 2026-12-16 · 개념 일괄 정비 · concept-provenance·human-owns-contract는 연결 코드가 실제로 바뀌어 no-code 기록 없이 코드와 같은 커밋으로 · no-code는 "코드 변경 불필요"라 사실과 다름 · 해당 개념에 no-code 기록
+- 2026-12-16 · 훅 질문 정리 · 여러 slug 나열은 계속 묻게 둠 · CLI가 첫 slug만 처리해 오작동을 사람이 볼 기회가 필요 · recordCommands에서 여러 slug 허용
+- 2026-12-16 · 개념 일괄 정비 · concept-code-mapping의 "사람이 손으로 쓴 코드 파일"은 생성물 대비라 그대로, init fillDocs 줄은 빼지 않고 "AI가 채운다"로 · 뜻이 맞음 · 해당 문구 교체
 - 2026-12-14 · 개념 자동 승인 커밋 · green 개념의 남은 승인본(.approved) 6개를 커밋하지 않고 스크래치(approved-backup)로 옮김, 생성물 게이트의 질문→안내 변경(2단계)은 의도한 것으로 수용 · 승인본은 green이면 결산이 지우는 대상이고 릴리스는 깨끗한 트리가 필요함 · 스크래치의 파일을 .approved/로 되돌리기
 - 2026-12-14 · 개념 자동 승인 5단계 · 켜짐일 때 승인 에이전트가 개념 내용의 저장·수정 확인까지 대신하도록 기준 개념을 고침(스킬이 아니라 개념을 고침) · 사용자 의도 "opus가 자동 수정 및 승인", 2026-12-11 전권 위임 · human-owns-contract를 앞 문구로 되돌리고 스킬에 저장 승인 질문을 되살림
 - 2026-12-14 · 개념 자동 승인 5단계 · 작업 중 커밋하면 바뀐 목록이 비는 문제는 스킬이 시작 커밋을 적어 두고 `changed --since`로 부르게 함. 엔진에 "아직 안 보여 준 정착" 상태는 두지 않음 · 새 상태를 늘리지 않으려고 · 엔진 기본 목록에 커밋된 자동 정착을 싣기

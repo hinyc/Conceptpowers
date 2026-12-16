@@ -11,7 +11,8 @@
 //  - reference-sync 불변 "닿지 않는 위치의 자료는 삭제로 세지 않는다"
 //    → 다른 기기의 홈 절대 경로로 적힌 닿지 않는 등록은 ~/… 표기의 기준점 열쇠를 삭제로 세지 않는다
 //    → 다만 이 기기에서 닿는 등록 경로 아래의 열쇠는 계속 삭제로 센다
-//  - reference-sync 불변 "영향 개념은 개념의 근거 목록에 적힌 참고자료 좌표와 맞춰서만 고르며, 다른 추측으로 넓히지 않는다"
+//  - reference-sync 불변[1] "영향 개념은 개념에 출처로 적어 둔 참고자료 좌표와 맞춰서만 고르며, 다른 추측으로
+//    넓히지 않는다"
 //    → 근거 경로가 절대·~ 표기여도 같은 정규화로 견줘 영향 개념으로 고른다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtemp, mkdir, writeFile, realpath } from 'node:fs/promises';

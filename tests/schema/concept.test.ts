@@ -7,18 +7,21 @@
 //    → 예약어 slug(constructor/__proto__/none)를 거부한다
 //  - globally-unique-slug 허용 "묶음 구조와 무관하게 이름표만으로 개념이나 기능을 찾아가는 것"
 //    → 유효한 group 값을 허용하고 group 경로 traversal은 거부한다 (묶음은 주소일 뿐 탈출구가 아니다)
-//  - settled-status 구성요소 "초록(green) / 노랑(pending) / 빨강(red): AI 추측 또는 미승인"
+//  - settled-status 구성요소[0] "초록: 검증된 기준 — 코드가 따라야 할 약속" / 구성요소[1] "노랑: 검토 중인
+//    초안" / 구성요소[2] "빨강: AI 추측 또는 미승인"
 //    → status 기본값은 red / green·pending을 허용 / 알 수 없는 status 값을 거부한다
 //  - concept-scope 불변 "개념에는 자기가 관리하는 대상과 그 대상을 바꾸는 행동이 각각 하나 이상 있다"
 //    → 관리 대상을 본문 칸으로 받는다 (없던 본문은 빈 값으로 그대로 읽힌다)
-//  - concept-scope 불변 "개념에는 전형적인 한 장면으로 된 작동 원리가 있다"
+//  - concept-scope 불변[2] "개념에는 목적이 이루어지는 전형적인 한 장면이 한 문장으로 적혀 있다" + 허용[2] "…
+//    한 문장으로 적어 개념을 읽는 입구로 삼는 것"
 //    → 작동 원리를 본문 칸으로 받는다
 //  - concept-provenance 불변 "모든 개념은 근거를 하나 이상 밝힌다"
 //    → sources 기본값은 빈 배열(옛 개념 본문도 그대로 읽힌다)
-//  - concept-provenance 구성요소 "코드 자리 / 참고자료 좌표 / 사람의 결정"
+//  - concept-provenance 정의 "모든 개념은 자신이 어디서 왔는지 코드 자리·참고자료 좌표·사람의 결정 가운데 하나
+//    이상으로 밝힌다"
 //    → kind가 code/reference/decision 셋 중 하나가 아니면 거부한다
-//  - concept-provenance 구성요소 "사람의 결정: 코드에도 참고자료에도 없이 사람이 판단해
-//    정했다는 기록" → decision은 path 없이도 허용되지만 supports는 필수다
+//  - concept-provenance 구성요소[2] "사람의 결정: 코드에도 참고자료에도 없이 판단해 정했다는 기록과 그 판단이
+//    무엇에 기댔는지의 요약" → decision은 path 없이도 허용되지만 supports는 필수다
 //  - concept-provenance 정의 "코드 자리·참고자료 좌표"는 path로 가리킨다
 //    → code/reference는 path가 비면 거부한다
 //  - "유효한 개념을 파싱하고 기본값을 채운다", "category가 비면·알 수 없는 값이면 거부한다"는

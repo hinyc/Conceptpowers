@@ -5,7 +5,7 @@
 //    → 사유를 기록하고 읽는다
 //  - settled-status 불변 "확정되는 순간 남아 있던 충돌 사유 기록을 지운다"
 //    → 해소하면 항목이 사라진다 / setConceptStatus → green 전환 시 자동 정리된다
-//  - 상위 기준 문서 "갈아 끼우기 방식"의 구성요소 "대상: … 충돌 기록 …" → 기록이 없으면 빈 객체(깨진 값 대신 안전한 기본값)
+//  - 상위 기준 문서(갈아 끼우기 방식) "대상: … 충돌 기록 …" → 기록이 없으면 빈 객체(깨진 값 대신 안전한 기본값)
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

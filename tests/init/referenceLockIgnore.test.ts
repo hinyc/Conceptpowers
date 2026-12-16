@@ -3,11 +3,14 @@
 // 참고자료 기준점을 저장소에 올릴지(shared)/내 컴퓨터에만 둘지(local)에 따라 .alignment/.gitignore를
 // 맞추는 것을 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - reference-privacy 허용 "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점을 저장소에 함께 올리는 것"
-//    → local이면 제외 줄을 넣는다 / shared면 제외 줄을 뺀다 / 기본 설정(shared)에서는 제외 줄이 없다
-//  - reference-privacy 불변 "도구가 폴더에 쓸 수 있는 것은 안내용 파일뿐이며, 그것도 아직 없을 때만 만든다"
+//  - reference-privacy 허용[2] "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점(파일 이름과 지문의 목록)을
+//    저장소에 함께 올리는 것" → local이면 제외 줄을 넣는다 / shared면 제외 줄을 뺀다 / 기본 설정(shared)에서는
+//    제외 줄이 없다
+//  - reference-privacy 불변[2] "도구가 폴더에 쓸 수 있는 것은 안내용 파일(폴더 사용법 안내문, 경로 목록, 비공개
+//    설정 파일)뿐이며, 그것도 아직 없을 때만 만든다"
 //    → 사람이 적어 둔 다른 줄은 그대로 두고, 바뀐 것이 없으면 파일을 다시 쓰지 않는다(unchanged)
-//  - reference-sync 구성요소 "기준점: 참고자료마다 남긴 지문·크기·시각의 목록"
+//  - reference-sync 관리 대상[0] "참고자료마다 남긴 기준점 지문" + 불변[0] "기준점에는 자료의 지문·크기·시각만
+//    남기고 내용은 남기지 않는다"
 //    → 기준점을 찍으면 설정에 맞춰 .gitignore가 함께 맞춰진다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -77,7 +80,7 @@ describe('snapshotReference와 설정', () => {
     expect(await lines()).toContain('reference.lock.json');
   });
 
-  // reference-privacy 불변 "기준점은 프로젝트 설정으로 공유를 택했을 때만 함께 올린다" —
+  // reference-privacy 불변[0] "… 파일 이름과 지문의 목록(기준점)은 프로젝트 설정으로 공유를 택했을 때만 함께 올리고, …" —
   // 설정을 읽지 못하면 공유를 택했다고 볼 수 없으므로 .gitignore의 제외 줄을 빼지 않는다.
   it('설정을 읽지 못하면 기준점을 찍어도 .gitignore에 손대지 않는다', async () => {
     await applyReferenceLockIgnore(root, 'local');

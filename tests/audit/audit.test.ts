@@ -2,17 +2,21 @@
 // tests/audit/audit.test.ts
 // 개념↔코드 연결의 무결성(auditIntegrity)을 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - concept-code-mapping 구성요소 "표식: 파일 첫머리에 적는 개념 이름표 — 따를 개념이 없다는 뜻의
+//  - concept-code-mapping 구성요소[0] "표식: 코드 파일 첫머리에 적는 개념 이름표 — 따를 개념이 없다는 뜻의
 //    \"없음\"도 표식으로 친다"
-//    → 존재하는 개념을 가리키는 태그는 통과 / 없는 개념을 가리키면 unknownTags / @concept:none 은 미지 태그가 아니다
-//  - settled-status 구성요소 "빨강(red): AI 추측 또는 미승인 / 노랑(pending): 사람이 쓴 초안"
+//    → 존재하는 개념을 가리키는 태그는 통과 / 없는 개념을 가리키면 unknownTags / @concept:none 은 미지 태그가
+//    아니다
+//  - settled-status 구성요소[2] "빨강: AI 추측 또는 미승인" / 구성요소[1] "노랑: 검토 중인 초안 — 검토가 끝나면
+//    초록이 된다"
 //    → red는 unapproved로, pending은 pending으로 갈라 보고한다 / 스테이징이 참조하는 red는 unapprovedRefs
-//  - concept-code-mapping 구성요소 "대상: … 무시 목록에 등록된 생성물·외부 코드는 대상이 아니다"
+//  - concept-code-mapping 구성요소[4] "대상: … 무시 목록에 등록된 생성물·외부 코드는 대상이 아니다"
 //    → ignoreGlobs에 걸리는 생성물의 태그는 미지 태그로 잡지 않는다
-//  - concept-code-mapping 제한 "표식이 없다는 이유만으로 커밋을 막는 것"
+//  - concept-code-mapping 제한[1] "표식이 없다는 이유만으로 커밋을 막는 것"
 //    → 미승인(red)을 보고하되 ok는 막지 않는다
-//  - globally-unique-slug 제한 "같은 이름표가 두 곳에 …"
-//    → 같은 slug의 개념 문서가 두 곳에 있으면 duplicateSlugs로 보고하고 정합성(ok)을 깬다(미지 태그와 같은 관례)
+//  - globally-unique-slug 불변[0] "개념 이름표는 개념들 사이에서 … 유일하다 — 묶음이 달라도 같은 벌 안에서는 두
+//    번 쓸 수 없다" + 목적 "같은 이름표가 두 곳에 있으면 어느 것을 가리키는지 알 수 없어 지도 전체가 어긋난다"
+//    → 같은 slug의 개념 문서가 두 곳에 있으면 duplicateSlugs로 보고하고 정합성(ok)을 깬다(미지 태그와 같은
+//    관례)
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

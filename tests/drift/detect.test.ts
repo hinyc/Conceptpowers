@@ -7,13 +7,14 @@
 //    → lock에 없는 개념은 drift가 아니다 (견줄 기준선이 아직 없다)
 //  - drift-reconcile 불변 "판이 다른 지문끼리는 견주지 않는다 — 계산 규칙이 바뀌어 판이 달라진
 //    기준선은 어긋남이 아니라 재기준 대상이다" → 옛 판 기준선은 drift로 보고하지 않는다
-//  - feature-spec-bridge 불변 "개념과 코드의 연결은 기능 기록 한 곳에만 적고, 반대 방향은 그것에서
-//    파생시킨다" → feature codePaths를 relatedPaths로 모은다
+//  - feature-spec-bridge 불변[0] "기능이 따르는 개념과 그것을 구현한 코드 경로는 기능 기록 한 곳에만 적고,
+//    개념에서 기능으로 가는 반대 방향은 그것에서 파생시킨다" → feature codePaths를 relatedPaths로 모은다
 //  - drift-reconcile 허용 "이제 존재하지 않는 파일 경로는 연결된 코드에서 빼고 판정하는 것"
 //    → 디스크에 없는 연결 경로는 relatedPaths에서 뺀다
-//  - drift-reconcile 구성요소 "기준선: 결산 시점의 지문을 적어 두는 자리 — 여기를 옮겨야 같은 경고가
-//    반복되지 않는다" → 사유 선택 4개(aligned 기록 제외 / 기준선 지문과 같은 사유 제외 / 두 세대 전
-//    사유 제외 / 되돌리기로 옛 지문이 재등장해도 옛 사유 제외): 기준선 이후의 실제 변경 사유만 붙는다
+//  - drift-reconcile 구성요소[6] "기준선: 결산 시점의 지문을 적어 두는 자리" + 목적 "어긋남을 발견만 하고
+//    결산하지 않으면 같은 경고가 반복돼 역시 무시하게 되고" → 사유 선택 4개(aligned 기록 제외 / 기준선 지문과
+//    같은 사유 제외 / 두 세대 전 사유 제외 / 되돌리기로 옛 지문이 재등장해도 옛 사유 제외): 기준선 이후의 실제
+//    변경 사유만 붙는다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -18,7 +18,9 @@ edit the concept until the human decides.
    changed material (which locator moved). Re-read only the reference material related to that part.
 2. **Sharpen the sentences — together with the user.** Sharpen or add rules so the blocked verdict becomes
    decidable. The scope does not go beyond the ambiguity or the change (unless the user wants it to). Do not fill
-   gaps yourself — ask concrete questions.
+   gaps yourself — ask concrete questions. Switch on: do not ask — write the rule from its grounds (code, reference
+   material, other concepts, the request) and mark it "new rule written"; only with no ground at all, ask ("Settlement
+   paths" of `SKILL.md`).
 3. **Quality self-check** — for each edited sentence:
    - Is it a sentence whose violation is decidable? A person reading code must be able to answer yes/no to "does
      this code break this rule?". ("payments must be safe" ✗ → "after payment completes, the price field does not

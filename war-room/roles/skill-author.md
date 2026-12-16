@@ -3,7 +3,8 @@ name: skill-author
 description: 플러그인 스킬(auto·init·redteam·review·scan·update-concepts)의 구성·지시문·발동 조건을 정리하고 고친다
 scope:
   - skills/**
-model: sonnet
+model: opus
+effort: high
 refs:
   - CLAUDE.md
   - docs/concepts-vs-specs.md

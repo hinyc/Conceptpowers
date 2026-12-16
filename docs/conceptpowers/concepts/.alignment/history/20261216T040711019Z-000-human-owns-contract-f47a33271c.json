@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:e7f3aa7b8d22",
+  "prevHash": "3:e7f3aa7b8d22",
+  "reason": "상호작용 설명을 실제와 맞춤 — 다른 개념의 규칙 문장은 판정이 달라져 짧은 단서만 남기고 이 개념은 그 개념들의 상호작용에서 가리켜짐, 개념 문서 모양은 단서 없이 상호작용에서만 가리킴",
+  "at": "2026-12-16T04:07:11.019Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

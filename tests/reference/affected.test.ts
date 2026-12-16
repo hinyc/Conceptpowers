@@ -2,14 +2,14 @@
 // tests/reference/affected.test.ts
 // 바뀐 참고자료 → 그것을 근거로 삼은 개념(영향 개념) 찾기를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - reference-sync 불변 "영향 개념은 개념의 근거 목록에 적힌 참고자료 좌표와 맞춰서만 고르며,
-//    다른 추측으로 넓히지 않는다"
+//  - reference-sync 불변[1] "영향 개념은 개념에 출처로 적어 둔 참고자료 좌표와 맞춰서만 고르며, 다른 추측으로
+//    넓히지 않는다"
 //    → 열쇠와 근거 경로가 같으면 맞는다 / 근거가 파일 이름만 적어도 등록 폴더 열쇠의 끝 이름과 맞는다
 //    → 근거가 뒷부분 경로면 열쇠의 끝과 맞는다 / 같은 경로라도 코드 근거(kind=code)는 세지 않는다
 //    → 백슬래시·./ 표기 차이는 흡수한다 / 아무 근거도 맞지 않는 열쇠는 영향 개념이 없다
 //  - concept-provenance 구성요소 "참고자료 좌표" → 영향 개념은 어떤 근거 경로가 맞았는지 함께 돌려준다
-//  - reference-sync 허용 "변경·삭제된 자료를 근거 목록에 적은 개념을 영향 개념으로 골라내는 것"
-//    → 여러 개념이 맞으면 이름표 오름차순, 근거 경로는 중복 없이, 상태를 함께 돌려준다
+//  - reference-sync 허용[2] "변경·삭제된 자료의 좌표를 출처로 적어 둔 개념을 영향 개념으로 골라내는 것" → 여러
+//    개념이 맞으면 이름표 오름차순, 근거 경로는 중복 없이, 상태를 함께 돌려준다
 import { describe, it, expect } from 'vitest';
 import { sourceMatchesKey, findAffectedConcepts } from '../../src/reference/affected.js';
 import { parseConcept, type Concept } from '../../src/schema/concept.js';

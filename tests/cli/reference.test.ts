@@ -1,7 +1,8 @@
 // @concept:reference-privacy @concept:reference-first-duty @concept:init-gate
 // reference-add 명령을 검증한다. (어디서도 부르지 않던 단독 reference 현황 명령은 제거됐다.)
 // 검증 대상 규칙 ↔ 시나리오:
-//  - reference-first-duty 구성요소 "읽는 곳: 참고자료 폴더 안의 파일과, 경로 목록에 등록된 바깥 위치"
+//  - reference-first-duty 정의 "참고자료(참고자료 폴더 안의 파일과 경로 목록에 등록된 바깥 위치)는 개념을 쓸 때
+//    한 번 걸러 개념의 문장으로 옮기고"
 //    → 등록 결과와 함께 바깥 경로 현황(ok/missing)을 돌려준다
 //  - reference-privacy 허용 "사용자가 직접 알려준 바깥 경로만 경로 목록에 추가하는 것"
 //    → 경로를 등록하고 전체 현황을 함께 돌려준다 / 여러 경로를 한 번에 받되 없는 경로는 경고만 남긴다

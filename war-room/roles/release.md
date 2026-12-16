@@ -9,6 +9,7 @@ scope:
   - .codex-plugin/**
   - .agents/**
 model: sonnet
+effort: high
 skills:
   - armory:commit
 refs:

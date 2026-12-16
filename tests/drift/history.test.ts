@@ -1,15 +1,15 @@
 // @concept:drift-reconcile @concept:settled-status
 // 변경 이력(history) 기록을 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - drift-reconcile 불변 "무시하고 넘어간 개념은 예외 없이 무시했다는 기록을 남긴다"
+//  - drift-reconcile 불변[10] "무시하고 넘어간 개념은 예외 없이 무시했다는 기록을 남긴다"
 //    → append가 같은 slug의 직전 hash를 prevHash로 이어, 기록이 끊기지 않게 한다
 //  - drift-reconcile 허용 "지문을 마지막으로 맞춰둔 지문과 견주어 어긋남을 판정하는 것"
 //    → noteChange는 개념의 현재 계약 해시로 이유를 기록한다 / 없는 개념이면 throw
-//  - drift-reconcile 불변 "결산 이력은 기존 기록을 고쳐 쓰지 않고 새 기록을 더하기만 한다 — 브랜치마다 쌓인 이력이
-//    합쳐질 때 서로 충돌하지 않게 한다"
+//  - drift-reconcile 불변[19] "결산 이력은 기존 기록을 고쳐 쓰지 않고 새 기록을 더하기만 한다 — 브랜치마다 쌓인
+//    이력이 합쳐질 때 서로 충돌하지 않게 한다"
 //    → 기록마다 새 파일을 더하고 이미 있는 파일은 그대로 둔다 / 예전 한 파일 이력도 읽고 그 뒤에 잇는다
 //    → 읽을 수 없는 기록 파일 하나 때문에 나머지 이력을 잃지 않는다
-//  - 상위 기준 문서 "갈아 끼우기 방식"의 구성요소 "대상: … 변경 이력 …" → 기록이 없으면 빈 배열(깨진 값 대신 안전한 기본값)
+//  - 상위 기준 문서(갈아 끼우기 방식) "대상: … 변경 이력 …" → 기록이 없으면 빈 배열(깨진 값 대신 안전한 기본값)
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

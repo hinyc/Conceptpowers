@@ -7311,14 +7311,14 @@ var REFERENCE_PATHS_EN = [
 ].join("\n");
 var seedTemplates = {
   ko: {
-    architecture: "# \uC544\uD0A4\uD14D\uCC98\n\n<!-- \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC791\uC131: \uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900 -->\n",
-    infra: "# \uC778\uD504\uB77C\n\n<!-- \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC791\uC131 -->\n",
+    architecture: "# \uC544\uD0A4\uD14D\uCC98\n",
+    infra: "# \uC778\uD504\uB77C\n",
     reference: REFERENCE_README_KO,
     referencePaths: REFERENCE_PATHS_KO
   },
   en: {
-    architecture: "# Architecture\n\n<!-- Fill in: the high-level basis for concepts -->\n",
-    infra: "# Infrastructure\n\n<!-- Fill in -->\n",
+    architecture: "# Architecture\n",
+    infra: "# Infrastructure\n",
     reference: REFERENCE_README_EN,
     referencePaths: REFERENCE_PATHS_EN
   }
@@ -7328,7 +7328,7 @@ var initHintStrings = {
     done: "Conceptpowers \uCD08\uAE30\uD654 \uC644\uB8CC",
     created: "\uC0DD\uC131\uB428 (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
     next: "\uB2E4\uC74C \uB2E8\uACC4",
-    fillDocs: "architecture.md / infra.md\uB97C \uCC44\uC6CC \uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900\uC744 \uC791\uC131\uD558\uC138\uC694",
+    fillDocs: "\uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900(architecture.md / infra.md)\uC740 \uAC1C\uB150\uC744 \uC815\uC758\uD560 \uB54C AI\uAC00 \uCC44\uC6C1\uB2C8\uB2E4",
     reference: "\uCC38\uACE0\uC790\uB8CC(\uC6A9\uC5B4\uC9D1\xB7\uC678\uBD80 \uBA85\uC138\xB7\uAE30\uD68D \uBB38\uC11C \uB4F1)\uB294 reference/ \uD3F4\uB354\uC5D0 \uB123\uC73C\uBA74 \uAC1C\uB150 \uC791\uC5C5 \uC2DC \uCC38\uACE0\uD569\uB2C8\uB2E4",
     referencePaths: "\uD3F4\uB354 \uBC16\uC758 \uC790\uB8CC\uB294 \uACBD\uB85C\uB9CC \uB4F1\uB85D\uD558\uBA74 \uB429\uB2C8\uB2E4: /conceptpowers:update-concepts \uB85C \uCD94\uAC00\uD558\uAC70\uB098 reference/paths.md\uC5D0 \uD55C \uC904\uC529 \uC9C1\uC811 \uC801\uC73C\uC138\uC694 (\uAC74\uB108\uB6F0\uC5B4\uB3C4 \uB098\uC911\uC5D0 \uC5B8\uC81C\uB4E0 \uAC00\uB2A5)",
     viewerScript: "\uBDF0\uC5B4 \uC5F4\uAE30:",
@@ -7339,7 +7339,7 @@ var initHintStrings = {
     done: "Conceptpowers initialized",
     created: "Created (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
     next: "Next steps",
-    fillDocs: "Fill in architecture.md / infra.md \u2014 the high-level basis for concepts",
+    fillDocs: "The high-level basis for concepts (architecture.md / infra.md) is filled in by the AI when concepts are defined",
     reference: "Drop reference material (glossary, external specs, PRDs) into reference/ \u2014 it is consulted during concept work",
     referencePaths: "Material outside that folder only needs its path: register it with /conceptpowers:update-concepts, or list one path per line in reference/paths.md (skippable \u2014 you can add it anytime)",
     viewerScript: "Open the viewer:",

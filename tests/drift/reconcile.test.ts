@@ -3,8 +3,8 @@
 // 검증 대상 규칙 ↔ 시나리오:
 //  - drift-reconcile 불변 "결산은 이번 커밋에 맞물린 개념만 한다 — 맞물리지 않은 개념은 어긋난 채
 //    남겨 둔다" → 무관한 커밋은 결산·기준선 갱신 없이 어긋남 유지
-//  - drift-reconcile 구성요소 "따라옴 / 무시함" → 맞물린 개념의 aligned·ignored 분류,
-//    하나만 들어와도 aligned / 문서만 들어오면 ignored
+//  - drift-reconcile 구성요소[4] "따라옴" / 구성요소[5] "무시함" + 허용[1] "… 맞물림 여부와 따라옴·무시함을
+//    판정하는 것" → 맞물린 개념의 aligned·ignored 분류, 하나만 들어와도 aligned / 문서만 들어오면 ignored
 //  - drift-reconcile 불변 "따라옴이든 무시함이든, 결산한 개념의 기준선은 반드시 현재 지문으로 다시
 //    맞춘다" → aligned·ignored 양쪽에서 lock을 현재 해시로 갱신
 //  - drift-reconcile 불변 "무시하고 넘어간 개념은 예외 없이 무시했다는 기록을 남긴다"
@@ -13,7 +13,7 @@
 //    → 신규 개념을 현재 해시로 등록 / 삭제된 개념의 stale lock 정리
 //    → 삭제된 개념의 검사 증빙·테스트 검토·충돌 사유 기록도 함께 정리한다
 //    → 살아 있는 개념의 기록은 건드리지 않는다
-//  - drift-reconcile 이점 "삭제된 개념의 낡은 기록이 쌓이지 않는다"
+//  - drift-reconcile 허용[2] "새로 생긴 개념을 기준선에 등록하고, 사라진 개념의 낡은 기록을 지우는 것"
 //    → 결산 뒤 어느 기록에도 사라진 개념의 항목이 남지 않는다
 //  - drift-reconcile 불변 "따라옴이든 무시함이든, 결산한 개념의 기준선은 반드시 현재 지문으로 다시 맞춘다"
 //    → 낡은 기록 정리는 결산에 딸린 일이다: 기록 파일 하나가 깨져도 결산(이력·기준선)은 성공한다
@@ -301,7 +301,7 @@ describe('reconcileAfterCommit', () => {
 
     it('정리 실패가 없으면 pruneFailures는 비어 있다 [규칙: 허용 — 새로 생긴 개념을 기준선에 등록하고, 사라진 개념의 낡은 기록을 지우는 것]', async () => {
       // 정리가 문제없이 끝난 결산에는 알릴 실패가 없다 — 해소할 것 없는 경고를 띄우지 않는다
-      // (drift-reconcile 고충 "해소되지 않는 경고가 계속 떠서 결국 도구를 끄게 되는 문제")
+      // (drift-reconcile 목적 "어긋남을 발견만 하고 결산하지 않으면 같은 경고가 반복돼 역시 무시하게 되고")
       await writeConcept(root, concept());
       seedLogs();
       const res = await reconcileAfterCommit(root, [DOC]);

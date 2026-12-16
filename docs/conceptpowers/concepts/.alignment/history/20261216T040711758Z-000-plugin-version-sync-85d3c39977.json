@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "3:dc94be121e92",
+  "prevHash": "3:b489df510a28",
+  "reason": "불변 규칙 '이미 존재하는 파일은 바꾸지 않는다'가 생성물을 다시 만드는 허용과 부딪혀 보이던 표현을 '생성물이 아닌 파일'로 좁혀 정리 — 뜻은 그대로",
+  "at": "2026-12-16T04:07:11.758Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

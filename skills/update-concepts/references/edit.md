@@ -3,22 +3,27 @@
 This file is loaded by `conceptpowers:update-concepts` for trigger C, and by triggers A and F when an approved
 sentence is applied. The common wrap-up and prohibitions stay in the skill's `SKILL.md`.
 
-Run **only when the user explicitly asked** — never edit a concept on your own initiative during code work.
+Run **only when the user explicitly asked** — never edit a concept on your own initiative during code work. With the
+auto-approve switch on ("Settlement paths" of `SKILL.md`), a hand-over of "trigger C, target `<slug>`" for a concept
+found off the current concept criteria (by `conceptpowers:scan`, `conceptpowers:auto` or the screen-detail item of
+`references/consistency.md`) counts as that request: the user turned the switch on so such fixes run without a
+question each time.
 
 1. Confirm what is being edited: a concept / a feature spec / `architecture.md` / `infra.md`.
 2. **When editing a concept** — before proposing the sentence to change, check only the reference locators among
    that concept's `sources` (the same scope as Reference first in `references/upgrade.md` — do not read the whole
    folder). If reference material disagrees with a green concept, the concept wins. Show the user the sentence to
-   change, get approval, then (auto-approve switch on: ask the user only for rule content they have not already
-   given — never invent a rule — and let the approver's pass in "Settlement paths" of `SKILL.md` replace the user's
-   approval of the finished sentence):
+   change, get approval, then (auto-approve switch on: do not ask — write rule content nobody has given from its
+   grounds and mark it "new rule written", asking only when there is no ground at all, as "Settlement paths" of
+   `SKILL.md` says; the approver's pass there replaces the user's approval of the finished sentence):
    - Build a patch JSON holding only the changed fields (a top-level field is replaced whole — include the entire
      section you touch). Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
      term / role concept, one owner per rule (point to it by name in `actions.interaction`), no history inside a rule
      sentence, and nothing beyond allowed, not allowed, a brief function and why it is needed.
    - **Screen-detail check**: if a new or changed rule fixes the look, placement or wording of the screen without
      naming a specific form of UI element (a modal, a carousel), it does not belong in a concept — apply the "UI
-     elements" check of `references/define.md` and send the detail to a feature spec or top-level baseline document.
+     elements" check of `references/define.md` and send the detail to a feature spec or top-level baseline document
+     (step 3). With the switch on, decide a borderline case yourself and mark it "boundary decided".
    - Apply it through the engine so the pending demotion and the reason record are guaranteed:
      `node "<cli>" edit-concept <slug> --file <patch.json> --reason "<why it changes>" --root .`
      `--reason` is required — if empty, the engine changes nothing. The reason stays as is in the drift notice and
@@ -54,8 +59,11 @@ Run **only when the user explicitly asked** — never edit a concept on your own
      Tests stay within the concept's scope — if a check outside the concept is needed, that is yet another concept
      edit.
 3. **When editing a feature spec, architecture or infra** — the top-level baseline documents constrain the concepts below them,
-   so review with the user which concepts must change along with it. Save only after the user confirms.
+   so review with the user which concepts must change along with it. Save only after the user confirms. Exception,
+   switch on: a line taken out of a concept (screen detail or method) is saved without asking and marked "line moved"
+   with its file and section ("Settlement paths" of `SKILL.md`); any other edit of these documents still waits for
+   the user.
 4. Report a summary and **restate the current status of the edited concept** — if pending, it governs no code until
    it re-settles to green via a passing consistency check + the user's confirmation (switch on: the approver
    agent's); if red, until D completes (the user's request, or the approver on a concept written or edited in this
-   task). With the switch on, finish by showing the `changed` list ("Settlement paths" of `SKILL.md`).
+   task). With the switch on, finish by showing the `changed` list and the marks ("Settlement paths" of `SKILL.md`).

@@ -2,7 +2,8 @@
 // tests/hooks/sessionStartAutoApprove.test.ts
 // 작업 시작 안내가 자동 승인 스위치의 상태와 좁힌 비교 범위를 알리는지 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - human-owns-contract 불변 "자동 승인 스위치는 사람만 켜고 끈다 — 기본은 꺼짐이고, 설정이 없거나 깨졌으면 꺼진 것으로 본다"
+//  - human-owns-contract 불변[0] "자동 승인 스위치는 사람만 켜고 끈다 — 기본은 꺼짐이고, 설정이 없거나
+//    깨졌거나, … 꺼진 것으로 본다"
 //    → 키가 없거나 깨진 값이면 OFF 한 줄, true면 ON 한 줄(사람에게 남는 일과 작업 끝 바뀐 개념 목록 안내 포함)
 //  - settled-status 불변 "검사 증빙은 비교 대상 개념 전부와 견준 기록이어야 한다" → 비교 대상 명령(compare-scope)을 안내한다
 import { describe, it, expect, beforeEach } from 'vitest';

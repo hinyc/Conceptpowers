@@ -6,6 +6,7 @@ scope:
   - tests/viewer/**
   - assets/**
 model: sonnet
+effort: high
 refs:
   - CLAUDE.md
   - docs/specs/2026-06-18-conceptpowers-design.md

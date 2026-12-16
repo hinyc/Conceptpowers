@@ -26,8 +26,8 @@
 //    → sync 서브커맨드가 --force로 생성물을 패치한다
 //  - generated-not-hand-edited 허용 "다시 만들었을 때 결과가 달라지는지 확인하는 것"
 //    → render 서브커맨드가 뷰어 경로 안내를 JSON으로 출력한다
-//  - governance-mode 구성요소 "엄격 / 표준(기본값) / 가벼움" + 불변 "강도 설정이 없거나 깨졌으면
-//    표준(standard)으로 동작한다"
+//  - governance-mode 정의 "… 엄격·표준·가벼움 세 단계 중에서 고른다" + 불변[6] "강도 설정이 없거나 깨졌으면
+//    표준으로 동작한다"
 //    → init --enforcement light가 기록된다 / init 기본값은 standard / status가 enforcement를 보여준다
 //  - "edit-concept는 없는 개념에 에러+exit 1"은 대응하는 개념 규칙이 없다 — 방어적 처리다.
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -76,7 +76,7 @@ describe('runCli', () => {
     expect(errText).toContain('packageScript');
   });
   // init 직후는 도장 == 설치 버전이라, 개념 plugin-version-sync에 따라 그냥 실행하면
-  // 건너뛴다("버전이 같은데도 생성물을 다시 만드는 것"은 restrict). 패치 결과 보고는
+  // 건너뛴다(버전 도장이 같아도 다시 만드는 것은 사람이 직접 시킨 --force에만 허용된다 — 허용[2]). 패치 결과 보고는
   // 사람이 명시적으로 우회했을 때(--force)만 나온다. 가드 자체는 tests/version/autoSync.test.ts.
   it('sync 서브커맨드가 --force로 생성물을 패치한다 (초기화된 프로젝트)', async () => {
     writeFileSync(

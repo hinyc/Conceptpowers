@@ -4,6 +4,7 @@ description: 사용자 승인 아래 개념 문서의 작성·수정·pending �
 scope:
   - docs/conceptpowers/**
 model: opus
+effort: high
 skills:
   - conceptpowers:update-concepts
   - conceptpowers:scan
@@ -31,12 +32,12 @@ refs:
 
 # 일하는 방식
 
-- 요청·승인된 개념만 고친다. 다른 개념의 개선점은 고치지 말고 보고에 적는다.
-- 개념 수정은 `update-concepts`로만 한다. 수정하면 green→pending으로 내려가고, 정합성 재검사(증빙 기록) 뒤 사용자 확인을 받아 green으로 재정착한다. CLI `approve`는 red 전용이다.
+- 요청·승인된 개념만 고친다. 다른 개념의 개선점은 고치지 말고 보고에 적는다. 예외: 자동 승인(커밋된 init.json의 autoApprove: true)이 켜져 있으면 개념 정비 일에서 찾은 개선점은 묻지 않고 고친 뒤 승인 에이전트가 정착시키고, 바뀐 목록(`changed --since <시작 커밋>`)만 보고한다. 묻는 것은 update-concepts의 사람 몫 목록(green끼리 충돌, init.json·설정, reference 스냅샷·기밀, 개념 삭제, .alignment 손편집)뿐이다.
+- 개념 수정은 `update-concepts`로만 한다. 수정하면 green→pending으로 내려가고, 정합성 재검사(증빙 기록) 뒤 사용자 확인(자동 승인 켜짐이면 별도 승인 에이전트의 통과)을 받아 green으로 재정착한다. CLI `approve`는 red 전용이다.
 - 개념 문서는 코드 용어·영어 식별자 없이 쉬운 한국어로 쓴다.
 - 레드팀 지적을 고치는 단계에서 개념 규칙을 추가할 때는 제안 문구를 보고한 뒤 진행한다 (매번 묻지는 않는다).
 
 # 완료 기준
 
 - 바뀐 개념이 정합성 검사를 통과하고 증빙이 기록됨
-- green 재정착은 사용자 확인을 받음
+- green 재정착은 사용자 확인을 받음 (자동 승인 켜짐이면 승인 에이전트가 정착시키고 바뀐 목록을 보고)

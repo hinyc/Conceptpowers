@@ -4,11 +4,12 @@
 // 검증 대상 규칙 ↔ 시나리오:
 //  - init-gate 불변 "시작 명령과 상태 확인을 뺀 모든 명령은 실행 전에 초기화 여부를 확인한다"
 //    → 두 시나리오 모두 init으로 시작한다
-//  - concept-code-mapping 정의 "사람이 손으로 쓴 코드 파일은 예외 없이 자기가 따르는 개념을 첫머리에
-//    밝혀야 한다" → 태그를 붙인 코드가 커밋 게이트를 통과한다
-//  - feature-spec-bridge 불변 "개념과 코드의 연결은 기능 기록 한 곳에만 적고, 반대 방향은 그것에서
-//    파생시킨다" + concept-code-mapping 허용 "코드의 표식을 훑어 지도를 만들고 보관본으로 저장하는 것"
-//    + generated-not-hand-edited 허용 "다시 만들었을 때 결과가 달라지는지 확인하는 것"
+//  - concept-code-mapping 정의 "사람이 손으로 쓴 코드 파일은 자기가 따르는 개념을 밝힌다 — 보통은 첫머리
+//    표식으로" → 태그를 붙인 코드가 커밋 게이트를 통과한다
+//  - feature-spec-bridge 불변[0] "기능이 따르는 개념과 그것을 구현한 코드 경로는 기능 기록 한 곳에만 적고,
+//    개념에서 기능으로 가는 반대 방향은 그것에서 파생시킨다" + concept-code-mapping 허용[0] "코드의 표식을 훑어
+//    지도를 만들고 보관본으로 저장하는 것" + generated-not-hand-edited 허용 "다시 만들었을 때 결과가 달라지는지
+//    확인하는 것"
 //    → feature 작성 → concept 정의 → map → render 뒤 그래프가 기능→개념→파일로 이어진다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';

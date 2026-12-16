@@ -1,7 +1,7 @@
 // @concept:concept-code-mapping @concept:init-gate @concept:concept-provenance
 // audit 명령의 전체 스캔·파일 지정 두 모드를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - concept-code-mapping 허용 "격차로 잡힌 파일을 모아 사용자에게 알리는 것"
+//  - concept-code-mapping 허용[1] "표식이 하나도 없는 파일을 격차로 모아 사용자에게 알리는 것"
 //    → 전체 스캔이 conceptless를 보고한다 / 비-ASCII 파일명도 포함 / 전 파일이 태그되면 빈 배열
 //  - concept-code-mapping 구성요소 "대상: … 문서·설정처럼 코드가 아닌 파일과 무시 목록에 등록된
 //    생성물·외부 코드는 대상이 아니다" → .md 문서 안의 @concept 리터럴을 unknownTags로 잡지 않는다

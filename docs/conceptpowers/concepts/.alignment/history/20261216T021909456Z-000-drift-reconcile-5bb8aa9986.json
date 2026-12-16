@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "3:cbccbd315464",
+  "prevHash": "3:83156f6b3009",
+  "reason": "새 개념 정의 기준(개념 문서 모양)에 맞춰 분류에 정해진 칸 밖의 칸(비유·이점·비전·문제점·장단점·생애 단계·앞뒤 관계)을 정리. 생애 단계는 작동 원리·불변 규칙에 이미 담겨 있어 뺌",
+  "at": "2026-12-16T02:19:09.456Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

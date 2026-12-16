@@ -1,18 +1,34 @@
 // @concept:pending-diff @concept:viewer-readability @concept:concept-inline-edit
 // tests/viewer/pendingDiffView.test.ts
 // 개념 상세의 "승인본과 달라진 점" 칸(assets/viewer.js pendingDiffSection)을 node:vm + DOM 스텁으로 검증한다.
-// 검증 대상 규칙 ↔ 시나리오:
-//  - pending-diff 불변 "검토 중인 개념에만 나타난다" → green/red에는 칸도 요청도 없다
-//  - pending-diff 불변 "추가·삭제·수정은 색 없이도 글자로 구분된다" → 글자 표시(추가/삭제/수정, 영어 Added/Removed/Changed),
-//    종류별 배경 음영 클래스(diff-text--added/removed/before/after), 수정은 전·후를 나란히
-//  - pending-diff 불변 "승인본이 없으면 비교할 승인본이 없다고 알린다" → approved:null 안내
-//  - pending-diff 불변 "비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다"
-//    → 500·네트워크 오류·정적 배포(서버 없음)·깨진 응답은 불러올 수 없음 안내이며 "내용이 같습니다"는 절대 나오지 않는다
+// 검증 대상 규칙 ↔ 시나리오 (개념 문장):
+//  - pending-diff 불변[0] "검토 중인 개념에만 나타난다" → green/red에는 칸도 요청도 없다
+//  - pending-diff 허용[0] "항목마다 추가·삭제·수정을 구분해 보여주는 것" + 허용[1] "수정된 항목의 전과 후를 나란히
+//    보여주는 것" → 추가·삭제·수정이 각각 구분돼 나오고, 수정은 전·후를 나란히 보여준다
+//  - pending-diff 불변[1] "추가·삭제·수정의 구분은 색을 못 보아도 전해진다" + viewer-readability 제한 "상태를 색 하나로만
+//    알리고 색 없이는 알 수 없게 두는 것" → 종류마다 글자 표시가 붙고(ko/en), 삭제는 취소선·수정 전/후는 서로 다른 밑줄이다
+//  - pending-diff 불변[2] "승인본이 없으면 비교할 승인본이 없다고 알린다" → approved:null 안내
+//  - pending-diff 불변[3] "비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다"
+//    → 500·네트워크 오류·정적 배포(편집 서버 없음)·깨진 응답은 불러올 수 없음 안내이며 "내용이 같습니다"는 절대 나오지 않는다
 //    → "내용이 같습니다"는 승인본이 있고 차이가 0건일 때뿐이다
 //  - pending-diff 제한 "비교하면서 개념 내용이나 상태를 바꾸는 것" → GET 요청만 보낸다(쓰기 메서드 없음)
-//  - 뒤늦게 도착한 응답이 다른 개념 화면에 그려지지 않는다 / 다시 그릴 때마다 새 비교를 요청한다
-//  - 내용은 글자로만 넣는다(innerHTML 금지)
-//  - viewer-readability 불변(색 외 단서): CSS에서 삭제는 취소선, 수정 전/후는 서로 다른 밑줄, 라이트/다크 글자 대비 4.5:1 이상
+//  - pending-diff interaction "뷰어에서 개념 고치기(concept-inline-edit)는 그 고치는 통로다" → 고쳐 저장한 뒤 다시 그릴
+//    때마다 새 비교를 요청한다
+// 상위 기준 문서 세부 (개념이 말하지 않는 표기 — 개념의 규칙이 아니라 기준 문서가 정한 방법):
+//  - 상위 기준 문서(승인본과 달라진 점의 표기) "종류 글자: 항목마다 `추가`·`삭제`·`수정` 글자 표시를 붙인다(영어 화면은
+//    `Added`·`Removed`·`Changed`)" → 글자 표시 / 영어 locale
+//  - 상위 기준 문서(승인본과 달라진 점의 표기) "추가: 더해진 글을 추가 음영으로 보인다 / 삭제: 빠진 글을 삭제 음영과
+//    취소선으로 보인다 / 수정: 고치기 전과 지금을 나란히 보이고, 고치기 전은 점선 밑줄, 지금은 실선 밑줄로 구별한다 —
+//    목록 칸에서 문장 하나를 고친 것도 수정으로 보인다. 순서만 바뀐 칸에는 `순서 변경` 표시를 붙인다"
+//    → 종류별 음영 클래스(diff-text--added/removed/before/after) / 취소선·점선·실선 밑줄 / 목록 칸 문장 수정 / 순서 변경 표시
+//  - 상위 기준 문서(승인본과 달라진 점의 표기) "음영 색: 네 음영(추가·삭제·고치기 전·지금)은 서로 다른 색이고, 밝은 화면과
+//    어두운 화면 모두 글자색과의 대비가 4.5:1 이상이다" → 라이트/다크 네 음영 대비·서로 다른 색
+//  - 상위 기준 문서(승인본과 달라진 점의 표기) "머리: 승인본을 저장한 시각과 종류별 변경 개수를 요약해 보인다"
+//  - 상위 기준 문서(승인본과 달라진 점의 표기) "내용은 글자로만 넣는다 — 개념 글 속의 태그 모양 문자열도 그대로 글자로
+//    보인다" → 태그 문자열이 글자로 보이고 이 칸의 코드에 innerHTML이 없다
+// 개념도 기준 문서도 말하지 않는 화면 동작: 뒤늦게 도착한 응답이 다른 개념 화면에 그려지지 않는다(비동기 경합 방어).
+// ※ 테스트 이름의 [기준 문서: …] 표시는 개념이 말하지 않고 상위 기준 문서가 정한 세부를 지키는 회귀 검사라는
+//   뜻이다 — 개념의 규칙으로 못박은 것이 아니다.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -96,7 +112,7 @@ const json = (body: unknown, status = 200): Reply => ({
 });
 
 describe('승인본과 달라진 점 칸 — 나타나는 때', () => {
-  it('green·red 개념에는 칸도 요청도 없다', () => {
+  it('green·red 개념에는 칸도 요청도 없다 [규칙: 검토 중인 개념에만 나타난다]', () => {
     const s = setup();
     s.show('g-one', concept('g-one', 'green'));
     expect(s.box()).toBeUndefined();
@@ -105,7 +121,7 @@ describe('승인본과 달라진 점 칸 — 나타나는 때', () => {
     expect(s.calls).toHaveLength(0);
   });
 
-  it('pending 개념은 칸을 펼친 채 놓고 GET으로만 승인본을 요청한다', () => {
+  it('pending 개념은 칸을 펼친 채 놓고 GET으로만 승인본을 요청한다 [규칙: 비교하면서 개념 내용이나 상태를 바꾸지 않는다]', () => {
     const s = setup();
     s.show('p-one', concept('p-one', 'pending'));
     expect(s.box()).toBeDefined();
@@ -114,7 +130,7 @@ describe('승인본과 달라진 점 칸 — 나타나는 때', () => {
     expect(s.calls[0].init?.method ?? 'GET').toBe('GET');
   });
 
-  it('다시 그릴 때마다(저장 뒤 재렌더) 새 비교를 요청한다', () => {
+  it('다시 그릴 때마다(저장 뒤 재렌더) 새 비교를 요청한다 [규칙: 뷰어에서 개념 고치기는 그 고치는 통로다]', () => {
     const s = setup();
     s.show('p-one', concept('p-one', 'pending'));
     s.show('p-one', concept('p-one', 'pending', { title: '고침' }));
@@ -133,7 +149,7 @@ describe('안내 분기 — 달라진 것이 없다고 말하면 안 되는 경�
   }
   const t = () => (setup().c as unknown as { state: { t: Record<string, string> } }).state.t;
 
-  it('승인본 없음(approved:null) → 비교할 승인본이 없다는 안내', async () => {
+  it('승인본 없음(approved:null) → 비교할 승인본이 없다는 안내 [규칙: 승인본이 없으면 비교할 승인본이 없다고 알린다]', async () => {
     const text = await answer(json({ approved: null }));
     expect(text).toContain(
       '비교할 승인본이 없습니다. 처음 작성 중이거나 이 기능이 생기기 전에 수정된 개념입니다.'
@@ -141,21 +157,21 @@ describe('안내 분기 — 달라진 것이 없다고 말하면 안 되는 경�
     expect(text).not.toContain(t().diffSame);
   });
 
-  it('500 → 불러올 수 없음 + 파일을 읽을 수 없다는 이유, 같다는 말은 없다', async () => {
+  it('500 → 불러올 수 없음 + 파일을 읽을 수 없다는 이유, 같다는 말은 없다 [규칙: 비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다]', async () => {
     const text = await answer(json({ error: 'x' }, 500));
     expect(text).toContain('지금은 승인본을 불러올 수 없어 비교하지 못했습니다.');
     expect(text).toContain(t().diffReasonUnreadable);
     expect(text).not.toContain(t().diffSame);
   });
 
-  it('네트워크 오류 → 불러올 수 없음 + 서버 연결 이유', async () => {
+  it('네트워크 오류 → 불러올 수 없음 + 서버 연결 이유 [규칙: 비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다]', async () => {
     const text = await answer('throw');
     expect(text).toContain(t().diffUnavailable);
     expect(text).toContain(t().diffReasonServer);
     expect(text).not.toContain(t().diffSame);
   });
 
-  it('깨진 응답(JSON 아님/모양 다름) → 불러올 수 없음', async () => {
+  it('깨진 응답(JSON 아님/모양 다름) → 불러올 수 없음 [규칙: 비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다]', async () => {
     const broken: Reply = {
       ok: true,
       status: 200,
@@ -168,7 +184,7 @@ describe('안내 분기 — 달라진 것이 없다고 말하면 안 되는 경�
     expect(await answer(json({}))).toContain(t().diffUnavailable);
   });
 
-  it('정적 배포(편집 서버 없음) → 요청 없이 불러올 수 없음 안내', () => {
+  it('정적 배포(편집 서버 없음) → 요청 없이 불러올 수 없음 안내 [규칙: 비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다]', () => {
     const s = setup({ editable: false });
     s.show('p-one', concept('p-one', 'pending'));
     expect(s.calls).toHaveLength(0);
@@ -176,7 +192,7 @@ describe('안내 분기 — 달라진 것이 없다고 말하면 안 되는 경�
     expect(s.box().textContent).not.toContain(t().diffSame);
   });
 
-  it('승인본이 있고 차이가 0건일 때만 "승인본과 내용이 같습니다."', async () => {
+  it('승인본이 있고 차이가 0건일 때만 "승인본과 내용이 같습니다." [규칙: 달라진 것이 없다고 말하지 않는다 — 비교할 수 없을 때]', async () => {
     const text = await answer(
       json({
         approved: { savedAt: '2026-11-18T01:00:00.000Z', concept: concept('p-one', 'green') },
@@ -217,7 +233,7 @@ describe('달라진 점 표시 — 글자 표시·전후·음영 클래스', () 
     return s;
   }
 
-  it('추가·삭제·수정이 각각 글자 표시와 배경 음영 클래스를 갖는다 (ko)', async () => {
+  it('추가·삭제·수정이 각각 글자 표시와 배경 음영 클래스를 갖는다 (ko) [규칙: 추가·삭제·수정의 구분은 색을 못 보아도 전해진다] [기준 문서: 승인본과 달라진 점의 표기 — 종류 글자·음영]', async () => {
     const box = (await render('ko')).box();
     const tags = byClass(box, 'diff-tag').map((n) => n.textContent);
     expect(tags).toContain('추가');
@@ -232,12 +248,12 @@ describe('달라진 점 표시 — 글자 표시·전후·음영 클래스', () 
     expect(byClass(box, 'diff-text--added')[0].tagName).toBe('ins');
   });
 
-  it('영어 locale은 Added/Removed/Changed', async () => {
+  it('영어 locale은 Added/Removed/Changed [기준 문서: 승인본과 달라진 점의 표기 — 종류 글자]', async () => {
     const tags = byClass((await render('en')).box(), 'diff-tag').map((n) => n.textContent);
     expect(tags).toEqual(expect.arrayContaining(['Added', 'Removed', 'Changed']));
   });
 
-  it('수정은 전과 후를 나란히 보여 주고, 순서만 바뀐 칸은 순서 변경 표시가 붙는다', async () => {
+  it('수정은 전과 후를 나란히 보여 주고, 순서만 바뀐 칸은 순서 변경 표시가 붙는다 [규칙: 수정된 항목의 전과 후를 나란히 보여준다] [기준 문서: 승인본과 달라진 점의 표기 — 수정·순서 변경]', async () => {
     const box = (await render('ko')).box();
     const pairs = byClass(box, 'diff-pair');
     const titlePair = pairs.find((p) => p.textContent.includes('옛 제목'))!;
@@ -247,7 +263,7 @@ describe('달라진 점 표시 — 글자 표시·전후·음영 클래스', () 
     expect(reorder).toContain('순서 변경');
   });
 
-  it('목록 칸에서 문장을 고친 항목도 수정으로 전·후가 나란히 보인다', async () => {
+  it('목록 칸에서 문장을 고친 항목도 수정으로 전·후가 나란히 보인다 [규칙: 수정된 항목의 전과 후를 나란히 보여준다] [기준 문서: 승인본과 달라진 점의 표기 — 수정]', async () => {
     const s = setup();
     const before = concept('p-one', 'green', {
       actions: { allow: [], restrict: ['개념이 아닌 기능·파일 경로까지 찾아오는 것'] },
@@ -267,13 +283,13 @@ describe('달라진 점 표시 — 글자 표시·전후·음영 클래스', () 
     expect(box.textContent).toContain('추가 0건 · 삭제 0건 · 수정 1건');
   });
 
-  it('승인본 저장 시각과 변경 개수 요약을 보여 준다', async () => {
+  it('승인본 저장 시각과 변경 개수 요약을 보여 준다 [기준 문서: 승인본과 달라진 점의 표기 — 머리]', async () => {
     const text = (await render('ko')).box().textContent;
     expect(text).toContain('승인본 저장');
     expect(text).toContain('추가 1건 · 삭제 1건 · 수정 2건');
   });
 
-  it('내용은 글자로만 들어간다 — 태그 문자열이 그대로 글자로 보인다', async () => {
+  it('내용은 글자로만 들어간다 — 태그 문자열이 그대로 글자로 보인다 [기준 문서: 승인본과 달라진 점의 표기 — 내용은 글자로만]', async () => {
     const box = (await render('ko')).box();
     expect(box.textContent).toContain('<b>x</b>');
     expect(byClass(box, 'diff-text').every((n) => n.tagName !== 'b')).toBe(true);
@@ -320,7 +336,7 @@ describe('뒤늦게 도착한 응답', () => {
   });
 });
 
-describe('음영 색 (viewer-readability: 색 외 단서 + 4.5:1)', () => {
+describe('음영 색 [기준 문서: 승인본과 달라진 점의 표기 — 음영 색 4.5:1 · 색 외 단서]', () => {
   const css = read('concept.css');
   const rootBlock = css.slice(
     css.indexOf(':root {'),
@@ -356,7 +372,7 @@ describe('음영 색 (viewer-readability: 색 외 단서 + 4.5:1)', () => {
     });
   }
 
-  it('삭제는 취소선, 수정 전/후는 서로 다른 밑줄로 색 외 단서를 준다', () => {
+  it('삭제는 취소선, 수정 전/후는 서로 다른 밑줄로 색 외 단서를 준다 [규칙: 추가·삭제·수정의 구분은 색을 못 보아도 전해진다] [기준 문서: 승인본과 달라진 점의 표기 — 삭제·수정]', () => {
     expect(css).toMatch(/\.diff-text--removed\s*{[^}]*line-through/);
     expect(css).toMatch(/\.diff-text--before\s*{[^}]*underline dotted/);
     expect(css).toMatch(/\.diff-text--after\s*{[^}]*underline solid/);

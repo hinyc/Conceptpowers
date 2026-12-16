@@ -1,12 +1,13 @@
 // @concept:concept-driven-tests @concept:governance-mode @concept:output-locale @concept:concept-code-mapping @concept:plugin-version-sync @concept:reference-privacy
 // 시작 설정(InitConfig)의 스키마와 기본값을 검증한다 — 여러 개념의 스위치가 여기 모여 있다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - governance-mode 불변 "강도 설정이 없거나 깨졌으면 표준(standard)으로 동작한다"
+//  - governance-mode 불변[6] "강도 설정이 없거나 깨졌으면 표준으로 동작한다"
 //    → enforcement 기본값은 standard / strict·light 허용 / 알 수 없는 값은 거부(readInitConfig가 표준 폴백)
-//  - concept-driven-tests 구성요소 "스위치: … 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다"
+//  - concept-driven-tests 불변[7] "스위치 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다"
 //    → conceptDrivenTests 누락 시 true / false로 명시하면 false / boolean이 아니면 거부
-//  - concept-driven-tests 구성요소 "검사 파일 판별 규칙: … 시작 설정에 적으며, 적지 않으면 흔히
-//    쓰는 기본 규칙을 쓴다" → testGlobs 누락 시 기본 규칙 / 사용자 지정 목록으로 덮어쓴다
+//  - concept-driven-tests 불변[8] "어떤 파일이 검사에 해당하는지 알려주는 이름 규칙을 시작 설정에 적지 않으면
+//    흔히 쓰는 기본 규칙을 쓴다" (이름 규칙 묶음은 관리 대상[1]) → testGlobs 누락 시 기본 규칙 / 사용자 지정
+//    목록으로 덮어쓴다
 //  - output-locale 정의 "프로젝트마다 산출물의 언어를 하나로 정해 둔다"
 //    → locale 없는 기존 설정은 ko로 읽고 새 프로젝트 기본은 en / en 허용 / 알 수 없는 locale 거부
 //  - concept-code-mapping 구성요소 "대상: … 무시 목록에 등록된 생성물·외부 코드는 대상이 아니다"
@@ -17,7 +18,8 @@
 //    → allowUntagged 누락 시 false / 참·거짓으로 명시하면 그대로 / boolean이 아니면 거부
 //  - plugin-version-sync 허용 "버전 도장이 깔린 도구와 다를 때만 생성물을 다시 만드는 것"
 //    → versionCheck 누락 시 true / false로 명시하면 false
-//  - init-gate 구성요소 "초기화 표시" → enabled가 true가 아니면 거부 / 옛 설정 키가 남아 있어도 검증 통과
+//  - init-gate 관리 대상[0] "프로젝트에 개념 관리를 시작했다는 표시가 있는지 여부" → enabled가 true가 아니면
+//    거부 / 옛 설정 키가 남아 있어도 검증 통과
 import { describe, it, expect } from 'vitest';
 import { parseInitConfig, LEGACY_LOCALE, NEW_PROJECT_LOCALE } from '../../src/schema/initConfig.js';
 
@@ -108,11 +110,12 @@ describe('versionCheck', () => {
 
 describe('conceptDrivenTests', () => {
   const base = { version: '0.1.0', enabled: true } as const;
-  // 규칙 검증: "스위치 값이 설정에 없으면 켜진 것으로 본다" (concept-driven-tests)
+  // 규칙 검증: concept-driven-tests 불변[7] "스위치 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다"
   it('누락 시 기본값 true', () => {
     expect(parseInitConfig({ ...base }).conceptDrivenTests).toBe(true);
   });
-  // 규칙 검증: "설정에서 스위치를 거짓으로 바꿔 이 동작을 끄는 것" (allow)
+  // 규칙 검증: concept-driven-tests 불변[7] "… 거짓으로 적었을 때만 꺼진다" + 정의 "이 동작은 시작 설정의
+  //   스위치로 끌 수 있다"
   it('false로 명시하면 false', () => {
     expect(parseInitConfig({ ...base, conceptDrivenTests: false }).conceptDrivenTests).toBe(false);
   });
@@ -130,7 +133,8 @@ describe('testGlobs (검사 파일 판별 규칙)', () => {
     expect(globs).toContain('**/*.test.*');
     expect(globs).toContain('**/*.spec.*');
   });
-  // 규칙 검증: "시작 설정에 적으며" — 프로젝트가 정한 목록이 기본값을 대체한다
+  // 규칙 검증: concept-driven-tests 불변[8] "… 이름 규칙을 시작 설정에 적지 않으면 흔히 쓰는 기본 규칙을 쓴다"
+  //   — 프로젝트가 정한 목록이 기본값을 대체한다
   it('사용자 지정 목록으로 덮어쓴다', () => {
     expect(parseInitConfig({ ...base, testGlobs: ['spec/**'] }).testGlobs).toEqual(['spec/**']);
   });
@@ -153,7 +157,8 @@ describe('enforcement (거버넌스 강도)', () => {
   });
 });
 
-// reference-privacy 허용 "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점을 저장소에 함께 올리는 것"
+// reference-privacy 허용[2] "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점(파일 이름과 지문의 목록)을
+//   저장소에 함께 올리는 것"
 describe('referenceLock', () => {
   const base = { version: '0.1.0', enabled: true } as const;
   it('누락 시 기본값 shared', () => {

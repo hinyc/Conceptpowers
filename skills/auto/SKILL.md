@@ -92,8 +92,9 @@ Call `conceptpowers:update-concepts`. The diagnosis decides the trigger:
 - Checkpoints inside the skill (confirming candidate scope, batch review, consistency check, settling) follow that skill's rules
   as written — auto does not answer them on the user's behalf. Settling depends on `autoApprove` in `init.json`
   (a missing key means off): off, the user confirms; on, a separate approver agent settles what was written in this
-  run and the user sees the `changed` list at the end. Only the user turns the switch on or off, and it takes effect
-  only once that `init.json` is committed.
+  run and the user sees the `changed` list at the end, with the marks "new rule written", "line moved" and "boundary
+  decided" for what that skill did without asking ("Settlement paths" of `conceptpowers:update-concepts`). Only the
+  user turns the switch on or off, and it takes effect only once that `init.json` is committed.
 
 ## Stage 2b — Dedupe (optional)
 
@@ -107,7 +108,7 @@ repeated work in code is `redteam`.
 ## Stage 3 — Scan
 
 Call `conceptpowers:scan` — receive the list of concept-less code, broken tags, missing feature specs, red/pending
-concepts and quality deficiencies, and ask how to handle each item:
+concepts, quality deficiencies and green concepts off the current criteria, and ask how to handle each item:
 
 - Concept-less code → tag with an existing concept / define one with `update-concepts` (trigger B) (loop back to
   Stage 2) / `@concept:none` / defer.
@@ -115,6 +116,12 @@ concepts and quality deficiencies, and ask how to handle each item:
   user gate — auto neither suggests nor grants approval on its own).
 - 🟡 pending → try to settle with an `update-concepts` (G) re-check / discuss editing or splitting (C) / defer.
 - Green below the quality floor → ask the user and fill it in together (no automatic filling).
+- Green off the current criteria → follows the switch, as scan step 6 does. Switch on: do not ask which to fix — scan
+  hands every listed concept to `update-concepts` (C) (repeated rules to `dedupe`), the approver agent settles them,
+  and the final report shows the `changed` list with one line per concept on why, plus the three marks of "Settlement
+  paths" in `conceptpowers:update-concepts` (new rule written · line moved · boundary decided); ask only for that
+  section's human-only matters and for rule content with no ground at all. Switch off: the user picks
+  which concepts to fix with `update-concepts` (C), repeated rules go to `dedupe`, or defer (no automatic editing).
 - Tagging + `map` + `render` finish inside scan.
 
 ## Stage 4 — Review
@@ -142,7 +149,8 @@ Compare the diagnosis (Stage 0) snapshot with the current state and report:
 - Remaining work: mismatch list, unapproved 🔴, unsettled 🟡, deferred gaps, a reference snapshot not yet recorded,
   skipped dedupe candidates — and for each, which skill to continue with.
 - If the approver agent settled concepts during the run, show `node "<cli>" changed --since <HEAD noted at Stage 0> --root .` here ("Settlement
-  paths" of `conceptpowers:update-concepts`) so the user can flag anything that looks wrong.
+  paths" of `conceptpowers:update-concepts`) so the user can flag anything that looks wrong — together with the marks
+  that section defines (new rule written · line moved · boundary decided), kept as three separate lists.
 - Tell the user `/conceptpowers:auto` can be re-run at any time to resume from the remaining stages.
 - Viewer check: the link from the last step below.
 
@@ -151,7 +159,9 @@ Compare the diagnosis (Stage 0) snapshot with the current state and report:
 - Running stages back to back without the user's confirmation.
 - Saving top-level baseline document or concept content **without the user's confirmation** (presenting drafts is allowed;
   confirming is the human's call). Only for concept content, and only while `autoApprove` is on, the separate approver
-  agent's pass replaces that confirmation — rules nobody gave a basis for are still asked.
+  agent's pass replaces that confirmation; likewise, with it on, a line moved out of a concept into a feature spec or
+  top-level baseline document is saved without asking and marked "line moved" (a baseline written from the template in
+  Stage 1 still waits for the user). Rules with no ground at all are still asked.
 - auto approving a 🔴 red concept on its own, or turning the `autoApprove` switch on or off.
 - Recording a reference snapshot (`reference-snapshot`) without review.
 

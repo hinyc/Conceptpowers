@@ -8,7 +8,7 @@
 //    → 옛 기준점에 절대 표기로 남은 열쇠도 같은 자료로 본다(추가·삭제·영향 없음)
 //  - reference-sync 불변 "닿지 않는 위치의 자료는 삭제로 세지 않는다"
 //    → 닿지 않는 등록 경로를 다른 표기로 적어도 그 아래 열쇠를 삭제로 세지 않는다
-//  - reference-sync 허용 "변경·삭제된 자료를 근거 목록에 적은 개념을 영향 개념으로 골라내는 것"
+//  - reference-sync 허용[2] "변경·삭제된 자료의 좌표를 출처로 적어 둔 개념을 영향 개념으로 골라내는 것"
 //    → 이미 읽어 둔 경로 확인·개념 목록·기준점을 넘기면 그것으로 견준다(다시 읽지 않는다)
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';

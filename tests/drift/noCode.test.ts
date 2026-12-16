@@ -2,7 +2,7 @@
 // tests/drift/noCode.test.ts
 // 코드무관 기록(no-code)의 저장과 신선도 판정을 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - drift-reconcile 허용 "코드 변경이 필요 없다는 판단을 지문에 묶어 기록하는 것"
+//  - drift-reconcile 허용[5] "코드 변경이 필요 없다는 판단을 사유와 함께 지문에 묶어 기록하는 것"
 //    → recordNoCode 후 freshNoCode가 true
 //  - drift-reconcile 불변 "코드 변경이 필요 없다는 기록은 사유 없이 남길 수 없고, 개념이 다시
 //    바뀌면 효력을 잃는다" → 빈 사유는 거부(throw), 계약이 바뀌면 기록 실효(해시 불일치)

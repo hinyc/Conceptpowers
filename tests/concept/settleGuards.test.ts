@@ -7,7 +7,8 @@
 //    → 비교 목록이 없는 옛 증빙은 기존처럼 다룬다
 //  - settled-status 불변 "충돌로 확정을 미룰 때는 반드시 그 사유를 함께 기록한다" + "확정되는 순간 … 지운다"
 //    → 남은 충돌 사유로 막을 때 사유를 지우는 명령(resolve-conflict)을 알린다
-//  - human-owns-contract 불변 "자동 승인으로 정착한 개념이 있으면 … 목록을 사람에게 보여 준다"
+//  - human-owns-contract 불변[9] "자동 승인으로 정착한 개념이 있거나 … 바뀐 개념 목록과 표시 목록을 사람에게
+//    보여 준다"
 //    → 정착 기록을 남길 수 없으면(깨진 파일) 개념을 초록으로 바꾸지 않는다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, writeFileSync } from 'node:fs';

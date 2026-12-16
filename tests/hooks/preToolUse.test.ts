@@ -4,12 +4,13 @@
 // 검증 대상 규칙 ↔ 시나리오:
 //  - init-gate 불변 "시작 명령과 상태 확인을 뺀 모든 명령은 실행 전에 초기화 여부를 확인한다"
 //    → init 안 된 프로젝트는 무동작(null)
-//  - concept-driven-tests 불변 "테스트를 새로 만들거나 고칠 때는 먼저 대상의 개념을 찾는다"
+//  - concept-driven-tests 불변[0] "스위치가 켜져 있으면, 테스트를 새로 만들거나 고칠 때 먼저 대상의 개념을 찾아
+//    그 규칙에서 시나리오를 도출한다"
 //    → init 프로젝트의 Edit는 개념 검증 리마인더를 주입한다
-//  - concept-code-mapping 정의 "사람이 손으로 쓴 코드 파일은 예외 없이 자기가 따르는 개념을 첫머리에
-//    밝혀야 한다" + 구성요소 "표식 / 대상"
-//    → 태그 없는 신규 코드 파일은 경고(ask) / 손으로 쓴 util도 마커 없으면 경고 / @concept:none 이면
-//      경고 없음 / 재생성물 경로(dist/**)는 대상이 아니라 경고 없음 / 태그가 있으면 경고 없음
+//  - concept-code-mapping 정의 "사람이 손으로 쓴 코드 파일은 자기가 따르는 개념을 밝힌다 — 보통은 첫머리
+//    표식으로" + 구성요소[0] "표식" / 구성요소[4] "대상"
+//    → 태그 없는 신규 코드 파일은 경고(ask) / 손으로 쓴 util도 마커 없으면 경고 / @concept:none 이면 경고 없음
+//    / 재생성물 경로(dist/**)는 대상이 아니라 경고 없음 / 태그가 있으면 경고 없음
 //  - concept-code-mapping 제한 "표식이 없다는 이유만으로 커밋을 막는 것" → 표식 없음은 deny가 아니라 ask다
 //  - concept-code-mapping 구성요소 "개념 없음 영역: … 그 안에서 표식이 없는 파일은 \"없음\" 표식을 단 것으로 친다"
 //    → 사람이 정한 영역(noConceptGlobs) 안의 표식 없는 파일은 경고하지 않는다
@@ -17,23 +18,25 @@
 //    꺼두거나 설정이 깨졌으면 기존처럼 묻는다
 //  - concept-code-mapping 구성요소 "대상: … 무시 목록에 등록된 생성물·외부 코드는 대상이 아니다"
 //    → ignoreGlobs 경로(docs/conceptpowers/** 등)에 실려 온 태그는 unknown으로 잡지 않는다
-//  - settled-status 구성요소 "빨강(red): AI 추측 또는 미승인"
+//  - settled-status 구성요소[2] "빨강: AI 추측 또는 미승인"
 //    → staged가 미승인(red) 개념을 참조하면 ask / unknownTag가 있으면 ask (changedFiles 유무 양쪽)
-//  - drift-reconcile 불변 "커밋 전 문지기의 어긋남 경고와 커밋 뒤 결산은 같은 잣대로 따라옴을 판정한다"
-//    + 구성요소 "따라옴 = 하나라도"
+//  - drift-reconcile 불변[12] "커밋 전 문지기의 판정과 커밋 뒤 결산은 같은 잣대로 맞물림과 따라옴을 판정한다" +
+//    구성요소[4] "따라옴: 개념과 연결된 코드 가운데 하나라도 커밋에 함께 들어온 경우"
 //    → 관련 코드가 스테이지에 없으면 ask / 있으면 allow / 여럿 중 하나라도 있으면 allow
 //  - settled-status 불변 "충돌로 확정을 미룰 때는 반드시 그 사유를 함께 기록한다"
 //    → 충돌 기록이 있는 pending 참조는 강한 ask / 기록 없는 pending 참조는 소프트 통과
-//  - settled-status 불변 "초록이 되려면 두 가지 — 품질 최소치, 검사 증빙"
+//  - settled-status 불변[0] "초록이 되려면 두 가지가 갖춰져야 한다 — … 지킬 수 있는 규칙이 실제로 적혀 있을
+//    것(품질 최소치), … 검사한 기록이 있을 것(검사 증빙)"
 //    → 개념 변경에 신선한 pass 증빙이 없으면 ask / 있으면 통과 / group 하위 경로도 slug를 뽑아 증빙 요구
 //    → 규칙 없는 green을 직접 파일로 써서 우회해도 품질 미달로 ask (품질 ask가 증빙 ask보다 먼저)
 //  - untrusted-text-sanitization 불변 "사람이 자유롭게 쓴 문장은 걷어내는 과정을 거치지 않고 AI에게
 //    넘기지 않는다" → drift reason의 인젝션 시도(각괄호·개행)를 새니타이즈해 컨텍스트에 넣는다
-//  - governance-mode 불변 "참고자료 기밀 확인은 어느 강도에서나 반드시 사람에게 묻는다" +
-//    reference-privacy 구성요소 "안내용 파일: … 도구가 이 폴더에 쓸 수 있는 유일한 것"
+//  - governance-mode 불변[4] "참고자료 기밀 확인은 어느 강도에서나 반드시 사람에게 묻는다" + reference-privacy
+//    불변[2] "도구가 폴더에 쓸 수 있는 것은 안내용 파일(폴더 사용법 안내문, 경로 목록, 비공개 설정 파일)뿐이며,
+//    그것도 아직 없을 때만 만든다"
 //    → reference/ 문서가 스테이징되면 기밀 확인 ask / 스캐폴드 README·paths.md·.gitignore만이면 건너뛴다
-//    reference-privacy 허용 "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점을 저장소에 함께 올리는 것"
-//    → 설정이 local인데 기준점이 스테이징되면 ask / shared(기본)면 묻지 않는다
+//    reference-privacy 허용[2] "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점(파일 이름과 지문의 목록)을
+//    저장소에 함께 올리는 것" → 설정이 local인데 기준점이 스테이징되면 ask / shared(기본)면 묻지 않는다
 //  - generated-not-hand-edited 불변 "원본을 고쳤으면 같은 작업 안에서 다시 만들기까지 마쳐 생성물을
 //    맞춰 둔다" → viewer 산출물이 unstaged dirty면 ask / 실질 위반이 있으면 그쪽이 우선 / git 저장소가
 //      아니면 조용히 통과(best-effort)
@@ -925,7 +928,8 @@ it('reference/.gitignore(플러그인 메타 파일)만 스테이징이면 기�
   expect(r!.hookSpecificOutput.permissionDecisionReason ?? '').not.toContain('gitignore');
 });
 
-// reference-privacy 허용 "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점을 저장소에 함께 올리는 것"
+// reference-privacy 허용[2] "프로젝트 설정으로 공유를 택했을 때만 참고자료 기준점(파일 이름과 지문의 목록)을
+//   저장소에 함께 올리는 것"
 describe('참고자료 기준점 커밋 확인', () => {
   const LOCK = 'docs/conceptpowers/concepts/.alignment/reference.lock.json';
   it('설정이 local인데 기준점이 스테이징되면 ask', async () => {

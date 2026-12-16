@@ -2,7 +2,8 @@
 // tests/init/autoApproveConfig.test.ts
 // 자동 승인 스위치(init.json autoApprove)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - human-owns-contract 불변 "자동 승인 스위치는 사람만 켜고 끈다 — 기본은 꺼짐이고, 설정이 없거나 깨졌으면 꺼진 것으로 본다"
+//  - human-owns-contract 불변[0] "자동 승인 스위치는 사람만 켜고 끈다 — 기본은 꺼짐이고, 설정이 없거나
+//    깨졌거나, … 꺼진 것으로 본다" (켠 설정이 아직 커밋되지 않은 경우는 committedAutoApprove.test가 맡는다)
 //    → 키가 없으면 false / 불리언이 아닌 값이면 false(다른 설정은 그대로 읽힌다) / true일 때만 켜짐
 //    → init.json이 없거나 깨졌으면 꺼짐
 //  - human-owns-contract 제한 "도구나 에이전트가 자동 승인 스위치를 켜거나 끄는 것"

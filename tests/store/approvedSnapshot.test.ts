@@ -1,14 +1,18 @@
 // @concept:pending-diff @concept:settled-status @concept:concept-inline-edit @concept:human-owns-contract
 // tests/store/approvedSnapshot.test.ts — 승인본(확정 개념이 검토 중으로 내려가기 직전 내용) 보관을 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - pending-diff 수명 "확정 개념이 검토 중으로 내려가는 순간 승인본이 보관된다"
+//  - pending-diff 관리 대상[0] "확정 개념이 검토 중으로 내려가기 직전의 승인본"
 //    → green 개념 편집(저장·edit-concept 흐름 둘 다)이 편집 전 전체 개념을 .approved/<slug>.json에 남긴다
-//  - pending-diff 수명 "검토 중인 동안에는 내용을 더 고쳐도 승인본은 그대로 남는다"
+//  - pending-diff 불변[4] "검토 중인 동안 내용을 더 고쳐도 승인본은 확정 개념이 내려가기 직전의 내용 그대로
+//    남는다"
 //    → 이미 pending인 개념을 다시 고쳐도 승인본 불변 / 이전 status가 green이면 낡은 파일이 있어도 덮어쓴다
-//  - pending-diff 수명 "다시 확정되면 승인본은 정리된다" → pending→green에서 삭제, pending→red는 유지
-//  - concept-inline-edit 불변 "확정된 개념을 고치면 예외 없이 검토 중 상태로 내려간다" + 불변 규칙 "승인본은
-//    개념 목록에 섞이지 않는다" → 승인본 저장 실패면 개념 불변 / 개념 쓰기 실패면 승인본 원상복구
-//  - human-owns-contract 불변 "사유가 비면 고치지 않는다" → 사유 거부 시 승인본도 만들지 않는다
+//  - pending-diff 불변[5] "다시 확정되거나 개념이 사라지면 승인본도 함께 정리된다" → pending→green에서 삭제,
+//    pending→red는 유지(정리는 다시 확정될 때뿐이라는 데서 따라 나오는 경계)
+//  - settled-status 불변[3] "확정된 초록 개념의 내용을 고치면 어느 통로로 고치든 예외 없이 검토 중으로
+//    내려간다" (뷰어 편집·edit-concept 어느 통로든 같다) → 승인본 저장 실패면 개념 불변 / 개념 쓰기 실패면
+//    승인본 원상복구 — 이 두 가지와 승인본이 개념 목록에 섞이지 않는 것은 지금 개념이 말하지 않는 구현 세부다
+//  - human-owns-contract 불변[13] "명령으로 개념 내용을 고칠 때는 왜 고치는지 사유가 함께 있어야 한다 — 사유가
+//    비어 있으면 고치지 않는다" → 사유 거부 시 승인본도 만들지 않는다
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   mkdtempSync,

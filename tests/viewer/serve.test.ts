@@ -1,41 +1,62 @@
 // @concept:concept-inline-edit @concept:settled-status @concept:pending-diff @concept:human-owns-contract @concept:plugin-version-sync
 // tests/viewer/serve.test.ts
 // 뷰어 서버의 파일 서빙과 편집 통로(/api)를 검증한다.
-// 검증 대상 규칙 ↔ 시나리오:
-//  - concept-inline-edit 정의 "브라우저를 켜 둔 것만으로 프로젝트의 약속이 바뀌지는 않는다 —
-//    뷰어에서 개념을 고칠 수 있는 사람은 그 컴퓨터 앞에 앉은 사람뿐이다" → 아래 불변 규칙 전체가
-//    이 약속의 검증이다:
-//  - concept-inline-edit 불변 "모든 요청은 내 컴퓨터 주소로 온 것인지 확인하고, 아니면 거절한다 — 읽기
-//    요청도 예외가 아니며, 다른 사이트 이름으로 이 서버를 가리키게 한 요청은 거절한다"
-//    → localhost/127.0.0.1만 허용 / 비로컬 Host의 변경 요청은 403 / 주소 바꿔치기 Host의 읽기·health도 403
-//  - concept-inline-edit 불변 "고치는 요청은 이 뷰어 화면이 보낸 것일 때만 받아들인다 — 다른 사이트의 화면이
-//    보냈거나, 보낸 화면을 밝히지 않았거나, 이 뷰어가 쓰는 형식이 아닌 요청은 거절한다"
-//    → 같은 출처의 JSON 요청만 true / 다른 출처·출처 없음·교차 사이트 표시·JSON 아닌 형식은 403(실서버 포함)
-//  - concept-inline-edit 불변 "출처를 알 수 없는 빈 요청은 안전한 쪽으로 보아 거절한다"
-//    → 빈·누락 Host는 거부한다
-//  - concept-inline-edit 불변 "서버가 내주는 파일은 정해진 폴더 안으로 제한하며, 상위로 거슬러 올라가는
-//    경로·숨김 폴더·참고자료 폴더, 그리고 바로가기로 폴더 밖을 가리키는 파일은 거절한다"
-//    → 디렉터리 탈출은 null / 잘못된 인코딩·널바이트·닷파일은 null(throw 금지) / 쿼리·해시 제거
-//    → 참고자료 폴더 경로는 null, 실서버에서 403 / 폴더 밖을 가리키는 바로가기는 403
-//  - concept-inline-edit 구성요소 "읽기 전용 모드: 프로젝트 위치를 모른 채 띄운 뷰어 — 고치는
-//    통로가 아예 없다" → projectRoot 없이는 /api/* 가 비활성(404)이다
-//  - concept-inline-edit 허용 "내 컴퓨터 주소로 온 읽기 요청에는 따로 묻지 않고 응답하는 것"
-//    → 파일을 http로 서빙한다
-//  - settled-status 불변 "빨강을 초록으로 올리는 것은 사람이 명시적으로 요청했을 때만 한다" / "한 번
-//    확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다"
+// 검증 대상 규칙 ↔ 시나리오 (개념 문장):
+//  - concept-inline-edit 정의 "그 통로를 쓸 수 있는 사람은 그 컴퓨터 앞에 앉은 사람뿐이라, 브라우저를 켜 둔 것만으로
+//    프로젝트의 약속이 바뀌지는 않는다" → 아래 불변 [1]~[5]가 이 약속의 검증이다:
+//  - concept-inline-edit 불변[1] "뷰어를 거쳐서는 이 컴퓨터 앞에 앉은 사람이 이 뷰어 화면에서 고칠 때만 개념이 바뀐다 —
+//    다른 기기, 다른 사이트, 보낸 곳을 확인할 수 없는 요청으로는 바뀌지 않는다"
+//    → 비로컬 Host·다른 출처·출처 없음·교차 사이트 표시·JSON 아닌 형식의 변경 요청은 403이고 개념은 바뀌지 않는다(실서버 포함)
+//  - concept-inline-edit 불변[2] "다른 기기나 다른 사이트에서는 뷰어가 보여주는 개념 내용도 읽을 수 없다"
+//    → 비로컬·주소 바꿔치기 Host의 읽기·health도 403
+//  - concept-inline-edit 불변[3] "뷰어는 보여주기로 정한 폴더 밖의 파일과 참고자료 폴더의 파일을 내주지 않고, 정한 폴더
+//    안이라도 숨김 폴더 … 의 파일은 내주지 않는다"
+//    → 디렉터리 탈출·잘못된 인코딩·널바이트·닷파일은 null(throw 금지) / 참고자료 폴더 경로는 null, 실서버에서 403 /
+//      폴더 밖을 가리키는 바로가기는 403
+//  - concept-inline-edit 불변[4] "어떤 요청도 뷰어를 멈추게 하거나 다른 요청에 응답하지 못할 만큼 느려지게 하지 못한다 —
+//    아주 큰 본문을 보내거나 본문을 끝없이 보내는 요청도 마찬가지다"
+//    → 상한을 넘는 본문·끝없는 본문도 거절 응답을 받고 연결이 닫힌다
+//  - concept-inline-edit 불변[5] "프로젝트 위치를 모른 채 띄운 뷰어에는 고치는 통로가 없다"
+//    → projectRoot 없이는 /api/* 가 비활성(404)이다
+//  - concept-inline-edit 불변[0] "분류·정의·존재 이유 중 하나라도 비어 있으면 저장하지 않고 어디가 비었는지 알려준다"
+//    → PUT 내용 편집: 정의를 비운 편집은 400
+//  - concept-inline-edit 허용[2] "이 컴퓨터에서 연 뷰어 화면이 개념을 읽을 때는 따로 묻지 않고 보여주는 것"
+//    → 이 컴퓨터 주소로 온 읽기는 파일을 http로 서빙한다
+//  - concept-inline-edit 허용[1] "확정된 개념이 검토 중으로 내려간 사실을 저장 직후 알리는 것"
+//    → PUT 내용 편집: green이면 응답에 downgradedToPending=true
+//  - settled-status 불변[3] "확정된 초록 개념의 내용을 고치면 어느 통로로 고치든 예외 없이 검토 중으로 내려간다"
+//    → PUT 내용 편집: green이면 pending으로 내려간다
+//  - settled-status 불변[1] "빨강을 초록으로 올리는 것은 사람이 명시적으로 요청했을 때만 한다" / 불변[2] "한 번 확정된
+//    초록·빨강은 시스템 경로로는 되돌리지 않는다"
 //    → POST status: red→green 승인 + 디스크 반영 / 가드 위반(green→red)은 400
-//  - concept-inline-edit 불변 "확정된 개념을 고치면 예외 없이 검토 중 상태로 내려간다" +
-//    human-owns-contract 불변 "개념 문서의 내용 변경은 반드시 사람의 확인을 거친다"
-//    → PUT 내용 편집: green이면 pending으로 내려가고 downgradedToPending=true
-//  - concept-inline-edit 제한 "고칠 수 없는 것으로 정해진 값을 저장에 끼워 넣는 것"
-//    → PUT 내용 편집: 스키마 위반은 400
-//  - human-owns-contract 불변 "화면에서 사람이 직접 고칠 때는 고치는 사람이 곧 사유의 주인이므로 따로
-//    요구하지 않는다" → PUT 내용 편집: 사유 없이 보낸 편집도 받아들인다
+//    → 뷰어가 쓰는 전이표는 서버(/api/health)가 엔진의 전이표를 그대로 실어 보낸다(손 복사 없음)
+//  - human-owns-contract 불변[10] "화면에서 사람이 직접 고칠 때는 고치는 사람이 곧 사유의 주인이므로 따로 요구하지 않는다"
+//    → PUT 내용 편집: 사유 없이 보낸 편집도 받아들인다
+//  - pending-diff 제한 "비교하면서 개념 내용이나 상태를 바꾸는 것" / 불변 "승인본이 없으면 비교할 승인본이 없다고 알린다" /
+//    불변 "비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다"
+//    → GET /api/concept/:slug/approved는 읽기만 한다 / 승인본이 없으면 { approved: null } / 승인본이 깨지면 500 { error }
 //  - plugin-version-sync 허용 "생성물에 찍힌 버전 도장이 깔린 도구와 다를 때만 생성물을 다시 만드는 것"
 //    → 뷰어 쓰기(상태·내용)는 manifest의 기존 버전 도장을 지우거나 바꾸지 않는다
-//  - settled-status 불변 "한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다"
-//    → 뷰어가 쓰는 전이표는 서버(/api/health)가 엔진의 전이표를 그대로 실어 보낸다(손 복사 없음)
-//  - MIME 판정과 메서드·경로·본문 오류 응답(405/404/400)은 개념 규칙이 아니라 HTTP 계약이다.
+// 상위 기준 문서 세부 (개념이 말하지 않는 확인 방법 — 개념의 규칙이 아니라 infra.md가 정한 방법):
+//  - 상위 기준 문서(infra.md 뷰어 서버가 요청을 받는 방법) "주소 확인(모든 요청): 요청 머리의 호스트가 `localhost`·
+//    `127.0.0.1`·`[::1]` 가운데 하나이고, 실제 연결 주소도 이 컴퓨터(`127.x.x.x`·`::1`)일 때만 받는다 — 읽기 요청도
+//    예외가 아니다. 호스트가 비었거나 없으면 거절한다. 어긋나면 403" → isLocalRequest·isLoopbackAddress·비로컬 Host 403
+//  - 상위 기준 문서(뷰어 서버가 요청을 받는 방법) "출처 확인(읽기가 아닌 요청): 본문을 읽기 전에 확인한다. 형식이
+//    `application/json`이어야 하고, 같은 출처 표시(`sec-fetch-site`)가 있으면 `same-origin`이어야 하며 … 보낸 화면
+//    (`Origin`)이 있으면 … 없으면 같은 출처 표시가 `same-origin`일 때만 받는다. 어긋나면 403"
+//    → isSameOriginWrite · 본문을 읽기 전에 거절 · 거절 응답은 본문까지 온전히 보낸다
+//  - 상위 기준 문서(뷰어 서버가 요청을 받는 방법) "본문 크기 상한: 256KB. 넘는 순간 더 쌓지 않고 멈춰 거절(400)하고, …
+//    상한의 4배(1MB) 또는 2초까지만 기다렸다 연결을 닫는다"
+//  - 상위 기준 문서(뷰어 서버가 요청을 받는 방법) "파일 내주기(정적 요청): … 경로 조각 가운데 `.`으로 시작하는 것(숨김 폴더·파일과
+//    상위로 거슬러 오르는 경로)이 하나라도 있으면 거절한다 … 어느 깊이에서든 참고자료 폴더(`reference`, 대소문자와 끝의 점·공백은 무시)를 지나면
+//    거절한다" / "`/`는 첫 화면 파일로 잇는다" / "바로가기: 파일의 실제 경로를 풀어 같은 확인(폴더 밖·숨김·참고자료)을 한 번 더 한다"
+//  - 상위 기준 문서(뷰어 서버가 요청을 받는 방법) "응답 머리: 내주는 파일에는 형식 추측 금지(`nosniff`)와, 이 서버의
+//    스크립트만 쓰게 하는 콘텐츠 보안 정책 …을 싣는다"
+//  - 상위 기준 문서(뷰어 서버가 요청을 받는 방법) "형식 오류: 잘못된 JSON 본문은 400, 없는 경로는 404, 허용하지 않는
+//    방법은 405로 알린다"
+// ※ 테스트 이름의 [규칙: …]은 위 개념 문장이, [기준 문서: …]는 개념이 말하지 않고 infra.md가 정한 세부를 지키는 회귀
+//   검사라는 뜻이다 — 개념의 규칙으로 못박은 것이 아니다. 표시가 없는 테스트(MIME 판정·플랫폼별 브라우저 명령·쿼리/해시
+//   제거·health의 editable·settle-check 통로)는 개념도 기준 문서도 말하지 않는 서버 동작 계약의 회귀 검사다.
 // 뷰어 서버(src/viewer/serve.ts)의 순수 헬퍼·부팅 동작과 쓰기 API 라우터를 검증한다.
 // 배포본 assets/serve.mjs는 이 소스를 esbuild로 번들한 산출물이다.
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -79,13 +100,13 @@ describe('contentType', () => {
 
 describe('safeResolve', () => {
   const root = resolve('/tmp/viewer');
-  it("'/'는 index.html로 매핑한다", () => {
+  it("'/'는 index.html로 매핑한다 [기준 문서: 뷰어 서버가 요청을 받는 방법 — 파일 내주기]", () => {
     expect(safeResolve(root, '/')).toBe(root + sep + 'index.html');
   });
   it('쿼리/해시를 제거한다', () => {
     expect(safeResolve(root, '/manifest.json?x=1#a')).toBe(root + sep + 'manifest.json');
   });
-  it('참고자료 폴더 경로는 null [규칙: 참고자료 폴더는 거절]', () => {
+  it('참고자료 폴더 경로는 null [규칙: 참고자료 폴더의 파일은 내주지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 파일 내주기]', () => {
     expect(safeResolve(root, '/reference/secret.md')).toBeNull();
     expect(safeResolve(root, '/reference')).toBeNull();
     expect(safeResolve(root, '/%72eference/secret.md')).toBeNull();
@@ -93,11 +114,11 @@ describe('safeResolve', () => {
     expect(safeResolve(root, '/REFERENCE./secret.md')).toBeNull();
     expect(safeResolve(root, '/reference /secret.md')).toBeNull();
   });
-  it('디렉터리 탈출은 null', () => {
+  it('디렉터리 탈출은 null [규칙: 정한 폴더 밖의 파일은 내주지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 파일 내주기]', () => {
     expect(safeResolve(root, '/../../etc/passwd')).toBeNull();
     expect(safeResolve(root, '/..%2f..%2fsecret')).toBeNull();
   });
-  it('잘못된 인코딩/널바이트/닷파일은 null (throw 금지)', () => {
+  it('잘못된 인코딩/널바이트/닷파일은 null (throw 금지) [규칙: 숨김 폴더의 파일은 내주지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 파일 내주기]', () => {
     expect(safeResolve(root, '/%')).toBeNull();
     expect(safeResolve(root, '/a%00b')).toBeNull();
     expect(safeResolve(root, '/.cache/mapping.json')).toBeNull();
@@ -114,13 +135,13 @@ describe('browserCommand', () => {
 });
 
 describe('isLocalRequest', () => {
-  it('localhost/127.0.0.1만 허용한다', () => {
+  it('localhost/127.0.0.1만 허용한다 [규칙: 다른 기기·다른 사이트의 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인]', () => {
     expect(isLocalRequest({ host: 'localhost:4173' })).toBe(true);
     expect(isLocalRequest({ host: '127.0.0.1:4173' })).toBe(true);
     expect(isLocalRequest({ host: '[::1]:4173' })).toBe(true);
     expect(isLocalRequest({ host: 'evil.com' })).toBe(false);
   });
-  it('빈/누락 Host는 거부한다', () => {
+  it('빈/누락 Host는 거부한다 [규칙: 보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인]', () => {
     expect(isLocalRequest({ host: '' })).toBe(false);
     expect(isLocalRequest({})).toBe(false);
   });
@@ -134,7 +155,7 @@ const SAME_ORIGIN = {
 };
 
 describe('isLoopbackAddress', () => {
-  it('요청이 실제로 내 컴퓨터 소켓에서 왔는지 본다 — 헤더만 믿지 않는다 [규칙: 모든 요청은 내 컴퓨터 주소로 온 것만]', () => {
+  it('요청이 실제로 내 컴퓨터 소켓에서 왔는지 본다 — 헤더만 믿지 않는다 [규칙: 다른 기기에서는 뷰어가 보여주는 개념 내용도 읽을 수 없다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인]', () => {
     expect(isLoopbackAddress('127.0.0.1')).toBe(true);
     expect(isLoopbackAddress('::1')).toBe(true);
     expect(isLoopbackAddress('::ffff:127.0.0.1')).toBe(true);
@@ -144,18 +165,18 @@ describe('isLoopbackAddress', () => {
 });
 
 describe('isSameOriginWrite', () => {
-  it('이 뷰어 화면이 보낸 JSON 요청만 받아들인다 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', () => {
+  it('이 뷰어 화면이 보낸 JSON 요청만 받아들인다 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', () => {
     expect(isSameOriginWrite(SAME_ORIGIN)).toBe(true);
     expect(
       isSameOriginWrite({ ...SAME_ORIGIN, 'content-type': 'application/json; charset=utf-8' })
     ).toBe(true);
   });
-  it('Origin을 보내지 않는 브라우저라도 같은 출처 표시(sec-fetch-site)가 있으면 이 뷰어 화면으로 본다 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', () => {
+  it('Origin을 보내지 않는 브라우저라도 같은 출처 표시(sec-fetch-site)가 있으면 이 뷰어 화면으로 본다 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', () => {
     const { origin: _omit, ...noOrigin } = SAME_ORIGIN;
     expect(isSameOriginWrite(noOrigin)).toBe(true);
     expect(isSameOriginWrite({ ...noOrigin, 'sec-fetch-site': 'same-site' })).toBe(false);
   });
-  it('다른 사이트 화면·출처 없음·교차 사이트·JSON 아닌 형식은 거절한다 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', () => {
+  it('다른 사이트 화면·출처 없음·교차 사이트·JSON 아닌 형식은 거절한다 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', () => {
     expect(isSameOriginWrite({ ...SAME_ORIGIN, origin: 'https://evil.example' })).toBe(false);
     const { origin: _omit, 'sec-fetch-site': _omit2, ...bare } = SAME_ORIGIN;
     expect(isSameOriginWrite(bare)).toBe(false); // 출처를 밝히는 신호가 하나도 없다
@@ -212,7 +233,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     symlinkSync(outside, join(site, 'leak.txt'));
   });
 
-  it('내 컴퓨터 주소로 온 읽기는 서빙한다 [규칙: 내 컴퓨터 주소로 온 읽기에는 응답]', async () => {
+  it('내 컴퓨터 주소로 온 읽기는 서빙한다 [규칙: 이 컴퓨터에서 연 뷰어 화면이 개념을 읽을 때는 따로 묻지 않고 보여준다]', async () => {
     const { server, port } = await startServer({ root: site, ports: [0], open: false });
     try {
       expect(await rawRequest(port, { path: '/index.html' })).toBe(200);
@@ -221,7 +242,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('다른 사이트 이름으로 가리킨 읽기는 403 [규칙: 읽기 요청도 주소 확인 — 주소 바꿔치기 거절]', async () => {
+  it('다른 사이트 이름으로 가리킨 읽기는 403 [규칙: 다른 사이트에서는 뷰어가 보여주는 개념 내용도 읽을 수 없다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인(읽기 요청도 예외가 아니다)]', async () => {
     const { server, port } = await startServer({ root: site, ports: [0], open: false });
     try {
       const status = await rawRequest(port, {
@@ -234,7 +255,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('정적 응답은 형식 추측과 외부 스크립트를 막는 헤더를 싣는다 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만 — 같은 출처 신뢰를 지키는 조건]', async () => {
+  it('정적 응답은 형식 추측과 외부 스크립트를 막는 헤더를 싣는다 [기준 문서: 뷰어 서버가 요청을 받는 방법 — 응답 머리]', async () => {
     const { server, port } = await startServer({ root: site, ports: [0], open: false });
     try {
       const res = await fetch(`http://127.0.0.1:${port}/index.html`);
@@ -245,7 +266,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('다른 사이트 화면의 변경 요청은 본문을 읽기 전에 거절한다 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', async () => {
+  it('다른 사이트 화면의 변경 요청은 본문을 읽기 전에 거절한다 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', async () => {
     const project = mkdtempSync(join(tmpdir(), 'cp-proj-'));
     const { server, port } = await startServer({
       root: site,
@@ -289,7 +310,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
       sock.write('x'.repeat(bodyBytes));
     });
 
-  it('출처 거절 응답은 본문까지 온전히 보낸다 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', async () => {
+  it('출처 거절 응답은 본문까지 온전히 보낸다 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', async () => {
     const project = mkdtempSync(join(tmpdir(), 'cp-proj-'));
     const { server, port } = await startServer({
       root: site,
@@ -311,7 +332,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('본문 제한을 넘는 요청에는 거절 응답을 보낸다 [규칙: 요청 본문의 크기를 제한한다]', async () => {
+  it('본문 제한을 넘는 요청에는 거절 응답을 보낸다 [규칙: 아주 큰 본문을 보내는 요청도 뷰어를 멈추거나 느려지게 하지 못한다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 본문 크기 상한]', async () => {
     const project = mkdtempSync(join(tmpdir(), 'cp-proj-'));
     const { server, port } = await startServer({
       root: site,
@@ -333,7 +354,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('본문을 끝까지 계속 보내는 요청도 거절 응답을 받는다 [규칙: 요청 본문의 크기를 제한한다]', async () => {
+  it('본문을 끝까지 계속 보내는 요청도 거절 응답을 받는다 [규칙: 본문을 끝없이 보내는 요청도 뷰어를 멈추거나 느려지게 하지 못한다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 본문 크기 상한]', async () => {
     const project = mkdtempSync(join(tmpdir(), 'cp-proj-'));
     const { server, port } = await startServer({
       root: site,
@@ -356,7 +377,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('참고자료 폴더의 파일은 내주지 않는다 [규칙: 참고자료 폴더는 거절]', async () => {
+  it('참고자료 폴더의 파일은 내주지 않는다 [규칙: 참고자료 폴더의 파일은 내주지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 파일 내주기]', async () => {
     const { server, port } = await startServer({ root: site, ports: [0], open: false });
     try {
       expect(await rawRequest(port, { path: '/reference/secret.md' })).toBe(403);
@@ -365,7 +386,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('폴더 밖을 가리키는 바로가기는 내주지 않는다 [규칙: 바로가기로 폴더 밖을 가리키는 파일은 거절]', async () => {
+  it('폴더 밖을 가리키는 바로가기는 내주지 않는다 [규칙: 정한 폴더 밖의 파일은 내주지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 바로가기]', async () => {
     const { server, port } = await startServer({ root: site, ports: [0], open: false });
     try {
       expect(await rawRequest(port, { path: '/leak.txt' })).toBe(403);
@@ -374,7 +395,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
     }
   });
 
-  it('실서버에서도 다른 사이트 화면이 보낸 변경 요청은 403 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', async () => {
+  it('실서버에서도 다른 사이트 화면이 보낸 변경 요청은 403 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', async () => {
     const project = mkdtempSync(join(tmpdir(), 'cp-proj-'));
     const { server, port } = await startServer({
       root: site,
@@ -397,7 +418,7 @@ describe('startServer — 주소·출처·폴더 경계', () => {
 });
 
 describe('startServer', () => {
-  it('파일을 http로 서빙한다(브라우저 미오픈)', async () => {
+  it('파일을 http로 서빙한다(브라우저 미오픈) [규칙: 이 컴퓨터에서 연 뷰어 화면이 개념을 읽을 때는 따로 묻지 않고 보여준다]', async () => {
     const root = resolve('assets'); // 이 레포의 assets/ 자체를 서빙해 본다
     const { server, url } = await startServer({ root, ports: [0], open: false });
     try {
@@ -408,7 +429,7 @@ describe('startServer', () => {
       server.close();
     }
   });
-  it('projectRoot 없이는 /api/* 가 비활성(404)이다', async () => {
+  it('projectRoot 없이는 /api/* 가 비활성(404)이다 [규칙: 프로젝트 위치를 모른 채 띄운 뷰어에는 고치는 통로가 없다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 고치는 통로]', async () => {
     const root = resolve('assets');
     const { server, url } = await startServer({ root, ports: [0], open: false });
     try {
@@ -457,7 +478,7 @@ describe('handleApi', () => {
     expect(r.json).toMatchObject({ slug: 'admin-role', canSettle: false });
   });
 
-  it('POST status: red→green 승인 + 디스크 반영', async () => {
+  it('POST status: red→green 승인 + 디스크 반영 [규칙: 빨강을 초록으로 올리는 것은 사람이 명시적으로 요청했을 때만 한다]', async () => {
     const qualified = {
       ...base,
       state: { managed: ['이 개념이 관리하는 대상'] },
@@ -481,7 +502,7 @@ describe('handleApi', () => {
     expect((await readConcept(root, 'admin-role'))?.status).toBe('green');
   });
 
-  it('POST status: 가드 위반(green→red)은 400', async () => {
+  it('POST status: 가드 위반(green→red)은 400 [규칙: 한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다]', async () => {
     await writeConcept(root, { ...base, status: 'green' } as never);
     const r = await handleApi(
       root,
@@ -519,7 +540,7 @@ describe('handleApi', () => {
     expect(r.status).toBe(400);
   });
 
-  it('PUT 내용 편집: 사유 없이도 받아들이고, green이면 pending으로 내려가고 downgradedToPending=true [규칙: 화면 편집은 사유를 요구하지 않는다 / 확정된 개념을 고치면 검토 중으로]', async () => {
+  it('PUT 내용 편집: 사유 없이도 받아들이고, green이면 pending으로 내려가고 downgradedToPending=true [규칙: 화면에서 사람이 직접 고칠 때는 사유를 따로 요구하지 않는다 · 확정된 초록 개념의 내용을 고치면 어느 통로로 고치든 검토 중으로 내려간다 · 내려간 사실을 저장 직후 알린다]', async () => {
     await writeConcept(root, { ...base, status: 'green' } as never);
     const r = await handleApi(
       root,
@@ -535,12 +556,12 @@ describe('handleApi', () => {
     expect((await readConcept(root, 'admin-role'))?.title).toBe('New');
   });
 
-  describe('GET /api/concept/:slug/approved [규칙: pending-diff — 읽기만 한다]', () => {
+  describe('GET /api/concept/:slug/approved [규칙: 비교하면서 개념 내용이나 상태를 바꾸지 않는다]', () => {
     const get = (url: string, over: Partial<ApiRequest> = {}) =>
       handleApi(root, req({ method: 'GET', url, ...over }));
     const dirOf = () => cpPaths(root).approvedDir;
 
-    it('승인본이 없으면 200 { approved: null }', async () => {
+    it('승인본이 없으면 200 { approved: null } [규칙: 승인본이 없으면 비교할 승인본이 없다고 알린다]', async () => {
       await writeConcept(root, { ...base, status: 'pending' } as never);
       const r = await get('/api/concept/admin-role/approved');
       expect(r).toEqual({ status: 200, json: { approved: null } });
@@ -583,7 +604,7 @@ describe('handleApi', () => {
       expect(typeof (r.json as { error: string }).error).toBe('string');
     });
 
-    it('승인본 파일이 깨졌으면 500 { error }이고 경로·내부 정보는 담지 않는다', async () => {
+    it('승인본 파일이 깨졌으면 500 { error }이고 경로·내부 정보는 담지 않는다 [규칙: 비교할 수 없으면 이유를 알린다]', async () => {
       await writeConcept(root, { ...base, status: 'pending' } as never);
       mkdirSync(dirOf(), { recursive: true });
       writeFileSync(join(dirOf(), 'admin-role.json'), '{ not json');
@@ -595,7 +616,7 @@ describe('handleApi', () => {
       expect(body).not.toContain('Malformed');
     });
 
-    it('읽기만 한다: 개념 상태·승인본 파일·manifest를 바꾸지 않는다', async () => {
+    it('읽기만 한다: 개념 상태·승인본 파일·manifest를 바꾸지 않는다 [규칙: 비교하면서 개념 내용이나 상태를 바꾸지 않는다]', async () => {
       const green = await writeConcept(root, { ...base, status: 'green' } as never);
       await saveApprovedSnapshot(root, green);
       await writeConcept(root, { ...base, title: 'New', status: 'pending' } as never);
@@ -627,12 +648,12 @@ describe('handleApi', () => {
     });
   });
 
-  it('GET /api/health는 엔진의 상태 전이표를 함께 싣는다 [규칙: 확정된 초록·빨강은 되돌리지 않는다]', async () => {
+  it('GET /api/health는 엔진의 상태 전이표를 함께 싣는다 [규칙: 한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다]', async () => {
     const r = await handleApi(root, req({ method: 'GET', url: '/api/health' }));
     expect((r.json as { transitions: unknown }).transitions).toEqual(ALLOWED_STATUS_TRANSITIONS);
   });
 
-  it('뷰어 쓰기는 manifest의 기존 버전 도장을 보존한다 [규칙: 도장이 다를 때만 다시 만든다]', async () => {
+  it('뷰어 쓰기는 manifest의 기존 버전 도장을 보존한다 [규칙: 생성물에 찍힌 버전 도장이 깔린 도구와 다를 때만 생성물을 다시 만든다]', async () => {
     await writeConcept(root, { ...base, status: 'pending' } as never);
     const manifestPath = join(root, 'docs/conceptpowers/concepts/viewer/manifest.json');
     mkdirSync(join(root, 'docs/conceptpowers/concepts/viewer'), { recursive: true });
@@ -659,7 +680,7 @@ describe('handleApi', () => {
     expect(after.concepts[0].status).toBe('red');
   });
 
-  it('PUT 내용 편집: 스키마 위반은 400', async () => {
+  it('PUT 내용 편집: 스키마 위반은 400 [규칙: 분류·정의·존재 이유 중 하나라도 비어 있으면 저장하지 않는다]', async () => {
     await writeConcept(root, base as never);
     const r = await handleApi(
       root,
@@ -672,7 +693,7 @@ describe('handleApi', () => {
     expect(r.status).toBe(400);
   });
 
-  it('비로컬 Host의 변경 요청은 403', async () => {
+  it('비로컬 Host의 변경 요청은 403 [규칙: 다른 기기의 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인]', async () => {
     await writeConcept(root, base as never);
     const r = await handleApi(
       root,
@@ -686,7 +707,7 @@ describe('handleApi', () => {
     expect(r.status).toBe(403);
   });
 
-  it('같은 주소라도 다른 사이트 화면·출처 없음·JSON 아닌 형식의 변경 요청은 403 [규칙: 고치는 요청은 이 뷰어 화면이 보낸 것만]', async () => {
+  it('같은 주소라도 다른 사이트 화면·출처 없음·JSON 아닌 형식의 변경 요청은 403 [규칙: 다른 사이트·보낸 곳을 확인할 수 없는 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 출처 확인]', async () => {
     await writeConcept(root, base as never);
     const post = (headers: Record<string, string>) =>
       handleApi(
@@ -714,17 +735,17 @@ describe('handleApi', () => {
     expect(r.status).toBe(403);
   });
 
-  it('잘못된 메서드는 405', async () => {
+  it('잘못된 메서드는 405 [기준 문서: 뷰어 서버가 요청을 받는 방법 — 형식 오류]', async () => {
     const r = await handleApi(root, req({ method: 'DELETE', url: '/api/concept/admin-role' }));
     expect(r.status).toBe(405);
   });
 
-  it('알 수 없는 경로는 404', async () => {
+  it('알 수 없는 경로는 404 [기준 문서: 뷰어 서버가 요청을 받는 방법 — 형식 오류]', async () => {
     const r = await handleApi(root, req({ method: 'GET', url: '/api/unknown' }));
     expect(r.status).toBe(404);
   });
 
-  it('잘못된 JSON 본문은 400', async () => {
+  it('잘못된 JSON 본문은 400 [기준 문서: 뷰어 서버가 요청을 받는 방법 — 형식 오류]', async () => {
     await writeConcept(root, base as never);
     const r = await handleApi(
       root,

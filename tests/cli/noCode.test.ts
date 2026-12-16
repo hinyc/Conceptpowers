@@ -2,9 +2,10 @@
 // tests/cli/noCode.test.ts
 // attest-no-code 명령을 검증한다 — 개념 수정이 코드 변경을 필요로 하지 않는다는 판단의 기록.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - drift-reconcile 허용 "코드 변경이 필요 없다는 판단을 지문에 묶어 기록하는 것"
+//  - drift-reconcile 허용[5] "코드 변경이 필요 없다는 판단을 사유와 함께 지문에 묶어 기록하는 것"
 //    → 성공 시 기록이 저장되고 exit 0
-//  - drift-reconcile 불변 "코드 변경이 필요 없다는 기록은 사유 없이 남길 수 없다"
+//  - drift-reconcile 불변[13] "코드 변경이 필요 없다는 기록은 사유 없이 남길 수 없고, 개념이 다시 바뀌면 효력을
+//    잃는다"
 //    → --note 없이는 exit 1이고 기록이 남지 않는다
 //  - "없는 slug는 exit 1"은 존재하지 않는 대상에 대한 방어다(attest-test-review와 같은 태도).
 import { describe, it, expect, beforeEach } from 'vitest';

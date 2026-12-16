@@ -1,19 +1,25 @@
 // @concept:generated-not-hand-edited @concept:feature-spec-bridge @concept:globally-unique-slug
 // tests/viewer/manifest.test.ts
 // 뷰어 색인(buildManifest)을 검증한다.
-// 검증 대상 규칙 ↔ 시나리오:
-//  - generated-not-hand-edited 구성요소 "생성물: 원본에서 자동으로 만들어지는 결과"
-//    → manifest는 원본 data/*.json을 가리키는 상대 URL만 담는다 (본문을 복제하지 않는다)
+// 검증 대상 규칙 ↔ 시나리오 (개념 문장):
+//  - generated-not-hand-edited 정의 "원본(사람이 고치는 곳)에서 자동으로 만들어지는 생성물 — 뷰어 화면 파일, 배포용
+//    실행 파일 같은 것 — 은 손으로 고치지 않는다"
+//    → manifest는 원본 data/*.json에서 만들어진 색인이다: 원본을 가리키는 상대 URL만 담고 본문을 복제하지 않는다
 //  - globally-unique-slug 허용 "묶음 구조와 무관하게 이름표만으로 개념이나 기능을 찾아가는 것"
 //    → 그룹 없는 개념 URL은 ../data/<slug>.json
-//  - concept-code-mapping 정의 "개념 하나가 어느 파일들에 구현돼 있는지는, 코드에 붙은 표식을 거꾸로
-//    모아 알아낸다" → 개념 엔트리의 codeLinks는 concept.codeLinks ∪ mapping이다 / mapping이 없으면 codeLinks만
-//  - feature-spec-bridge 불변 "기능이 나타나는 줄에는 그 기능이 따르는 개념이 하나도 빠짐없이 함께 드러난다"
+//  - concept-code-mapping 정의 "그 표식을 거꾸로 모으면 개념 하나가 어느 파일들에 구현돼 있는지가 드러나고"
+//    → 개념 엔트리의 codeLinks는 concept.codeLinks ∪ mapping이다 / mapping이 없으면 codeLinks만
+//  - feature-spec-bridge 불변[3] "기능을 보여주는 자리에는 그 기능이 따르는 개념이 하나도 빠짐없이 함께 드러나고 그
+//    개념으로 바로 건너갈 수 있다"
 //    → 기능 엔트리가 따르는 개념 이름표를 전부 담는다
-//  - feature-spec-bridge 허용 "한 줄에 붙은 개념 딱지를 눌러 그 개념 화면으로 가는 것"
-//    → 갈 곳이 없는(정의되지 않은) 개념 참조는 딱지로 담지 않는다
-//  - feature-spec-bridge 제한 "기능 줄에 코드 경로를 늘어놓는 것" → 기능 엔트리는 코드 경로를 담지 않는다
-//  - output-locale 구성요소 "적용 대상: … 사용자에게 보이는 안내" → manifest가 locale을 담아 화면 언어의 근거가 된다
+//    → (불변에서 따라 나오는 경계) 건너갈 곳이 없는(정의되지 않은) 개념 참조는 담지 않는다
+//  - output-locale 불변[0] "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다 — … 사용자에게 보이는 안내가 여기에
+//    들고" → manifest가 locale을 담아 화면 언어의 근거가 된다
+// 상위 기준 문서 세부 (개념이 말하지 않는 배치 — 개념의 규칙이 아니라 기준 문서가 정한 방법):
+//  - 상위 기준 문서(기능이 나타나는 자리) "기능 줄에 코드 경로는 늘어놓지 않는다 — 코드 경로는 개념 화면이 보여준다"
+//    → 기능 엔트리는 코드 경로를 담지 않는다
+// ※ 테스트 이름의 [기준 문서: …] 표시는 개념이 말하지 않고 상위 기준 문서가 정한 세부를 지키는 회귀 검사라는
+//   뜻이다 — 개념의 규칙으로 못박은 것이 아니다.
 import { describe, it, expect } from 'vitest';
 import { buildManifest } from '../../src/viewer/manifest.js';
 import type { Concept } from '../../src/schema/concept.js';
@@ -45,7 +51,7 @@ const feature = (slug: string, concepts: string[], codePaths: string[] = [], gro
   }) as Feature;
 
 describe('buildManifest', () => {
-  it('locale와 그래프 데이터를 담는다', () => {
+  it('locale와 그래프 데이터를 담는다 [규칙: 사용자에게 보이는 안내는 프로젝트에 설정된 언어로 쓴다]', () => {
     const m = buildManifest([concept('auth')], [feature('login', ['auth'])], 'en');
     expect(m.version).toBe(1);
     expect(m.locale).toBe('en');
@@ -58,7 +64,7 @@ describe('buildManifest', () => {
       kind: 'feature-concept',
     });
   });
-  it('개념 엔트리는 data/*.json 상대 URL과 메타를 가진다', () => {
+  it('개념 엔트리는 data/*.json 상대 URL과 메타를 가진다 [규칙: 생성물은 원본에서 만들어진다]', () => {
     const m = buildManifest([concept('admin-role', 'auth')], [], 'ko');
     expect(m.concepts[0]).toMatchObject({
       slug: 'admin-role',
@@ -69,11 +75,11 @@ describe('buildManifest', () => {
       url: '../data/auth/admin-role.json',
     });
   });
-  it('그룹 없는 개념 URL은 ../data/<slug>.json', () => {
+  it('그룹 없는 개념 URL은 ../data/<slug>.json [규칙: 묶음 구조와 무관하게 이름표만으로 찾아간다]', () => {
     const m = buildManifest([concept('solo')], [], 'ko');
     expect(m.concepts[0].url).toBe('../data/solo.json');
   });
-  it('기능 엔트리는 색인 줄에 필요한 것만 담는다 — 따르는 개념 전부, 코드 경로는 없이', () => {
+  it('기능 엔트리는 색인 줄에 필요한 것만 담는다 — 따르는 개념 전부, 코드 경로는 없이 [규칙: 기능을 보여주는 자리에는 따르는 개념이 빠짐없이 드러난다] [기준 문서: 기능이 나타나는 자리 — 기능 줄에 코드 경로는 늘어놓지 않는다]', () => {
     const m = buildManifest(
       [concept('auth'), concept('session')],
       [feature('login', ['auth', 'session'], ['a.ts', 'b.ts'], 'flows')],
@@ -87,11 +93,11 @@ describe('buildManifest', () => {
       concepts: ['auth', 'session'],
     });
   });
-  it('정의되지 않은 개념을 가리키는 참조는 딱지로 담지 않는다', () => {
+  it('정의되지 않은 개념을 가리키는 참조는 딱지로 담지 않는다 [규칙: 따르는 개념으로 바로 건너갈 수 있다]', () => {
     const m = buildManifest([concept('auth')], [feature('login', ['auth', 'ghost'])], 'ko');
     expect(m.features[0].concepts).toEqual(['auth']);
   });
-  it('개념 엔트리는 codeLinks(concept.codeLinks ∪ mapping)를 담는다', () => {
+  it('개념 엔트리는 codeLinks(concept.codeLinks ∪ mapping)를 담는다 [규칙: 표식을 거꾸로 모으면 개념이 구현된 파일이 드러난다]', () => {
     const c = { ...concept('auth'), codeLinks: ['src/a.ts'] } as Concept;
     const m = buildManifest([c], [], 'ko', { auth: ['src/b.ts'] });
     expect(m.concepts[0].codeLinks.sort()).toEqual(['src/a.ts', 'src/b.ts']);

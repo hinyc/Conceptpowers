@@ -6,7 +6,7 @@
 //    → reference-snapshot이 기준점 파일을 만들고 개수를 돌려준다 / reference-diff는 기준점을 만들지 않는다
 //  - reference-sync 제한 "영향 개념을 처리하지 않은 채 기준점을 찍는 것"
 //    → 영향 개념이 남아 있으면 --reviewed 없이는 거부(exit 1)하고 목록을 돌려준다
-//  - reference-sync 생애주기 "기준점 없음 — 모든 자료가 새 자료로 보인다"
+//  - reference-sync 불변[5] "기준점이 아직 없으면 모든 자료를 새 자료로 본다"
 //    → 기준점 없이 diff하면 unlocked=true
 //  - reference-sync 허용 "현재 자료를 기준점과 견줘 추가·변경·삭제를 가려내는 것"
 //    → 찍은 뒤 고치면 changed와 영향 개념이 나오고, 정보성 명령이라 exit 0이다 / --quick을 받는다

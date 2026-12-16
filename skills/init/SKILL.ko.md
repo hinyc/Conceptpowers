@@ -31,7 +31,7 @@
 4. CLI로 스캐폴드한다(CLI 경로는 `CONCEPTPOWERS-ACTIVE` 세션 컨텍스트 또는 플러그인 dist):
    `node "<cli>" init --root . --lang <ko|en> --enforcement <strict|standard|light>`
 5. 결과를 사용자에게 보고한다: `docs/conceptpowers/` 아래 다섯 요소(init/features/concepts/architecture/infra).
-6. **architecture.md / infra.md를 채우도록 안내한다**(개념의 상위 기준).
+6. **architecture.md / infra.md**(개념의 상위 기준)**는 개념을 정의할 때 AI가 채운다고 알린다** — 사용자가 직접 쓸 필요가 없다.
 7. **참고자료 경로를 묻는다(건너뛸 수 있음).** "개념을 작성할 때 참고할 문서 폴더나 파일이
    있나요? 경로를 알려주시면 등록해 두겠습니다 (여러 개 가능 — 건너뛰어도 됩니다).
    저장소 밖 자료는 절대 경로로(홈 아래면 `~/…`), 저장소 안 자료는 저장소 루트 기준

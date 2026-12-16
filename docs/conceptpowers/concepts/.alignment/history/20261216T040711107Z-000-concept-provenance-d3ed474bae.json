@@ -1,0 +1,11 @@
+{
+  "slug": "concept-provenance",
+  "hash": "3:c73c30597e37",
+  "prevHash": "3:c73c30597e37",
+  "reason": "확정 개념을 고치면 검토 중으로 내려가는 규칙의 주인이 개념 상태로 옮겨져 상호작용의 가리킴을 고침",
+  "at": "2026-12-16T04:07:11.107Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

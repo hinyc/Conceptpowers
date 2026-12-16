@@ -2,13 +2,16 @@
 // tests/viewer/sources.test.ts
 // 뷰어의 근거(sources) 표시·편집 헬퍼(assets/viewer.js)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - concept-provenance 구성요소 "코드 자리 / 참고자료 좌표 / 사람의 결정"
+//  - concept-provenance 정의 "모든 개념은 자신이 어디서 왔는지 코드 자리·참고자료 좌표·사람의 결정 가운데 하나
+//    이상으로 밝힌다"
 //    → 한 줄 형식(kind | path | locator | supports)으로 왕복 변환된다(근거 → 줄, 줄 → 근거)
-//  - concept-provenance 정의 "위치만 남기고 옮겨 적지 않는다"
+//  - concept-provenance 불변[1] "근거에는 참고자료의 원문을 옮겨 적지 않고 위치만 적는다"
 //    → 표시 문구에는 kind·path·locator·supports만 들어가고 별도 원문 필드가 없다
-//  - 상위 기준 문서(설계 C) "칸이 넷을 넘으면 나머지는 무시하고, 모자라면 빈 값으로 채운다"
+//  - 편집 화면의 한 줄 형식 세부(개념도 상위 기준 문서도 말하지 않는다 — 설계 문서
+//    docs/superpowers/specs/2026-09-12-concept-provenance-design.md의 설계 C) "칸이 넷을 넘으면 나머지는
+//    무시하고, 모자라면 빈 값으로 채운다"
 //    → 칸이 모자란 줄은 빈 값으로 채우고, 넘치는 줄은 앞 네 칸만 쓴다
-//  - 상위 기준 문서(설계 C) "kind가 셋 중 하나가 아닌 줄은 버린다"
+//  - 편집 화면의 한 줄 형식 세부(설계 C) "kind가 셋 중 하나가 아닌 줄은 버린다"
 //    → 알 수 없는 kind의 줄은 파싱 결과에서 제외된다
 //  - viewer-readability 대응: I18N ko/en에 근거 라벨이 존재한다(다른 필드 라벨과 동일한 관례)
 import { describe, it, expect } from 'vitest';

@@ -2,6 +2,7 @@
 name: redteam-reviewer
 description: 끝난 작업이나 미릴리즈 변경분을 레드팀·개념 검토로 비판 점검하고 지적 목록을 낸다 (읽기 전용)
 model: opus
+effort: high
 skills:
   - conceptpowers:redteam
   - conceptpowers:review

@@ -36,7 +36,7 @@ below are templates to render in the user's language.
 4. Scaffold via the CLI (the CLI path is in the `CONCEPTPOWERS-ACTIVE` session context or the plugin dist):
    `node "<cli>" init --root . --lang <ko|en> --enforcement <strict|standard|light>`
 5. Report the result to the user: the 5 elements under `docs/conceptpowers/` (init/features/concepts/architecture/infra).
-6. **Guide the user to fill in architecture.md / infra.md** (the high-level basis for concepts).
+6. **Tell the user that architecture.md / infra.md** (the high-level basis for concepts) **are filled in by the AI when concepts are defined** — the user does not need to write them.
 7. **Ask for reference material paths (skippable).** "Are there document folders or files to consult when writing
    concepts? Tell me the paths and I'll register them (several are fine — you can also skip this). Give material
    outside the repository as an absolute path (`~/…` if under your home) and material inside the repository as a

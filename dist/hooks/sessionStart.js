@@ -4264,14 +4264,14 @@ var REFERENCE_PATHS_EN = [
 ].join("\n");
 var seedTemplates = {
   ko: {
-    architecture: "# \uC544\uD0A4\uD14D\uCC98\n\n<!-- \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC791\uC131: \uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900 -->\n",
-    infra: "# \uC778\uD504\uB77C\n\n<!-- \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC791\uC131 -->\n",
+    architecture: "# \uC544\uD0A4\uD14D\uCC98\n",
+    infra: "# \uC778\uD504\uB77C\n",
     reference: REFERENCE_README_KO,
     referencePaths: REFERENCE_PATHS_KO
   },
   en: {
-    architecture: "# Architecture\n\n<!-- Fill in: the high-level basis for concepts -->\n",
-    infra: "# Infrastructure\n\n<!-- Fill in -->\n",
+    architecture: "# Architecture\n",
+    infra: "# Infrastructure\n",
     reference: REFERENCE_README_EN,
     referencePaths: REFERENCE_PATHS_EN
   }

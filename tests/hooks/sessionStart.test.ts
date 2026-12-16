@@ -8,16 +8,17 @@
 //    → 활성화 컨텍스트에 커밋 패키징 규칙(스테이징 단위 게이트)을 담는다
 //  - drift-reconcile 허용 "지문을 마지막으로 맞춰둔 지문과 견주어 어긋남을 판정하는 것"
 //    → drift가 있으면 <CONCEPT-DRIFT> 블록과 이유를 주입한다 / 없으면 블록이 없다
-//  - reference-first-duty 구성요소 "읽는 곳: 참고자료 폴더 안의 파일과, 경로 목록에 등록된 바깥 위치"
+//  - reference-first-duty 정의 "참고자료(참고자료 폴더 안의 파일과 경로 목록에 등록된 바깥 위치)는 개념을 쓸 때
+//    한 번 걸러 개념의 문장으로 옮기고"
 //    → 사용자 자료가 있으면 참고자료 블록 / seed README만이면 블록 없음 / 등록 0이면 블록 없음
 //    → 폴더가 비어도 유효한 바깥 경로가 등록되면 블록으로 알린다
 //  - reference-privacy 허용 "사용자가 직접 알려준 바깥 경로만 경로 목록에 추가하는 것"
 //    → paths.md의 경로가 없거나 비면 경고 블록으로 알린다 / 전부 유효하면 경고 없음
-//  - plugin-version-sync 정의 "도구를 새 버전으로 올리면, 작업을 시작할 때 프로젝트에 깔린 껍데기만
-//    따라 올린다" + generated-not-hand-edited
+//  - plugin-version-sync 정의 "도구를 새 버전으로 올리면, 작업을 시작할 때 프로젝트에 깔린 껍데기(뷰어 화면
+//    파일, 실행 스크립트 같은 생성물)만 따라 올린다" + generated-not-hand-edited
 //    → 설치>생성 버전이면 자동 sync하고 블록으로 알린다 / 같으면 블록이 없다
-//  - concept-driven-tests 구성요소 "스위치: … 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다"
-//    + 허용 "스위치가 켜져 있을 때만 작업 시작 안내에 이 규칙 한 줄을 넣는 것"
+//  - concept-driven-tests 불변[7] "스위치 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다" + 허용[0]
+//    "스위치가 켜져 있을 때만 작업 시작 안내에 이 규칙을 넣는 것"
 //    → 기본(필드 없음)·true면 테스트 개념 규칙을 주입 / false면 주입하지 않는다
 //  - output-locale 불변 "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다"
 //    → ko면 Output language가 Korean(기본) / en이면 English
@@ -179,7 +180,7 @@ describe('buildSessionStartOutput', () => {
     const o = await buildSessionStartOutput(root, '/plugin');
     expect(o!.hookSpecificOutput.additionalContext).not.toContain('<CONCEPTPOWERS-REFERENCE>');
   });
-  // 규칙 검증: "스위치 값이 설정에 없으면 켜진 것으로 본다" (concept-driven-tests)
+  // 규칙 검증: concept-driven-tests 불변[7] "스위치 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다"
   it('conceptDrivenTests 기본(필드 없음)이면 테스트 개념 규칙을 주입한다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     // scaffold는 필드를 기록하지만, 구버전 init.json(필드 없음)도 같아야 한다
@@ -190,13 +191,14 @@ describe('buildSessionStartOutput', () => {
     const o = await buildSessionStartOutput(root, '/plugin');
     expect(o!.hookSpecificOutput.additionalContext).toContain('Test code is governed too');
   });
-  // 규칙 검증: "스위치가 켜진 프로젝트에서 작업 시작 안내에 이 규칙 한 줄을 넣는 것" (allow)
+  // 규칙 검증: concept-driven-tests 허용[0] "스위치가 켜져 있을 때만 작업 시작 안내에 이 규칙을 넣는 것"
   it('conceptDrivenTests: true면 테스트 개념 규칙을 주입한다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const o = await buildSessionStartOutput(root, '/plugin');
     expect(o!.hookSpecificOutput.additionalContext).toContain('Test code is governed too');
   });
-  // 규칙 검증: "스위치를 껐는데도 작업 시작 안내에 이 규칙을 넣는 것" 금지 (restrict)
+  // 규칙 검증: concept-driven-tests 허용[0] "스위치가 켜져 있을 때만 작업 시작 안내에 이 규칙을 넣는 것" — 껐을
+  //   때는 넣지 않는다
   it('conceptDrivenTests: false면 테스트 개념 규칙이 없다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const initPath = join(root, 'docs/conceptpowers/init.json');
@@ -221,7 +223,7 @@ describe('buildSessionStartOutput', () => {
       .additionalContext;
     expect(ctx).toContain('Test changes must stay inside the concept');
   });
-  // 규칙 검증: "검사 파일에 '해당 개념 없음' 표시를 다는 것" 금지 (restrict)
+  // 규칙 검증: concept-driven-tests 제한[0] "검사 파일에 '해당 개념 없음' 표시를 달거나 아무 개념도 가리키지 않은 채 두는 것"
   it('스위치가 켜져 있으면 검사 파일에 @concept:none을 쓸 수 없음을 안내한다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const ctx = (await buildSessionStartOutput(root, '/plugin'))!.hookSpecificOutput
@@ -239,7 +241,8 @@ describe('buildSessionStartOutput', () => {
     expect(ctx).not.toContain('attest-test-review');
     expect(ctx).not.toContain('Test changes must stay inside the concept');
   });
-  // 규칙 검증: governance-mode "엄격은 차단한다" + concept-driven-tests 허용 "붙잡는 방식은 문지기 강도가 정한다"
+  // 규칙 검증: governance-mode 불변[1] "엄격은 발견한 문제 전부를 한 번에 보여주며 커밋을 막는다" +
+  //   concept-driven-tests 허용[1] "… 붙잡는 방식(차단·질문·경고)은 문지기 강도가 정한다"
   it('strict면 두 검사 규칙이 차단 수준임을 안내한다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const initPath = join(root, 'docs/conceptpowers/init.json');

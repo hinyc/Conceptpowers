@@ -33,7 +33,8 @@ scope:
   - tests/util/**
   - tests/version/**
   - tests/paths.test.ts
-model: sonnet
+model: opus
+effort: high
 skills:
   - conceptpowers:review
 refs:

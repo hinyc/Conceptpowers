@@ -2,19 +2,22 @@
 // tests/init/scaffold.test.ts
 // 초기화 스캐폴드(scaffoldInit)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - init-gate 구성요소 "초기화 표시: 프로젝트에 개념 관리를 시작했음을 나타내는 표시"
+//  - init-gate 관리 대상[0] "프로젝트에 개념 관리를 시작했다는 표시가 있는지 여부"
 //    → 5요소 폴더와 init.json을 만든다 / isInitialized가 마커 존재를 감지한다
 //    → init.json에 읽히지 않는 옛 설정 키(backfillMode·enforceScope·project)를 쓰지 않는다
 //  - human-owns-contract 불변 "개념 문서의 내용 변경은 반드시 사람의 확인을 거친다"
 //    → 이미 초기화된 경우 init.json을 덮어쓰지 않는다 / 재실행 시 baseline을 보존한다
 //  - output-locale 불변 "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다"
 //    → init.json에 locale을 기록한다(새 프로젝트 기본 en) / ko seed는 한글로, en seed는 영어로 작성된다
-//  - concept-driven-tests 구성요소 "스위치: 시작 설정 파일의 참/거짓 값 하나 — 값이 없으면 켜진 것으로
-//    보고, 거짓으로 적었을 때만 꺼진다" → 새 init.json에 conceptDrivenTests: true를 기록한다
-//  - generated-not-hand-edited 구성요소 "생성물: … 뷰어 화면 파일 …"
+//    → 두 언어 seed 모두 "직접 작성/Fill in" 같은 사람에게 쓰라는 표시 줄 없이 제목만 둔다
+//  - concept-driven-tests 관리 대상[0] "시나리오 도출을 강제할지 정하는 스위치 값" + 불변[7] "스위치 값이
+//    없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다" → 새 init.json에 conceptDrivenTests: true를 기록한다
+//  - generated-not-hand-edited 정의 "원본(사람이 고치는 곳)에서 자동으로 만들어지는 생성물 — 뷰어 화면 파일,
+//    배포용 실행 파일 같은 것 — 은 손으로 고치지 않는다"
 //    → init 시 빈 상태 뷰어(index.html + viewer.js + serve.mjs + css + manifest)를 미리 생성한다
 //    → 재실행 시 옛 포맷 고아 *.html을 정리한다
-//  - reference-privacy 구성요소 "안내용 파일: … 도구가 이 폴더에 쓸 수 있는 유일한 것"
+//  - reference-privacy 불변[2] "도구가 폴더에 쓸 수 있는 것은 안내용 파일(폴더 사용법 안내문, 경로 목록, 비공개
+//    설정 파일)뿐이며, 그것도 아직 없을 때만 만든다"
 //    → reference 폴더와 안내 README를 생성한다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -110,6 +113,19 @@ describe('scaffoldInit', () => {
     );
     expect(readFileSync(join(b, 'infra/infra.md'), 'utf8')).toContain('# Infrastructure');
   });
+  it.each(['ko', 'en'] as const)(
+    '%s seed 템플릿에 사람이 직접 채우라는 표시 줄을 남기지 않는다',
+    async (locale) => {
+      await scaffoldInit(root, { locale });
+      const b = join(root, 'docs/conceptpowers');
+      for (const file of ['architecture/architecture.md', 'infra/infra.md']) {
+        const seed = readFileSync(join(b, file), 'utf8');
+        expect(seed).not.toContain('<!--');
+        expect(seed).not.toMatch(/사용자가 직접 작성|Fill in/);
+        expect(seed.startsWith('# ')).toBe(true);
+      }
+    }
+  );
   it('init 시 빈 상태 뷰어(index.html + viewer.js + serve.mjs + css + manifest)를 미리 생성한다', async () => {
     await scaffoldInit(root, { locale: 'en' });
     const v = join(root, 'docs/conceptpowers/concepts/viewer');

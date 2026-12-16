@@ -7796,6 +7796,7 @@ var LEADS = new Set(
 );
 var ASSIGNMENT2 = /^([A-Za-z_]\w*)=(.*)$/s;
 var VARIABLE = /^\$(?:(\w+)|\{(\w+)\})$/;
+var VARIABLE_NAME = /^[A-Za-z_]\w*$/;
 var baseName = (word) => word.slice(word.lastIndexOf("/") + 1);
 var atLead = (words, j) => words.slice(0, j).every((w) => LEADS.has(w) || ASSIGNMENT2.test(w));
 function onlyRunnerOptions(between, packageRunner) {
@@ -7821,12 +7822,34 @@ var isCliTarget = (seg, j) => CLI_WORD.test(seg.words[j]) && atTarget(seg, j);
 var isVariableTarget = (seg, j) => seg.dynamicWords[j] && !CLI_WORD.test(seg.words[j]) && atTarget(seg, j);
 function assignedValues(segments) {
   const values = /* @__PURE__ */ new Map();
-  for (const word of segments.flatMap((s) => s.words)) {
-    const m = ASSIGNMENT2.exec(word);
-    if (m) values.set(m[1], [...values.get(m[1]) ?? [], m[2]]);
+  const add = (name, more) => values.set(name, [...values.get(name) ?? [], ...more]);
+  for (const { words } of segments) {
+    if (words[0] === "for" && words[2] === "in" && VARIABLE_NAME.test(words[1])) {
+      add(words[1], words.slice(3));
+    }
+    for (const word of words) {
+      const m = ASSIGNMENT2.exec(word);
+      if (m) add(m[1], [m[2]]);
+    }
   }
   return values;
 }
+var PLAIN_VALUE = /^[\p{L}\p{N}_.][\p{L}\p{N}_.:@%+=,/-]*$/u;
+var reboundElsewhere = (segments, name) => segments.some(
+  ({ words }) => words.some((w, n) => w === name && !(n === 1 && words[0] === "for"))
+);
+function plainVariables(segments, assigned) {
+  const plain = /* @__PURE__ */ new Set();
+  for (const [name, values] of assigned) {
+    const known = values.length > 0 && values.every((v) => PLAIN_VALUE.test(v));
+    if (known && !reboundElsewhere(segments, name)) plain.add(name);
+  }
+  return plain;
+}
+var isPlainVariable = (word, plain) => {
+  const m = VARIABLE.exec(word);
+  return m !== null && plain.has(m[1] ?? m[2]);
+};
 var isPluginCliPath = (path) => CLI_WORD.test(path) && /conceptpowers/i.test(path);
 function isPluginCliTarget(seg, j, assigned) {
   const word = seg.words[j];
@@ -7835,9 +7858,12 @@ function isPluginCliTarget(seg, j, assigned) {
   return paths.some(isPluginCliPath) && atTarget(seg, j);
 }
 var VALUE_OPTIONS = /* @__PURE__ */ new Set(["--by", "--root", "--note", "--tests", "--result"]);
-function signsAsAutoApprover(seg, at) {
+function signsAsAutoApprover(seg, at, plain = /* @__PURE__ */ new Set()) {
   const { words, splitWords } = seg;
-  if (splitWords.slice(Math.max(0, at - 1)).some(Boolean)) return false;
+  const from = Math.max(0, at - 1);
+  if (splitWords.slice(from).some((split, n) => split && !isPlainVariable(words[from + n], plain))) {
+    return false;
+  }
   const approvers = [];
   let concepts = 0;
   for (let i = at + 1; i < words.length; i++) {
@@ -7870,7 +7896,7 @@ var SHELLS2 = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh"]);
 var SHELL_C_FLAG = /^-[a-z]*c[a-z]*$/;
 var MAX_DEPTH2 = 4;
 var isCommandSlot = (words, target, at) => at > target && words.slice(target + 1, at).every((w) => w === "--");
-function callsIn(seg, assigned) {
+function callsIn(seg, assigned, plain) {
   const { words, dynamicWords, splitWords } = seg;
   const calls = [];
   for (let i = 1; i < words.length; i++) {
@@ -7881,7 +7907,7 @@ function callsIn(seg, assigned) {
       );
       if (!hit) continue;
       const adjacent = isCliTarget(seg, i - 1) || isVariableTarget(seg, i - 1);
-      const auto = adjacent && signsAsAutoApprover(seg, i);
+      const auto = adjacent && signsAsAutoApprover(seg, i, plain);
       calls.push({ command: words[i], byAutoApprover: auto });
       if (auto) return calls;
     } else if ((dynamicWords[i] || splitWords[i]) && targets.some((j) => isCommandSlot(words, j, i) && isPluginCliTarget(seg, j, assigned))) {
@@ -7894,9 +7920,10 @@ function scan(command, depth, outer, found) {
   if (depth > MAX_DEPTH2) return;
   const { segments } = parseShellCommand(command);
   const assigned = new Map([...outer, ...assignedValues(segments)]);
+  const plain = plainVariables(segments, assigned);
   for (const seg of segments) {
     for (const sub of seg.substitutions) scan(sub, depth + 1, assigned, found);
-    found.push(...callsIn(seg, assigned));
+    found.push(...callsIn(seg, assigned, plain));
     const words = seg.words;
     words.forEach((w, i) => {
       const base = w.slice(w.lastIndexOf("/") + 1);

@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-readability",
+  "hash": "3:71133f6646d8",
+  "prevHash": "3:6ba23533a7b7",
+  "reason": "작동 원리의 '훑는 자리의 항목은 모두 같은 생김새'는 화면 세부라 약속(같은 정보를 같은 방식으로 보여줌)으로 바꿈",
+  "at": "2026-12-16T04:07:11.677Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

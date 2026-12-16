@@ -2,8 +2,8 @@
 // tests/drift/reconcileCommitted.test.ts
 // 결산이 무시함 기록에 함께 남기는 코드무관 사유가 커밋에 정착한 기록에서만 오는지 실제 git 저장소로 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - drift-reconcile 불변 "결산이 무시함 기록에 함께 남기는 코드무관 사유는 커밋에 정착한 기록뿐이다 — 커밋되지
-//    않은 기록은 통과 근거로 남지 않는다"
+//  - drift-reconcile 불변[17] "결산이 무시함 기록에 함께 남기는 코드무관 사유는 커밋에 정착한 기록뿐이다 —
+//    커밋되지 않은 기록은 통과 이유로 남지 않는다"
 //    → 개념 문서만 커밋되고 코드무관 기록은 디스크에만 있으면 무시함은 사유 없이(noCode=false) 남는다
 //    → 코드무관 기록이 같은 커밋에 들어가면 무시함에 사유가 함께 남는다(noCode=true)
 import { describe, it, expect, beforeEach } from 'vitest';

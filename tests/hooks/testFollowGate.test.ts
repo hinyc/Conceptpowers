@@ -15,10 +15,11 @@
 //  - concept-driven-tests 불변 "표식만 있고 검사 내용이 없는 파일은 딸린 검사로 세지 않는다"
 //    → 이름표만 단 빈 검사 파일로는 통과하지 못한다
 //    → 지도에 연결된 검사 파일이라도 표식만 남기고 비운 채 스테이징하면 딸린 검사로 세지 않는다
-//  - concept-driven-tests 구성요소 "검사 파일 판별 규칙 … 시작 설정에 적으며, 적지 않으면 흔히
-//    쓰는 기본 규칙을 쓴다" → 설정에 적은 규칙으로 검사 파일을 가려낸다
+//  - concept-driven-tests 불변[8] "어떤 파일이 검사에 해당하는지 알려주는 이름 규칙을 시작 설정에 적지 않으면
+//    흔히 쓰는 기본 규칙을 쓴다" (이름 규칙 묶음은 관리 대상[1]) → 설정에 적은 규칙으로 검사 파일을 가려낸다
 //  - 새로 만든 검사(아직 지도에 없는 파일)도 개념 이름표가 그 개념을 가리키면 따라온 것으로 본다 —
-//    concept-code-mapping "이름표가 곧 지도의 원본"과 같은 태도다.
+//    concept-code-mapping 정의 "그 표식을 거꾸로 모으면 개념 하나가 어느 파일들에 구현돼 있는지가
+//    드러나고"(지도는 표식에서 만든 것)와 같은 태도다.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

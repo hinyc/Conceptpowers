@@ -1,10 +1,11 @@
-// @concept:human-owns-contract @concept:concept-inline-edit
+// @concept:human-owns-contract @concept:concept-inline-edit @concept:settled-status
 // tests/store/conceptEdit.test.ts
 // 명령(edit-concept)이 쓰는 개념 본문 편집 흐름 editConceptWithNote를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - human-owns-contract 불변 "명령으로 개념 내용을 고칠 때는 왜 고치는지 사유가 함께 있어야 한다 —
-//    사유가 비어 있으면 고치지 않는다" → 사유가 비면 아무것도 바꾸지 않는다
-//  - concept-inline-edit 불변 "확정된 개념을 고치면 예외 없이 검토 중 상태로 내려간다"
+//  - human-owns-contract 불변[13] "명령으로 개념 내용을 고칠 때는 왜 고치는지 사유가 함께 있어야 한다 — 사유가
+//    비어 있으면 고치지 않는다" → 사유가 비면 아무것도 바꾸지 않는다
+//  - settled-status 불변[3] "확정된 초록 개념의 내용을 고치면 어느 통로로 고치든 예외 없이 검토 중으로
+//    내려간다"
 //    → green을 고치면 downgradedToPending=true, pending은 false
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync } from 'node:fs';
