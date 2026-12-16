@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Versions before 1.14.0 are not summarized here; see the git history and tags.
 
+## [1.24.1] - 2026-12-16
+
+### Changed
+
+- `autoApprove` now defaults to on. A new `init` writes `"autoApprove": true` to `init.json`, and a project whose `init.json` has no `autoApprove` key also counts as on. It stays off for `false`, an invalid value, a broken file, no git repository, no first commit yet, no `init.json` in `HEAD`, or an uncommitted change to the setting. Projects whose earlier `init` wrote `"autoApprove": false` stay off; only a person turns it on or off, by editing `init.json`.
+- With `autoApprove` on, improvements to a concept, new rules that have grounds, and moving a screen detail or method out of a concept into a feature spec or top-level baseline document are made without asking first, and the end-of-work report marks what was changed (new rule written, line moved, boundary decided). A new rule with no ground at all still stops for a question.
+- `scan` now checks for green concepts that no longer meet the current concept standard.
+- The baseline document seed and the `init` guidance no longer mark baseline documents as "written by the user"; the AI fills them in.
+- The 29 existing concepts were brought in line with the current definition (including the limit on screen forms).
+
+### Fixed
+
+- The commit gate hook now recognizes approver records written through a loop variable (`for s in …; do … --by auto-approver`, with `$s` or `${s}`) and no longer asks about them.
+
 ## [1.24.0] - 2026-12-16
 
 ### Changed
