@@ -28,6 +28,10 @@ edit the concept until the human decides.
    - Is another concept's name label absent from the rule fields (`state.managed` / `actions.allow` /
      `actions.restrict` / `principle.immutableRules` / `principle.operationalPrinciple`)? Interlocks go in
      `actions.interaction`.
+   - Does it avoid fixing screen detail? A rule settled from an undecidable verdict must not freeze a one-off
+     screen decision (look, placement, wording) into a concept unless it names a specific form of UI element (a
+     modal, a carousel) — see the "UI elements" check of `references/define.md`; otherwise the detail goes to a
+     feature spec or top-level baseline document.
    - Is it short and owned? Follow the "Concept shape" section of `SKILL.md` — a rule another concept already owns is
      pointed to by name in `actions.interaction`, not repeated; no allow / restrict fields on a term or role; no
      history in the sentence.

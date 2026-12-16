@@ -281,15 +281,17 @@
     "note": "개념 재편에 맞춰 규칙 인용과 개념 표식을 다시 도출해 갱신"
   },
   "concept-scope": {
-    "hash": "2:52cd5b3424ee",
-    "result": "updated",
-    "at": "2026-08-28T04:09:29.534Z",
+    "hash": "3:8e54e1c6673f",
+    "result": "no-impact",
+    "at": "2026-12-16T02:01:01.888Z",
     "tests": [
       "tests/cli/quality.test.ts",
       "tests/concept/conceptReference.test.ts",
-      "tests/concept/implementationLeak.test.ts"
+      "tests/concept/implementationLeak.test.ts",
+      "tests/hooks/sessionStart.test.ts"
     ],
-    "note": "개념 재편에 맞춰 규칙 인용과 개념 표식을 다시 도출해 갱신"
+    "note": "바뀐 규칙은 화면 생김새·배치·문구를 개념에 두지 않는다는 자격 기준으로, 기계 검사가 없던 판단 규칙이다. 이 개념에 딸린 검사 4개(및 이 개념을 주석으로 가리키는 스키마 검사)는 품질 최소치·다른 개념 이름 사용·코드 표기·작업 시작 안내만 다루며 화면 관련 문구를 확인하는 부분이 없어 고칠 검사가 없다.",
+    "by": "auto-approver"
   },
   "list-filter": {
     "hash": "2:347c76ece767",

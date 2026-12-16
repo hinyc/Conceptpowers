@@ -122,7 +122,10 @@ By severity (high → medium → low). For each item: file and location / axis /
    as is (edit the concept, or split the feature/concept — editing a concept drops green to pending, and it does not
    govern code until it settles). This skill does not edit concepts. If the user picks editing or splitting a concept,
    **this review ends here** — leave the remaining items untouched, hand them over as a list, and start a new review
-   after the concept settles.
+   after the concept settles. A concept rule added or changed in `update-concepts` for this fix must pass the "UI
+   elements" check of its concept-definition procedure: a rule that fixes the look, placement or wording of the screen
+   without naming a specific form of UI element (a modal, a carousel) goes to a feature spec or top-level baseline
+   document, not into the concept.
 3. A fix that changes behavior writes the test first (including the concept-driven test rules). When fixing code,
    update the `@concept` markers and the mapping too (`node "<cli>" map --root . <files...>`).
 4. After fixing, take a light second look at only the fixed files on the three axes of **overreach, purpose drift and

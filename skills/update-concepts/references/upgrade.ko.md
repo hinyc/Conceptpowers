@@ -25,6 +25,9 @@
    - 파일 경로·함수 이름·호출 방법이 규칙 문장의 주어·서술어에 들어 있지 않은가? 들어 있으면 `codeLinks`로 옮긴다.
    - 다른 개념의 이름표가 규칙 칸(`state.managed` / `actions.allow` / `actions.restrict` /
      `principle.immutableRules` / `principle.operationalPrinciple`)에 들어 있지 않은가? 맞물림은 `actions.interaction`에.
+   - 화면 세부를 정하지 않는가? 판단 불가를 풀어 정한 규칙이 그때그때의 화면 결정(생김새·배치·문구)을 개념으로
+     굳히면 안 된다 — 모달·캐러셀 같은 특정 형태의 화면 요소를 말할 때만 예외이며(`references/define.md`의
+     "화면 요소" 확인), 아니면 세부는 기능 명세나 상위 기준 문서로 보낸다.
    - 짧고 주인이 분명한가? `SKILL.md`의 「개념 모양」을 따른다 — 다른 개념이 이미 주인인 규칙은 되풀이하지 않고
      `actions.interaction`에서 이름으로 가리키며, 용어·역할 개념에 허용·제한 칸을 두지 않고, 문장에 이력을 넣지 않는다.
    - 기계 점검: `node "<cli>" quality <slug> --root .` — `deficiencies`는 결격(green 승격·커밋 게이트에서 막힘),

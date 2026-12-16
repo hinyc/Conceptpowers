@@ -24,6 +24,10 @@ all, compared}`. `related` are the concepts that name each other, are linked to 
    - **Term conflict**: is the same term defined differently?
    - **Immutable-rule violation**: does the target concept break another concept's immutableRules?
    - **Interaction contradiction**: do behavior descriptions disagree between concepts linked via relations?
+   - **Screen detail (not a conflict)**: does a rule of the changed concept fix the look, placement or wording of
+     the screen without naming a specific form of UI element (a modal, a carousel)? Do not report it as a conflict —
+     report it as "fails the UI elements check of `references/define.md` — candidate to move out of the concept"
+     (to a feature spec or top-level baseline document), and leave the move to the user's decision.
 3. Apply the **status-aware resolution rule** when a conflict is found:
    - **green is the settled contract.** When a newly approved (green) concept conflicts with a `red`
      (unapproved) concept, the red one yields: revise it to remove the contradiction, or re-flag it
