@@ -68,7 +68,8 @@ export function loosenedRules(
   return { loosened: removed.length > 0 || now.size < before.length, removed };
 }
 
-function linkedFiles(slug: string, versions: readonly Concept[], tags: Mapping): string[] {
+/** 개념에 연결된 코드 파일 — 개념 문서의 코드 연결 목록과 코드 첫머리 표식을 합친다. */
+export function linkedFiles(slug: string, versions: readonly Concept[], tags: Mapping): string[] {
   const links = versions.flatMap((v) =>
     v.codeLinks.map((l) => l.replace(/#.*$/, '').replace(/:\d.*$/, ''))
   );
@@ -88,7 +89,7 @@ async function workChangedFiles(root: string, ref: string): Promise<Set<string>>
 }
 
 // 상태만 달라진 개념에는 지금 내용의 사유만 싣는다 — 예전 내용의 사유는 이번에 달라진 이유가 아니다.
-function pickReason(
+export function pickReason(
   history: readonly HistoryEntry[],
   slug: string,
   hash: string,

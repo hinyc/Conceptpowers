@@ -24,7 +24,8 @@ const VARIABLE_NAME = /^[A-Za-z_]\w*$/;
 
 const baseName = (word: string): string => word.slice(word.lastIndexOf('/') + 1);
 
-const atLead = (words: readonly string[], j: number): boolean =>
+/** words[j] 앞이 셸 예약어·실행 감싸개·변수 대입뿐이라 words[j]가 명령 이름 자리인가. */
+export const atLead = (words: readonly string[], j: number): boolean =>
   words.slice(0, j).every((w) => LEADS.has(w) || ASSIGNMENT.test(w));
 
 // 실행기와 대상 사이의 단어가 모두 실행기 옵션(과 그 값)인가.
@@ -109,6 +110,20 @@ const isPlainVariable = (word: string, plain: ReadonlySet<string>): boolean => {
   return m !== null && plain.has(m[1] ?? m[2]);
 };
 
+/**
+ * 단어 하나(`$X`·`${X}`)가 가질 수 있는 값이 글자로 다 적힌 평범한 변수면 그 값들, 아니면 null(무엇이든 될 수 있다).
+ * 명령 이름 자리의 변수가 어떤 하위 명령일 수 있는지 좁히는 데 쓴다.
+ */
+export function knownValues(
+  word: string,
+  plain: ReadonlySet<string>,
+  assigned: ReadonlyMap<string, readonly string[]>
+): readonly string[] | null {
+  const m = VARIABLE.exec(word);
+  const name = m ? (m[1] ?? m[2]) : null;
+  return name !== null && plain.has(name) ? (assigned.get(name) ?? null) : null;
+}
+
 // 이 플러그인의 CLI임이 분명한 경로인가 — 다른 프로젝트의 cli.js와 가르기 위해 경로에 플러그인 이름이 있어야 한다.
 const isPluginCliPath = (path: string): boolean =>
   CLI_WORD.test(path) && /conceptpowers/i.test(path);
@@ -127,6 +142,43 @@ export function isPluginCliTarget(
 
 // 기록 명령들이 받는 옵션 — 모두 값 하나를 받는다.
 const VALUE_OPTIONS = new Set(['--by', '--root', '--note', '--tests', '--result']);
+// 기록 명령들이 받는 값 없는 옵션(기준점 찍기의 --reviewed).
+const FLAG_OPTIONS = new Set(['--reviewed']);
+// CLI(commander)가 도움말만 보이고 끝내는 옵션 — 이 두 글자 그대로일 때만이다(`-hx`·`--help=x`는 아니다).
+const HELP_FLAGS = new Set(['--help', '-h']);
+
+// words[from]부터 여러 단어로 갈라질 수 있는 단어가 있는가 — `plain`에 든 변수를 그대로 쓴 단어는 한 단어다.
+const splitsFrom = (seg: SegmentWords, from: number, plain: ReadonlySet<string>): boolean =>
+  seg.splitWords
+    .slice(from)
+    .some((split, n) => split && !isPlainVariable(seg.words[from + n], plain));
+
+/**
+ * 기록 명령 이름(words[at])이 CLI 바로 뒤에서 도움말만 보고 끝나는 호출인가 — 기록을 남기지 않는다.
+ * `help <명령>` 꼴이거나, 명령 이름 뒤 `--` 앞에서 다른 옵션의 값이 아닌 자리에 `--help`·`-h`가 있을 때만 확실하다.
+ * 갈라질 수 있는 단어나 모르는 옵션이 있으면 확실하지 않다(기록 명령으로 본다).
+ */
+export function isHelpCall(
+  seg: SegmentWords,
+  at: number,
+  plain: ReadonlySet<string> = new Set()
+): boolean {
+  const { words } = seg;
+  const targetAt = (j: number) => j >= 0 && (isCliTarget(seg, j) || isVariableTarget(seg, j));
+  if (words[at - 1] === 'help' && targetAt(at - 2)) return !splitsFrom(seg, at - 2, plain);
+  if (!targetAt(at - 1) || splitsFrom(seg, at - 1, plain)) return false;
+  for (let i = at + 1; i < words.length; i++) {
+    const word = words[i];
+    if (HELP_FLAGS.has(word)) return true;
+    if (!word.startsWith('-')) continue;
+    const eq = word.indexOf('=');
+    const name = eq < 0 ? word : word.slice(0, eq);
+    if (FLAG_OPTIONS.has(name) && eq < 0) continue;
+    if (!VALUE_OPTIONS.has(name)) return false; // `--`와 모르는 옵션
+    if (eq < 0) i++;
+  }
+  return false;
+}
 
 /**
  * 기록 명령 이름(words[at]) 뒤의 인자를 CLI와 같은 방식으로 읽어, 승인 에이전트로 남는 호출임이 확실한지 답한다.
@@ -139,13 +191,8 @@ export function signsAsAutoApprover(
   at: number,
   plain: ReadonlySet<string> = new Set()
 ): boolean {
-  const { words, splitWords } = seg;
-  const from = Math.max(0, at - 1);
-  if (
-    splitWords.slice(from).some((split, n) => split && !isPlainVariable(words[from + n], plain))
-  ) {
-    return false;
-  }
+  const { words } = seg;
+  if (splitsFrom(seg, Math.max(0, at - 1), plain)) return false;
   const approvers: string[] = [];
   let concepts = 0;
   for (let i = at + 1; i < words.length; i++) {

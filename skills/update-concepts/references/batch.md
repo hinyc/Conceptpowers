@@ -20,7 +20,9 @@ confirms that verdict at checkpoint 1.
 
 1. **Enumerate candidates** from ALL of these sources — do not skip any (a list built from only
    one source is incomplete):
-   - **`reference/` documents**: glossary terms, domain rules, spec'd behaviors.
+   - **`reference/` documents**: glossary terms, domain rules, spec'd behaviors. Take from them the result a spec
+     promises, not its details — request fields, API values, timings, screen flows and buttons are not carried into
+     candidates or rules ("Results only" in the quality self-check of `define.md`).
    - **UI surfaces in the code (required)**: walk the nav menus, routes/pages, and every button /
      form submit / menu action. Walk the surfaces **without missing any**, but one surface is not one
      concept — extract from each surface **the promise it makes to the user** and list that as the candidate
@@ -91,6 +93,8 @@ surface — what becomes a concept is not the button but **the promise the butto
   documents.
 - Fail: "read the menu list once and cache it" → a method of keeping a promise, so it goes to the top-level baseline
   documents.
+- Fail: "the choice is saved only when Confirm is pressed" → which button and flow is interaction method, so it goes
+  to a feature spec; the promise behind it, if any, is written as a result.
 
 When writing a concept that passed:
 

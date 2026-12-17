@@ -221,11 +221,12 @@ export async function decidePreToolUse(
 
   if (ev.tool === 'Bash') {
     const command = ev.input.command ?? '';
-    // 사람의 판단을 남기는 기록 명령(검토 기록·코드무관 기록)은 실행 전에 묻는다. 커밋과 한 명령에 섞여 있어도
-    // 커밋 판정은 그대로 하고 질문을 함께 싣는다 — 기록 질문이 커밋 판정을 가리지 않는다.
+    // 기록 명령 질문(recordCommandsToAsk): 자동 승인이 꺼져 있으면 사람의 판단을 남기는 기록 명령(정착·승인·검토 기록·
+    // 코드무관 기록)과 해석할 수 없는 호출을 실행 전에 묻는다. 켜져 있으면 서명이 없어도 묻지 않고 작업 끝 목록(Stop 훅)으로
+    // 보여 주며, 사람 몫(참고자료 기준점 이동)과 그것일 수 있는 해석 불가 호출만 묻는다(human-owns-contract).
+    // 커밋과 한 명령에 섞여 있어도 커밋 판정은 그대로 하고 질문을 함께 싣는다 — 기록 질문이 커밋 판정을 가리지 않는다.
     // 설정은 한 번만 읽는다 — 사람에게 보이는 사유의 언어(locale)와 강도를 정한다. 못 읽으면(null) 기존 프로젝트 기본 언어.
     const cfg = await readInitConfig(root);
-    // 자동 승인이 켜져 있으면 승인 에이전트로 남기는 기록 명령(--by auto-approver)은 묻지 않는다(human-owns-contract).
     // 켜짐은 사람이 켜고 커밋한 값뿐이다 — 작업 트리에서만 켠 스위치는 꺼짐으로 본다(readAutoApprove).
     const autoApprove = await readAutoApprove(root);
     const records = recordCommandsToAsk(command, autoApprove);

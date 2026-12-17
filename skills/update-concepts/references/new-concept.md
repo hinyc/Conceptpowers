@@ -16,7 +16,10 @@ prohibitions stay in the skill's `SKILL.md`.
 - Approval to save and confirmation to settle are separate: the concept is saved as `pending`, checked, and only then
   settled by "Settlement paths" of `SKILL.md` — offered to the user with its viewer link when the auto-approve switch
   is off, or passed to the approver agent when it is on (define.md steps 6-9, or checkpoints 2-3 of batch.md).
-- Write the concept in the shape of the "Concept shape" section of `SKILL.md`. To merge repetition that already
+- Write the concept in the shape of the "Concept shape" section of `SKILL.md`. Rules state results only — not how
+  they are built or operated, nothing other rules already give, no cross-cutting policy; details read in reference
+  material (request fields, values, screen flows) are not carried into rules ("Results only" in the quality
+  self-check of `references/define.md`). To merge repetition that already
   exists across concepts, hand off to `conceptpowers:dedupe`.
 - If there is no feature spec (`features/`), create it together (define.md step 1) — a concept is connected to the
   knowledge map only when a feature points at it.

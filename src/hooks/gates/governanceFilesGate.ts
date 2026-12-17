@@ -99,8 +99,9 @@ function parseRecord(text: string | null): Record<string, unknown> | null {
 
 // 한쪽(커밋될 내용·디스크·색인)에서 본 판단 기록 가운데 마지막 커밋과 달라진 항목. 지워진 항목은 세지 않는다.
 // 키 순서·공백만 다른 항목은 같은 것으로 본다. 읽을 수 없는 기록 파일은 바뀐 것으로 본다.
-// 자동 승인이 켜져 있을 때 승인 에이전트가 남긴 항목(by: auto-approver)은 사람에게 묻던 확인을 그 승인이 갈음한다
-// (human-owns-contract). 검사 자체(증빙이 커밋에 함께 들어오는지·지금 개념에 묶였는지)는 다른 문지기가 그대로 본다.
+// 자동 승인이 켜져 있으면 남긴 이(승인 에이전트·서명 없는 사람 표시)와 상관없이 사람에게 묻던 확인을 그 승인이 갈음한다
+// — 남은 기록은 작업 끝 목록으로 사람에게 보인다(human-owns-contract, governance-mode: 누가 남긴 기록이든 같은 검사).
+// 검사 자체(증빙이 커밋에 함께 들어오는지·지금 개념에 묶였는지)는 다른 문지기가 그대로 본다.
 export interface HumanRecordOptions {
   autoApprove?: boolean;
 }
@@ -108,11 +109,11 @@ export interface HumanRecordOptions {
 const byAutoApprover = (entry: unknown): boolean =>
   entry !== null && typeof entry === 'object' && (entry as { by?: unknown }).by === 'auto-approver';
 
-// 물어야 할 항목인가. 판단 기록은 자동 승인이 갈음하지 않은 것 모두, 정착 기록은 자동 승인이 꺼져 있는데
+// 물어야 할 항목인가. 판단 기록은 자동 승인이 꺼져 있을 때 모두, 정착 기록은 자동 승인이 꺼져 있는데
 // 승인 에이전트가 남겼다는 것만이다.
 function entryNeedsAsk(file: string, entry: unknown, autoApprove: boolean): boolean {
-  if (file === SETTLED_FILE) return !autoApprove && byAutoApprover(entry);
-  return !(autoApprove && byAutoApprover(entry));
+  if (autoApprove) return false;
+  return file === SETTLED_FILE ? byAutoApprover(entry) : true;
 }
 
 async function changedRecordEntries(

@@ -18,6 +18,8 @@ prohibitions stay in the skill's `SKILL.md`.
      `edit-concept` procedure of `references/edit.md`. Re-settling it then follows common wrap-up 2 of `SKILL.md`
      ("Settlement paths": the user confirms with the viewer link when the auto-approve switch is off; the approver
      agent settles it when it is on — editing a concept because reference changed is covered by that approval).
+     Carry over only the result the changed material promises — not its request fields, values, timings or screen
+     flows ("Results only" in the quality self-check of `references/define.md`).
    - If the material was deleted, propose removing that source or turning it into a `decision`.
    - If reference material **disagrees with a green concept, the concept wins** — report which part of which
      document differs from which rule, and do not edit the concept until the human decides.
