@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Versions before 1.14.0 are not summarized here; see the git history and tags.
 
+## [1.25.0] - 2026-12-17
+
+### Added
+
+- A new Stop hook lists, at the end of each response while `autoApprove` is on, the judgment records left without asking a person, the concepts that changed and the code files that changed. Each record shows who left it: `[auto-approver]` for records signed by the approval agent, `[needs review]` (`[확인 필요]` in Korean projects) for unsigned records, which are saved as the person's own confirmation.
+
+### Changed
+
+- With `autoApprove` on, record commands (`settle`, `attest-*`, and the like) are no longer asked about, at the command or at commit, whether or not they carry `--by auto-approver`. Unsigned records count as the person's record and responsibility, and the end-of-work list shows them for review. Calls that may be human-only (reference snapshots) are still asked. With `autoApprove` off, record commands are asked as before.
+- Concept rules now state results only. Implementation, screen operation, rules implied by other rules and policy shared across features are left out of concepts; `concept-scope` was broadened and `scan` can rebuild existing concepts to this standard. The 25 affected concepts were rebuilt.
+
+### Fixed
+
+- The commit gate hook recognizes CLI calls wrapped in a shell function (`cp() { node …/cli.js "$@"; }; cp settle …`) and no longer asks about `--help` calls.
+
 ## [1.24.1] - 2026-12-16
 
 ### Changed
