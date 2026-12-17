@@ -24,16 +24,22 @@ all, compared}`. `related` are the concepts that name each other, are linked to 
    - **Term conflict**: is the same term defined differently?
    - **Immutable-rule violation**: does the target concept break another concept's immutableRules?
    - **Interaction contradiction**: do behavior descriptions disagree between concepts linked via relations?
-   - **Screen detail (not a conflict)**: does a rule of the changed concept fix the look, placement or wording of
-     the screen without naming a specific form of UI element (a modal, a carousel)? Do not report it as a conflict —
-     report it as "fails the UI elements check of `references/define.md` — candidate to move out of the concept"
-     (to a feature spec or top-level baseline document). Who decides the move follows "Settlement paths" of
+   - **Four kinds a rule leaves out (not a conflict)**: does a rule of the changed concept carry an implementation
+     method, an interaction method (UX — including screen look, placement or wording without naming a specific form
+     of UI element such as a modal or a carousel), something derivable from another rule, or a cross-cutting policy
+     ("Results only" in the quality self-check of `references/define.md`, with its tests)? Do not report it as a
+     conflict — report it as "the rule carries <kind> — candidate to take out of the concept", with the result
+     sentence to keep instead, if any, and where the line goes (the destination table of `references/define.md`:
+     implementation method and derivable rules are deleted; interaction method goes to a feature spec or top-level
+     baseline document; a cross-cutting policy goes to the one place that owns it). A rule that states only a result
+     — permission, target scope, whether something can be done at all, that two things do not change each other —
+     is not reported. Who decides the move follows "Settlement paths" of
      `SKILL.md`: switch off — leave it to the user's decision; switch on — do not ask: the rule is taken out through
      `references/edit.md` (trigger C; the approver reports it to the writer, as with a conflict), a fresh approval
      pass settles the concept, and it shows in the end-of-task `changed` list. Switch on, still no question: the
-     writer decides a borderline case (whether it is screen detail at all) and marks it "boundary decided", and saves
-     the moved line in a feature spec or top-level baseline document (step 3 of `references/edit.md`) marked "line
-     moved" — both appear in the end-of-task report ("Settlement paths" of `SKILL.md`).
+     writer decides a borderline case (whether it is one of the four kinds at all) and marks it "boundary decided",
+     and saves a moved line in a feature spec or top-level baseline document (step 3 of `references/edit.md`) marked
+     "line moved" — both appear in the end-of-task report ("Settlement paths" of `SKILL.md`).
 3. Apply the **status-aware resolution rule** when a conflict is found:
    - **green is the settled contract.** When a newly approved (green) concept conflicts with a `red`
      (unapproved) concept, the red one yields: revise it to remove the contradiction, or re-flag it

@@ -74,7 +74,6 @@
         "src/hooks/gates/testFollowGate.ts",
         "src/hooks/gates/testScopeGate.ts",
         "src/concept/testReview.ts",
-        "src/hooks/command/recordCommands.ts",
         "tests/cli/testReview.test.ts",
         "tests/concept/testReview.test.ts",
         "tests/hooks/recordCommands.test.ts",
@@ -83,7 +82,10 @@
         "tests/init/scaffold.test.ts",
         "tests/schema/initConfig.test.ts",
         "src/hooks/preToolUse.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/hooks/stop/autoApprovedRecords.ts",
+        "src/hooks/command/recordCommands.ts",
+        "src/hooks/command/recordTarget.ts"
       ]
     },
     {
@@ -171,7 +173,6 @@
         "src/drift/follow.ts",
         "src/drift/pendingDocs.ts",
         "src/hooks/command/commitTree.ts",
-        "src/hooks/command/recordCommands.ts",
         "src/hooks/gates/driftGate.ts",
         "src/schema/alignment.ts",
         "tests/cli/cli.test.ts",
@@ -200,7 +201,11 @@
         "tests/hooks/postToolUse.test.ts",
         "tests/hooks/sessionStart.test.ts",
         "tests/drift/reconcileApproved.test.ts",
-        "src/hooks/sessionStart.ts"
+        "src/hooks/sessionStart.ts",
+        "src/hooks/stop/autoApprovedRecords.ts",
+        "src/hooks/command/recordCommands.ts",
+        "src/hooks/command/recordTarget.ts",
+        "tests/hooks/recordHelpCall.test.ts"
       ]
     },
     {
@@ -366,9 +371,6 @@
         "src/cli.ts",
         "skills/init/SKILL.md",
         "skills/update-concepts/references/batch.md",
-        "src/concept/viewerLink.ts",
-        "src/viewer/projectIdentity.ts",
-        "src/viewer/serve.ts",
         "tests/cli/cli.test.ts",
         "tests/hooks/entrypoint.e2e.test.ts",
         "tests/store/conceptEdit.test.ts",
@@ -378,9 +380,23 @@
         "tests/hooks/governanceFiles.test.ts",
         "tests/viewer/serve.test.ts",
         "tests/store/approvedSnapshot.test.ts",
+        "src/viewer/serve.ts",
+        "src/concept/viewerLink.ts",
+        "src/viewer/projectIdentity.ts",
         "tests/concept/viewerLink.test.ts",
         "tests/viewer/projectIdentity.test.ts",
-        "src/init/scaffold.ts"
+        "src/init/scaffold.ts",
+        "src/hooks/stop.ts",
+        "src/hooks/stop/autoApprovedRecords.ts",
+        "src/hooks/stop/shownMark.ts",
+        "src/i18n/autoApprovedList.ts",
+        "src/hooks/command/shellFunctions.ts",
+        "src/hooks/command/recordCommands.ts",
+        "src/hooks/command/recordTarget.ts",
+        "src/concept/changed.ts",
+        "tests/hooks/recordHelpCall.test.ts",
+        "tests/hooks/stopAutoApproved.test.ts",
+        "tests/hooks/recordShellFunction.test.ts"
       ]
     },
     {
@@ -404,7 +420,8 @@
         "tests/init/scaffold.test.ts",
         "tests/schema/initConfig.test.ts",
         "tests/hooks/sessionStart.test.ts",
-        "tests/viewer/sidebarState.test.ts"
+        "tests/viewer/sidebarState.test.ts",
+        "src/i18n/autoApprovedList.ts"
       ]
     },
     {
@@ -512,7 +529,6 @@
         "src/concept/pendingConflicts.ts",
         "skills/update-concepts/references/settle.md",
         "src/concept/attestScope.ts",
-        "src/hooks/command/recordCommands.ts",
         "src/hooks/gates/evidenceGate.ts",
         "tests/audit/audit.test.ts",
         "tests/cli/attestScope.test.ts",
@@ -545,7 +561,12 @@
         "tests/viewer/serve.test.ts",
         "tests/store/approvedSnapshot.test.ts",
         "assets/viewer.js",
-        "src/hooks/sessionStart.ts"
+        "src/hooks/sessionStart.ts",
+        "src/hooks/stop/autoApprovedRecords.ts",
+        "src/hooks/command/shellFunctions.ts",
+        "src/hooks/command/recordCommands.ts",
+        "tests/hooks/recordHelpCall.test.ts",
+        "tests/hooks/recordShellFunction.test.ts"
       ]
     },
     {
@@ -1476,13 +1497,6 @@
         "title": "src/concept/testReview.ts"
       },
       {
-        "id": "p:src/hooks/command/recordCommands.ts",
-        "label": "recordCommands.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/hooks/command/recordCommands.ts"
-      },
-      {
         "id": "p:tests/cli/testReview.test.ts",
         "label": "testReview.test.ts",
         "type": "file",
@@ -1537,6 +1551,27 @@
         "type": "file",
         "href": "",
         "title": "tests/hooks/sessionStart.test.ts"
+      },
+      {
+        "id": "p:src/hooks/stop/autoApprovedRecords.ts",
+        "label": "autoApprovedRecords.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/stop/autoApprovedRecords.ts"
+      },
+      {
+        "id": "p:src/hooks/command/recordCommands.ts",
+        "label": "recordCommands.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/command/recordCommands.ts"
+      },
+      {
+        "id": "p:src/hooks/command/recordTarget.ts",
+        "label": "recordTarget.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/command/recordTarget.ts"
       },
       {
         "id": "c:concept-provenance",
@@ -1908,6 +1943,13 @@
         "type": "file",
         "href": "",
         "title": "tests/drift/reconcileApproved.test.ts"
+      },
+      {
+        "id": "p:tests/hooks/recordHelpCall.test.ts",
+        "label": "recordHelpCall.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/hooks/recordHelpCall.test.ts"
       },
       {
         "id": "c:feature-spec-bridge",
@@ -2393,27 +2435,6 @@
         "title": "skills/update-concepts/references/batch.md"
       },
       {
-        "id": "p:src/concept/viewerLink.ts",
-        "label": "viewerLink.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/concept/viewerLink.ts"
-      },
-      {
-        "id": "p:src/viewer/projectIdentity.ts",
-        "label": "projectIdentity.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/viewer/projectIdentity.ts"
-      },
-      {
-        "id": "p:src/viewer/serve.ts",
-        "label": "serve.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/viewer/serve.ts"
-      },
-      {
         "id": "p:tests/store/conceptEdit.test.ts",
         "label": "conceptEdit.test.ts",
         "type": "file",
@@ -2435,6 +2456,27 @@
         "title": "tests/store/approvedSnapshot.test.ts"
       },
       {
+        "id": "p:src/viewer/serve.ts",
+        "label": "serve.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/viewer/serve.ts"
+      },
+      {
+        "id": "p:src/concept/viewerLink.ts",
+        "label": "viewerLink.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/viewerLink.ts"
+      },
+      {
+        "id": "p:src/viewer/projectIdentity.ts",
+        "label": "projectIdentity.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/viewer/projectIdentity.ts"
+      },
+      {
         "id": "p:tests/concept/viewerLink.test.ts",
         "label": "viewerLink.test.ts",
         "type": "file",
@@ -2447,6 +2489,55 @@
         "type": "file",
         "href": "",
         "title": "tests/viewer/projectIdentity.test.ts"
+      },
+      {
+        "id": "p:src/hooks/stop.ts",
+        "label": "stop.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/stop.ts"
+      },
+      {
+        "id": "p:src/hooks/stop/shownMark.ts",
+        "label": "shownMark.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/stop/shownMark.ts"
+      },
+      {
+        "id": "p:src/i18n/autoApprovedList.ts",
+        "label": "autoApprovedList.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/i18n/autoApprovedList.ts"
+      },
+      {
+        "id": "p:src/hooks/command/shellFunctions.ts",
+        "label": "shellFunctions.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/command/shellFunctions.ts"
+      },
+      {
+        "id": "p:src/concept/changed.ts",
+        "label": "changed.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/changed.ts"
+      },
+      {
+        "id": "p:tests/hooks/stopAutoApproved.test.ts",
+        "label": "stopAutoApproved.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/hooks/stopAutoApproved.test.ts"
+      },
+      {
+        "id": "p:tests/hooks/recordShellFunction.test.ts",
+        "label": "recordShellFunction.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/hooks/recordShellFunction.test.ts"
       },
       {
         "id": "c:output-locale",
@@ -3599,11 +3690,6 @@
       },
       {
         "source": "c:concept-driven-tests",
-        "target": "p:src/hooks/command/recordCommands.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-driven-tests",
         "target": "p:tests/cli/testReview.test.ts",
         "kind": "concept-file"
       },
@@ -3645,6 +3731,21 @@
       {
         "source": "c:concept-driven-tests",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:src/hooks/stop/autoApprovedRecords.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:src/hooks/command/recordCommands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:src/hooks/command/recordTarget.ts",
         "kind": "concept-file"
       },
       {
@@ -3814,11 +3915,6 @@
       },
       {
         "source": "c:drift-reconcile",
-        "target": "p:src/hooks/command/recordCommands.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:drift-reconcile",
         "target": "p:src/hooks/gates/driftGate.ts",
         "kind": "concept-file"
       },
@@ -3960,6 +4056,26 @@
       {
         "source": "c:drift-reconcile",
         "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/hooks/stop/autoApprovedRecords.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/hooks/command/recordCommands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/hooks/command/recordTarget.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:tests/hooks/recordHelpCall.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4514,21 +4630,6 @@
       },
       {
         "source": "c:human-owns-contract",
-        "target": "p:src/concept/viewerLink.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
-        "target": "p:src/viewer/projectIdentity.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
-        "target": "p:src/viewer/serve.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
         "target": "p:tests/cli/cli.test.ts",
         "kind": "concept-file"
       },
@@ -4574,6 +4675,21 @@
       },
       {
         "source": "c:human-owns-contract",
+        "target": "p:src/viewer/serve.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/concept/viewerLink.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/viewer/projectIdentity.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
         "target": "p:tests/concept/viewerLink.test.ts",
         "kind": "concept-file"
       },
@@ -4585,6 +4701,61 @@
       {
         "source": "c:human-owns-contract",
         "target": "p:src/init/scaffold.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/stop.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/stop/autoApprovedRecords.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/stop/shownMark.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/i18n/autoApprovedList.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/command/shellFunctions.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/command/recordCommands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/command/recordTarget.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/concept/changed.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/hooks/recordHelpCall.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/hooks/stopAutoApproved.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/hooks/recordShellFunction.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4640,6 +4811,11 @@
       {
         "source": "c:output-locale",
         "target": "p:tests/viewer/sidebarState.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:src/i18n/autoApprovedList.ts",
         "kind": "concept-file"
       },
       {
@@ -4904,11 +5080,6 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:src/hooks/command/recordCommands.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
         "target": "p:src/hooks/gates/evidenceGate.ts",
         "kind": "concept-file"
       },
@@ -5070,6 +5241,31 @@
       {
         "source": "c:settled-status",
         "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:src/hooks/stop/autoApprovedRecords.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:src/hooks/command/shellFunctions.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:src/hooks/command/recordCommands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/hooks/recordHelpCall.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/hooks/recordShellFunction.test.ts",
         "kind": "concept-file"
       },
       {

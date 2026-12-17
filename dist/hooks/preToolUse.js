@@ -6084,8 +6084,8 @@ function parseRecord(text) {
 }
 var byAutoApprover = (entry) => entry !== null && typeof entry === "object" && entry.by === "auto-approver";
 function entryNeedsAsk(file, entry, autoApprove) {
-  if (file === SETTLED_FILE) return !autoApprove && byAutoApprover(entry);
-  return !(autoApprove && byAutoApprover(entry));
+  if (autoApprove) return false;
+  return file === SETTLED_FILE ? byAutoApprover(entry) : true;
 }
 async function changedRecordEntries(root, file, content, locale, opts = {}) {
   const label = basename2(file, ".json");
@@ -7002,11 +7002,11 @@ function analyzeCommitArgs(words, dynamic) {
   const flags = { all: false, include: false, only: false };
   let afterDashDash = false;
   let dryRun = false;
-  const stop = (unresolved3) => ({
+  const stop = (unresolved4) => ({
     dryRun: false,
     scope: "index",
     pathspecs,
-    unresolved: unresolved3
+    unresolved: unresolved4
   });
   for (let i = 0; i < words.length; i++) {
     const arg = words[i];
@@ -7851,6 +7851,11 @@ var isPlainVariable = (word, plain) => {
   const m = VARIABLE.exec(word);
   return m !== null && plain.has(m[1] ?? m[2]);
 };
+function knownValues(word, plain, assigned) {
+  const m = VARIABLE.exec(word);
+  const name = m ? m[1] ?? m[2] : null;
+  return name !== null && plain.has(name) ? assigned.get(name) ?? null : null;
+}
 var isPluginCliPath = (path) => CLI_WORD.test(path) && /conceptpowers/i.test(path);
 function isPluginCliTarget(seg, j, assigned) {
   const word = seg.words[j];
@@ -7859,12 +7864,29 @@ function isPluginCliTarget(seg, j, assigned) {
   return paths.some(isPluginCliPath) && atTarget(seg, j);
 }
 var VALUE_OPTIONS = /* @__PURE__ */ new Set(["--by", "--root", "--note", "--tests", "--result"]);
-function signsAsAutoApprover(seg, at, plain = /* @__PURE__ */ new Set()) {
-  const { words, splitWords } = seg;
-  const from = Math.max(0, at - 1);
-  if (splitWords.slice(from).some((split, n) => split && !isPlainVariable(words[from + n], plain))) {
-    return false;
+var FLAG_OPTIONS = /* @__PURE__ */ new Set(["--reviewed"]);
+var HELP_FLAGS = /* @__PURE__ */ new Set(["--help", "-h"]);
+var splitsFrom = (seg, from, plain) => seg.splitWords.slice(from).some((split, n) => split && !isPlainVariable(seg.words[from + n], plain));
+function isHelpCall(seg, at, plain = /* @__PURE__ */ new Set()) {
+  const { words } = seg;
+  const targetAt = (j) => j >= 0 && (isCliTarget(seg, j) || isVariableTarget(seg, j));
+  if (words[at - 1] === "help" && targetAt(at - 2)) return !splitsFrom(seg, at - 2, plain);
+  if (!targetAt(at - 1) || splitsFrom(seg, at - 1, plain)) return false;
+  for (let i = at + 1; i < words.length; i++) {
+    const word = words[i];
+    if (HELP_FLAGS.has(word)) return true;
+    if (!word.startsWith("-")) continue;
+    const eq = word.indexOf("=");
+    const name = eq < 0 ? word : word.slice(0, eq);
+    if (FLAG_OPTIONS.has(name) && eq < 0) continue;
+    if (!VALUE_OPTIONS.has(name)) return false;
+    if (eq < 0) i++;
   }
+  return false;
+}
+function signsAsAutoApprover(seg, at, plain = /* @__PURE__ */ new Set()) {
+  const { words } = seg;
+  if (splitsFrom(seg, Math.max(0, at - 1), plain)) return false;
   const approvers = [];
   let concepts = 0;
   for (let i = at + 1; i < words.length; i++) {
@@ -7883,6 +7905,95 @@ function signsAsAutoApprover(seg, at, plain = /* @__PURE__ */ new Set()) {
   return concepts === 1 && approvers.length === 1 && approvers[0] === "auto-approver";
 }
 
+// src/hooks/command/shellFunctions.ts
+var NAME = /^[A-Za-z_][\w-]*$/;
+var ALL_ARGS = /^\$(?:[@*]|\{[@*]\})$/;
+var ONE_ARG = /^\$(?:([1-9])|\{([1-9]\d*)\})$/;
+var wordsFrom = (seg, from) => ({
+  words: seg.words.slice(from),
+  dynamicWords: seg.dynamicWords.slice(from),
+  splitWords: seg.splitWords.slice(from)
+});
+var fixedName = (seg, at) => {
+  const word = seg.words[at];
+  return word !== void 0 && !seg.dynamicWords[at] && NAME.test(word) ? word : null;
+};
+function headerAt(segments, i) {
+  const seg = segments[i];
+  const { words } = seg;
+  if (words[0] === "function" && words[2] === "{") {
+    const name2 = fixedName(seg, 1);
+    return name2 ? { name: name2, start: i, first: wordsFrom(seg, 2) } : null;
+  }
+  const at = words.length === 1 ? 0 : words.length === 2 && words[0] === "function" ? 1 : -1;
+  const name = at < 0 ? null : fixedName(seg, at);
+  const next = segments[i + 1];
+  if (!name || seg.connector !== "(" || next?.words[0] !== "{" || next.depth !== seg.depth) {
+    return null;
+  }
+  return { name, start: i + 1, first: next };
+}
+function closingAt(segments, header) {
+  let open = 0;
+  for (let k = header.start; k < segments.length; k++) {
+    const { words } = k === header.start ? header.first : segments[k];
+    open += words.filter((w) => w === "{").length;
+    if (words[0] === "}" && --open === 0) return k;
+  }
+  return null;
+}
+function shellFunctions(segments) {
+  const found = [];
+  for (let i = 0; i < segments.length; i++) {
+    const header = headerAt(segments, i);
+    const end = header ? closingAt(segments, header) : null;
+    if (!header || end === null) continue;
+    found.push({
+      name: header.name,
+      body: [header.first, ...segments.slice(header.start + 1, end)],
+      segments: Array.from({ length: end - i + 1 }, (_, n) => i + n)
+    });
+    i = end;
+  }
+  return found;
+}
+var wordAt = (seg, n) => [
+  seg.words[n],
+  seg.dynamicWords[n],
+  seg.splitWords[n]
+];
+function bindArgs(seg, args) {
+  const bound = seg.words.flatMap((word, n) => {
+    if (!seg.dynamicWords[n]) return [wordAt(seg, n)];
+    if (ALL_ARGS.test(word)) return args.words.map((_, a) => wordAt(args, a));
+    const one = ONE_ARG.exec(word);
+    if (!one) return [wordAt(seg, n)];
+    const at = Number(one[1] ?? one[2]) - 1;
+    return at < args.words.length ? [wordAt(args, at)] : [];
+  });
+  return {
+    words: bound.map(([w]) => w),
+    dynamicWords: bound.map(([, d]) => d),
+    splitWords: bound.map(([, , s]) => s)
+  };
+}
+function expandCall(seg, fns) {
+  const names2 = new Set(fns.map((f) => f.name));
+  const at = seg.words.findIndex(
+    (w, k) => names2.has(w) && !seg.dynamicWords[k] && atLead(seg.words, k)
+  );
+  if (at < 0) return null;
+  const name = seg.words[at];
+  const args = wordsFrom(seg, at + 1);
+  const runs = fns.filter((f) => f.name === name).flatMap((f) => f.body.map((b) => bindArgs(b, args)));
+  return { name, runs };
+}
+var escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function nameOccurrences(command, name) {
+  const word = new RegExp(`(?<![\\w./$-])${escapeRegExp2(name)}(?![\\w./-])`, "g");
+  return command.match(word)?.length ?? 0;
+}
+
 // src/hooks/command/recordCommands.ts
 var HUMAN_RECORD_COMMANDS = [
   "attest-no-code",
@@ -7893,9 +8004,16 @@ var HUMAN_RECORD_COMMANDS = [
 var HUMAN_ONLY_UNDER_AUTO = ["reference-snapshot"];
 var UNRESOLVED_RECORD_COMMAND = "unresolved-command";
 var RECORDS = /* @__PURE__ */ new Set([...HUMAN_RECORD_COMMANDS, ...HUMAN_ONLY_UNDER_AUTO]);
+var HUMAN_ONLY = new Set(HUMAN_ONLY_UNDER_AUTO);
 var SHELLS2 = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "ksh"]);
 var SHELL_C_FLAG = /^-[a-z]*c[a-z]*$/;
 var MAX_DEPTH2 = 4;
+var mayNameHumanOnly = (word, plain, assigned) => knownValues(word, plain, assigned)?.some((v) => HUMAN_ONLY.has(v)) ?? true;
+var unresolved2 = (mayBeHumanOnly) => ({
+  command: UNRESOLVED_RECORD_COMMAND,
+  byAutoApprover: false,
+  mayBeHumanOnly
+});
 var isCommandSlot = (words, target, at) => at > target && words.slice(target + 1, at).every((w) => w === "--");
 function callsIn(seg, assigned, plain) {
   const { words, dynamicWords, splitWords } = seg;
@@ -7907,34 +8025,58 @@ function callsIn(seg, assigned, plain) {
         (j) => isCliTarget(seg, j) || isCommandSlot(words, j, i) && isVariableTarget(seg, j)
       );
       if (!hit) continue;
+      if (isHelpCall(seg, i, plain)) return calls;
       const adjacent = isCliTarget(seg, i - 1) || isVariableTarget(seg, i - 1);
       const auto = adjacent && signsAsAutoApprover(seg, i, plain);
       calls.push({ command: words[i], byAutoApprover: auto });
       if (auto) return calls;
     } else if ((dynamicWords[i] || splitWords[i]) && targets.some((j) => isCommandSlot(words, j, i) && isPluginCliTarget(seg, j, assigned))) {
-      calls.push({ command: UNRESOLVED_RECORD_COMMAND, byAutoApprover: false });
+      calls.push(unresolved2(mayNameHumanOnly(words[i], plain, assigned)));
     }
   }
   return calls;
+}
+function scanNested(words, depth, assigned, found) {
+  words.forEach((w, i) => {
+    const base = w.slice(w.lastIndexOf("/") + 1);
+    if (SHELLS2.has(base) && SHELL_C_FLAG.test(words[i + 1] ?? "") && words[i + 2]) {
+      scan(words[i + 2], depth + 1, assigned, found);
+    }
+    if (base === "eval" && i + 1 < words.length) {
+      scan(words.slice(i + 1).join(" "), depth + 1, assigned, found);
+    }
+  });
+}
+function scanUnit(seg, depth, assigned, plain, found) {
+  found.push(...callsIn(seg, assigned, plain));
+  scanNested(seg.words, depth, assigned, found);
 }
 function scan(command, depth, outer, found) {
   if (depth > MAX_DEPTH2) return;
   const { segments } = parseShellCommand(command);
   const assigned = new Map([...outer, ...assignedValues(segments)]);
   const plain = plainVariables(segments, assigned);
-  for (const seg of segments) {
+  const humanOnlyBody = /* @__PURE__ */ new Set();
+  const wrappers = shellFunctions(segments).filter((fn) => {
+    const inBody = [];
+    fn.body.forEach((b) => scanUnit(b, depth, assigned, plain, inBody));
+    if (inBody.some(mayRunHumanOnly)) humanOnlyBody.add(fn.name);
+    return inBody.length > 0;
+  });
+  const inWrapper = new Set(wrappers.flatMap((fn) => fn.segments));
+  const expanded = /* @__PURE__ */ new Map();
+  segments.forEach((seg, index) => {
     for (const sub of seg.substitutions) scan(sub, depth + 1, assigned, found);
-    found.push(...callsIn(seg, assigned, plain));
-    const words = seg.words;
-    words.forEach((w, i) => {
-      const base = w.slice(w.lastIndexOf("/") + 1);
-      if (SHELLS2.has(base) && SHELL_C_FLAG.test(words[i + 1] ?? "") && words[i + 2]) {
-        scan(words[i + 2], depth + 1, assigned, found);
-      }
-      if (base === "eval" && i + 1 < words.length) {
-        scan(words.slice(i + 1).join(" "), depth + 1, assigned, found);
-      }
-    });
+    if (inWrapper.has(index)) return;
+    const call = expandCall(seg, wrappers);
+    if (call) expanded.set(call.name, (expanded.get(call.name) ?? 0) + 1);
+    for (const run of [seg, ...call?.runs ?? []]) scanUnit(run, depth, assigned, plain, found);
+  });
+  for (const name of new Set(wrappers.map((fn) => fn.name))) {
+    const defined = wrappers.filter((fn) => fn.name === name).length;
+    if (nameOccurrences(command, name) > defined + (expanded.get(name) ?? 0)) {
+      found.push(unresolved2(humanOnlyBody.has(name)));
+    }
   }
 }
 function findHumanRecordCalls(command) {
@@ -7947,10 +8089,12 @@ var ASK_ORDER = [
   ...HUMAN_ONLY_UNDER_AUTO,
   UNRESOLVED_RECORD_COMMAND
 ];
-var HUMAN_ONLY = new Set(HUMAN_ONLY_UNDER_AUTO);
+function mayRunHumanOnly(c) {
+  return HUMAN_ONLY.has(c.command) || c.command === UNRESOLVED_RECORD_COMMAND && c.mayBeHumanOnly !== false;
+}
 function recordCommandsToAsk(command, autoApprove) {
   const asked = new Set(
-    findHumanRecordCalls(command).filter((c) => HUMAN_ONLY.has(c.command) ? autoApprove : !(autoApprove && c.byAutoApprover)).map((c) => c.command)
+    findHumanRecordCalls(command).filter((c) => autoApprove ? mayRunHumanOnly(c) : !HUMAN_ONLY.has(c.command)).map((c) => c.command)
   );
   return ASK_ORDER.filter((c) => asked.has(c));
 }
@@ -7986,7 +8130,7 @@ function createRepoLocator(root) {
     }
   };
 }
-var unresolved2 = (reason) => ({ kind: "unresolved", reason });
+var unresolved3 = (reason) => ({ kind: "unresolved", reason });
 function fromOutside(root, plan, dir) {
   const base = rootRelative(root, dir);
   const specs = plan.pathspecs.map((p) => {
@@ -7996,7 +8140,7 @@ function fromOutside(root, plan, dir) {
     return rel === "" ? "." : rel;
   });
   if (specs.some((s) => s === null)) {
-    return unresolved2(R.outsideRel);
+    return unresolved3(R.outsideRel);
   }
   return { ...plan, pathspecs: specs };
 }
@@ -8006,11 +8150,11 @@ function placeOf(l, start, locator) {
 }
 async function locateResolved(root, plan, start, locator) {
   const dir = await placeOf(plan, start, locator);
-  if (dir === null) return unresolved2(R.aliasTop);
+  if (dir === null) return unresolved3(R.aliasTop);
   const relation = await locator.relationOf(dir);
   if (relation === "other") return FOREIGN;
   if (relation === "unknown") {
-    return unresolved2(R.unknownRepo);
+    return unresolved3(R.unknownRepo);
   }
   const { cwd: _moved, top: _top, ...rest } = plan;
   const rel = repoRelative(root, dir);

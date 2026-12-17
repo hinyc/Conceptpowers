@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-readability",
+  "hash": "3:bfd16b59aee9",
+  "prevHash": "3:da63601a509b",
+  "reason": "색 접근성 범위를 '상태나 구분'으로 넓힌 것을 되돌림 — 지식 그래프의 점 종류 같은 다른 색 구분에 아직 코드가 지키는지 확인되지 않은 새 의무를 지우게 되므로, 승인본 비교의 같은 약속은 그 개념에 남기고 이 개념은 원래 범위(상태)를 유지",
+  "at": "2026-12-16T07:26:47.216Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -65,10 +65,11 @@ Also check **every time**:
   `references/edit.md`** — the reason record and the pending demotion happen together, so do not call
   `note-change` separately. The consistency check (step 8) is where conflicts are caught, not where purpose
   duplicates are absorbed — finish the duplicate check here.
-- **UI elements**: a concept does not restrict the look, placement or wording of the screen. Only when the concept
-  itself is about a specific form of UI element (a modal, a carousel) may a rule name that form — and even then it
-  names only the form, never layout, wording or table format. A rule that fixes screen detail without naming such a
-  form is not kept as a concept; the detail goes to a feature spec or a top-level baseline document.
+- **Results only**: a rule says what must hold, not how it is built or operated. The four kinds a rule leaves out —
+  implementation method, interaction method (UX), derivable from another rule, cross-cutting policy — and their tests
+  are in "Results only" of the quality self-check (step 4). The look, placement or wording of the screen is
+  interaction method: only when the concept itself is about a specific form of UI element (a modal, a carousel) may a
+  rule name that form — and even then only the form, never layout, wording or table format.
 - **No partial split**: do not split off part of one concept's behavior into a separate concept.
 
 **Where a failed candidate goes** — decide the destination together with the user (auto-approve switch on: the writer
@@ -77,7 +78,11 @@ paths" of `SKILL.md`):
 
 | Where it failed                                      | Where it goes                                                              |
 | ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| Q4 (method) · Q6 (notation) · screen detail          | One line in a top-level baseline document (`architecture.md` / `infra.md`) |
+| Q4 (method) · Q6 (notation)                          | One line in a top-level baseline document (`architecture.md` / `infra.md`) |
+| A rule carries implementation method                 | Deleted — the developer decides it in code (not moved)                     |
+| A rule carries interaction method / screen detail    | A feature spec, or a top-level baseline document for a project-wide rule   |
+| A rule is derivable from another rule                | Deleted                                                                    |
+| A rule carries a cross-cutting policy                | The one concept or top-level baseline document that owns that policy       |
 | Q1 (purpose) — it is merely a user surface           | A feature spec (the "Recording a feature spec" of `conceptpowers:scan`)    |
 | Duplicate — a concept with the same purpose exists   | An edit widening that concept (`references/edit.md`)                       |
 | Q5 (independence) — holds only by leaning on another | That concept's `actions.interaction`, as an interlock                      |
@@ -112,7 +117,8 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    - **Managed state** (`state.managed`): what this concept owns and its actions change
    - **Core actions** (`actions`): allow / restrict / interaction — **only for behavior / feature / permission
      concepts.** A concept that is only a `term` or `role` has no allow / restrict fields (concept `concept-shape`):
-     a short definition, a component list and immutable rules carry it.
+     a short definition, a component list and immutable rules carry it. Rules state results, not how they are built
+     or operated ("Results only" in step 4).
    - **Operating principles** (`principle`): operational principle, immutable rules, tradeoffs, lifecycle
    - **Managed state (concept `concept-scope`):** in `state.managed`, write **what disappears together with this
      concept** — exactly what the allowed and restricted actions change. Not a screen widget or a file, but the
@@ -170,6 +176,41 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      a concrete question and let them author it (the human owns the contract). Switch on: do not ask — write the most
      plausible rule from its grounds (code, reference material, other concepts, the request) and mark it "new rule
      written"; only when there is no ground at all, ask ("Settlement paths" of `SKILL.md`).
+   - **Results only — four kinds a rule leaves out (concept `concept-scope`):** a rule sentence (`state.managed` /
+     `actions.allow` / `actions.restrict` / `principle`) says only the purpose, who can and cannot do what, and what
+     must be guaranteed or must not happen. How to build it is the developer's job; which buttons and flow to use is
+     the job of a feature definition — a concept is not a feature definition. Check each rule for four kinds:
+     1. **implementation method** (timing, intervals, time values, request values, cache, how something is stored,
+        internal code values) — test: "If the same result is produced another way, is this rule still kept?" If the
+        rule would be broken by another way that gives the same result, it is method. → Delete it; the code decides
+        it (a project-wide technical decision is one line in a top-level baseline document).
+     2. **interaction method (UX)** (which button, which order, which screen flow; the look, placement or wording of
+        the screen) — test: "Does it decide which button, order or screen flow is used?" → A feature spec, or a
+        top-level baseline document for a project-wide screen rule. A concept about a specific form of UI element
+        (a modal, a carousel) may still name that form — only the form.
+     3. **derivable from another rule** — test: "With this sentence deleted, do the remaining rules still give the
+        same result?" → Delete it.
+     4. **cross-cutting policy** (security, storage, logging … applied alike to many features) — test: "Is this a
+        promise of this feature only, or a policy that applies alike to many features?" → The one concept or
+        document that owns that policy; do not repeat it in a feature concept, even when a user would lose
+        something if it were broken.
+
+     What stays are result promises: who may do it (permission), what can be chosen or affected (target scope),
+     whether something can be issued or done at all, and that two things do not change each other. When several
+     rules fall out, keep the result they served as one sentence, if no remaining rule already says it.
+     Example — a "partial issue by chosen regions" concept drafted with fifteen rules keeps a purpose and four rules:
+     - Kept: purpose "issue to chosen regions only, not always to all"; allow "on the boards that support it, a role
+       with management permission can choose regions and issue a partial run", "the choosable regions are the same
+       lookup scope as the home screen"; restrict "other boards cannot issue a partial run — only a full run",
+       "choosing regions for a partial run and the home screen's region selection and lookup scope do not change
+       each other".
+     - Bad: "options are fetched again when the dialog opens if older than 8 seconds", "requests carry the same
+       fields and share one cache with home" (implementation method); "the choice is saved only on Confirm",
+       "Cancel discards the draft", "added regions can be removed one by one", "changing an upper level clears the
+       lower ones", "the entry button sits next to GENERATE" (interaction method); "each board offers these levels
+       and special regions are excluded" (derivable from "same lookup scope as home"); "the chosen regions are not
+       kept in browser storage" (cross-cutting policy).
+
    - **Implementation independence (concept `concept-scope`):** in the concept body (description/purpose/actions/principle),
      do not use file paths, function names or how-to-call details as the subject or predicate of a rule sentence.
      A concept must outlive the code; if a function name is baked into a rule, merely renaming it makes the concept

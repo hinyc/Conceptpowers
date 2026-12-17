@@ -124,6 +124,10 @@ it; the concept text itself is read-only here.
   `actions.interaction` instead. Repetition across concepts is waste: every copy must be edited and re-checked
   together.
 - No history in a rule sentence (when, why it was decided, issue numbers) — that belongs in the change record.
+- **Results only** (concept `concept-scope`): a rule says the purpose, who can and cannot do what, and what must or
+  must not happen — never an implementation method, an interaction method (UX), something derivable from another
+  rule, or a cross-cutting policy. Tests and destinations: "Results only" in the quality self-check of
+  `references/define.md`. A concept is not a feature definition.
 - Stay inside the length limits: run `node "<cli>" quality <slug> --root .` and read its `warnings` (shape, length and
   implementation-notation candidates; they never block, but fix them before asking for confirmation).
 - To find and merge repetition that already exists, hand off to `conceptpowers:dedupe`.
@@ -149,16 +153,17 @@ Opus model). The approver, for each slug:
    is nothing related, and always for `dedupe`).
 2. Run the consistency check (`references/consistency.md`) against the `related` concepts and `quality`.
 3. `node "<cli>" attest-consistency <slug> --result pass|conflict --compared <compared> --root .`
-4. On a pass: `node "<cli>" settle <slug> --by auto-approver --root .`. **Always write `--by auto-approver`** — without
-   it the command is recorded as the user's own and the hook asks the user. The same flag goes on
-   `attest-no-code` and `attest-test-review` records the approver leaves, and on `approve` for a red concept written
-   or edited in this task. Write each slug literally, or in a loop as a quoted `"$s"` — the hook recognises an
-   auto-approver record only when the slug is one literal word (an unquoted variable it cannot read is asked).
+4. On a pass: `node "<cli>" settle <slug> --by auto-approver --root .`. **Always write `--by auto-approver`** — it is
+   what records who left the record. Without it the record is stored as the user's own (`human`), which the user
+   answers for; the hook does not ask with the switch on either way, and the end-of-task record list shows signed and
+   unsigned records apart. The same flag goes on `attest-no-code` and `attest-test-review` records the approver
+   leaves, and on `approve` for a red concept written or edited in this task.
 5. On a conflict or a `settle` refusal, do **not** edit the concept: report the reasons to the writer, who fixes it by
    `references/edit.md`; a fresh approval pass follows.
 
 The approver stops and asks the user when it meets any human-only matter (below). The engine rejects `auto-approver`
-when the switch is off and when the concept was not touched in this task; do not retry with `--by human` to get past it.
+when the switch is off and when the concept was not touched in this task; do not retry with `--by human` or without the
+flag to get past it — the hook does not stop an unsigned record, so this line does.
 
 **Make first, report after (switch on).** Three things stop for a question when the switch is off. With it on they
 do not: the writer does them, the approver passes the result through the same check, and the end-of-task report marks

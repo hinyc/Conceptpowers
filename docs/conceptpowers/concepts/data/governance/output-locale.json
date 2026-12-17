@@ -26,9 +26,7 @@
   },
   "actions": {
     "allow": [],
-    "restrict": [
-      "이 프로젝트를 위해 만들어진 한 문서 안에서 언어를 섞어 쓰는 것"
-    ],
+    "restrict": [],
     "interaction": "소유권 원칙(human-owns-contract)에 따라 언어 설정을 바꾸는 것도 사람의 결정이다."
   },
   "principle": {

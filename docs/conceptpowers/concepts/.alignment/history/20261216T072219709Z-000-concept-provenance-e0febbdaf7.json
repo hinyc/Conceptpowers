@@ -1,0 +1,11 @@
+{
+  "slug": "concept-provenance",
+  "hash": "3:3bb9876ff49e",
+  "prevHash": "3:8435991683ce",
+  "reason": "개념 자격 기준(규칙 문장 4종) 재구성: 불변 규칙(근거 하나 이상·원문 대신 위치만·근거는 판정에 쓰지 않음)이 이미 말하는 허용·제한 세 문장을 따라 나오는 것으로 지움",
+  "at": "2026-12-16T07:22:19.709Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

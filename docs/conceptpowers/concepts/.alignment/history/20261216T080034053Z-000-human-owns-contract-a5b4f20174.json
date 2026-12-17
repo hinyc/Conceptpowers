@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:1d3c6c4bf1e1",
+  "prevHash": "3:e77f4b63819b",
+  "reason": "작업 끝 목록 규칙이 길어 두 문장으로 나눔(보여 주는 조건·표시 / 목록에 싣는 것)",
+  "at": "2026-12-16T08:00:34.053Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

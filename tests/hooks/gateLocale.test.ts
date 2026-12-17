@@ -92,10 +92,11 @@ describe('게이트 사유의 언어 (en)', () => {
   });
   it('판단 기록 명령 질문과 설정 직접 수정 질문이 영어다', async () => {
     await project('en', 'standard');
+    // 자동 승인 기본 켜짐에서도 묻는 기록 명령(기준점 찍기)으로 질문 문구의 언어를 본다
     const record = reasonOf(
       await decidePreToolUse(root, {
         tool: 'Bash',
-        input: { command: 'node dist/cli.js attest-no-code my-concept --note x' },
+        input: { command: 'node dist/cli.js reference-snapshot --reviewed' },
       })
     );
     expect(record).toContain('[HUMAN RECORD]');
@@ -149,7 +150,7 @@ describe('게이트 사유의 언어 (ko)', () => {
     const record = reasonOf(
       await decidePreToolUse(root, {
         tool: 'Bash',
-        input: { command: 'node dist/cli.js attest-no-code my-concept --note x' },
+        input: { command: 'node dist/cli.js reference-snapshot --reviewed' },
       })
     );
     expect(record).toContain('사람의 확인을 거쳐');

@@ -2,14 +2,24 @@
 
 > 지금 상태를 보는 문서다. 이 프로젝트에 실제로 관련 있거나 영향을 주는 내용만 적고, 같은 내용은 최신 것만 남긴다. 이력은 git log에서 본다 (war-room 스킬 references/state-docs.md 0절). 진행도·문제·막힌 이유·하고 있는 일을 적고 끝난 일은 지운다. 매니저가 작업이 끝날 때마다 바뀐 절만 고친다. 통째로 다시 쓰지 않는다.
 
-갱신: 2026-12-16
+갱신: 2026-12-17
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
-- 없음 (최신 v1.24.1, 2026-12-16 develop·main·태그 push 완료)
+- 없음
 
 ## 다음 할 일
 
+- 사용자: v1.25.0 push 여부 결정 뒤 plugin update로 새 훅(무질문·Stop 끝 목록 `[확인 필요]`) 적용 확인
+- release 확인(선택): Codex가 Stop 훅·systemMessage를 지원하는지. README·스킬에 Stop 훅 안내
+- 테스트 정리(결정 후): 개념에서 덜어낸 구현·조작 방식을 검사하는 테스트가 그 개념 표식에 남음(concept-driven-tests i5 범위 밖) — 목록은 이 대화 승인 에이전트 보고. 권장: 검사는 회귀 방지로 두되 architecture 절을 근거로 주석·표식 정리, `[규칙: …]` 옛 문장 인용 갱신
+- 사용자 판단(선택): 색으로 하는 구분 전반(지식 그래프 점 종류 등)에 읽어줄 수 있는 이름을 요구할지 — 지금은 pending-diff i2만 같은 약속을 가짐
+- dedupe 후보(재구성 보고): 자동 승인 갈음 단서(concept-driven-tests r3·drift-reconcile i17·settled-status r1·i2), 강도가 대응을 정함(concept-code-mapping a6·concept-driven-tests a2·drift-reconcile i7), settled-status r1·r2↔human-owns-contract r2·i4 등
+- engine 후속(선택): src/hooks/preToolUse.ts recordCommandFinding 안내문 "--by auto-approver면 묻지 않는다" → 켜짐이면 서명 무관 무질문으로, gateMessages recordUnresolved "(명령 이름을 그대로 적으면 이 질문은 사라집니다)"가 꺼짐에선 부정확
+- scan 후속(선택): src/viewer/projectIdentity.ts의 `@concept:human-owns-contract` 표식이 낡음(남은 규칙 없음), tests/concept/viewerLink.test.ts 머리 주석이 지워진 문장 인용, tests/viewer/serve.test.ts "불변[10]" → 지금 [18]
+- engine 후속(선택): Stop 목록의 바뀐 코드(workChangedCode)가 세션 전부터 있던 미커밋 변경도 "같은 작업"으로 셈
+- skill-author 후속(선택): CLI는 `node "<경로>/cli.js" <명령>` 그대로 쓰고 변수·함수로 감싸지 말라는 한 줄 (zsh에서 `$C` 실패 → 함수로 감싸 훅 질문 유발)
+- 참고(선택): 덜어낸 것이 가는 곳 표현을 concept-scope와 update-concepts define 표 사이에서 맞추기(조작 방식 "화면 설계", 공통 정책 "문서", 구현 방식 "여러 곳/프로젝트 전체"), tests/concept/implementationLeak·conceptReference 주석의 제한 번호 갱신
 - release 후속(선택): .prettierignore에 .playwright-mcp 추가 — 남은 Playwright 기록 파일이 릴리스 format:check를 실패시킴
 - engine 후속: init.json 쓰기 셸 게이트가 스킬 문서를 고치는 python 인라인 명령(본문에 init.json 글자 포함)을 init.json 쓰기로 오인해 막음 — 오탐 줄이기 (2026-12-16 skill-author가 스크립트 파일로 우회, init.json은 안 씀)
 - engine 후속(선택): settle·approve·attest-* 가 남는 인자를 조용히 무시함(`settle a b`는 a만 처리) — CLI에서 거부(allowExcessArguments(false))하면 훅 판단과 일치
@@ -27,7 +37,7 @@
 - 롤 문서 참고(선택): 결함 정의에 "요구 기준·요청 미충족" 넣기(권장). 그 밖: init.json 승인 커밋 예외를 manager.md 개념 줄에 적기, 직접 실행 예외에 push·권한·마이그레이션 명시, 기준선 임시 worktree의 위치·의존성 설치
 - engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
 - engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
-- 사용자: claude.ai/directory/manage 포털에 플러그인 제출 (최신 v1.24.1)
+- 사용자: claude.ai/directory/manage 포털에 플러그인 제출 (최신 v1.25.0)
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
 - 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
 - release 후속: Codex marketplace authentication ON_INSTALL 값 확인, Windows 검증
@@ -43,6 +53,11 @@
 - 없음
 
 ## 점검할 결정 (중·상 일에서 매니저가 정한 결정. 형식: 날짜 · 작업 · 결정 · 이유 · 되돌리는 법. 점검이 끝나면 지우고, 다시 쓸 때도 이어서 남긴다)
+- 2026-12-16 · 자동 승인 무질문(사용자 지시로 갱신) · 켜짐이면 서명 없는 기록 호출·unresolved-command도 묻지 않음(서명 없는 기록은 human으로 저장, 사람 책임), unresolved도 포함한 건 목록이 명령이 아니라 남은 기록 기준이라 빠짐 없음, Stop 목록은 메인 응답 끝마다 지난 표시 이후분, scripts/build.mjs에 진입점 한 줄(release 범위 밖 수정) · 사용자 "책임은 사람이 진다, 끝 목록으로 본다" · 되돌리는 법: recordCommands 켜짐 분기에 서명 조건 복원
+- 2026-12-16 · 자동 승인 무질문 개념 반영 · human-owns-contract 새 불변 "확실히 알 수 없는 호출은 사람 기록으로 보고 묻는다"는 사용자 지시가 아니라 훅 코드에서 작성자가 지은 규칙, 응답 끝마다·지난 표시 이후분은 architecture.md로 옮김 · 결과(묻는지/보여 주는지)만 개념에 · 되돌리는 법: 해당 불변 뒷부분 삭제(update-concepts)
+- 2026-12-16 · 전 개념 재구성 · 불변→허용으로 옮긴 두 곳을 통과(reference-sync "닿지 않는 자료는 삭제로 세지 않음"→허용 5, viewer-navigation "기록된 선택이 기본값보다 우선"→허용 1 "선택이 없을 때만 기본값") · 결과는 같다고 승인 에이전트 판정 · 되돌리는 법: 두 개념 해당 불변 줄 복원(update-concepts)
+- 2026-12-16 · 전 개념 재구성 · 덜어낸 조작 방식은 기능 명세가 아니라 architecture.md 화면 절로 보냄 · 기능 명세에 담을 칸이 없음 · 되돌리는 법: 해당 절을 기능 명세로 옮김
+- 2026-12-16 · 규칙 문장 4종 기준 · 새 개념 대신 concept-scope를 넓힘, 조작 방식은 "잃는 것이 있으면 약속" 구제에서 제외, scan 재구성은 여러 개념도 batch가 아니라 개념별 계기 C로 넘김 · 목적이 같음, 사용자가 Confirm·Cancel 규칙 제외를 명시, batch는 새 개념 흐름 · concept-scope 해당 줄·scan 넘기는 방식 되돌리기
 - 2026-12-16 · 개념 일괄 정비 · 승인·test-review·no-code 기록을 sonnet 에이전트로 남김(이후 롤별 opus 결정 전), test-review는 `updated`로 기록 · 당시 사용자 지시 "sonnet으로 빠르게" · opus 승인 에이전트로 재검토 후 다시 기록
 - 2026-12-16 · 개념 일괄 정비 · concept-provenance·human-owns-contract는 연결 코드가 실제로 바뀌어 no-code 기록 없이 코드와 같은 커밋으로 · no-code는 "코드 변경 불필요"라 사실과 다름 · 해당 개념에 no-code 기록
 - 2026-12-16 · 훅 질문 정리 · 여러 slug 나열은 계속 묻게 둠 · CLI가 첫 slug만 처리해 오작동을 사람이 볼 기회가 필요 · recordCommands에서 여러 slug 허용

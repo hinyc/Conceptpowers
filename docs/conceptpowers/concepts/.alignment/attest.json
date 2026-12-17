@@ -1,8 +1,8 @@
 {
   "human-owns-contract": {
-    "hash": "3:8bf69ee28b8a",
+    "hash": "3:e919cc09348e",
     "result": "pass",
-    "at": "2026-12-16T05:59:03.257Z",
+    "at": "2026-12-16T09:01:17.271Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -31,9 +31,9 @@
     ]
   },
   "settled-status": {
-    "hash": "3:8a29b3381cdb",
+    "hash": "3:93760e367420",
     "result": "pass",
-    "at": "2026-12-16T04:26:21.998Z",
+    "at": "2026-12-16T07:24:56.181Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -62,12 +62,13 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "신호등 승격 조건·되돌림 금지·충돌 사유·비교 범위 규칙은 그대로. 안내 목록 상한만 덜어냄 — 어긋남·소유권·문지기와 충돌 없음"
   },
   "home-search": {
-    "hash": "3:438498d11798",
+    "hash": "3:bc79823d6a07",
     "result": "pass",
-    "at": "2026-12-16T03:56:53.497Z",
+    "at": "2026-12-16T07:25:45.691Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
@@ -80,12 +81,12 @@
       "viewer-navigation",
       "viewer-readability"
     ],
-    "note": "관련 10개와 견줌. 칸 정리뿐, 규칙 그대로. 목록 좁히기와 비슷한 규칙은 기존 사안"
+    "note": "찾는 대상(개념·기능·코드 경로·별칭)과 일치 방식, 검색어를 남기지 않음, 지우면 되돌아감은 그대로. 곁 목록 좁히기·개념 이름·사람 선택 우선과 충돌 없음"
   },
   "concept-inline-edit": {
-    "hash": "3:622bcf4732f7",
+    "hash": "3:1fc4013f2b16",
     "result": "pass",
-    "at": "2026-12-16T04:26:21.528Z",
+    "at": "2026-12-16T07:25:37.543Z",
     "compared": [
       "concept-provenance",
       "feature-spec-bridge",
@@ -100,12 +101,13 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "고칠 수 있는 범위·주소값과 승인 상태 제외·접근 제한 규칙은 그대로. 개념 상태의 '어느 통로로 고치든 검토 중' 규칙과 일치, 다른 뷰어 개념과 충돌 없음"
   },
   "knowledge-graph-view": {
-    "hash": "3:96a6f9953676",
+    "hash": "3:32cc4851d81a",
     "result": "pass",
-    "at": "2026-12-16T03:56:16.983Z",
+    "at": "2026-12-16T07:25:55.668Z",
     "compared": [
       "concept-code-mapping",
       "concept-inline-edit",
@@ -119,12 +121,12 @@
       "viewer-navigation",
       "viewer-readability"
     ],
-    "note": "관련 11개와 견줌. 이번 수정(배치 세부를 약속으로 바꿈)이 새로 만든 모순 없음. 단 기능 명세(feature-spec-bridge)의 이번 수정 불변[3] '기능이 보이는 곳에는 따르는 개념이 빠짐없이'가 이 개념의 바뀌지 않은 불변[3](초점 시 이어지지 않은 점 감춤)과 개념 초점 화면에서 부딪힘 — 원인은 기능 명세 쪽 수정으로 보고"
+    "note": "그래프가 잇는 범위(기능→개념→파일)·초점 보기·이웃과 화면 건너가기·내용 수정 금지는 그대로. 기능 기록의 초점 예외 규칙(feature-spec-bridge i4)과 일치, 뷰어 읽기·이동과 충돌 없음"
   },
   "drift-reconcile": {
-    "hash": "3:5c888adcc2de",
+    "hash": "3:1d84e5f2dda9",
     "result": "pass",
-    "at": "2026-12-16T04:26:22.138Z",
+    "at": "2026-12-16T08:01:57.483Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -150,9 +152,9 @@
     ]
   },
   "concept-code-mapping": {
-    "hash": "3:5eb7ff2fac8c",
+    "hash": "3:03199c4b74cc",
     "result": "pass",
-    "at": "2026-12-16T02:27:07.648Z",
+    "at": "2026-12-16T08:01:57.264Z",
     "compared": [
       "concept-code-binding",
       "concept-driven-tests",
@@ -175,13 +177,12 @@
       "reference-sync",
       "settled-status",
       "untrusted-text-sanitization"
-    ],
-    "note": "모양 정리(약속 밖 칸 비움)만 — 계약 지문 그대로, 비교 대상과 충돌 없음"
+    ]
   },
   "feature-spec-bridge": {
-    "hash": "3:01b7e1da8b2e",
+    "hash": "3:14822e161c95",
     "result": "pass",
-    "at": "2026-12-16T04:26:21.714Z",
+    "at": "2026-12-16T07:22:46.287Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -210,12 +211,13 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "지운 세 문장은 불변 규칙 i1·i3에 그대로 남아 결과가 같다. 지식 그래프·개념 이름·코드 연결·뷰어 읽기와 충돌 없음"
   },
   "globally-unique-slug": {
-    "hash": "3:eb5ee7990868",
+    "hash": "3:720b7d31402f",
     "result": "pass",
-    "at": "2026-12-16T04:26:22.994Z",
+    "at": "2026-12-16T07:23:03.229Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -241,12 +243,13 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "남은 불변 규칙이 유일성·예약어·별칭 규칙의 결과를 모두 유지. 이름표 형식 삭제는 검색·코드 연결·기능 기록 쪽 규칙과 충돌하지 않음(형식에 기대는 규칙 없음)"
   },
   "reference-first-duty": {
-    "hash": "3:7a5b733d1b64",
+    "hash": "3:c8fa4b15b123",
     "result": "pass",
-    "at": "2026-12-16T04:26:23.138Z",
+    "at": "2026-12-16T07:24:04.922Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -267,12 +270,13 @@
       "reference-privacy",
       "reference-sync",
       "settled-status"
-    ]
+    ],
+    "note": "개념 수정의 확인 의무는 소유권 원칙 i4·i5·i7이 그대로 보장. 판정 근거 제한은 i1이 보장. 레드팀·참고자료 동기화·비공개와 충돌 없음"
   },
   "output-locale": {
-    "hash": "3:3f563798d629",
+    "hash": "3:8be4a22d0f6f",
     "result": "pass",
-    "at": "2026-12-16T04:26:22.851Z",
+    "at": "2026-12-16T07:23:50.305Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -296,7 +300,8 @@
       "settled-status",
       "skill-surface",
       "viewer-navigation"
-    ]
+    ],
+    "note": "남은 불변 규칙 i1이 같은 결과를 보장. 스킬 원본 영어 규칙(skill-surface)과는 i3의 대상 범위 구분으로 충돌 없음"
   },
   "untrusted-text-sanitization": {
     "hash": "3:43f33d45b2fe",
@@ -341,9 +346,9 @@
     "note": "관련 15개와 견줌. 구성요소의 원본·생성물 구분을 정의로 옮기고 상호작용 이름만 바꿈 — 뜻 손실·새 모순 없음"
   },
   "plugin-version-sync": {
-    "hash": "3:4bdb7ae90061",
+    "hash": "3:7a7c65981847",
     "result": "pass",
-    "at": "2026-12-16T05:59:03.639Z",
+    "at": "2026-12-16T07:25:12.412Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -363,12 +368,13 @@
       "settled-status",
       "skill-surface",
       "untrusted-text-sanitization"
-    ]
+    ],
+    "note": "생성물 다시 만들기 조건·문서 불변·설정값 보존·사람의 선택은 그대로. 생성물 직접 고치지 않기·소유권(설정 변경은 사람)과 충돌 없음"
   },
   "init-gate": {
-    "hash": "3:7e74a973ce14",
+    "hash": "3:f1f9c15b288b",
     "result": "pass",
-    "at": "2026-12-16T03:56:50.424Z",
+    "at": "2026-12-16T07:25:03.384Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -389,12 +395,12 @@
       "skill-surface",
       "untrusted-text-sanitization"
     ],
-    "note": "관련 18개와 견줌. 칸 정리와 상호작용 이름 변경뿐 — 규칙 그대로, 새 모순 없음"
+    "note": "실행 대상(시작·상태 확인 예외)과 안내 결과는 그대로, 확인 시점만 덜어냄. 다른 개념과 충돌 없음"
   },
   "reference-privacy": {
-    "hash": "3:330c4fa0bf02",
+    "hash": "3:b294a1d3acf2",
     "result": "pass",
-    "at": "2026-12-16T03:56:52.663Z",
+    "at": "2026-12-16T07:24:44.539Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -414,12 +420,12 @@
       "skill-surface",
       "untrusted-text-sanitization"
     ],
-    "note": "관련 17개와 견줌. 안내용 파일 뜻을 불변 규칙 안으로 옮김 — 뜻 같음. 불변[3]과 비신뢰 입력 처리 정의의 겹침은 기존 사안, 이번 수정이 만든 것 아님"
+    "note": "참고자료 내용을 기준점·알림에 담지 않는다는 규칙이 참고자료 동기화에서 비공개 개념으로 옮겨져 결과는 유지. 기준점 이동은 여전히 사람 명령으로만, 영향 개념 수정 확인은 소유권 원칙이 보장. 참고자료 우선 의무·근거·문지기 기밀 확인과 충돌 없음"
   },
   "concept-driven-tests": {
-    "hash": "3:e3b33ccc32d4",
+    "hash": "3:90bca4e4c44d",
     "result": "pass",
-    "at": "2026-12-16T02:27:07.881Z",
+    "at": "2026-12-16T07:22:13.249Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -442,12 +448,12 @@
       "settled-status",
       "untrusted-text-sanitization"
     ],
-    "note": "구성요소·예시 칸을 정의·불변 규칙으로 옮김 — 뜻 그대로, 비교 대상과 충돌 없음"
+    "note": "덜어낸 것은 안내 통로·기본값·지문 묶기(구현 방식)와 같은 개념 안에서 따라 나오는 제한뿐. 문지기 강도(governance-mode)·코드 연결의 검사 파일 규칙·소유권의 자동 승인 범위와 충돌 없음"
   },
   "governance-mode": {
-    "hash": "3:f0f7914602e8",
+    "hash": "3:6d397555542e",
     "result": "pass",
-    "at": "2026-12-16T02:27:09.093Z",
+    "at": "2026-12-16T09:01:17.719Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -469,13 +475,12 @@
       "reference-sync",
       "settled-status",
       "untrusted-text-sanitization"
-    ],
-    "note": "세 단계 대응을 구성요소에서 불변 규칙으로 옮김, 영어 표기 뺌 — 뜻 그대로, 충돌 없음"
+    ]
   },
   "concept-scope": {
-    "hash": "3:52a98d32005e",
+    "hash": "3:1e9de6780b32",
     "result": "pass",
-    "at": "2026-12-16T04:41:48.207Z",
+    "at": "2026-12-16T07:04:46.473Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -497,12 +502,13 @@
       "reference-sync",
       "settled-status",
       "viewer-readability"
-    ]
+    ],
+    "note": "auto-approver 재검사: 규칙 문장 기준(네 가지 덜어냄) 추가 — 관련 20개와 충돌 없음, 화면 제한·약속/기법 제한은 넓어졌을 뿐 좁아지지 않음"
   },
   "viewer-readability": {
-    "hash": "3:6b632e335601",
+    "hash": "3:bfd16b59aee9",
     "result": "pass",
-    "at": "2026-12-16T04:41:57.244Z",
+    "at": "2026-12-16T07:26:47.585Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
@@ -516,12 +522,13 @@
       "pending-diff",
       "settled-status",
       "viewer-navigation"
-    ]
+    ],
+    "note": "남은 불변 규칙이 찾는 품·색의 뜻·읽어줄 수 있는 상태 이름·평이한 이름·글 내용 보존·좁은 화면 목록 길을 그대로 보장. 지운 허용·제한은 이 불변 규칙을 되풀이하거나 화면 표기라 아키텍처로 옮김. 승인본 비교·지식 그래프·찾기·이동 개념과 충돌 없음"
   },
   "viewer-navigation": {
-    "hash": "3:91a76189f70c",
+    "hash": "3:de72290c5d4c",
     "result": "pass",
-    "at": "2026-12-16T03:56:54.412Z",
+    "at": "2026-12-16T07:27:07.032Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
@@ -536,12 +543,12 @@
       "settled-status",
       "viewer-readability"
     ],
-    "note": "관련 12개와 견줌. 칸 정리뿐, 규칙 그대로. 새 모순 없음"
+    "note": "사람이 직접 조작했을 때만 기록, 기록된 선택이 기본값보다 우선이라는 결과는 그대로. 찾기·좁히기의 입력 남기지 않음과 범위가 갈려 충돌 없음, 뷰어 읽기와 충돌 없음"
   },
   "list-filter": {
-    "hash": "3:5d3d8c465541",
+    "hash": "3:d00b1f3f6bc7",
     "result": "pass",
-    "at": "2026-12-16T03:56:53.853Z",
+    "at": "2026-12-16T08:01:57.986Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
@@ -554,13 +561,12 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "관련 11개와 견줌. 칸 정리뿐, 규칙 그대로. 새 모순 없음"
+    ]
   },
   "concept-code-binding": {
-    "hash": "3:833eb6e346a2",
+    "hash": "3:4f65d8e9de4d",
     "result": "pass",
-    "at": "2026-12-16T02:27:07.427Z",
+    "at": "2026-12-16T07:21:30.801Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -579,12 +585,12 @@
       "settled-status",
       "skill-surface"
     ],
-    "note": "모양 정리(약속 밖 칸 비움)만 — 계약 지문 그대로, 비교 대상과 충돌 없음"
+    "note": "지운 문장은 모두 같은 개념의 불변 규칙(i1·i2·i4·i5)에 그대로 남아 있어 결과가 같다. 관련 개념(코드 연결·자격 기준·문지기·소유권·레드팀 등)의 허용·제한과 충돌 없음, 용어 정의 변화 없음"
   },
   "concept-provenance": {
-    "hash": "3:8435991683ce",
+    "hash": "3:3bb9876ff49e",
     "result": "pass",
-    "at": "2026-12-16T04:26:22.419Z",
+    "at": "2026-12-16T07:22:20.021Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -610,12 +616,13 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "지운 세 문장은 같은 개념의 불변 규칙 i1·i2·i3에 그대로 남아 결과가 같다. 참고자료 비공개·소유권·자격 기준과 충돌 없음"
   },
   "reference-sync": {
-    "hash": "3:ac0d735fc298",
+    "hash": "3:4bff5d508553",
     "result": "pass",
-    "at": "2026-12-16T02:27:10.200Z",
+    "at": "2026-12-16T07:24:45.086Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -636,12 +643,12 @@
       "reference-privacy",
       "settled-status"
     ],
-    "note": "생명주기 가운데 '기준점 없음이면 모두 새 자료'를 불변 규칙으로 옮김 — 엔진 동작과 맞고 충돌 없음"
+    "note": "참고자료 내용을 기준점·알림에 담지 않는다는 규칙이 참고자료 동기화에서 비공개 개념으로 옮겨져 결과는 유지. 기준점 이동은 여전히 사람 명령으로만, 영향 개념 수정 확인은 소유권 원칙이 보장. 참고자료 우선 의무·근거·문지기 기밀 확인과 충돌 없음"
   },
   "skill-surface": {
-    "hash": "3:00de0d6b9770",
+    "hash": "3:bcf011bf3637",
     "result": "pass",
-    "at": "2026-12-16T03:56:53.022Z",
+    "at": "2026-12-16T07:25:29.217Z",
     "compared": [
       "concept-code-binding",
       "generated-not-hand-edited",
@@ -653,12 +660,12 @@
       "reference-privacy",
       "untrusted-text-sanitization"
     ],
-    "note": "관련 9개와 견줌. 절차 문서·번역본 뜻을 정의로 옮김 — 규칙 그대로, 출력 언어와 맞물림 유지. 새 모순 없음"
+    "note": "스킬 노출·참조 실재·원본/번역본 구분 결과는 그대로. 산출물 언어(output-locale)와는 도구 지시문 제외 범위로 충돌 없음"
   },
   "redteam-review": {
-    "hash": "3:86d33cfca0a5",
+    "hash": "3:c53d0b069db4",
     "result": "pass",
-    "at": "2026-12-16T02:27:09.765Z",
+    "at": "2026-12-16T07:23:56.526Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -677,12 +684,12 @@
       "settled-status",
       "skill-surface"
     ],
-    "note": "구성요소·예시 정리(미검증 지적 포함 정의·제한에 있음) — 충돌 없음"
+    "note": "허용 a3의 '에 한해'가 같은 결과를 보장. 참고자료 우선 의무·코드 결속·소유권과 충돌 없음"
   },
   "pending-diff": {
-    "hash": "3:3e344a32df2f",
+    "hash": "3:8413b24d8aac",
     "result": "pass",
-    "at": "2026-12-16T04:26:22.558Z",
+    "at": "2026-12-16T08:01:57.708Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",

@@ -1,0 +1,11 @@
+{
+  "slug": "redteam-review",
+  "hash": "3:c53d0b069db4",
+  "prevHash": "3:86d33cfca0a5",
+  "reason": "개념 자격 기준(규칙 문장 4종) 재구성: '사람이 고르지 않은 지적을 고치지 않는다'는 허용 '사람이 고른 지적에 한해 고친다'에서 따라 나오는 것으로 지움",
+  "at": "2026-12-16T07:23:56.186Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -1,26 +1,44 @@
 // @concept:human-owns-contract @concept:settled-status
 // tests/hooks/recordLoopVariable.test.ts
-// 자동 승인이 켜져 있을 때 승인 에이전트가 `for s in …; do … settle $s --by auto-approver …; done`처럼 슬러그를
-// 따옴표 없는 변수로 적어도 사람에게 묻지 않는지 검증한다(승인 에이전트 정착 때마다 질문이 뜬 사례).
+// 승인 에이전트가 `for s in …; do … settle $s --by auto-approver …; done`처럼 슬러그를 따옴표 없는 변수로 적은 호출을
+// 승인 에이전트 서명으로 읽는지 검증한다(승인 에이전트 정착 때마다 질문이 뜬 사례). 자동 승인이 켜져 있으면 지금은 서명이
+// 없어도 묻지 않으므로(사용자 지시 2026-12-16) 서명 판독은 호출 찾기(findHumanRecordCalls)로 본다.
 // 검증 대상 규칙 ↔ 시나리오:
-//  - human-owns-contract 불변 "자동 승인이 켜져 있으면 승인 에이전트의 통과가 사람의 확인을 대신한다" + 허용
-//    "승인 에이전트가 … 통과시킨 개념을 사람의 확인 없이 정착시키는 것"
-//    → 변수의 값이 같은 명령에 글자로 다 적혀 있고 모두 한 단어짜리 평범한 값이면 따옴표가 없어도 묻지 않는다
+//  - human-owns-contract 불변 "자동 승인이 켜져 있으면 … 기록은 남기기 전에 사람에게 묻지 않는다"
+//    → 변수의 값이 같은 명령에 글자로 다 적혀 있고 모두 한 단어짜리 평범한 값이면 따옴표가 없어도 서명으로 읽는다
+//    → 켜짐이면 서명이 없어도 묻지 않는다
 //  - settled-status 제한 "AI가 스스로 판단해서 승인하는 것 — 자동 승인이 켜져 있으면 그 승인으로 갈음한다"
-//    → 값을 알 수 없거나(선언 없음·명령 치환·읽어 들임) 옵션처럼 읽힐 수 있는 값이면 예전처럼 묻는다
-//    → --by가 없거나 사람이면, 스위치가 꺼져 있으면 그대로 묻는다
+//    → 값을 알 수 없거나(선언 없음·명령 치환·읽어 들임) 옵션처럼 읽힐 수 있는 값이면 서명으로 읽지 않고, 꺼짐이면 묻는다
+//    → 스위치가 꺼져 있으면 서명이 있어도 묻는다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { recordCommandsToAsk } from '../../src/hooks/command/recordCommands.js';
+import {
+  findHumanRecordCalls,
+  recordCommandsToAsk,
+} from '../../src/hooks/command/recordCommands.js';
 import { decidePreToolUse } from '../../src/hooks/preToolUse.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 
 const CLI = 'node dist/cli.js';
 
-describe('따옴표 없는 변수 슬러그 — 값이 글자로 다 적혀 있으면 묻지 않는다 [규칙: 승인 에이전트의 통과가 사람의 확인을 대신한다]', () => {
+// 찾은 기록 호출이 모두 승인 에이전트 서명으로 읽히는가
+const signed = (cmd: string): boolean => {
+  const calls = findHumanRecordCalls(cmd);
+  return calls.length > 0 && calls.every((c) => c.byAutoApprover);
+};
+// 서명으로 읽지 않은(사람으로 남을) 기록 호출의 명령 이름
+const unsignedRead = (cmd: string): string[] => [
+  ...new Set(
+    findHumanRecordCalls(cmd)
+      .filter((c) => !c.byAutoApprover)
+      .map((c) => c.command)
+  ),
+];
+
+describe('따옴표 없는 변수 슬러그 — 값이 글자로 다 적혀 있으면 서명으로 읽는다 [규칙: 승인 에이전트의 통과가 사람의 확인을 대신한다]', () => {
   const silent = [
     `for s in a b c; do ${CLI} settle $s --by auto-approver --root .; done`,
     `for s in a b c; do ${CLI} settle \${s} --by auto-approver --root .; done`,
@@ -35,13 +53,13 @@ describe('따옴표 없는 변수 슬러그 — 값이 글자로 다 적혀 있�
     `bash -c 'for s in a b; do ${CLI} settle $s --by auto-approver --root .; done'`,
   ];
   for (const cmd of silent) {
-    it(`묻지 않는다: ${cmd.replace(/\n/g, '⏎')}`, () => {
-      expect(recordCommandsToAsk(cmd, true)).toEqual([]);
+    it(`서명으로 읽는다: ${cmd.replace(/\n/g, '⏎')}`, () => {
+      expect(signed(cmd)).toBe(true);
     });
   }
 });
 
-describe('값을 알 수 없거나 옵션처럼 읽힐 수 있는 변수는 묻는다 [규칙: AI가 스스로 판단해서 승인하는 것 금지]', () => {
+describe('값을 알 수 없거나 옵션처럼 읽힐 수 있는 변수는 서명으로 읽지 않고, 꺼짐이면 묻는다 [규칙: AI가 스스로 판단해서 승인하는 것 금지]', () => {
   const asked: [string, string][] = [
     // 선언이 없는 변수
     [`for s in a b; do ${CLI} settle $t --by auto-approver; done`, 'settle'],
@@ -68,18 +86,19 @@ describe('값을 알 수 없거나 옵션처럼 읽힐 수 있는 변수는 묻�
     [`for s in a b; do ${CLI} settle $s --by auto-approver $X; done`, 'settle'],
   ];
   for (const [cmd, name] of asked) {
-    it(`묻는다: ${cmd}`, () => {
-      expect(recordCommandsToAsk(cmd, true)).toEqual([name]);
+    it(`서명 아님·꺼짐 묻는다: ${cmd}`, () => {
+      expect([unsignedRead(cmd), recordCommandsToAsk(cmd, false)]).toEqual([[name], [name]]);
     });
   }
 
-  it('--by가 없거나 사람이면 변수 슬러그라도 묻는다', () => {
-    expect(recordCommandsToAsk(`for s in a b; do ${CLI} settle $s --root .; done`, true)).toEqual([
-      'settle',
-    ]);
-    expect(
-      recordCommandsToAsk(`for s in a b; do ${CLI} settle $s --by human --root .; done`, true)
-    ).toEqual(['settle']);
+  it('--by가 없거나 사람이면 서명으로 읽지 않지만, 켜짐이면 묻지 않는다', () => {
+    for (const cmd of [
+      `for s in a b; do ${CLI} settle $s --root .; done`,
+      `for s in a b; do ${CLI} settle $s --by human --root .; done`,
+    ]) {
+      expect(unsignedRead(cmd)).toEqual(['settle']);
+      expect(recordCommandsToAsk(cmd, true)).toEqual([]);
+    }
   });
   it('스위치가 꺼져 있으면 --by auto-approver여도 묻는다', () => {
     expect(
@@ -88,7 +107,7 @@ describe('값을 알 수 없거나 옵션처럼 읽힐 수 있는 변수는 묻�
   });
 });
 
-describe('엔진 CLI가 받는 모양대로만 묻지 않는다 — 슬러그 하나, 아는 옵션 한 번씩 [규칙: 승인 에이전트의 통과가 사람의 확인을 대신한다]', () => {
+describe('엔진 CLI가 받는 모양대로만 서명으로 읽는다 — 슬러그 하나, 아는 옵션 한 번씩 [규칙: 승인 에이전트의 통과가 사람의 확인을 대신한다]', () => {
   const PLUGIN = 'node "${CLAUDE_PLUGIN_ROOT}/dist/cli.js"';
   const silent = [
     // 따옴표로 감싼 변수는 한 단어 한 자리다 — 값을 알 수 없어도(명령 치환·읽어 들임) 갈라지지 않는다
@@ -102,13 +121,13 @@ describe('엔진 CLI가 받는 모양대로만 묻지 않는다 — 슬러그 �
     `${PLUGIN} attest-no-code a --note "문구만" --by auto-approver --root .`,
   ];
   for (const cmd of silent) {
-    it(`묻지 않는다: ${cmd}`, () => {
-      expect(recordCommandsToAsk(cmd, true)).toEqual([]);
+    it(`서명으로 읽는다: ${cmd}`, () => {
+      expect(signed(cmd)).toBe(true);
     });
   }
 
   // CLI는 `<slug>` 하나만 받고(남는 단어는 조용히 무시된다) 모르는 옵션은 거부한다 — 이런 모양은 의도대로 기록되지
-  // 않으므로 예전처럼 묻는다. `--by`를 두 번 적으면 CLI가 거부하고, 슬러그를 표준입력으로 넘기면 글자로 읽을 수 없다.
+  // 않으므로 서명으로 읽지 않는다(꺼짐이면 묻는다). `--by`를 두 번 적으면 CLI가 거부하고, 슬러그를 표준입력으로 넘기면 글자로 읽을 수 없다.
   const asked = [
     `${PLUGIN} settle a b c --by auto-approver --root .`,
     `${PLUGIN} settle a --by auto-approver --json`,
@@ -119,8 +138,11 @@ describe('엔진 CLI가 받는 모양대로만 묻지 않는다 — 슬러그 �
     `printf 'a\\nb\\n' | xargs -I{} ${PLUGIN} settle {} --by auto-approver`,
   ];
   for (const cmd of asked) {
-    it(`묻는다: ${cmd.replace(/\n/g, '⏎')}`, () => {
-      expect(recordCommandsToAsk(cmd, true)).toEqual(['settle']);
+    it(`서명 아님·꺼짐 묻는다: ${cmd.replace(/\n/g, '⏎')}`, () => {
+      expect([unsignedRead(cmd), recordCommandsToAsk(cmd, false)]).toEqual([
+        ['settle'],
+        ['settle'],
+      ]);
     });
   }
   it('스위치가 꺼져 있으면 CLI가 받는 모양이어도 묻는다', () => {
@@ -163,9 +185,8 @@ describe('훅 판정 — 커밋된 켜짐 설정에서 승인 에이전트의 �
     commitConfig(false);
     expect((await bash(LOOP))?.hookSpecificOutput.permissionDecision).toBe('ask');
   });
-  it('켜짐이어도 --by 없이 사람 이름으로 남기면 묻는다', async () => {
+  it('켜짐이면 --by 없이 사람 이름으로 남겨도 묻지 않는다', async () => {
     commitConfig(true);
-    const out = await bash(`for s in a b c; do ${CLI} settle $s --root .; done`);
-    expect(out?.hookSpecificOutput.permissionDecision).toBe('ask');
+    expect(await bash(`for s in a b c; do ${CLI} settle $s --root .; done`)).toBeNull();
   });
 });

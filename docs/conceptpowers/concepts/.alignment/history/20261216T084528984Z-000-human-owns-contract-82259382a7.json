@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "3:e919cc09348e",
+  "prevHash": "3:da2cdfba8b41",
+  "reason": "정의 길이 상한(300자) 맞춤 — 뜻은 같음",
+  "at": "2026-12-16T08:45:28.984Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

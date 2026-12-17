@@ -1,0 +1,11 @@
+{
+  "slug": "governance-mode",
+  "hash": "3:71f540d18627",
+  "prevHash": "3:a37901275902",
+  "reason": "작동 원리의 '프로젝트를 시작할 때'를 허용 행동(사람이 강도를 고른다)에 맞춰 고름 — 고르는 시점은 약속이 아니다",
+  "at": "2026-12-16T08:01:13.350Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

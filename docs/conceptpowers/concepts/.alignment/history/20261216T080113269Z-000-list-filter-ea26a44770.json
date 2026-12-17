@@ -1,0 +1,11 @@
+{
+  "slug": "list-filter",
+  "hash": "3:d00b1f3f6bc7",
+  "prevHash": "3:d00b1f3f6bc7",
+  "reason": "출처 근거에서 상위 기준 문서로 옮겨 간 화면 흐름(묶음 제목 숨김·항목 옮기면 입력 비움)을 뺌",
+  "at": "2026-12-16T08:01:13.269Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

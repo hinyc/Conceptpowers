@@ -5,7 +5,7 @@ sentence is applied. The common wrap-up and prohibitions stay in the skill's `SK
 
 Run **only when the user explicitly asked** — never edit a concept on your own initiative during code work. With the
 auto-approve switch on ("Settlement paths" of `SKILL.md`), a hand-over of "trigger C, target `<slug>`" for a concept
-found off the current concept criteria (by `conceptpowers:scan`, `conceptpowers:auto` or the screen-detail item of
+found off the current concept criteria (by `conceptpowers:scan`, `conceptpowers:auto` or the four-kinds item of
 `references/consistency.md`) counts as that request: with the switch on, such fixes run without a question each
 time (a user who wants each one asked sets the switch to `false`).
 
@@ -20,10 +20,12 @@ time (a user who wants each one asked sets the switch to `false`).
      section you touch). Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
      term / role concept, one owner per rule (point to it by name in `actions.interaction`), no history inside a rule
      sentence, and nothing beyond allowed, not allowed, a brief function and why it is needed.
-   - **Screen-detail check**: if a new or changed rule fixes the look, placement or wording of the screen without
-     naming a specific form of UI element (a modal, a carousel), it does not belong in a concept — apply the "UI
-     elements" check of `references/define.md` and send the detail to a feature spec or top-level baseline document
-     (step 3). With the switch on, decide a borderline case yourself and mark it "boundary decided".
+   - **Results-only check**: if a new or changed rule carries an implementation method, an interaction method
+     (including the look, placement or wording of the screen), something derivable from another rule, or a
+     cross-cutting policy, it does not belong in a concept — apply "Results only" in the quality self-check of
+     `references/define.md`: delete the line or send it, by the destination table, to a feature spec, a top-level
+     baseline document or the one place that owns the policy (step 3), and keep the result those rules served as one
+     sentence. With the switch on, decide a borderline case yourself and mark it "boundary decided".
    - Apply it through the engine so the pending demotion and the reason record are guaranteed:
      `node "<cli>" edit-concept <slug> --file <patch.json> --reason "<why it changes>" --root .`
      `--reason` is required — if empty, the engine changes nothing. The reason stays as is in the drift notice and

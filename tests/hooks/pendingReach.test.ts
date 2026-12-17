@@ -25,6 +25,7 @@ import { decidePreToolUse } from '../../src/hooks/preToolUse.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 import { checkPendingGovernance } from '../../src/hooks/gates/governanceFilesGate.js';
 import { pendingOptionsFor } from '../../src/hooks/command/stagingReach.js';
+import { writeAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 const INIT = 'docs/conceptpowers/init.json';
 const REF = 'docs/conceptpowers/reference';
@@ -127,6 +128,8 @@ describe('light: 우회 형태로 참고자료를 담아도 묻는다 [규칙: �
 
 describe('참고자료만 좁게 담으면 디스크에만 바뀐 판단 기록을 묻지 않는다 [규칙: 문지기는 커밋에 실제로 들어갈 파일을 기준으로 검사한다]', () => {
   beforeEach(() => {
+    // 판단 기록 질문은 자동 승인이 꺼져 있을 때만 나온다 — 꺼진 프로젝트로 본다
+    writeAutoApprove(root, false);
     mkdirSync(join(root, ALIGN), { recursive: true });
     writeFileSync(join(root, ALIGN, 'test-review.json'), '{}\n');
     git('add', '-A');

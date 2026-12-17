@@ -103,7 +103,6 @@
     "src/concept/attestScope.ts",
     "src/concept/pendingConflicts.ts",
     "src/concept/quality.ts",
-    "src/hooks/command/recordCommands.ts",
     "src/hooks/gates/evidenceGate.ts",
     "tests/audit/audit.test.ts",
     "tests/cli/attestScope.test.ts",
@@ -137,7 +136,12 @@
     "tests/viewer/serve.test.ts",
     "tests/store/approvedSnapshot.test.ts",
     "assets/viewer.js",
-    "src/hooks/sessionStart.ts"
+    "src/hooks/sessionStart.ts",
+    "src/hooks/stop/autoApprovedRecords.ts",
+    "src/hooks/command/shellFunctions.ts",
+    "src/hooks/command/recordCommands.ts",
+    "tests/hooks/recordHelpCall.test.ts",
+    "tests/hooks/recordShellFunction.test.ts"
   ],
   "concept-provenance": [
     "src/audit/codeCoordinates.ts",
@@ -333,7 +337,18 @@
     "src/viewer/projectIdentity.ts",
     "tests/concept/viewerLink.test.ts",
     "tests/viewer/projectIdentity.test.ts",
-    "src/init/scaffold.ts"
+    "src/init/scaffold.ts",
+    "src/hooks/stop.ts",
+    "src/hooks/stop/autoApprovedRecords.ts",
+    "src/hooks/stop/shownMark.ts",
+    "src/i18n/autoApprovedList.ts",
+    "src/hooks/command/shellFunctions.ts",
+    "src/hooks/command/recordCommands.ts",
+    "src/hooks/command/recordTarget.ts",
+    "src/concept/changed.ts",
+    "tests/hooks/recordHelpCall.test.ts",
+    "tests/hooks/stopAutoApproved.test.ts",
+    "tests/hooks/recordShellFunction.test.ts"
   ],
   "concept-scope": [
     "src/concept/conceptReference.ts",
@@ -348,7 +363,6 @@
   ],
   "concept-driven-tests": [
     "src/concept/testReview.ts",
-    "src/hooks/command/recordCommands.ts",
     "src/hooks/gates/testFollowGate.ts",
     "src/hooks/gates/testScopeGate.ts",
     "src/schema/alignment.ts",
@@ -362,7 +376,10 @@
     "tests/schema/initConfig.test.ts",
     "src/hooks/preToolUse.ts",
     "tests/hooks/sessionStart.test.ts",
-    "src/hooks/sessionStart.ts"
+    "src/hooks/sessionStart.ts",
+    "src/hooks/stop/autoApprovedRecords.ts",
+    "src/hooks/command/recordCommands.ts",
+    "src/hooks/command/recordTarget.ts"
   ],
   "drift-reconcile": [
     "src/drift/detect.ts",
@@ -374,7 +391,6 @@
     "src/drift/note.ts",
     "src/drift/pendingDocs.ts",
     "src/hooks/command/commitTree.ts",
-    "src/hooks/command/recordCommands.ts",
     "src/hooks/gates/driftGate.ts",
     "src/schema/alignment.ts",
     "tests/cli/cli.test.ts",
@@ -404,7 +420,11 @@
     "tests/hooks/sessionStart.test.ts",
     "src/drift/reconcile.ts",
     "tests/drift/reconcileApproved.test.ts",
-    "src/hooks/sessionStart.ts"
+    "src/hooks/sessionStart.ts",
+    "src/hooks/stop/autoApprovedRecords.ts",
+    "src/hooks/command/recordCommands.ts",
+    "src/hooks/command/recordTarget.ts",
+    "tests/hooks/recordHelpCall.test.ts"
   ],
   "untrusted-text-sanitization": [
     "src/drift/safe.ts",
@@ -481,7 +501,8 @@
     "tests/schema/initConfig.test.ts",
     "tests/hooks/sessionStart.test.ts",
     "tests/viewer/sidebarState.test.ts",
-    "src/i18n/messages.ts"
+    "src/i18n/messages.ts",
+    "src/i18n/autoApprovedList.ts"
   ],
   "reference-first-duty": [
     "src/init/addReferencePath.ts",

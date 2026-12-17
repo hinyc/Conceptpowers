@@ -1,0 +1,11 @@
+{
+  "slug": "pending-diff",
+  "hash": "3:8413b24d8aac",
+  "prevHash": "3:8413b24d8aac",
+  "reason": "출처 근거에 남은 지워진 규칙(나란히 보여줌·승인본 없음 안내)을 지금 규칙(함께 보여줌·비교할 수 없으면 이유)에 맞춤",
+  "at": "2026-12-16T08:01:13.187Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-mapping",
+  "hash": "3:03199c4b74cc",
+  "prevHash": "3:44d8a3b7e87d",
+  "reason": "구성요소에 남은 '보관본' 정의를 뺌 — 보관본을 다루던 허용·제한·불변 규칙이 결과 기준 재구성으로 빠져 받칠 규칙이 없다",
+  "at": "2026-12-16T08:01:12.995Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

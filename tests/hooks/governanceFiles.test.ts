@@ -14,7 +14,7 @@
 //  - drift-reconcile 불변[16] "코드 변경이 필요 없다는 기록은 사람의 확인을 거쳐 남긴다 — 새로 남기거나 바뀐
 //    기록이 커밋에 들어오면 어떤 방법으로 썼든 문지기가 강도와 무관하게 사람에게 묻는다" / concept-driven-tests
 //    제한[2] "사람의 확인 없이 검토 기록을 남겨 통과시키는 것"
-//    → 새 기록·바뀐 기록이 커밋에 들어오면 어느 강도에서도 ask다(어떤 방법으로 썼든) / 그대로거나 지워진 기록은
+//    → (자동 승인 꺼짐) 새 기록·바뀐 기록이 커밋에 들어오면 어느 강도에서도 ask다(어떤 방법으로 썼든) / 그대로거나 지워진 기록은
 //    묻지 않는다
 //    → include 범위로 스테이징만 된 기록, 스테이징과 커밋을 섞은 명령의 새 기록도 묻는다(strict는 막는다)
 //  - human-owns-contract 불변 "개념 문서의 내용 변경은 반드시 사람의 확인을 거친다"
@@ -53,6 +53,7 @@ import { scaffoldInit } from '../../src/init/scaffold.js';
 import { ensureInitConfigDefaults } from '../../src/init/ensureConfigDefaults.js';
 import { checkPendingGovernance } from '../../src/hooks/gates/governanceFilesGate.js';
 import { pendingOptionsFor } from '../../src/hooks/command/stagingReach.js';
+import { writeAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 let root: string;
 beforeEach(async () => {
@@ -142,6 +143,8 @@ describe('사람의 판단 기록이 커밋에 들어오면 [규칙: 사람의 �
     execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=T', ...args], { cwd: root });
   const entry = (note: string) => ({ hash: '3:abc', note, at: '2026-01-01T00:00:00.000Z' });
   beforeEach(() => {
+    // 자동 승인이 켜져 있으면 누가 남긴 기록이든 커밋 때 묻지 않는다(autoApprove.test.ts) — 여기서는 꺼진 프로젝트를 본다
+    writeAutoApprove(root, false);
     writeFileSync(
       join(root, NOCODE),
       JSON.stringify({ kept: entry('기존'), gone: entry('지울 것') })

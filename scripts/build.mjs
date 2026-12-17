@@ -13,6 +13,7 @@ const entryPoints = [
   join(root, 'src/hooks/sessionStart.ts'),
   join(root, 'src/hooks/preToolUse.ts'),
   join(root, 'src/hooks/postToolUse.ts'),
+  join(root, 'src/hooks/stop.ts'),
   join(root, 'src/cli.ts'),
 ];
 
@@ -52,7 +53,7 @@ async function run() {
     });
 
     console.log(
-      '빌드 완료: dist/{cli,hooks/sessionStart,hooks/preToolUse,hooks/postToolUse}.js, assets/serve.mjs'
+      '빌드 완료: dist/{cli,hooks/sessionStart,hooks/preToolUse,hooks/postToolUse,hooks/stop}.js, assets/serve.mjs'
     );
   } catch (error) {
     console.error('빌드 실패:', error);

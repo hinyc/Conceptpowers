@@ -9,7 +9,10 @@
 //  - human-owns-contract 불변 "자동 승인이 켜져 있으면 승인 에이전트의 통과가 사람의 확인을 대신한다" + 허용
 //    "승인 에이전트가 코드 변경이 필요 없다는 기록과 테스트 검토 기록을 사람 대신 남기는 것"
 //    → 켜져 있으면 --by auto-approver 명령, 개념 문서 편집, auto-approver가 남긴 판단 기록의 커밋은 묻지 않는다
-//    → 켜져 있어도 사람의 이름으로 남기는 명령(--by 없음)은 묻는다
+//    → 켜져 있으면 사람의 이름으로 남기는 명령(--by 없음)도 실행 전에 묻지 않는다 — 남은 기록은 작업 끝 목록에
+//      "확인 필요"로 실린다(사용자 지시 2026-12-16)
+//  - governance-mode "누가 남긴 증빙·기록이든 같은 검사 — 달라지는 것은 사람에게 묻던 확인을 자동 승인이 갈음하는 것뿐"
+//    → 켜져 있으면 사람 표시(by 없음·human)의 판단 기록이 든 커밋도 묻지 않는다
 //  - human-owns-contract 불변[8] "자동 승인이 켜져 있어도 다음은 사람이 한다 — … 설정 파일 변경, 참고자료
 //    기준점 이동, 참고자료 기밀 판단, …"
 //    → 켜져 있어도 init.json 편집·기록 파일 손편집을 묻는다 / 기준점 찍기(reference-snapshot)를 묻는다
@@ -106,9 +109,9 @@ describe('자동 승인이 켜져 있으면 승인 에이전트의 일은 묻지
       expect(await bash(`${command} --by auto-approver`)).toBeNull();
       expect(await bash(`${command} --by=auto-approver`)).toBeNull();
     });
-    it(`${command.split(' ')[2]}를 사람 이름으로(--by 없이) 남기면 묻는다`, async () => {
-      expect(decision(await bash(command))).toBe('ask');
-      expect(decision(await bash(`${command} --by human`))).toBe('ask');
+    it(`${command.split(' ')[2]}를 사람 이름으로(--by 없이) 남겨도 묻지 않는다 — 작업 끝 목록에 확인 필요로 실린다`, async () => {
+      expect(await bash(command)).toBeNull();
+      expect(await bash(`${command} --by human`)).toBeNull();
     });
   }
   it('개념 문서 편집은 묻지 않고 승인 에이전트 절차를 안내한다', async () => {
@@ -124,11 +127,15 @@ describe('자동 승인이 켜져 있으면 승인 에이전트의 일은 묻지
     const r = await bash('git commit -m x', [NOCODE]);
     expect(r!.hookSpecificOutput.permissionDecisionReason ?? '').not.toContain('HUMAN RECORD');
   });
-  it('사람 표시(by 없음)의 판단 기록은 켜져 있어도 커밋 때 묻는다', async () => {
+  it('사람 표시(by 없음)·by human의 판단 기록도 켜져 있으면 커밋 때 묻지 않는다 — 누가 남겼든 같은 검사', async () => {
+    const TESTREVIEW = 'docs/conceptpowers/concepts/.alignment/test-review.json';
     writeFileSync(join(root, NOCODE), JSON.stringify({ x: { hash: '3:a', note: 'n', at: 'a' } }));
-    const r = await bash('git commit -m x', [NOCODE]);
-    expect(decision(r)).toBe('ask');
-    expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('HUMAN RECORD');
+    writeFileSync(
+      join(root, TESTREVIEW),
+      JSON.stringify({ x: { hash: '3:a', result: 'no-tests', note: 'n', at: 'a', by: 'human' } })
+    );
+    const r = await bash('git commit -m x', [NOCODE, TESTREVIEW]);
+    expect(r?.hookSpecificOutput.permissionDecisionReason ?? '').not.toContain('HUMAN RECORD');
   });
 
   describe('사람에게 남은 일은 켜져 있어도 묻는다', () => {
