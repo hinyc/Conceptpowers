@@ -1,0 +1,11 @@
+{
+  "slug": "output-locale",
+  "hash": "3:8be4a22d0f6f",
+  "prevHash": "3:8be4a22d0f6f",
+  "reason": "개념 자격 기준(규칙 문장 4종) 재구성: '한 문서 안에서 언어를 섞어 쓰지 않는다'는 같은 개념 불변 규칙('사람이 읽을 산출물은 설정된 언어로 쓴다')에서 따라 나오는 것으로 지움",
+  "at": "2026-12-17T00:41:16.468Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

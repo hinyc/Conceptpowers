@@ -1,0 +1,11 @@
+{
+  "slug": "concept-scope",
+  "hash": "3:1e9de6780b32",
+  "prevHash": "3:1e9de6780b32",
+  "reason": "덜어낸 구현 방식이 가는 자리에 여러 곳에 걸친 기술 결정은 상위 기준 문서가 받는다는 단서를 더해 기존 개념들의 상위 기준 문서 지목과 맞춤",
+  "at": "2026-12-17T00:41:16.468Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

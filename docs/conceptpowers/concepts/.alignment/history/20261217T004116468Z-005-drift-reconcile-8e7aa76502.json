@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "3:1d84e5f2dda9",
+  "prevHash": "3:1d84e5f2dda9",
+  "reason": "계산 규칙의 판을 올린다는 규칙이 '계산 규칙이 바뀐 것만으로는 어긋남이 아니다'로 바뀐 뒤 구성요소(지문)와 출처 근거에 남은 판 이야기를 지금 규칙에 맞춤",
+  "at": "2026-12-17T00:41:16.468Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
