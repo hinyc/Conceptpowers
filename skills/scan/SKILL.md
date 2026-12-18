@@ -66,8 +66,8 @@ needed, hand off to `conceptpowers:update-concepts`.
      `src/components/ui/**`) — the user edits the config file. Files inside the area that carry a marker follow their
      marker, so do not declare a folder as an area if it mixes in files that keep some promise.
    - **A screen or modal for one specific feature** (e.g. an admin delete-confirmation dialog) → tag it with that
-     feature's concept. Do not carve one modal out as a separate concept (part of one concept's behavior is not a
-     separate concept).
+     feature's concept. Do not carve one modal out as a separate concept (it cannot explain its purpose without
+     that feature's concept, so it fails the atomic criterion of `concept-scope`).
    - **Only when the behavior of shared UI is itself a promise to the user** (e.g. unsaved input is never discarded
      without confirmation) hand that promise off as a concept candidate — appearance, layout and wording belong to
      the top-level baseline documents, not to concepts.

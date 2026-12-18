@@ -414,16 +414,16 @@
     "by": "auto-approver"
   },
   "concept-scope": {
-    "hash": "3:1e9de6780b32",
+    "hash": "3:2ed30d0df9ff",
     "result": "no-impact",
-    "at": "2026-12-16T07:04:50.746Z",
+    "at": "2026-12-18T06:43:19.322Z",
     "tests": [
       "tests/cli/quality.test.ts",
       "tests/concept/implementationLeak.test.ts",
       "tests/concept/conceptReference.test.ts",
       "tests/hooks/sessionStart.test.ts"
     ],
-    "note": "추가된 규칙 문장 기준(구현·조작 방식, 따라 나오는 것, 공통 정책 덜어냄)은 개념 작성 때의 판단 기준이라 엔진 결정론 검사(품질·코드 표기·개념 이름 탐지·시작 안내)가 다루지 않음 — 인용 규칙 문구 그대로, 4개 파일 73건 통과",
+    "note": "매핑 테스트 4개는 품질 최소치·코드 표기 누출·개념 이름 참조·작업 시작 안내를 검사할 뿐 '일부 동작 분리 금지/원자 기준 분리'를 검증하지 않음 — 이번 변경은 개념 작성 판단 기준이라 기계 검사 대상 아님",
     "by": "auto-approver"
   },
   "list-filter": {

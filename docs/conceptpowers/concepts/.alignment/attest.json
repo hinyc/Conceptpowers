@@ -478,9 +478,9 @@
     ]
   },
   "concept-scope": {
-    "hash": "3:1e9de6780b32",
+    "hash": "3:2ed30d0df9ff",
     "result": "pass",
-    "at": "2026-12-16T07:04:46.473Z",
+    "at": "2026-12-18T06:43:18.984Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -503,7 +503,7 @@
       "settled-status",
       "viewer-readability"
     ],
-    "note": "auto-approver 재검사: 규칙 문장 기준(네 가지 덜어냄) 추가 — 관련 20개와 충돌 없음, 화면 제한·약속/기법 제한은 넓어졌을 뿐 좁아지지 않음"
+    "note": "지적 3건 반영 확인. 원자 기준 분리 허용·미달 분리 금지는 concept-code-binding 분리 검토, concept-shape, human-owns-contract, settled-status 및 자기 불변 규칙과 모순 없음. 제한 줄은 허용의 반대로 '정한 경계'(허용이 금지를 함축하지 않음) — 수용. 맞물림 위치·형식 표기 선결정 없음"
   },
   "viewer-readability": {
     "hash": "3:bfd16b59aee9",

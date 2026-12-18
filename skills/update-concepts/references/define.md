@@ -70,7 +70,9 @@ Also check **every time**:
   are in "Results only" of the quality self-check (step 4). The look, placement or wording of the screen is
   interaction method: only when the concept itself is about a specific form of UI element (a modal, a carousel) may a
   rule name that form — and even then only the form, never layout, wording or table format.
-- **No partial split**: do not split off part of one concept's behavior into a separate concept.
+- **Split only by the atomic criterion**: split off part of one concept's behavior into a separate concept only when
+  that part has a purpose of its own and its purpose and rules can be explained without any other concept, the
+  original included (an atomic concept — concept `concept-scope`). A part that does not meet it is not split off.
 
 **Where a failed candidate goes** — decide the destination together with the user (auto-approve switch on: the writer
 decides it by this table without asking, saves the moved line without asking, and marks it "line moved" — "Settlement
