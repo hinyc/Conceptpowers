@@ -10,7 +10,8 @@
   - 구현 완료(에이전트 보고 기준, 매니저 전체 검증 전): skill-author 스킬+skillNames 테스트, engine hooks.json 이름 필드(Codex statusMessage), engine 세션 시작 업데이트 알림(sessionStart 46개 통과·build), README·README.ko
   - 2026-12-19 사용자 결정 "Gemini 지원 전부 제거" 반영 완료(gemini 파일 삭제, 릴리스 스크립트·CONTRIBUTING은 dc77b78로 복원, 스킬·알림·README·개념 2개는 Claude Code·Codex만, hooks.json은 statusMessage만)
   - 검증 통과(2026-12-19): gemini 잔존은 war-room·과거 .alignment/history만, typecheck 0, vitest 2393/2394(headWatch rebase 1건은 dc77b78에서도 실패하는 기존 실패), 커버리지 lines 95.77%, prettier·plugin validate 통과, 생성물 `../../node_modules` 0건, audit ok·quality 0
-  - 남은 것: 커밋 여부(사용자 결정 대기). 커밋 시 개념 JSON·.alignment(history 새 파일 4개 포함)·mapping.json·manifest.json 같은 커밋에
+  - release · v1.26.0 릴리즈 · 상 · 시도 1/2 · 커밋 f8c6bc0·af3840d(CHANGELOG)·55e7608(결산) 완료, 로컬 develop ff 머지(워크트리가 develop), push 없음. `pnpm release minor`가 test:coverage의 headWatch 기존 실패로 중단 → 원인은 전역 init.defaultBranch 없음(master)인데 테스트가 `rebase main` 호출. engine이 테스트 `git init -q -b main`으로 수정(커버리지 2394 통과). release 재시도 중 · 시도 2/2
+  - 확인 필요: 메인 체크아웃(main)에 미커밋 hooks/hooks.json(다른 statusMessage 문구)·untracked docs/ — 손대지 않음
 
 ## 다음 할 일
 

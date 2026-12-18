@@ -37,7 +37,8 @@ function commitFile(name: string, msg: string) {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'cp-hw-'));
-  sh('git init -q');
+  // 기본 브랜치 이름은 init.defaultBranch 설정에 따라 master·main으로 갈리므로 main으로 고정한다
+  sh('git init -q -b main');
   sh('git config user.email "t@t.com"');
   sh('git config user.name "T"');
   commitFile('a.txt', 'first');
