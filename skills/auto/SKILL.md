@@ -44,6 +44,8 @@ Do not change concepts or code; only collect the current state — for the autom
    viewer has been redrawn; if `viewer` is among them the viewer may also be stale. Either way the version stamp is
    held back (other commands such as render do not change the stamp either), so the next sync (session start, the
    next CLI command, or version-sync) retries.
+   auto never updates the plugin itself — if the user wants a newer version, hand over to
+   `conceptpowers:conceptpowers-update`.
 2. **Top-level baseline documents**: whether `architecture/architecture.md` / `infra/infra.md` are still the scaffold template.
 3. **reference**: whether `reference/` is empty (no files + no entries in `paths.md`) — **existence check only; do
    not read the content.** Then `node "<cli>" reference-diff --quick --root .` — `unlocked` (no reference snapshot),
