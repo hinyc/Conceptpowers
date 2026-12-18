@@ -82,10 +82,10 @@
         "tests/init/scaffold.test.ts",
         "tests/schema/initConfig.test.ts",
         "src/hooks/preToolUse.ts",
-        "tests/hooks/sessionStart.test.ts",
         "src/hooks/stop/autoApprovedRecords.ts",
         "src/hooks/command/recordCommands.ts",
-        "src/hooks/command/recordTarget.ts"
+        "src/hooks/command/recordTarget.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -135,8 +135,8 @@
         "tests/cli/quality.test.ts",
         "tests/concept/conceptReference.test.ts",
         "tests/concept/implementationLeak.test.ts",
-        "tests/hooks/sessionStart.test.ts",
-        "src/hooks/sessionStart.ts"
+        "src/hooks/sessionStart.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -199,13 +199,13 @@
         "src/store/conceptEdit.ts",
         "tests/drift/reconcile.test.ts",
         "tests/hooks/postToolUse.test.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/drift/reconcileApproved.test.ts",
-        "src/hooks/sessionStart.ts",
         "src/hooks/stop/autoApprovedRecords.ts",
         "src/hooks/command/recordCommands.ts",
         "src/hooks/command/recordTarget.ts",
-        "tests/hooks/recordHelpCall.test.ts"
+        "tests/hooks/recordHelpCall.test.ts",
+        "src/hooks/sessionStart.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -235,10 +235,10 @@
         "tests/viewer/conceptDetail.test.ts",
         "tests/drift/reconcile.test.ts",
         "tests/hooks/postToolUse.test.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/viewer/renderDisk.test.ts",
         "assets/concept.css",
-        "assets/viewer.js"
+        "assets/viewer.js",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -334,7 +334,6 @@
         "src/hooks/gates/referenceGate.ts",
         "tests/hooks/commitPlan.test.ts",
         "tests/hooks/postToolUse.test.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/hooks/stagingReach.test.ts",
         "src/hooks/command/commitLocation.ts",
         "src/hooks/command/dirFlow.ts",
@@ -346,8 +345,9 @@
         "tests/hooks/pendingReach.test.ts",
         "tests/hooks/governanceFiles.test.ts",
         "src/cli.ts",
+        "src/init/scaffold.ts",
         "src/hooks/sessionStart.ts",
-        "src/init/scaffold.ts"
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -396,7 +396,8 @@
         "src/concept/changed.ts",
         "tests/hooks/recordHelpCall.test.ts",
         "tests/hooks/stopAutoApproved.test.ts",
-        "tests/hooks/recordShellFunction.test.ts"
+        "tests/hooks/recordShellFunction.test.ts",
+        "src/hooks/sessionStart.ts"
       ]
     },
     {
@@ -419,9 +420,9 @@
         "tests/init/readConfig.test.ts",
         "tests/init/scaffold.test.ts",
         "tests/schema/initConfig.test.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/viewer/sidebarState.test.ts",
-        "src/i18n/autoApprovedList.ts"
+        "src/i18n/autoApprovedList.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -555,18 +556,18 @@
         "tests/viewer/statusApi.test.ts",
         "tests/drift/reconcile.test.ts",
         "tests/hooks/postToolUse.test.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/store/conceptStore.test.ts",
         "tests/viewer/renderDisk.test.ts",
         "tests/viewer/serve.test.ts",
         "tests/store/approvedSnapshot.test.ts",
         "assets/viewer.js",
-        "src/hooks/sessionStart.ts",
         "src/hooks/stop/autoApprovedRecords.ts",
         "src/hooks/command/shellFunctions.ts",
         "src/hooks/command/recordCommands.ts",
         "tests/hooks/recordHelpCall.test.ts",
-        "tests/hooks/recordShellFunction.test.ts"
+        "tests/hooks/recordShellFunction.test.ts",
+        "src/hooks/sessionStart.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -583,8 +584,6 @@
         "src/viewer/render.ts",
         "src/viewer/manifest.ts",
         "scripts/build.mjs",
-        "scripts/release.mjs",
-        "scripts/releaseSteps.mjs",
         "src/hooks/gates/staleArtifactsGate.ts",
         "tests/hooks/preToolUse.test.ts",
         "tests/init/packageScript.test.ts",
@@ -593,9 +592,13 @@
         "tests/scripts/release.test.ts",
         "tests/viewer/manifest.test.ts",
         "tests/init/syncGenerated.test.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/version/autoSync.test.ts",
-        "tests/viewer/renderDisk.test.ts"
+        "tests/viewer/renderDisk.test.ts",
+        "tests/hooks/sessionStart.test.ts",
+        "scripts/releaseSteps.mjs",
+        "scripts/release.mjs",
+        "tests/scripts/releaseDeploy.test.ts",
+        "tests/scripts/releaseFlow.test.ts"
       ]
     },
     {
@@ -637,8 +640,8 @@
         "tests/hooks/hookRoot.test.ts",
         "tests/init/syncGenerated.test.ts",
         "tests/hooks/postToolUse.test.ts",
-        "tests/hooks/sessionStart.test.ts",
-        "tests/version/autoSync.test.ts"
+        "tests/version/autoSync.test.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -657,8 +660,6 @@
         "src/version/checkUpdate.ts",
         "src/version/compareSemver.ts",
         "src/hooks/sessionStart.ts",
-        "scripts/release.mjs",
-        "scripts/releaseSteps.mjs",
         "src/init/packageScript.ts",
         "tests/cli/cli.test.ts",
         "tests/init/ensureConfigDefaults.test.ts",
@@ -668,11 +669,14 @@
         "tests/version/compareSemver.test.ts",
         "tests/init/syncGenerated.test.ts",
         "src/version/autoSync.ts",
-        "tests/hooks/sessionStart.test.ts",
         "tests/version/autoSync.test.ts",
         "tests/viewer/renderStamp.test.ts",
         "tests/viewer/serve.test.ts",
-        "src/cli.ts"
+        "src/cli.ts",
+        "tests/hooks/sessionStart.test.ts",
+        "scripts/releaseSteps.mjs",
+        "scripts/release.mjs",
+        "tests/scripts/releaseFlow.test.ts"
       ]
     },
     {
@@ -713,8 +717,8 @@
         "tests/reference/lock.test.ts",
         "tests/schema/initConfig.test.ts",
         "tests/init/syncGenerated.test.ts",
-        "tests/hooks/sessionStart.test.ts",
-        "tests/hooks/pendingReach.test.ts"
+        "tests/hooks/pendingReach.test.ts",
+        "tests/hooks/sessionStart.test.ts"
       ]
     },
     {
@@ -1546,13 +1550,6 @@
         "title": "src/hooks/preToolUse.ts"
       },
       {
-        "id": "p:tests/hooks/sessionStart.test.ts",
-        "label": "sessionStart.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/hooks/sessionStart.test.ts"
-      },
-      {
         "id": "p:src/hooks/stop/autoApprovedRecords.ts",
         "label": "autoApprovedRecords.ts",
         "type": "file",
@@ -1572,6 +1569,13 @@
         "type": "file",
         "href": "",
         "title": "src/hooks/command/recordTarget.ts"
+      },
+      {
+        "id": "p:tests/hooks/sessionStart.test.ts",
+        "label": "sessionStart.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/hooks/sessionStart.test.ts"
       },
       {
         "id": "c:concept-provenance",
@@ -2939,20 +2943,6 @@
         "title": "scripts/build.mjs"
       },
       {
-        "id": "p:scripts/release.mjs",
-        "label": "release.mjs",
-        "type": "file",
-        "href": "",
-        "title": "scripts/release.mjs"
-      },
-      {
-        "id": "p:scripts/releaseSteps.mjs",
-        "label": "releaseSteps.mjs",
-        "type": "file",
-        "href": "",
-        "title": "scripts/releaseSteps.mjs"
-      },
-      {
         "id": "p:src/hooks/gates/staleArtifactsGate.ts",
         "label": "staleArtifactsGate.ts",
         "type": "file",
@@ -2986,6 +2976,34 @@
         "type": "file",
         "href": "",
         "title": "tests/version/autoSync.test.ts"
+      },
+      {
+        "id": "p:scripts/releaseSteps.mjs",
+        "label": "releaseSteps.mjs",
+        "type": "file",
+        "href": "",
+        "title": "scripts/releaseSteps.mjs"
+      },
+      {
+        "id": "p:scripts/release.mjs",
+        "label": "release.mjs",
+        "type": "file",
+        "href": "",
+        "title": "scripts/release.mjs"
+      },
+      {
+        "id": "p:tests/scripts/releaseDeploy.test.ts",
+        "label": "releaseDeploy.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/scripts/releaseDeploy.test.ts"
+      },
+      {
+        "id": "p:tests/scripts/releaseFlow.test.ts",
+        "label": "releaseFlow.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/scripts/releaseFlow.test.ts"
       },
       {
         "id": "c:init-gate",
@@ -3730,11 +3748,6 @@
       },
       {
         "source": "c:concept-driven-tests",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-driven-tests",
         "target": "p:src/hooks/stop/autoApprovedRecords.ts",
         "kind": "concept-file"
       },
@@ -3746,6 +3759,11 @@
       {
         "source": "c:concept-driven-tests",
         "target": "p:src/hooks/command/recordTarget.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -3855,12 +3873,12 @@
       },
       {
         "source": "c:concept-scope",
-        "target": "p:tests/hooks/sessionStart.test.ts",
+        "target": "p:src/hooks/sessionStart.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:concept-scope",
-        "target": "p:src/hooks/sessionStart.ts",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4045,17 +4063,7 @@
       },
       {
         "source": "c:drift-reconcile",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:drift-reconcile",
         "target": "p:tests/drift/reconcileApproved.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:drift-reconcile",
-        "target": "p:src/hooks/sessionStart.ts",
         "kind": "concept-file"
       },
       {
@@ -4076,6 +4084,16 @@
       {
         "source": "c:drift-reconcile",
         "target": "p:tests/hooks/recordHelpCall.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4155,11 +4173,6 @@
       },
       {
         "source": "c:feature-spec-bridge",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:feature-spec-bridge",
         "target": "p:tests/viewer/renderDisk.test.ts",
         "kind": "concept-file"
       },
@@ -4171,6 +4184,11 @@
       {
         "source": "c:feature-spec-bridge",
         "target": "p:assets/viewer.js",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:feature-spec-bridge",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4515,11 +4533,6 @@
       },
       {
         "source": "c:governance-mode",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:governance-mode",
         "target": "p:tests/hooks/stagingReach.test.ts",
         "kind": "concept-file"
       },
@@ -4575,12 +4588,17 @@
       },
       {
         "source": "c:governance-mode",
+        "target": "p:src/init/scaffold.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:governance-mode",
         "target": "p:src/hooks/sessionStart.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:governance-mode",
-        "target": "p:src/init/scaffold.ts",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4759,6 +4777,11 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:output-locale",
         "target": "p:src/i18n/messages.ts",
         "kind": "concept-file"
@@ -4805,17 +4828,17 @@
       },
       {
         "source": "c:output-locale",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:output-locale",
         "target": "p:tests/viewer/sidebarState.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:output-locale",
         "target": "p:src/i18n/autoApprovedList.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5210,11 +5233,6 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
         "target": "p:tests/store/conceptStore.test.ts",
         "kind": "concept-file"
       },
@@ -5236,11 +5254,6 @@
       {
         "source": "c:settled-status",
         "target": "p:assets/viewer.js",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
-        "target": "p:src/hooks/sessionStart.ts",
         "kind": "concept-file"
       },
       {
@@ -5269,6 +5282,16 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:settled-status",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:generated-not-hand-edited",
         "target": "p:src/viewer/render.ts",
         "kind": "concept-file"
@@ -5281,16 +5304,6 @@
       {
         "source": "c:generated-not-hand-edited",
         "target": "p:scripts/build.mjs",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:generated-not-hand-edited",
-        "target": "p:scripts/release.mjs",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:generated-not-hand-edited",
-        "target": "p:scripts/releaseSteps.mjs",
         "kind": "concept-file"
       },
       {
@@ -5335,17 +5348,37 @@
       },
       {
         "source": "c:generated-not-hand-edited",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:generated-not-hand-edited",
         "target": "p:tests/version/autoSync.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:generated-not-hand-edited",
         "target": "p:tests/viewer/renderDisk.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:generated-not-hand-edited",
+        "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:generated-not-hand-edited",
+        "target": "p:scripts/releaseSteps.mjs",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:generated-not-hand-edited",
+        "target": "p:scripts/release.mjs",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:generated-not-hand-edited",
+        "target": "p:tests/scripts/releaseDeploy.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:generated-not-hand-edited",
+        "target": "p:tests/scripts/releaseFlow.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5490,12 +5523,12 @@
       },
       {
         "source": "c:init-gate",
-        "target": "p:tests/hooks/sessionStart.test.ts",
+        "target": "p:tests/version/autoSync.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:init-gate",
-        "target": "p:tests/version/autoSync.test.ts",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5521,16 +5554,6 @@
       {
         "source": "c:plugin-version-sync",
         "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:plugin-version-sync",
-        "target": "p:scripts/release.mjs",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:plugin-version-sync",
-        "target": "p:scripts/releaseSteps.mjs",
         "kind": "concept-file"
       },
       {
@@ -5580,11 +5603,6 @@
       },
       {
         "source": "c:plugin-version-sync",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:plugin-version-sync",
         "target": "p:tests/version/autoSync.test.ts",
         "kind": "concept-file"
       },
@@ -5601,6 +5619,26 @@
       {
         "source": "c:plugin-version-sync",
         "target": "p:src/cli.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:plugin-version-sync",
+        "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:plugin-version-sync",
+        "target": "p:scripts/releaseSteps.mjs",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:plugin-version-sync",
+        "target": "p:scripts/release.mjs",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:plugin-version-sync",
+        "target": "p:tests/scripts/releaseFlow.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5735,12 +5773,12 @@
       },
       {
         "source": "c:reference-privacy",
-        "target": "p:tests/hooks/sessionStart.test.ts",
+        "target": "p:tests/hooks/pendingReach.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:reference-privacy",
-        "target": "p:tests/hooks/pendingReach.test.ts",
+        "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {

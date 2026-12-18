@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "3:d2bba973375b",
+  "prevHash": "3:7a7c65981847",
+  "reason": "작업 환경(Claude Code·Codex·Gemini CLI)별 업데이트 안내와 확인 뒤 실행 추가",
+  "at": "2026-12-18T14:56:33.782Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

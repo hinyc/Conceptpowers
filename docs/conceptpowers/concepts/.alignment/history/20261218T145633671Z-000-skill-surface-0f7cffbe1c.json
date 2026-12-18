@@ -1,0 +1,11 @@
+{
+  "slug": "skill-surface",
+  "hash": "3:9009abbe08a4",
+  "prevHash": "3:bcf011bf3637",
+  "reason": "업데이트 스킬 추가 — 일반 낱말과 겹치는 스킬 이름에 제품 이름 접두사 허용(사용자 결정)",
+  "at": "2026-12-18T14:56:33.671Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

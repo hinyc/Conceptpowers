@@ -1,0 +1,11 @@
+{
+  "slug": "skill-surface",
+  "hash": "3:9009abbe08a4",
+  "prevHash": "3:9009abbe08a4",
+  "reason": "Gemini CLI 지원 제거에 따라 환경 목록에서 뺀다",
+  "at": "2026-12-18T15:10:45.217Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

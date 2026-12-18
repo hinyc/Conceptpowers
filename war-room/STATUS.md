@@ -6,7 +6,11 @@
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
-- 없음
+- conceptpowers-update 스킬(호스트별 업데이트) + Gemini 확장 배포 · 중 · 브랜치 feat/update-skill(.worktrees/update-skill). 1단계 완료(개념 skill-surface·plugin-version-sync green 정착, gemini-extension.json·GEMINI.md·릴리스 스크립트 5곳 동기화, tests/scripts 통과)
+  - 구현 완료(에이전트 보고 기준, 매니저 전체 검증 전): skill-author 스킬+skillNames 테스트, engine hooks.json 이름 필드(Codex statusMessage), engine 세션 시작 업데이트 알림(sessionStart 46개 통과·build), README·README.ko
+  - 2026-12-19 사용자 결정 "Gemini 지원 전부 제거" 반영 완료(gemini 파일 삭제, 릴리스 스크립트·CONTRIBUTING은 dc77b78로 복원, 스킬·알림·README·개념 2개는 Claude Code·Codex만, hooks.json은 statusMessage만)
+  - 검증 통과(2026-12-19): gemini 잔존은 war-room·과거 .alignment/history만, typecheck 0, vitest 2393/2394(headWatch rebase 1건은 dc77b78에서도 실패하는 기존 실패), 커버리지 lines 95.77%, prettier·plugin validate 통과, 생성물 `../../node_modules` 0건, audit ok·quality 0
+  - 남은 것: 커밋 여부(사용자 결정 대기). 커밋 시 개념 JSON·.alignment(history 새 파일 4개 포함)·mapping.json·manifest.json 같은 커밋에
 
 ## 다음 할 일
 
@@ -53,6 +57,7 @@
 - 없음
 
 ## 점검할 결정 (중·상 일에서 매니저가 정한 결정. 형식: 날짜 · 작업 · 결정 · 이유 · 되돌리는 법. 점검이 끝나면 지우고, 다시 쓸 때도 이어서 남긴다)
+- 2026-12-19 · conceptpowers-update · 훅 이름은 Codex용 statusMessage만 둠(Gemini 제거로 name·description 뺌), skill-author의 범위 밖 수정(tests/compat/skillNames.test.ts, skills/auto 한 줄) 수용, 워크트리 빌드로 생긴 dist의 `../../node_modules` 경로 문자열을 sed로 원복(로직 무변경) · Codex 소스상 제목은 statusMessage, 스킬 이름 테스트·안내 연결에 필요, 메인 빌드 결과와 맞춤 · 각 변경 되돌리기 / 메인 체크아웃에서 pnpm build 재실행
 - 2026-12-16 · 자동 승인 무질문(사용자 지시로 갱신) · 켜짐이면 서명 없는 기록 호출·unresolved-command도 묻지 않음(서명 없는 기록은 human으로 저장, 사람 책임), unresolved도 포함한 건 목록이 명령이 아니라 남은 기록 기준이라 빠짐 없음, Stop 목록은 메인 응답 끝마다 지난 표시 이후분, scripts/build.mjs에 진입점 한 줄(release 범위 밖 수정) · 사용자 "책임은 사람이 진다, 끝 목록으로 본다" · 되돌리는 법: recordCommands 켜짐 분기에 서명 조건 복원
 - 2026-12-16 · 자동 승인 무질문 개념 반영 · human-owns-contract 새 불변 "확실히 알 수 없는 호출은 사람 기록으로 보고 묻는다"는 사용자 지시가 아니라 훅 코드에서 작성자가 지은 규칙, 응답 끝마다·지난 표시 이후분은 architecture.md로 옮김 · 결과(묻는지/보여 주는지)만 개념에 · 되돌리는 법: 해당 불변 뒷부분 삭제(update-concepts)
 - 2026-12-16 · 전 개념 재구성 · 불변→허용으로 옮긴 두 곳을 통과(reference-sync "닿지 않는 자료는 삭제로 세지 않음"→허용 5, viewer-navigation "기록된 선택이 기본값보다 우선"→허용 1 "선택이 없을 때만 기본값") · 결과는 같다고 승인 에이전트 판정 · 되돌리는 법: 두 개념 해당 불변 줄 복원(update-concepts)
