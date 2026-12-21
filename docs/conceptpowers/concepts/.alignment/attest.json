@@ -346,9 +346,9 @@
     "note": "관련 15개와 견줌. 구성요소의 원본·생성물 구분을 정의로 옮기고 상호작용 이름만 바꿈 — 뜻 손실·새 모순 없음"
   },
   "plugin-version-sync": {
-    "hash": "3:7a7c65981847",
+    "hash": "3:8dc59191bb12",
     "result": "pass",
-    "at": "2026-12-16T07:25:12.412Z",
+    "at": "2026-12-18T15:11:11.939Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -368,8 +368,7 @@
       "settled-status",
       "skill-surface",
       "untrusted-text-sanitization"
-    ],
-    "note": "생성물 다시 만들기 조건·문서 불변·설정값 보존·사람의 선택은 그대로. 생성물 직접 고치지 않기·소유권(설정 변경은 사람)과 충돌 없음"
+    ]
   },
   "init-gate": {
     "hash": "3:f1f9c15b288b",
@@ -646,9 +645,9 @@
     "note": "참고자료 내용을 기준점·알림에 담지 않는다는 규칙이 참고자료 동기화에서 비공개 개념으로 옮겨져 결과는 유지. 기준점 이동은 여전히 사람 명령으로만, 영향 개념 수정 확인은 소유권 원칙이 보장. 참고자료 우선 의무·근거·문지기 기밀 확인과 충돌 없음"
   },
   "skill-surface": {
-    "hash": "3:bcf011bf3637",
+    "hash": "3:9009abbe08a4",
     "result": "pass",
-    "at": "2026-12-16T07:25:29.217Z",
+    "at": "2026-12-18T15:11:12.096Z",
     "compared": [
       "concept-code-binding",
       "generated-not-hand-edited",
@@ -659,8 +658,7 @@
       "redteam-review",
       "reference-privacy",
       "untrusted-text-sanitization"
-    ],
-    "note": "스킬 노출·참조 실재·원본/번역본 구분 결과는 그대로. 산출물 언어(output-locale)와는 도구 지시문 제외 범위로 충돌 없음"
+    ]
   },
   "redteam-review": {
     "hash": "3:c53d0b069db4",

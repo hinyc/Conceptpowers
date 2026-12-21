@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "3:8dc59191bb12",
+  "prevHash": "3:8dc59191bb12",
+  "reason": "Gemini CLI 지원 제거에 따라 환경 목록에서 뺀다",
+  "at": "2026-12-18T15:16:54.914Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

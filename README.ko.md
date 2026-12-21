@@ -124,11 +124,24 @@ claude plugin install conceptpowers@conceptpowers-dev --scope user
 
 ### 최신 버전 유지
 
+`conceptpowers-update` 스킬은 지금 쓰는 작업 환경(Claude Code, Codex)에 맞게 플러그인을 업데이트한다. 환경을 판별해 그 환경의 명령을 보여 주고, 사용자가 확인한 뒤에만 실행하며, 끝나면 세션을 다시 열라고 안내한다. 환경이 확실하지 않으면 두 절차를 모두 보여 주고 고르게 한다. Claude Code에서는 `/conceptpowers:conceptpowers-update`, Codex에서는 스킬 이름 `conceptpowers-update`로 부르거나 "conceptpowers 업데이트해줘"처럼 말하면 된다. 세션 시작 때 새 버전 알림이 뜨면 "지금 업데이트"를 고르는 것으로 이 스킬이 진행한다.
+
+직접 업데이트하려면:
+
+| 환경        | 명령                                                                                                                                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | `claude plugin marketplace update conceptpowers-dev` 다음 `claude plugin update conceptpowers@conceptpowers-dev` (세션 안에서는 `/plugin marketplace update conceptpowers-dev` 다음 `/plugin update conceptpowers@conceptpowers-dev`) |
+| Codex       | `codex plugin marketplace upgrade conceptpowers-dev` 다음 `codex plugin add conceptpowers@conceptpowers-dev` (Codex에는 `plugin update` 하위 명령이 없다)                                                                             |
+
+업데이트한 뒤에는 세션을 다시 연다 — 새 버전은 그때부터 쓰인다.
+
+#### Claude Code 자동 업데이트
+
 Conceptpowers는 서드파티 마켓플레이스에서 배포되며, **자동 업데이트는 기본 OFF**다. 항상 최신 버전을 쓰려면 한 번만 켜두면 된다:
 
 > `/plugin marketplace` → **Marketplaces** 탭 → `conceptpowers-dev` 선택 → **auto-update** 활성화.
 
-그러면 Claude Code가 시작 시 플러그인을 갱신하고, 새 버전이 도착하면 `/reload-plugins`를 안내한다. 수동으로 업데이트하려면:
+그러면 Claude Code가 시작 시 플러그인을 갱신하고, 새 버전이 도착하면 `/reload-plugins`를 안내한다. 세션 안에서 수동으로 업데이트하려면:
 
 ```bash
 /plugin marketplace update conceptpowers-dev    # 마켓플레이스 메타데이터 갱신
@@ -144,7 +157,7 @@ codex plugin marketplace add hinyc/Conceptpowers   # conceptpowers-dev 마켓플
 codex plugin add conceptpowers@conceptpowers-dev   # 플러그인 설치
 ```
 
-Codex는 플러그인 훅을 신뢰하기 전까지 실행하지 않는다 — Codex에서 `/hooks`를 열어 Conceptpowers 훅을 신뢰(trust)해야 커밋 게이트와 세션 규칙이 켜진다. 이후 프로젝트 활성화는 위와 같다(`init` 스킬). 업데이트는 `codex plugin marketplace upgrade` 뒤 `codex plugin add conceptpowers@conceptpowers-dev`를 다시 실행한다(훅 정의가 바뀌었으면 `/hooks`에서 다시 신뢰).
+Codex는 플러그인 훅을 신뢰하기 전까지 실행하지 않는다 — Codex에서 `/hooks`를 열어 Conceptpowers 훅을 신뢰(trust)해야 커밋 게이트와 세션 규칙이 켜진다. 이후 프로젝트 활성화는 위와 같다(`init` 스킬). 업데이트는 `codex plugin marketplace upgrade conceptpowers-dev` 뒤 `codex plugin add conceptpowers@conceptpowers-dev`를 다시 실행한다(훅 정의가 바뀌었으면 `/hooks`에서 다시 신뢰).
 
 **Claude Code판과 다른 점** (개발자 마켓플레이스라 다듬어지지 않은 부분이 있다):
 
@@ -152,6 +165,7 @@ Codex는 플러그인 훅을 신뢰하기 전까지 실행하지 않는다 — C
 - **커밋 게이트는 똑같이 동작한다.** `git commit`이 들어간 `Bash` 명령에서 걸린다.
 - **파일 수정 시점의 안내는 덜 정확하다.** Codex는 파일 수정을 `file_path` 대신 패치 본문을 담은 `apply_patch`로 알리므로, 수정 전 안내가 어느 파일을 바꾸는지 항상 알아내지는 못한다.
 - **스킬 문서에는 `/conceptpowers:init` 같은 Claude Code식 표기가 남아 있다.** Codex에서는 스킬 이름(예: `init`)으로 부르거나 하려는 일을 말로 설명하면 된다.
+- **훅에 표시 이름이 붙는다.** 훅마다 상태 문구 — "Conceptpowers: session briefing", "Conceptpowers: edit/commit gate", "Conceptpowers: end-of-turn record report", "Conceptpowers: post-commit reconcile" — 가 있어서 `/hooks`에 "Unnamed hook" 대신 이 이름으로 보인다. 이름이 들어간 버전으로 업데이트하면 훅이 "modified"로 보이므로 `/hooks`에서 다시 신뢰해야 한다. Claude Code에서는 훅이 도는 동안 같은 문구가 상태 표시로 잠깐 보인다.
 
 ---
 
@@ -380,6 +394,7 @@ standard/strict에서 강행하면 `[Drift Ignored]`로 기록), `[WARNING] 미�
 | `conceptpowers:dedupe`          | **같은 규칙·용어가 여러 개념 문서에 적혀 있을 때** — 또는 `auto`가 선택 단계로 제안할 때. 코드의 중복은 `redteam`의 일이다.                                                              | `dedupe-scan`이 비슷한 규칙 쌍과 반복된 용어를 찾는다. 쌍마다 주인 개념을 정하고(못 정하면 사용자에게 묻는다), `update-concepts`로 복사본을 지우고, 고친 개념을 **다른 모든** 개념과 견주고, `autoApprove` 스위치에 따라(사용자 또는 승인 에이전트) 정착시킨 뒤 `changed` 목록을 보여 주며 끝난다.                                                                                                                                               |
 | `conceptpowers:review`          | 기능을 추가하거나 동작을 바꾸는 코드(테스트 포함)를 작성/변경하기 **전에** — Edit/Write 훅이 여기로 안내한다 — 그리고 요청 시 개념 하나 또는 프로젝트 전체에 대해.                       | 파일별 판정: 코드가 관련 개념의 allow / restrict / immutable 규칙을 위배하는가, 혹은 개념이 너무 모호해 판정할 수 없는가(→ 개념을 업그레이드). 진입 모드 셋: 변경 전 검사(파일 → 개념), 개념 하나(개념 → 매핑된 파일), 프로젝트 전체. 참고자료는 읽지 않는다. (코드 ↔ 개념)                                                                                                                                                                      |
 | `conceptpowers:redteam`         | **끝낸 작업**을 승인이 아니라 공격받고 싶을 때 — 중복, 과잉 구현, 부작용.                                                                                                                | 다섯 리뷰어(개념 준수·비판·중복·과잉과 목적 이탈·부작용)가 작업을 공격하고, 반박자가 버티지 못한 지적을 떨구며, 사용자가 고른 것만 고친다. "위반"은 개념 규칙에서만 나오고 나머지는 제안이다. 참고자료는 읽지 않는다.                                                                                                                                                                                                                            |
+| `conceptpowers-update`          | **플러그인 자체를 업데이트하고 싶을 때** — 또는 세션 시작 새 버전 알림에서 "지금 업데이트"를 골랐을 때. 거버넌스 여부와 무관하게 동작한다.                                               | 작업 환경(Claude Code / Codex)을 판별해 그 환경의 업데이트 명령을 보여 주고, 사용자가 확인한 뒤에만 실행하며, 끝나면 세션을 다시 열라고 알린다. 환경이 불확실하면 두 절차를 모두 보여 주고 고르게 한다. 개념이나 프로젝트 파일은 건드리지 않는다. Codex는 스킬에 플러그인 네임스페이스가 붙지 않아 일반 낱말 `update`가 다른 확장과 겹치므로 이름에 접두사를 두었다.                                                                             |
 
 스킬 문서는 영어로 쓰며 에이전트는 그 원본만 따른다. 각 스킬 폴더에는 사람이 읽을 한국어 번역본(`SKILL.ko.md`, `references/*.ko.md`)이 함께 있다 — 번역본은 스킬이나 절차 문서로 열리지 않으며, 영어 원본과 어긋나면 원본이 맞다. 설명문에는 사용자가 실제로 쓰는 한국어 트리거 문구가 남아 있어 한국어로 요청해도 맞는 스킬이 열린다. 에이전트가 프로젝트를 위해 쓰는 산출물(개념, 안내 문구)은 스킬 언어가 아니라 프로젝트의 `locale`을 따른다.
 
@@ -500,7 +515,7 @@ Conceptpowers는 로컬 우선이다. 전체 정책: [PRIVACY.md](PRIVACY.md) (�
 **버전 확인 끄기**
 
 `docs/conceptpowers/init.json`에 `"versionCheck": false`를 두거나 환경변수 `CONCEPTPOWERS_NO_VERSION_CHECK=1`을 설정한다.
-새 버전이 있으면 한 줄로 알릴 뿐이며 업데이트는 수동이다(`/plugin marketplace update conceptpowers-dev` 다음 `/plugin update conceptpowers@conceptpowers-dev`).
+새 버전이 있으면 한 줄로 알릴 뿐이며 업데이트는 수동이다 — "지금 업데이트"를 고르면 `conceptpowers-update` 스킬이 환경에 맞게 진행하고, 직접 하려면 [최신 버전 유지](#최신-버전-유지)의 명령을 쓴다.
 
 ---
 

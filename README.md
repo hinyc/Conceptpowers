@@ -124,11 +124,24 @@ This scaffolds `docs/conceptpowers/` and drops an `init.json` marker. That marke
 
 ### Staying up to date
 
+The `conceptpowers-update` skill updates the plugin for whichever environment you are working in right now (Claude Code or Codex). It detects the environment, shows that environment's commands, runs them only after you confirm, and reminds you to reopen the session. If it cannot tell the environment for sure, it shows both procedures and lets you choose. Call it as `/conceptpowers:conceptpowers-update` in Claude Code, by the skill name `conceptpowers-update` in Codex, or just say "update conceptpowers". When the session-start notice announces a new version, pick "update now" and this skill carries it out.
+
+To run the update by hand instead:
+
+| Environment | Commands                                                                                                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | `claude plugin marketplace update conceptpowers-dev`, then `claude plugin update conceptpowers@conceptpowers-dev` (inside a session: `/plugin marketplace update conceptpowers-dev`, then `/plugin update conceptpowers@conceptpowers-dev`) |
+| Codex       | `codex plugin marketplace upgrade conceptpowers-dev`, then `codex plugin add conceptpowers@conceptpowers-dev` (Codex has no `plugin update` subcommand)                                                                                     |
+
+After updating, reopen the session — the new version is used only from then on.
+
+#### Claude Code auto-update
+
 Conceptpowers ships from a third-party marketplace, where **auto-update is off by default**. To always run the latest version, enable it once:
 
 > `/plugin marketplace` → **Marketplaces** tab → select `conceptpowers-dev` → enable **auto-update**.
 
-Claude Code then refreshes the plugin at startup and prompts `/reload-plugins` when a new version lands. To update manually instead:
+Claude Code then refreshes the plugin at startup and prompts `/reload-plugins` when a new version lands. To update manually from inside a session instead:
 
 ```bash
 /plugin marketplace update conceptpowers-dev    # refresh marketplace metadata
@@ -144,7 +157,7 @@ codex plugin marketplace add hinyc/Conceptpowers   # register the conceptpowers-
 codex plugin add conceptpowers@conceptpowers-dev   # install the plugin
 ```
 
-Codex does not run plugin hooks until you trust them: open Codex, run `/hooks`, and trust the Conceptpowers hooks — without this the commit gate and session rules stay off. Then enable it per project exactly as above (the `init` skill). To update: `codex plugin marketplace upgrade`, then re-run `codex plugin add conceptpowers@conceptpowers-dev` (re-trust in `/hooks` if the hook definition changed).
+Codex does not run plugin hooks until you trust them: open Codex, run `/hooks`, and trust the Conceptpowers hooks — without this the commit gate and session rules stay off. Then enable it per project exactly as above (the `init` skill). To update: `codex plugin marketplace upgrade conceptpowers-dev`, then re-run `codex plugin add conceptpowers@conceptpowers-dev` (re-trust in `/hooks` if the hook definition changed).
 
 **Differences from the Claude Code build** (developer marketplace — expect rough edges):
 
@@ -152,6 +165,7 @@ Codex does not run plugin hooks until you trust them: open Codex, run `/hooks`, 
 - **The commit gate works the same.** It fires on `Bash` commands containing `git commit`.
 - **Edit-time hints are less precise.** Codex reports file edits as `apply_patch` with a patch body instead of a `file_path`, so the pre-edit reminder cannot always tell which file is being changed.
 - **Skill text still uses Claude Code notation** such as `/conceptpowers:init`. In Codex, invoke the skill by name (e.g. `init`) or describe the task in plain words.
+- **Hooks show a display name.** Each hook carries a status message — "Conceptpowers: session briefing", "Conceptpowers: edit/commit gate", "Conceptpowers: end-of-turn record report", "Conceptpowers: post-commit reconcile" — so `/hooks` lists them by these names instead of "Unnamed hook". After updating to the version that added the names, the hooks show as "modified" and you must trust them again in `/hooks`. In Claude Code the same text appears briefly as a status line while the hook runs.
 
 ---
 
@@ -394,6 +408,7 @@ Each skill activates at a specific moment in the loop. The middle column is the 
 | `conceptpowers:dedupe`          | **When the same rule or term is written into several concept documents** — or when `auto` offers it as an optional stage. Repetition in code is `redteam`'s job.                                                                 | `dedupe-scan` finds similar rule pairs and repeated terms; for each pair the skill picks the owning concept (asking you when it cannot tell), removes the copies through `update-concepts`, compares every edited concept with **all** other concepts, settles by the `autoApprove` switch (you, or the approver agent), and ends by showing the `changed` list.                                                                                                                                                                                                |
 | `conceptpowers:review`          | **Before** writing or changing any code (tests included) that adds a feature or alters behavior — the Edit/Write hook points here — and on request for one concept or the whole project.                                         | A verdict per file: does the code violate a related concept's allow / restrict / immutable rules, or is the concept too vague to judge (→ upgrade it)? One procedure, three entry modes: pre-change check (files → concepts), one concept (concept → its mapped files), whole project. Never reads reference. (code ↔ concept)                                                                                                                                                                                                                                  |
 | `conceptpowers:redteam`         | **After finishing work**, when you want it attacked rather than approved — duplication, overreach, side effects.                                                                                                                 | Five reviewers (concept compliance, critique, duplication, overreach and purpose drift, side effects) attack the work, a refuter drops findings that do not hold up, and only the findings you pick are fixed. Only concept rules produce a "violation"; the rest are suggestions. Never reads reference.                                                                                                                                                                                                                                                       |
+| `conceptpowers-update`          | **When you want to update the plugin itself** — or when you pick "update now" on the session-start new-version notice. Works with or without governance.                                                                         | Detects your environment (Claude Code / Codex), shows that environment's update commands, runs them only after you confirm, and tells you to reopen the session. If the environment is unclear it shows both procedures and lets you choose. Never touches concepts or project files. The name carries a prefix because Codex gives skills no plugin namespace, so a plain `update` would collide with other extensions.                                                                                                                                        |
 
 Skill files are written in English — the agent follows only those originals. Each skill folder also carries a Korean translation for human readers (`SKILL.ko.md`, `references/*.ko.md`); it is never loaded as a skill or procedure, and where it differs from the English original, the original is right. Descriptions keep the Korean trigger phrases users actually type, so Korean requests still open the right skill. What the agent writes for your project (concepts, messages) follows the project's `locale`, not the skill language.
 
@@ -514,7 +529,7 @@ Conceptpowers is local-first. Full policy: [PRIVACY.md](PRIVACY.md).
 **Turning the version check off**
 
 Set `"versionCheck": false` in `docs/conceptpowers/init.json`, or set the environment variable `CONCEPTPOWERS_NO_VERSION_CHECK=1`.
-If a newer version exists, the notice is one line; updating is manual (`/plugin marketplace update conceptpowers-dev`, then `/plugin update conceptpowers@conceptpowers-dev`).
+If a newer version exists, the notice is one line; updating is manual — pick "update now" to have the `conceptpowers-update` skill do it for your environment, or run the commands in [Staying up to date](#staying-up-to-date) yourself.
 
 ---
 

@@ -17,6 +17,9 @@
 //  - plugin-version-sync 정의 "도구를 새 버전으로 올리면, 작업을 시작할 때 프로젝트에 깔린 껍데기(뷰어 화면
 //    파일, 실행 스크립트 같은 생성물)만 따라 올린다" + generated-not-hand-edited
 //    → 설치>생성 버전이면 자동 sync하고 블록으로 알린다 / 같으면 블록이 없다
+//  - plugin-version-sync 허용 "새 버전을 알리거나 … 작업 환경에 맞는 올리는 절차를 안내하고 사람이 확인한 뒤 그 절차를
+//    실행하는 것" + 제한 "사람의 확인 없이 …", "환경이 확실하지 않은데 한 환경의 절차를 골라 실행하는 것"
+//    → 새 버전 안내가 conceptpowers-update 스킬·확인 뒤 실행·세션 재시작을 지시하고 두 환경(Claude Code·Codex) 명령을 모두 보여 준다
 //  - concept-driven-tests 불변[7] "스위치 값이 없으면 켜진 것으로 보고, 거짓으로 적었을 때만 꺼진다" + 허용[0]
 //    "스위치가 켜져 있을 때만 작업 시작 안내에 이 규칙을 넣는 것"
 //    → 기본(필드 없음)·true면 테스트 개념 규칙을 주입 / false면 주입하지 않는다
@@ -370,6 +373,34 @@ describe('플러그인 업데이트 알림', () => {
     expect(ctx).toContain('0.2.0');
     expect(ctx).toContain('/plugin marketplace update conceptpowers-dev');
     expect(ctx).toContain('/plugin update conceptpowers@conceptpowers-dev');
+  });
+
+  // plugin-version-sync 허용: "새 버전을 알리거나 사람이 올려 달라고 할 때, 지금 쓰고 있는 작업 환경에 맞는 올리는
+  // 절차를 안내하고 사람이 확인한 뒤 그 절차를 실행하는 것 — 올린 뒤에는 작업 창을 다시 열어야 새 버전이 쓰인다고 알린다"
+  // + 제한 "사람의 확인 없이 도구를 새 버전으로 올리는 것", "환경이 확실하지 않은데 한 환경의 절차를 골라 실행하는 것"
+  it('새 버전 안내는 conceptpowers-update 스킬로 이끌고, 확인 뒤 실행·환경 불명이면 고르게 하라고 지시한다', async () => {
+    await scaffoldInit(root, { locale: 'ko' });
+    const o = await buildSessionStartOutput(root, '/plugin', {
+      checkForUpdate: async () => ({ installed: '0.1.0', latest: '0.2.0' }),
+    });
+    const ctx = o!.hookSpecificOutput.additionalContext;
+    expect(ctx).toContain('`conceptpowers-update` skill');
+    expect(ctx).toMatch(/only after the user confirms/);
+    expect(ctx).toMatch(/Never update without confirmation/);
+    expect(ctx).toMatch(/environment is unclear, show both and let the user pick/);
+    expect(ctx).toMatch(/restart the session so the new version is used/);
+  });
+
+  it('새 버전 안내는 Claude Code·Codex 환경별 명령을 모두 보여 준다', async () => {
+    await scaffoldInit(root, { locale: 'ko' });
+    const o = await buildSessionStartOutput(root, '/plugin', {
+      checkForUpdate: async () => ({ installed: '0.1.0', latest: '0.2.0' }),
+    });
+    const ctx = o!.hookSpecificOutput.additionalContext;
+    expect(ctx).toContain('claude plugin marketplace update conceptpowers-dev');
+    expect(ctx).toContain('claude plugin update conceptpowers@conceptpowers-dev');
+    expect(ctx).toContain('codex plugin marketplace upgrade conceptpowers-dev');
+    expect(ctx).toContain('codex plugin add conceptpowers@conceptpowers-dev');
   });
 
   // plugin-version-sync 허용: "새 버전이 나오면 작업을 시작할 때 알리고, 지금 올릴지 무시할지 사람이 고르게 하는 것 —

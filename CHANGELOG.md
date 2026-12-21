@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Versions before 1.14.0 are not summarized here; see the git history and tags.
 
+## [1.26.0] - 2026-12-19
+
+### Added
+
+- A new `conceptpowers-update` skill updates the plugin itself for the environment you are working in (Claude Code or Codex). It shows that environment's commands, runs them only after you confirm, and tells you to reopen the session; if the environment is unclear, it shows both procedures and lets you choose. It works with or without governance.
+
+### Changed
+
+- The session-start new-version notice now points to `conceptpowers-update` and lists the update commands for both Claude Code and Codex.
+- Each hook now carries a status message, so Codex `/hooks` lists them by name instead of "Unnamed hook". After updating, Codex shows the hooks as modified and they must be trusted again in `/hooks`.
+
 ## [1.25.0] - 2026-12-17
 
 ### Added

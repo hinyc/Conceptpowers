@@ -6,6 +6,7 @@
         "hooks": [
           {
             "type": "command",
+            "statusMessage": "Conceptpowers: session briefing",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hooks/sessionStart.js\"",
             "async": false
           }
@@ -18,6 +19,7 @@
         "hooks": [
           {
             "type": "command",
+            "statusMessage": "Conceptpowers: edit/commit gate",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hooks/preToolUse.js\"",
             "async": false
           }
@@ -29,6 +31,7 @@
         "hooks": [
           {
             "type": "command",
+            "statusMessage": "Conceptpowers: end-of-turn record report",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hooks/stop.js\"",
             "async": false
           }
@@ -41,6 +44,7 @@
         "hooks": [
           {
             "type": "command",
+            "statusMessage": "Conceptpowers: post-commit reconcile",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hooks/postToolUse.js\"",
             "async": false
           }

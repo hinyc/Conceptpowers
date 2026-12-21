@@ -32,10 +32,10 @@
     "tests/viewer/conceptDetail.test.ts",
     "tests/drift/reconcile.test.ts",
     "tests/hooks/postToolUse.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/viewer/renderDisk.test.ts",
     "assets/concept.css",
-    "assets/viewer.js"
+    "assets/viewer.js",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "knowledge-graph-view": [
     "src/viewer/graph.ts",
@@ -129,19 +129,19 @@
     "tests/viewer/statusApi.test.ts",
     "tests/drift/reconcile.test.ts",
     "tests/hooks/postToolUse.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/store/conceptStore.test.ts",
     "src/store/conceptStore.ts",
     "tests/viewer/renderDisk.test.ts",
     "tests/viewer/serve.test.ts",
     "tests/store/approvedSnapshot.test.ts",
     "assets/viewer.js",
-    "src/hooks/sessionStart.ts",
     "src/hooks/stop/autoApprovedRecords.ts",
     "src/hooks/command/shellFunctions.ts",
     "src/hooks/command/recordCommands.ts",
     "tests/hooks/recordHelpCall.test.ts",
-    "tests/hooks/recordShellFunction.test.ts"
+    "tests/hooks/recordShellFunction.test.ts",
+    "src/hooks/sessionStart.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "concept-provenance": [
     "src/audit/codeCoordinates.ts",
@@ -159,8 +159,6 @@
   ],
   "generated-not-hand-edited": [
     "scripts/build.mjs",
-    "scripts/release.mjs",
-    "scripts/releaseSteps.mjs",
     "src/hooks/gates/staleArtifactsGate.ts",
     "src/viewer/manifest.ts",
     "tests/hooks/preToolUse.test.ts",
@@ -170,14 +168,16 @@
     "tests/scripts/release.test.ts",
     "tests/viewer/manifest.test.ts",
     "tests/init/syncGenerated.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/version/autoSync.test.ts",
     "src/viewer/render.ts",
-    "tests/viewer/renderDisk.test.ts"
+    "tests/viewer/renderDisk.test.ts",
+    "tests/hooks/sessionStart.test.ts",
+    "scripts/releaseSteps.mjs",
+    "scripts/release.mjs",
+    "tests/scripts/releaseDeploy.test.ts",
+    "tests/scripts/releaseFlow.test.ts"
   ],
   "plugin-version-sync": [
-    "scripts/release.mjs",
-    "scripts/releaseSteps.mjs",
     "src/init/ensureConfigDefaults.ts",
     "src/init/packageScript.ts",
     "src/version/checkUpdate.ts",
@@ -191,12 +191,15 @@
     "tests/init/syncGenerated.test.ts",
     "src/init/syncGenerated.ts",
     "src/version/autoSync.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/version/autoSync.test.ts",
     "tests/viewer/renderStamp.test.ts",
     "tests/viewer/serve.test.ts",
     "src/cli.ts",
-    "src/hooks/sessionStart.ts"
+    "src/hooks/sessionStart.ts",
+    "tests/hooks/sessionStart.test.ts",
+    "scripts/releaseSteps.mjs",
+    "scripts/release.mjs",
+    "tests/scripts/releaseFlow.test.ts"
   ],
   "concept-code-mapping": [
     "src/audit/audit.ts",
@@ -252,10 +255,10 @@
     "tests/hooks/hookRoot.test.ts",
     "tests/init/syncGenerated.test.ts",
     "tests/hooks/postToolUse.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/version/autoSync.test.ts",
     "src/cli.ts",
-    "src/init/scaffold.ts"
+    "src/init/scaffold.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "governance-mode": [
     "src/hooks/command/commitArgs.ts",
@@ -306,7 +309,6 @@
     "src/hooks/preToolUse.ts",
     "tests/hooks/commitPlan.test.ts",
     "tests/hooks/postToolUse.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/hooks/stagingReach.test.ts",
     "src/hooks/command/commitLocation.ts",
     "src/hooks/command/dirFlow.ts",
@@ -318,8 +320,9 @@
     "tests/hooks/pendingReach.test.ts",
     "tests/hooks/governanceFiles.test.ts",
     "src/cli.ts",
+    "src/init/scaffold.ts",
     "src/hooks/sessionStart.ts",
-    "src/init/scaffold.ts"
+    "tests/hooks/sessionStart.test.ts"
   ],
   "human-owns-contract": [
     "tests/cli/cli.test.ts",
@@ -348,7 +351,8 @@
     "src/concept/changed.ts",
     "tests/hooks/recordHelpCall.test.ts",
     "tests/hooks/stopAutoApproved.test.ts",
-    "tests/hooks/recordShellFunction.test.ts"
+    "tests/hooks/recordShellFunction.test.ts",
+    "src/hooks/sessionStart.ts"
   ],
   "concept-scope": [
     "src/concept/conceptReference.ts",
@@ -358,8 +362,8 @@
     "tests/cli/quality.test.ts",
     "tests/concept/conceptReference.test.ts",
     "tests/concept/implementationLeak.test.ts",
-    "tests/hooks/sessionStart.test.ts",
-    "src/hooks/sessionStart.ts"
+    "src/hooks/sessionStart.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "concept-driven-tests": [
     "src/concept/testReview.ts",
@@ -375,11 +379,11 @@
     "tests/init/scaffold.test.ts",
     "tests/schema/initConfig.test.ts",
     "src/hooks/preToolUse.ts",
-    "tests/hooks/sessionStart.test.ts",
-    "src/hooks/sessionStart.ts",
     "src/hooks/stop/autoApprovedRecords.ts",
     "src/hooks/command/recordCommands.ts",
-    "src/hooks/command/recordTarget.ts"
+    "src/hooks/command/recordTarget.ts",
+    "src/hooks/sessionStart.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "drift-reconcile": [
     "src/drift/detect.ts",
@@ -417,14 +421,14 @@
     "src/store/conceptEdit.ts",
     "tests/drift/reconcile.test.ts",
     "tests/hooks/postToolUse.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "src/drift/reconcile.ts",
     "tests/drift/reconcileApproved.test.ts",
-    "src/hooks/sessionStart.ts",
     "src/hooks/stop/autoApprovedRecords.ts",
     "src/hooks/command/recordCommands.ts",
     "src/hooks/command/recordTarget.ts",
-    "tests/hooks/recordHelpCall.test.ts"
+    "tests/hooks/recordHelpCall.test.ts",
+    "src/hooks/sessionStart.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "untrusted-text-sanitization": [
     "src/drift/safe.ts",
@@ -458,8 +462,8 @@
     "tests/schema/initConfig.test.ts",
     "tests/init/syncGenerated.test.ts",
     "src/hooks/gates/referenceGate.ts",
-    "tests/hooks/sessionStart.test.ts",
-    "tests/hooks/pendingReach.test.ts"
+    "tests/hooks/pendingReach.test.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "reference-sync": [
     "src/init/referenceLockIgnore.ts",
@@ -499,10 +503,10 @@
     "tests/init/readConfig.test.ts",
     "tests/init/scaffold.test.ts",
     "tests/schema/initConfig.test.ts",
-    "tests/hooks/sessionStart.test.ts",
     "tests/viewer/sidebarState.test.ts",
     "src/i18n/messages.ts",
-    "src/i18n/autoApprovedList.ts"
+    "src/i18n/autoApprovedList.ts",
+    "tests/hooks/sessionStart.test.ts"
   ],
   "reference-first-duty": [
     "src/init/addReferencePath.ts",
