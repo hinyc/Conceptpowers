@@ -2,52 +2,28 @@
 
 > 지금 상태를 보는 문서다. 이 프로젝트에 실제로 관련 있거나 영향을 주는 내용만 적고, 같은 내용은 최신 것만 남긴다. 이력은 git log에서 본다 (war-room 스킬 references/state-docs.md 0절). 진행도·문제·막힌 이유·하고 있는 일을 적고 끝난 일은 지운다. 매니저가 작업이 끝날 때마다 바뀐 절만 고친다. 통째로 다시 쓰지 않는다.
 
-갱신: 2026-12-17
+갱신: 2026-12-21
 
 ## 진행 중 (형식: `롤 · 작업 · 등급 · 시도 n/최대 · 남은 실패 기준 · 기준이 적힌 곳(계획·설계 문서 경로)`)
 
-- conceptpowers-update 스킬(호스트별 업데이트) + Gemini 확장 배포 · 중 · 브랜치 feat/update-skill(.worktrees/update-skill). 1단계 완료(개념 skill-surface·plugin-version-sync green 정착, gemini-extension.json·GEMINI.md·릴리스 스크립트 5곳 동기화, tests/scripts 통과)
-  - 구현 완료(에이전트 보고 기준, 매니저 전체 검증 전): skill-author 스킬+skillNames 테스트, engine hooks.json 이름 필드(Codex statusMessage), engine 세션 시작 업데이트 알림(sessionStart 46개 통과·build), README·README.ko
-  - 2026-12-19 사용자 결정 "Gemini 지원 전부 제거" 반영 완료(gemini 파일 삭제, 릴리스 스크립트·CONTRIBUTING은 dc77b78로 복원, 스킬·알림·README·개념 2개는 Claude Code·Codex만, hooks.json은 statusMessage만)
-  - 검증 통과(2026-12-19): gemini 잔존은 war-room·과거 .alignment/history만, typecheck 0, vitest 2393/2394(headWatch rebase 1건은 dc77b78에서도 실패하는 기존 실패), 커버리지 lines 95.77%, prettier·plugin validate 통과, 생성물 `../../node_modules` 0건, audit ok·quality 0
-  - release · v1.26.0 릴리즈 · 상 · 시도 1/2 · 커밋 f8c6bc0·af3840d(CHANGELOG)·55e7608(결산) 완료, 로컬 develop ff 머지(워크트리가 develop), push 없음. `pnpm release minor`가 test:coverage의 headWatch 기존 실패로 중단 → 원인은 전역 init.defaultBranch 없음(master)인데 테스트가 `rebase main` 호출. engine이 테스트 `git init -q -b main`으로 수정(커버리지 2394 통과). 2차: 테스트 수정 커밋 9b19942(push 없음). `pnpm release minor` 전 멈춤 — 스크립트가 `update-ref`로 main을 옮기는데 메인 체크아웃이 main + 미커밋 변경. 사용자 결정: 메인 체크아웃을 정리·`git switch --detach`한 뒤 알려주면 릴리스·push · 시도 2/2 · 대기(사용자)
-  - 확인 필요: 메인 체크아웃(main)에 미커밋 hooks/hooks.json(다른 statusMessage 문구)·untracked docs/ — 손대지 않음
+- 없음
 
 ## 다음 할 일
 
-- 사용자: v1.25.0 push 여부 결정 뒤 plugin update로 새 훅(무질문·Stop 끝 목록 `[확인 필요]`) 적용 확인
-- release 확인(선택): Codex가 Stop 훅·systemMessage를 지원하는지. README·스킬에 Stop 훅 안내
-- 테스트 정리(결정 후): 개념에서 덜어낸 구현·조작 방식을 검사하는 테스트가 그 개념 표식에 남음(concept-driven-tests i5 범위 밖) — 목록은 이 대화 승인 에이전트 보고. 권장: 검사는 회귀 방지로 두되 architecture 절을 근거로 주석·표식 정리, `[규칙: …]` 옛 문장 인용 갱신
+- 사용자 판단(선택): 새 참고 논문의 개선점 10개 후보(맞물림 규칙 계약화·작동 원리 테스트 원천 등) 중 후속으로 다룰 항목 선택. 12월 21일 참고자료 기준점 기록 완료.
+- release: 원격 v1.26.0은 업데이트 스킬을 포함한다. 로컬 형식 표기 변경의 배포 버전과 포털 제출 시점은 결정 대기.
+- 테스트 정리(선택): 지정된 뷰어·개념 검사 인용은 정리됨. 과거 승인 에이전트의 전체 목록을 확보하면 남은 구현·조작 방식 검사를 상위 기준 문서와 대조.
 - 사용자 판단(선택): 색으로 하는 구분 전반(지식 그래프 점 종류 등)에 읽어줄 수 있는 이름을 요구할지 — 지금은 pending-diff i2만 같은 약속을 가짐
-- dedupe 후보(재구성 보고): 자동 승인 갈음 단서(concept-driven-tests r3·drift-reconcile i17·settled-status r1·i2), 강도가 대응을 정함(concept-code-mapping a6·concept-driven-tests a2·drift-reconcile i7), settled-status r1·r2↔human-owns-contract r2·i4 등
-- engine 후속(선택): src/hooks/preToolUse.ts recordCommandFinding 안내문 "--by auto-approver면 묻지 않는다" → 켜짐이면 서명 무관 무질문으로, gateMessages recordUnresolved "(명령 이름을 그대로 적으면 이 질문은 사라집니다)"가 꺼짐에선 부정확
-- scan 후속(선택): src/viewer/projectIdentity.ts의 `@concept:human-owns-contract` 표식이 낡음(남은 규칙 없음), tests/concept/viewerLink.test.ts 머리 주석이 지워진 문장 인용, tests/viewer/serve.test.ts "불변[10]" → 지금 [18]
 - engine 후속(선택): Stop 목록의 바뀐 코드(workChangedCode)가 세션 전부터 있던 미커밋 변경도 "같은 작업"으로 셈
-- skill-author 후속(선택): CLI는 `node "<경로>/cli.js" <명령>` 그대로 쓰고 변수·함수로 감싸지 말라는 한 줄 (zsh에서 `$C` 실패 → 함수로 감싸 훅 질문 유발)
-- 참고(선택): 덜어낸 것이 가는 곳 표현을 concept-scope와 update-concepts define 표 사이에서 맞추기(조작 방식 "화면 설계", 공통 정책 "문서", 구현 방식 "여러 곳/프로젝트 전체"), tests/concept/implementationLeak·conceptReference 주석의 제한 번호 갱신
-- release 후속(선택): .prettierignore에 .playwright-mcp 추가 — 남은 Playwright 기록 파일이 릴리스 format:check를 실패시킴
-- engine 후속: init.json 쓰기 셸 게이트가 스킬 문서를 고치는 python 인라인 명령(본문에 init.json 글자 포함)을 init.json 쓰기로 오인해 막음 — 오탐 줄이기 (2026-12-16 skill-author가 스크립트 파일로 우회, init.json은 안 씀)
-- engine 후속(선택): settle·approve·attest-* 가 남는 인자를 조용히 무시함(`settle a b`는 a만 처리) — CLI에서 거부(allowExcessArguments(false))하면 훅 판단과 일치
 - 사용자 판단: 참고자료와 green 개념이 어긋날 때 켜짐이어도 사람 몫으로 둘지 (답 전까지 사람 몫)
-- skill-author 후속: reference-change.md 2단계에 autoApprove 켜짐 분기 없음
-- concept-steward 후속(선택): concept-shape 상호작용 요약 "규칙 문장에 코드 표기를 쓰지 않는다"를 concept-scope의 "주어나 서술어로"에 맞추기
-- viewer 후속(선택): viewer.js 주석의 "폭맞춤"과 실제 동작 불일치
 - engine 후속(선택): normalizeRel 3개 검사가 개념·기준 문서에 근거 없음 — 검사 위치 정리(src 변경 필요)
 - 사용자 사후 확인(선택): 개념 29개 일괄 정비와 자동 승인 기본 켜짐으로 바뀐 개념(`node dist/cli.js changed --since a967af1`). 지적이 있으면 update-concepts로 고침
 - concept-steward 후속(사용자 확인): concept-code-mapping의 allowUntagged 스위치는 작업 트리 값만으로 켜짐 — autoApprove(커밋 기준)와 맞출지
-- concept-steward 후속: governance-mode의 '함께 들어와야 할 기록'에 정착 기록을 적을지(구현은 이미 봄)
-- engine 후속(선택): CLI 하위 명령 `--help`가 exit 1과 {"error":"(outputHelp)"}를 냄
-- concept-steward 후속: dedupe 첫 실행 — "자동 승인" 단서가 개념 여러 개에 반복됨(concept-shape '규칙 반복 금지'), '주인' 두 뜻 정리
-- 비용 후속(선택): 릴리스 스크립트가 format:check를 맨 먼저 돌리고 init.json 기본값 누락을 시작 전에 알리기 (테스트 시간 제한은 1.23.1에서 전역 15초로 완화함)
+- 비용 후속(선택): 릴리스 검사에서 생략 가능한 설정 기본값과 반드시 적어야 하는 값의 구분을 먼저 정리. `format:check`는 릴리스 검사 첫 단계로 이동함.
 - 롤 문서 참고(선택): 결함 정의에 "요구 기준·요청 미충족" 넣기(권장). 그 밖: init.json 승인 커밋 예외를 manager.md 개념 줄에 적기, 직접 실행 예외에 push·권한·마이그레이션 명시, 기준선 임시 worktree의 위치·의존성 설치
-- engine 후속(선택): `src/hooks/gates/governanceFilesGate.ts` 편집 안내의 "(conceptDrivenTests is the concept-driven-tests switch)" 괄호가 USER_OWNED_SETTINGS 목록과 겹침 — 정리
-- engine 후속(선택): `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 conceptDrivenTests 켜짐일 때만 붙음. 게이트·감사는 스위치와 무관하게 표식 없는 검사 파일을 잡으므로 조건 맞출지 검토
-- 사용자: claude.ai/directory/manage 포털에 플러그인 제출 (최신 v1.25.0)
+- 사용자: claude.ai/directory/manage 포털에 배포판 제출
 - 사용자 확인: GitHub 저장소 설정에서 Private vulnerability reporting 켜기 (SECURITY.md가 의존)
-- 결정 필요: CI matrix에 Node 20 추가 여부 (engines >=20인데 Node 20 실행 검증 없음)
-- release 후속: Codex marketplace authentication ON_INSTALL 값 확인, Windows 검증
-- skill-author 후속(선택): define.md 8줄 locale 문장에 "missing → ko" 추가, 영어 문장 자연스러움 사람 확인
-- engine 후속: 사람이 보는 CLI·오류 문구 en/ko (src/cli.ts, src/concept/*, src/util/readJsonStrict.ts:27, src/init/ensureConfigDefaults.ts:39, src/init/packageScript.ts:56), ko 프로젝트 GATE FAILURE에 섞이는 영어 오류 2건(commitTree.ts:148, evidenceGate.ts:40), viewer render/manifest의 'ko' 폴백 점검
+- release: Windows CI에서 형식 표기 3개 테스트 묶음의 첫 실행 결과 확인. Ubuntu Node 20 검사와 기존 Node 22 검사를 함께 둠.
 
 ## 막힌 것
 
@@ -59,6 +35,9 @@
 
 ## 점검할 결정 (중·상 일에서 매니저가 정한 결정. 형식: 날짜 · 작업 · 결정 · 이유 · 되돌리는 법. 점검이 끝나면 지우고, 다시 쓸 때도 이어서 남긴다)
 - 2026-12-19 · conceptpowers-update · 훅 이름은 Codex용 statusMessage만 둠(Gemini 제거로 name·description 뺌), skill-author의 범위 밖 수정(tests/compat/skillNames.test.ts, skills/auto 한 줄) 수용, 워크트리 빌드로 생긴 dist의 `../../node_modules` 경로 문자열을 sed로 원복(로직 무변경) · Codex 소스상 제목은 statusMessage, 스킬 이름 테스트·안내 연결에 필요, 메인 빌드 결과와 맞춤 · 각 변경 되돌리기 / 메인 체크아웃에서 pnpm build 재실행
+- 2026-12-18 · 플랫폼 검증 · Ubuntu Node 20 전체 검사, Windows Node 22 형식 스모크 추가. 기존 Node 22 전체 검사는 Ubuntu·macOS 유지 · 지원 하한과 Windows 진입 경로를 확인 · CI의 추가 검사 두 곳을 되돌림
+- 2026-12-18 · concept-scope 원자 분리 허용 · 원자 기준을 "자기 목적이 따로 있고 원래 개념 포함 다른 개념 없이 설명됨"으로 정의, 기준 미달 분리 금지 제한 줄은 남김, 맞물림 위치·형식 표기는 정하지 않음 · 사용자 "다른 개념을 참조하지 않는 원자 개념", 허용 줄만으로는 미달 금지가 안 나옴 · concept-scope 제한 줄을 옛 문장으로 되돌리고 허용·구성 줄 삭제(update-concepts), 스킬 4곳 되돌리기
+- 2026-12-18 · 형식 표기 Phase 0 · 기존 규칙 칸의 문자열 타입을 보존하고 `notationVersion: 1`과 `formal: `로 형식을 선택. 행동 시그니처와 `sync`는 별도 필드 사용 · 평문 편집 호환과 동작 연결 검증을 위한 설계 · 구현 전 통합 계획의 JSON 저장 모델 수정
 - 2026-12-16 · 자동 승인 무질문(사용자 지시로 갱신) · 켜짐이면 서명 없는 기록 호출·unresolved-command도 묻지 않음(서명 없는 기록은 human으로 저장, 사람 책임), unresolved도 포함한 건 목록이 명령이 아니라 남은 기록 기준이라 빠짐 없음, Stop 목록은 메인 응답 끝마다 지난 표시 이후분, scripts/build.mjs에 진입점 한 줄(release 범위 밖 수정) · 사용자 "책임은 사람이 진다, 끝 목록으로 본다" · 되돌리는 법: recordCommands 켜짐 분기에 서명 조건 복원
 - 2026-12-16 · 자동 승인 무질문 개념 반영 · human-owns-contract 새 불변 "확실히 알 수 없는 호출은 사람 기록으로 보고 묻는다"는 사용자 지시가 아니라 훅 코드에서 작성자가 지은 규칙, 응답 끝마다·지난 표시 이후분은 architecture.md로 옮김 · 결과(묻는지/보여 주는지)만 개념에 · 되돌리는 법: 해당 불변 뒷부분 삭제(update-concepts)
 - 2026-12-16 · 전 개념 재구성 · 불변→허용으로 옮긴 두 곳을 통과(reference-sync "닿지 않는 자료는 삭제로 세지 않음"→허용 5, viewer-navigation "기록된 선택이 기본값보다 우선"→허용 1 "선택이 없을 때만 기본값") · 결과는 같다고 승인 에이전트 판정 · 되돌리는 법: 두 개념 해당 불변 줄 복원(update-concepts)

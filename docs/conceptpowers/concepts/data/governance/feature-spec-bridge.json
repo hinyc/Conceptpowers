@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "feature-spec-bridge",
   "group": "governance",
   "category": [
@@ -20,9 +21,9 @@
   },
   "state": {
     "managed": [
-      "기능마다의 기록 — 이름표, 묶음, 제목, 설명",
-      "각 기능이 따르는 개념 이름표 목록",
-      "각 기능을 구현한 코드 경로 목록"
+      "formal: 기록: 기능 -> 기능기록",
+      "formal: 따르는개념: 기능 -> 개념이름표[]",
+      "formal: 구현코드: 기능 -> 코드경로[]"
     ]
   },
   "purpose": {
@@ -32,6 +33,9 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "기능기록만들기(기록: 기능기록, 따르는개념: 개념이름표[], 구현코드: 코드경로[]) -> success"
+    ],
     "allow": [],
     "restrict": [],
     "interaction": "지식 그래프(knowledge-graph-view)는 이 기록이 적은 연결을 뿌리로 삼아 그린다 — 기능에서 개념으로, 개념에서 코드로. 개념에서 코드로 가는 연결 자체는 개념↔코드 연결(concept-code-mapping)이 표식에서 만든다. 기능 기록이 쓰는 이름표는 개념 이름(globally-unique-slug)이 정한 그 열쇠다. 다른 것 하나에 초점을 맞춰 좁혀 볼 때 무엇을 감추는지는 지식 그래프 화면(knowledge-graph-view)이 정한다. 기능 줄을 화면에 어떻게 그릴지는 개념이 아니라 상위 기준 문서가 정한다."

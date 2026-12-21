@@ -1,4 +1,4 @@
-// @concept:governance-mode
+// @concept:governance-mode @concept:concept-code-mapping
 // src/hooks/gates/unknownTagsGate.ts
 import { sanitizeText } from '../../drift/safe.js';
 import { gateText } from '../../i18n/gateMessages.js';

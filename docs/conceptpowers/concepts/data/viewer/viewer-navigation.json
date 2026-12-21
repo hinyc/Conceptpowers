@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "viewer-navigation",
   "group": "viewer",
   "category": [
@@ -15,8 +16,8 @@
   },
   "state": {
     "managed": [
-      "사람이 직접 조작해 남긴 선택",
-      "그 선택이 아직 없을 때 쓰는 기본값"
+      "formal: 사람이직접남긴선택: 선택값?",
+      "formal: 선택이없을때쓰는기본값: 선택값"
     ]
   },
   "purpose": {
@@ -27,7 +28,7 @@
   },
   "actions": {
     "allow": [
-      "사람이 아무 선택도 한 적 없을 때만 기본값을 쓰는 것",
+      "formal: 기본값쓰기() if 사람이선택한적없음()",
       "사람이 직접 조작한 선택을 남겨 두었다가 다음에 그대로 되살리는 것"
     ],
     "restrict": [],

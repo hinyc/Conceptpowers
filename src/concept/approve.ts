@@ -1,7 +1,7 @@
 // @concept:settled-status
 // src/concept/approve.ts
-// 자동추론(red) 개념을 사용자 요청에 따라 green으로 승급한다.
-// 정책(사용자 명시 요청 시에만 호출)은 conceptpowers:update-concepts 스킬(approve flow)이 강제한다.
+// 미승인(red) 개념을 초록으로 올린다. 사람의 명시적 요청은 자동 승인이 켜져 있으면
+// 별도 승인 에이전트의 통과로 갈음한다(conceptpowers:update-concepts).
 import { readConcept, setConceptStatus } from '../store/conceptStore.js';
 import type { Concept } from '../schema/concept.js';
 

@@ -6,7 +6,7 @@ import { cpPaths } from '../paths.js';
 import { readJsonRecordStrict } from '../util/readJsonStrict.js';
 import { AttestEntry, AttestLog } from '../schema/alignment.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
-import { contractHash } from '../drift/hash.js';
+import { contractHash, sameContractHash } from '../drift/hash.js';
 import type { Concept } from '../schema/concept.js';
 
 // 읽기 판정용: 어떤 실패든 빈 기록(=증빙 없음)으로 본다. 증빙이 없으면 승격·커밋이 막히는 쪽이라 안전하다.
@@ -21,7 +21,10 @@ export async function readAttestLog(root: string): Promise<AttestLog> {
 // 쓰기 경로용: 파일이 없을 때만 빈 기록. 깨진 파일(파싱·검증 실패)은 던져서
 // 다른 개념의 증빙을 빈 값으로 덮어쓰지 않게 한다.
 function readAttestLogStrict(root: string): Promise<AttestLog> {
-  return readJsonRecordStrict(cpPaths(root).attestFile, AttestLog, '증빙 기록 파일');
+  return readJsonRecordStrict(cpPaths(root).attestFile, AttestLog, root, {
+    ko: '증빙 기록 파일',
+    en: 'attestation file',
+  });
 }
 
 export interface AttestEvidence {
@@ -68,5 +71,5 @@ export async function pruneAttestLog(
 
 export function freshPassAttest(log: AttestLog, concept: Concept): boolean {
   const entry = log[concept.slug];
-  return !!entry && entry.result === 'pass' && entry.hash === contractHash(concept);
+  return !!entry && entry.result === 'pass' && sameContractHash(entry.hash, contractHash(concept));
 }

@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-navigation",
+  "hash": "4:4f21e53263fe",
+  "prevHash": "3:de72290c5d4c",
+  "reason": "사람이 직접 남긴 선택과 기본값의 상태, 선택이 없을 때만 기본값을 쓰는 조건을 형식 표기 1판으로 옮긴다.",
+  "at": "2026-12-21T00:25:51.934Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

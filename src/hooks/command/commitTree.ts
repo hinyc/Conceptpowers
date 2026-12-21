@@ -1,4 +1,4 @@
-// @concept:governance-mode @concept:drift-reconcile
+// @concept:output-locale @concept:governance-mode @concept:drift-reconcile
 // src/hooks/command/commitTree.ts
 // 커밋될 트리를 실제로 커밋하지 않고 git으로 미리 만든다. 임시 색인에 커밋 범위(index·all·include·only)대로
 // 담은 뒤 write-tree로 트리를 얻으면, 커밋에 들어갈 파일 목록(추가·수정·삭제)과 파일마다 커밋될 내용을 git이
@@ -12,6 +12,8 @@ import { normalizeRel } from '../../drift/safe.js';
 import { diskReader, type ReadContent } from '../../audit/gaps.js';
 import { git, tryGit } from '../../util/git.js';
 import type { CommitPlan } from './commitPlan.js';
+import { gateText } from '../../i18n/gateMessages.js';
+import type { Locale } from '../../schema/initConfig.js';
 
 export type CommitTarget = Extract<CommitPlan, { kind: 'commit' }>;
 
@@ -121,7 +123,11 @@ async function emptyTreeId(cwd: string, dir: string): Promise<string> {
   return (await git(cwd, ['write-tree'], { env })).trim();
 }
 
-export async function snapshotCommit(root: string, plan: CommitTarget): Promise<CommitSnapshot> {
+export async function snapshotCommit(
+  root: string,
+  plan: CommitTarget,
+  locale: Locale = 'ko'
+): Promise<CommitSnapshot> {
   const cwd = plan.cwd ? resolve(root, plan.cwd) : root;
   const dir = await mkdtemp(join(tmpdir(), 'cp-commit-'));
   try {
@@ -145,7 +151,7 @@ export async function snapshotCommit(root: string, plan: CommitTarget): Promise<
       );
     return { files: await diff('ACMR'), deleted: await diff('D'), content: treeContent(cwd, tree) };
   } catch (error) {
-    throw new Error(`Could not compute the content to be committed — ${(error as Error).message}`);
+    throw new Error(gateText[locale].snapshotFailure, { cause: error });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

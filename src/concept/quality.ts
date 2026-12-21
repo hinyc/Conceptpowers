@@ -4,7 +4,13 @@
 // update-concepts 스킬(LLM 루브릭)이 담당하고, 여기서는 기계 검증 가능한 결격만 거른다.
 import type { Concept } from '../schema/concept.js';
 import { findImplementationLeaks, describeLeak } from './implementationLeak.js';
-import { findConceptReferences, describeConceptReference } from './conceptReference.js';
+import { ruleEntries, notationIssues, describeNotationIssue, ruleValue } from './notation.js';
+import {
+  findConceptReferences,
+  describeConceptReference,
+  slugOf,
+  type KnownConcept,
+} from './conceptReference.js';
 import { findShapeWarnings } from './shape.js';
 import type { Locale } from '../schema/initConfig.js';
 
@@ -28,8 +34,10 @@ function checkTermConcept(c: Concept): string[] {
 
 // 용어가 아닌 개념은 개념의 네 요소(목적·관리 대상·행동·작동 원리)를 모두 갖춰야 한다.
 function checkFullConcept(c: Concept, rules: readonly string[]): string[] {
-  const managed = c.state.managed.filter((m) => m.trim() !== '');
-  const principle = c.principle.operationalPrinciple.trim();
+  const managed = ruleEntries(c).filter(
+    (m) => m.kind === 'managed' && (m.formal ? m.parsed?.owned : m.text.trim())
+  );
+  const principle = ruleValue(c, c.principle.operationalPrinciple);
   return [
     ...(managed.length === 0
       ? [
@@ -41,7 +49,7 @@ function checkFullConcept(c: Concept, rules: readonly string[]): string[] {
           'no enforceable rule: actions.allow / actions.restrict / principle.immutableRules must contain at least 1 item in total',
         ]
       : []),
-    ...(principle.length < MIN_RULE_LENGTH
+    ...(!principle.formal && principle.text.trim().length < MIN_RULE_LENGTH
       ? [
           `no operational principle: principle.operationalPrinciple must describe one archetypal scenario (>= ${MIN_RULE_LENGTH} chars after trim)`,
         ]
@@ -57,10 +65,10 @@ function checkSources(c: Concept): string[] {
     : [];
 }
 
-// locale: 경고 문구의 언어(문서 모양 경고). 결격 문구는 에이전트용 영어 한 벌이다.
+// 기존 필수 칸 진단은 에이전트용이다. 형식·참조 안내와 문서 모양 경고에는 프로젝트 언어를 쓴다.
 export function checkConceptQuality(
   c: Concept,
-  knownSlugs: readonly string[] = [],
+  known: readonly KnownConcept[] = [],
   locale: Locale = 'ko'
 ): QualityReport {
   const rules = [...c.actions.allow, ...c.actions.restrict, ...c.principle.immutableRules];
@@ -69,16 +77,17 @@ export function checkConceptQuality(
   const deficiencies = [
     ...(termOnly ? checkTermConcept(c) : checkFullConcept(c, rules)),
     ...checkSources(c),
+    ...notationIssues(c, known.map(slugOf), locale).map(describeNotationIssue),
     ...rules
-      .filter((rule) => rule.trim().length < MIN_RULE_LENGTH)
-      .map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule}"`),
-    // 개념 독립성 — 규칙이 다른 개념의 이름을 불러야 판별된다면 혼자 서지 못하는 개념이다.
-    ...findConceptReferences(c, knownSlugs).map(describeConceptReference),
+      .map((rule) => ruleValue(c, rule))
+      .filter((rule) => !rule.formal && rule.text.trim().length < MIN_RULE_LENGTH)
+      .map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`),
+    ...findConceptReferences(c, known).map((f) => describeConceptReference(f, locale)),
   ];
 
   // 문서 모양(분류별 칸·길이·규칙 속 이력)은 경고다 — 결격이 아니므로 초록 승격을 막지 않는다(concept-shape).
   const warnings = [
-    ...findImplementationLeaks(c).map(describeLeak),
+    ...findImplementationLeaks(c).map((leak) => describeLeak(leak, locale)),
     ...findShapeWarnings(c, locale),
   ];
 

@@ -20,20 +20,20 @@
 //    → projectRoot 없이는 /api/* 가 비활성(404)이다
 //  - concept-inline-edit 불변[0] "분류·정의·존재 이유 중 하나라도 비어 있으면 저장하지 않고 어디가 비었는지 알려준다"
 //    → PUT 내용 편집: 정의를 비운 편집은 400
+//  - concept-inline-edit 불변[6]의 형식 보존과 검증 → 잘못된 칸과 위치를 알리고 다른 형식 선언을 보존한다
 //  - concept-inline-edit 허용[2] "이 컴퓨터에서 연 뷰어 화면이 개념을 읽을 때는 따로 묻지 않고 보여주는 것"
 //    → 이 컴퓨터 주소로 온 읽기는 파일을 http로 서빙한다
-//  - concept-inline-edit 허용[1] "확정된 개념이 검토 중으로 내려간 사실을 저장 직후 알리는 것"
+//  - concept-inline-edit 허용[1] `검토중알림(대상) if 초록에서노랑으로바뀜(대상)`
 //    → PUT 내용 편집: green이면 응답에 downgradedToPending=true
 //  - settled-status 불변[3] "확정된 초록 개념의 내용을 고치면 어느 통로로 고치든 예외 없이 검토 중으로 내려간다"
 //    → PUT 내용 편집: green이면 pending으로 내려간다
-//  - settled-status 불변[1] "빨강을 초록으로 올리는 것은 사람이 명시적으로 요청했을 때만 한다" / 불변[2] "한 번 확정된
-//    초록·빨강은 시스템 경로로는 되돌리지 않는다"
+//  - settled-status 불변[1]의 명시 승인 요청과 불변[2]의 상태 전이
 //    → POST status: red→green 승인 + 디스크 반영 / 가드 위반(green→red)은 400
 //    → 뷰어가 쓰는 전이표는 서버(/api/health)가 엔진의 전이표를 그대로 실어 보낸다(손 복사 없음)
-//  - human-owns-contract 불변[10] "화면에서 사람이 직접 고칠 때는 고치는 사람이 곧 사유의 주인이므로 따로 요구하지 않는다"
+//  - human-owns-contract 불변[18] "화면에서 사람이 직접 고칠 때는 고치는 사람이 곧 사유의 주인이므로 따로 요구하지 않는다"
 //    → PUT 내용 편집: 사유 없이 보낸 편집도 받아들인다
-//  - pending-diff 제한 "비교하면서 개념 내용이나 상태를 바꾸는 것" / 불변 "승인본이 없으면 비교할 승인본이 없다고 알린다" /
-//    불변 "비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다"
+//  - pending-diff 제한 "비교하면서 개념 내용이나 상태를 바꾸는 것" /
+//    불변[2] "비교할 수 없으면 이유를 알리고, 달라진 것이 없다고 말하지 않는다"
 //    → GET /api/concept/:slug/approved는 읽기만 한다 / 승인본이 없으면 { approved: null } / 승인본이 깨지면 500 { error }
 //  - plugin-version-sync 허용 "생성물에 찍힌 버전 도장이 깔린 도구와 다를 때만 생성물을 다시 만드는 것"
 //    → 뷰어 쓰기(상태·내용)는 manifest의 기존 버전 도장을 지우거나 바꾸지 않는다
@@ -478,7 +478,7 @@ describe('handleApi', () => {
     expect(r.json).toMatchObject({ slug: 'admin-role', canSettle: false });
   });
 
-  it('POST status: red→green 승인 + 디스크 반영 [규칙: 빨강을 초록으로 올리는 것은 사람이 명시적으로 요청했을 때만 한다]', async () => {
+  it('POST status: red→green 승인 + 디스크 반영 [규칙: 빨강의 승인 요청은 사람이 명시적으로 했을 때만 인정한다]', async () => {
     const qualified = {
       ...base,
       state: { managed: ['이 개념이 관리하는 대상'] },
@@ -502,7 +502,7 @@ describe('handleApi', () => {
     expect((await readConcept(root, 'admin-role'))?.status).toBe('green');
   });
 
-  it('POST status: 가드 위반(green→red)은 400 [규칙: 한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다]', async () => {
+  it('POST status: 가드 위반(green→red)은 400 [규칙: 상태만 바꿀 때 초록은 내릴 수 없다]', async () => {
     await writeConcept(root, { ...base, status: 'green' } as never);
     const r = await handleApi(
       root,
@@ -561,7 +561,7 @@ describe('handleApi', () => {
       handleApi(root, req({ method: 'GET', url, ...over }));
     const dirOf = () => cpPaths(root).approvedDir;
 
-    it('승인본이 없으면 200 { approved: null } [규칙: 승인본이 없으면 비교할 승인본이 없다고 알린다]', async () => {
+    it('승인본이 없으면 200 { approved: null } [규칙: 비교할 수 없으면 이유를 알린다]', async () => {
       await writeConcept(root, { ...base, status: 'pending' } as never);
       const r = await get('/api/concept/admin-role/approved');
       expect(r).toEqual({ status: 200, json: { approved: null } });
@@ -648,7 +648,7 @@ describe('handleApi', () => {
     });
   });
 
-  it('GET /api/health는 엔진의 상태 전이표를 함께 싣는다 [규칙: 한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다]', async () => {
+  it('GET /api/health는 엔진의 상태 전이표를 함께 싣는다 [규칙: 상태만 바꿀 때 초록은 내릴 수 없고 빨강은 승인으로만 초록이 된다]', async () => {
     const r = await handleApi(root, req({ method: 'GET', url: '/api/health' }));
     expect((r.json as { transitions: unknown }).transitions).toEqual(ALLOWED_STATUS_TRANSITIONS);
   });
@@ -693,6 +693,42 @@ describe('handleApi', () => {
     expect(r.status).toBe(400);
   });
 
+  it('PUT 내용 편집: 형식 표기의 오류 위치를 알리고 정상 편집에서 다른 선언을 보존한다 [규칙: 편집하지 않은 항목의 형식 표기를 보존하고 오류의 칸과 위치를 알린다]', async () => {
+    const sync = [{ name: 'notify', when: 'save() -> success', then: ['log()'] }];
+    const signatures = ['save(item: Item) -> success'];
+    await writeConcept(root, {
+      ...base,
+      notationVersion: 1,
+      typeParameters: ['Item'],
+      actions: { signatures },
+      sync,
+    });
+    const put = (patch: object) =>
+      handleApi(
+        root,
+        req({
+          method: 'PUT',
+          url: '/api/concept/admin-role',
+          body: JSON.stringify({ patch }),
+        })
+      );
+    const invalid = await put({ actions: { allow: ['formal: invalid'], signatures } });
+    expect(invalid.status).toBe(400);
+    expect(invalid.json).toEqual({ error: expect.stringMatching(/^actions\.allow\[0\]:\d+ — /) });
+    expect(await readConcept(root, base.slug)).toMatchObject({
+      actions: { allow: [], signatures },
+      sync,
+    });
+
+    const edited = await put({ actions: { allow: ['formal: save(item)'], signatures } });
+    expect(edited.status).toBe(200);
+    expect(await readConcept(root, base.slug)).toMatchObject({
+      typeParameters: ['Item'],
+      actions: { allow: ['formal: save(item)'], signatures },
+      sync,
+    });
+  });
+
   it('비로컬 Host의 변경 요청은 403 [규칙: 다른 기기의 요청으로는 개념이 바뀌지 않는다] [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인]', async () => {
     await writeConcept(root, base as never);
     const r = await handleApi(
@@ -727,7 +763,7 @@ describe('handleApi', () => {
     expect((await readConcept(root, 'admin-role'))?.status).not.toBe('green');
   });
 
-  it('주소 바꿔치기 Host의 health 읽기도 403 [규칙: 읽기 요청도 주소 확인]', async () => {
+  it('주소 바꿔치기 Host의 health 읽기도 403 [기준 문서: 뷰어 서버가 요청을 받는 방법 — 주소 확인]', async () => {
     const r = await handleApi(
       root,
       req({ method: 'GET', url: '/api/health', headers: { host: 'attacker.example:4173' } })

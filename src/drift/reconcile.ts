@@ -149,7 +149,7 @@ export async function reconcileAfterCommit(
       lock[c.slug] === undefined ||
       hashVersion(lock[c.slug].hash) !== CONTRACT_HASH_VERSION
     ) {
-      // 신규 등록, 또는 판이 달라 견줄 수 없던 기준선의 재기준 — 둘 다 어긋남 기록 없이 조용히 맞춘다.
+      // 신규 등록·재기준. 3판에서 열린 어긋남은 위에서 처리하므로 여기서는 계약이 같은 3판만 옮긴다.
       nextLock[c.slug] = { hash: contractHash(c), at: stamp };
     }
   }

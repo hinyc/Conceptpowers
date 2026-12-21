@@ -74,9 +74,9 @@
     "by": "auto-approver"
   },
   "feature-spec-bridge": {
-    "hash": "3:14822e161c95",
+    "hash": "4:336eab9aed06",
     "result": "no-impact",
-    "at": "2026-12-16T07:44:06.139Z",
+    "at": "2026-12-21T00:33:11.835Z",
     "tests": [
       "tests/cli/feature.test.ts",
       "tests/drift/detect.test.ts",
@@ -94,13 +94,13 @@
       "tests/viewer/manifest.test.ts",
       "tests/viewer/renderDisk.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 지운 문장의 결과는 남은 불변 규칙이 그대로 말해 동작 요구 변화 없음",
+    "note": "기능 스키마와 저장·조회, 그래프·상세 화면 검사를 검토했다. 연결 목록의 저장 형태와 역방향 조회 결과는 그대로다.",
     "by": "auto-approver"
   },
   "globally-unique-slug": {
-    "hash": "3:720b7d31402f",
+    "hash": "4:1fead3c8a0c2",
     "result": "no-impact",
-    "at": "2026-12-16T07:44:11.586Z",
+    "at": "2026-12-21T00:33:12.461Z",
     "tests": [
       "tests/audit/audit.test.ts",
       "tests/cli/feature.test.ts",
@@ -116,7 +116,7 @@
       "tests/viewer/search.test.ts",
       "tests/viewer/subgraph.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 이름표 글자 형식(소문자·숫자·붙임표) 검사(tests/schema/concept.test.ts, tests/schema/feature.test.ts, tests/cli/feature.test.ts) — 정리 방식은 사람이 정한다",
+    "note": "이름표와 별칭 충돌, 이동한 개념의 조회와 뷰어 검색 검사를 검토했다. 중복 판단과 별칭으로 찾는 결과가 같다.",
     "by": "auto-approver"
   },
   "governance-mode": {
@@ -133,28 +133,52 @@
     "by": "auto-approver"
   },
   "human-owns-contract": {
-    "hash": "3:e919cc09348e",
-    "result": "updated",
-    "at": "2026-12-16T09:01:23.983Z",
+    "hash": "4:9f9ed8f70a19",
+    "result": "no-impact",
+    "at": "2026-12-21T00:33:13.057Z",
     "tests": [
-      "tests/hooks/recordUnsignedAuto.test.ts",
-      "tests/hooks/stopAutoApproved.test.ts",
-      "tests/hooks/recordHelpCall.test.ts",
-      "tests/hooks/recordShellFunction.test.ts",
-      "tests/hooks/recordCommandBypass.test.ts",
-      "tests/hooks/recordLoopVariable.test.ts",
+      "tests/cli/approverGuards.test.ts",
+      "tests/cli/autoApproveCommitted.test.ts",
+      "tests/cli/cli.test.ts",
+      "tests/cli/locale.test.ts",
+      "tests/cli/settle.test.ts",
+      "tests/concept/changed.test.ts",
+      "tests/concept/changedStatus.test.ts",
+      "tests/concept/settle.test.ts",
+      "tests/concept/settleGuards.test.ts",
+      "tests/concept/viewerLink.test.ts",
       "tests/hooks/autoApprove.test.ts",
-      "tests/hooks/gateLocale.test.ts"
+      "tests/hooks/autoApproveCommitted.test.ts",
+      "tests/hooks/autoApproveGates.test.ts",
+      "tests/hooks/configShellWrite.test.ts",
+      "tests/hooks/entrypoint.e2e.test.ts",
+      "tests/hooks/governanceFiles.test.ts",
+      "tests/hooks/recordCommandBypass.test.ts",
+      "tests/hooks/recordHelpCall.test.ts",
+      "tests/hooks/recordLoopVariable.test.ts",
+      "tests/hooks/recordShellFunction.test.ts",
+      "tests/hooks/recordUnsignedAuto.test.ts",
+      "tests/hooks/sessionStartAutoApprove.test.ts",
+      "tests/hooks/stopAutoApproved.test.ts",
+      "tests/init/autoApproveConfig.test.ts",
+      "tests/init/committedAutoApprove.test.ts",
+      "tests/init/scaffold.test.ts",
+      "tests/store/approvedSnapshot.test.ts",
+      "tests/store/conceptEdit.test.ts",
+      "tests/store/conceptStore.test.ts",
+      "tests/viewer/serve.test.ts"
     ],
-    "note": "켜짐+서명 없음 무질문·꺼짐 질문·사람 몫(기준점·그것일 수 있는 해석 불가 호출) 켜짐에서도 질문, Stop 목록의 남긴 이 구분을 검사로 고침·확인(전체 2389 통과)",
+    "note": "자동 승인 설정과 기록 서명, 정착 조건, 종료 보고 검사를 검토했다. 자동 승인이 허용되는 조건과 거부될 때의 결과가 같다.",
     "by": "auto-approver"
   },
   "output-locale": {
-    "hash": "3:8be4a22d0f6f",
+    "hash": "4:023e8e2203a7",
     "result": "no-impact",
-    "at": "2026-12-16T07:44:38.569Z",
+    "at": "2026-12-21T00:33:13.648Z",
     "tests": [
       "tests/cli/cli.test.ts",
+      "tests/cli/locale.test.ts",
+      "tests/hooks/evidenceGate.test.ts",
       "tests/hooks/gateLocale.test.ts",
       "tests/hooks/sessionStart.test.ts",
       "tests/i18n/gateMessages.test.ts",
@@ -163,15 +187,16 @@
       "tests/init/scaffold.test.ts",
       "tests/schema/initConfig.test.ts",
       "tests/viewer/i18n.test.ts",
-      "tests/viewer/sidebarState.test.ts"
+      "tests/viewer/sidebarState.test.ts",
+      "tests/viewer/sources.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 지운 제한의 결과는 남은 불변 규칙이 말해 동작 요구 변화 없음",
+    "note": "설정 읽기와 CLI·훅·뷰어 메시지의 언어 검사를 검토했다. 한국어와 영어 선택, 기본 언어 적용 결과가 같다.",
     "by": "auto-approver"
   },
   "reference-first-duty": {
-    "hash": "3:c8fa4b15b123",
+    "hash": "4:33fdd82b5413",
     "result": "no-impact",
-    "at": "2026-12-16T07:44:39.942Z",
+    "at": "2026-12-21T00:33:14.739Z",
     "tests": [
       "tests/cli/reference.test.ts",
       "tests/hooks/sessionStart.test.ts",
@@ -182,7 +207,7 @@
       "tests/reference/diff.test.ts",
       "tests/reference/enumerate.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 덜어낸 확인 요구는 소유권 원칙이 그대로 맡아 동작 요구 변화 없음",
+    "note": "참고자료 경로 등록·열거와 세션 시작 점검을 검토했다. 읽을 자료를 찾는 방식과 자료가 바뀔 때 안내하는 조건은 같다.",
     "by": "auto-approver"
   },
   "settled-status": {
@@ -233,21 +258,31 @@
     "by": "auto-approver"
   },
   "generated-not-hand-edited": {
-    "hash": "3:91f08775144c",
+    "hash": "4:686e8f274f1a",
     "result": "no-impact",
-    "at": "2026-12-16T03:58:24.178Z",
+    "at": "2026-12-21T00:33:15.973Z",
     "tests": [
+      "tests/hooks/preToolUse.test.ts",
+      "tests/hooks/sessionStart.test.ts",
+      "tests/init/packageScript.test.ts",
+      "tests/init/scaffold.test.ts",
+      "tests/init/syncGenerated.test.ts",
+      "tests/integration/smoke.test.ts",
+      "tests/scripts/release.test.ts",
+      "tests/scripts/releaseDeploy.test.ts",
+      "tests/scripts/releaseFlow.test.ts",
+      "tests/version/autoSync.test.ts",
+      "tests/viewer/i18n.test.ts",
       "tests/viewer/manifest.test.ts",
-      "tests/viewer/renderDisk.test.ts",
-      "tests/init/syncGenerated.test.ts"
+      "tests/viewer/renderDisk.test.ts"
     ],
-    "note": "검사 내용은 지금 규칙 범위 안. 머리 주석이 옛 구성요소 문구(원본·생성물)를 인용하나 그 뜻은 지금 정의에 그대로 있음 — 인용 갱신은 다음 테스트 손질 때",
+    "note": "생성물 동기화와 렌더링, 배포 검사를 검토했다. 다시 만든 결과의 차이를 확인하고 갱신하는 기준은 그대로다.",
     "by": "auto-approver"
   },
   "init-gate": {
-    "hash": "3:f1f9c15b288b",
+    "hash": "4:6dc3d854d8fd",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:16.214Z",
+    "at": "2026-12-21T00:33:16.650Z",
     "tests": [
       "tests/cli/attestScope.test.ts",
       "tests/cli/audit.test.ts",
@@ -277,13 +312,13 @@
       "tests/paths.test.ts",
       "tests/version/autoSync.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 두 불변 규칙을 한 문장으로 합쳤을 뿐 동작 요구 변화 없음(검사 주석의 규칙 인용은 옛 두 문장을 가리킨 채 남음)",
+    "note": "초기화 여부를 확인하는 명령과 세션 훅, 프로젝트 생성 검사를 검토했다. 표시가 없을 때 허용되는 명령과 중단 조건이 같다.",
     "by": "auto-approver"
   },
   "plugin-version-sync": {
-    "hash": "3:7a7c65981847",
+    "hash": "4:069047f4dbdf",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:23.192Z",
+    "at": "2026-12-21T00:42:14.686Z",
     "tests": [
       "tests/cli/cli.test.ts",
       "tests/hooks/sessionStart.test.ts",
@@ -298,13 +333,13 @@
       "tests/viewer/renderStamp.test.ts",
       "tests/viewer/serve.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 채울 항목이 없을 때 설정 파일을 다시 쓰지 않는 검사(tests/init/ensureConfigDefaults.test.ts, tests/init/syncGenerated.test.ts), 맞춘 내용을 한 줄로 알리고 작업 시작 때 새 버전을 묻는 표기·시점 검사(tests/hooks/sessionStart.test.ts, tests/version/autoSync.test.ts, tests/version/checkUpdate.test.ts 일부) — 정리 방식은 사람이 정한다",
+    "note": "생성물 동기화와 기존 설정 보존, 세션 시작 시 업데이트 안내 검사를 다시 검토했다. 두 환경의 절차와 사람의 확인, 세션 재시작 안내를 포함한 기존 기대 결과가 유지된다.",
     "by": "auto-approver"
   },
   "reference-privacy": {
-    "hash": "3:b294a1d3acf2",
+    "hash": "4:7c04251a9ce9",
     "result": "no-impact",
-    "at": "2026-12-16T07:44:54.622Z",
+    "at": "2026-12-21T00:33:18.913Z",
     "tests": [
       "tests/cli/reference.test.ts",
       "tests/hooks/pendingReach.test.ts",
@@ -324,19 +359,19 @@
       "tests/reference/lock.test.ts",
       "tests/schema/initConfig.test.ts"
     ],
-    "note": "연결 검사 모두 통과. 옮겨 받은 i5의 결과(기준점·알림에 내용 없음)는 이미 이 개념도 가리키는 검사가 확인한다(tests/hooks/sessionStartReference.test.ts '내용·파일 이름은 싣지 않는다', tests/reference/lock.test.ts '기준점 파일 본문에 자료 내용이 없다') — 검사 주석의 규칙 인용은 참고자료 동기화의 옛 문장을 가리킨 채 남음",
+    "note": "참고자료 등록과 경로 탐색, 추적 제외 및 기준점 검사를 검토했다. 바깥 경로 등록 조건과 자료 보호 방식이 같다.",
     "by": "auto-approver"
   },
   "untrusted-text-sanitization": {
-    "hash": "3:43f33d45b2fe",
-    "result": "updated",
-    "at": "2026-12-16T04:56:02.456Z",
+    "hash": "4:a61320d53958",
+    "result": "no-impact",
+    "at": "2026-12-21T00:33:20.706Z",
     "tests": [
       "tests/drift/safe.test.ts",
       "tests/hooks/preToolUse.test.ts",
       "tests/hooks/testScopeGate.test.ts"
     ],
-    "note": "따옴표로 감싼다는 방법을 믿을 수 없는 입력 표시라는 약속으로 바꾼 변경에 맞춰 검사 인용을 지금 불변 문장으로 갱신했다(단언은 그대로). 걷어내기 방법(걷어낼 문자·접기·길이 제한)은 상위 기준 문서가 정하며 검사는 그 세부를 지키되 개념 규칙으로 못박지 않는다. safe.test의 normalizeRel 검사 3개는 경로 표기 정규화로 개념에도 기준 문서에도 근거가 없는 구현 세부이며 같은 구현 파일의 표식 때문에 이 개념에 묶였을 뿐이다",
+    "note": "문자 제거와 훅의 입력 처리 검사를 검토했다. 전달 전에 실제로 제거할 문자와 믿을 수 없는 입력을 구별하는 방식은 같다.",
     "by": "auto-approver"
   },
   "concept-inline-edit": {
@@ -355,37 +390,33 @@
     "by": "auto-approver"
   },
   "home-search": {
-    "hash": "3:bc79823d6a07",
+    "hash": "4:aee0ff29b921",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:41.967Z",
+    "at": "2026-12-21T00:33:21.446Z",
     "tests": [
-      "tests/audit/audit.test.ts",
-      "tests/hooks/gates.modes.test.ts",
-      "tests/hooks/preToolUse.test.ts",
       "tests/viewer/listLayout.test.ts",
       "tests/viewer/search.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 이 개념을 가리키는 검사에는 옮긴 결과 없음 안내를 확인하는 것이 보이지 않는다(범위 밖 검사 없음)",
+    "note": "검색과 목록 배치 검사를 검토했다. 별칭과 경로 등 검색 대상, 검색어를 비웠을 때의 화면 동작이 같다.",
     "by": "auto-approver"
   },
   "knowledge-graph-view": {
-    "hash": "3:32cc4851d81a",
+    "hash": "4:c7f27d81cf16",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:50.528Z",
+    "at": "2026-12-21T00:33:22.517Z",
     "tests": [
-      "tests/mapping/scan.test.ts",
       "tests/viewer/copyPath.test.ts",
       "tests/viewer/graph.test.ts",
       "tests/viewer/highlight.test.ts",
       "tests/viewer/subgraph.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 경로 복사의 성공·실패 알림 검사(tests/viewer/copyPath.test.ts 일부 — 이제 아키텍처가 맡음) — 정리 방식은 사람이 정한다",
+    "note": "그래프 구성과 강조, 부분 그래프와 경로 복사 검사를 검토했다. 초점별 연결과 전체 보기에서 드러날 점과 선의 범위는 같다.",
     "by": "auto-approver"
   },
   "viewer-readability": {
-    "hash": "3:bfd16b59aee9",
+    "hash": "4:92feae5f6025",
     "result": "no-impact",
-    "at": "2026-12-16T07:46:08.505Z",
+    "at": "2026-12-21T00:33:26.048Z",
     "tests": [
       "tests/store/conceptStore.test.ts",
       "tests/viewer/conceptDetail.test.ts",
@@ -395,22 +426,21 @@
       "tests/viewer/pendingDiffView.test.ts",
       "tests/viewer/projectBar.test.ts",
       "tests/viewer/sidebarSearch.test.ts",
-      "tests/viewer/sources.test.ts"
+      "tests/viewer/topnav.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 요약을 뜻이 끝나는 자리에서 나누고 이름·번호를 끊지 않는 검사(tests/viewer/heroSummary.test.ts 일부), 이름이 비거나 이름표와 같으면 이름표만 제목으로 보이는 검사(tests/viewer/detailTitle.test.ts, tests/viewer/listLayout.test.ts 일부) — 이제 아키텍처가 맡음. 정리 방식은 사람이 정한다",
+    "note": "화면 제목과 요약, 탐색 메뉴와 목록 배치 검사를 검토했다. 항목 표시와 좁은 화면의 목록 접근을 위한 동작은 그대로다.",
     "by": "auto-approver"
   },
   "viewer-navigation": {
-    "hash": "3:de72290c5d4c",
+    "hash": "4:4f21e53263fe",
     "result": "no-impact",
-    "at": "2026-12-16T07:46:02.181Z",
+    "at": "2026-12-21T00:33:24.890Z",
     "tests": [
       "tests/viewer/projectBar.test.ts",
       "tests/viewer/sidebarSearch.test.ts",
-      "tests/viewer/sidebarState.test.ts",
-      "tests/viewer/topnav.test.ts"
+      "tests/viewer/sidebarState.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 손짓·Esc 순서처럼 옮긴 조작 방식을 확인하는 검사(tests/viewer/sidebarSearch.test.ts의 Esc 처리, tests/viewer/topnav.test.ts 일부 — 이제 아키텍처가 맡음) — 정리 방식은 사람이 정한다",
+    "note": "사이드바의 선택 상태와 검색, 프로젝트 표시줄 검사를 검토했다. 직접 남긴 선택의 복원과 기본값 적용 조건은 그대로다.",
     "by": "auto-approver"
   },
   "concept-scope": {
@@ -427,29 +457,28 @@
     "by": "auto-approver"
   },
   "list-filter": {
-    "hash": "3:d00b1f3f6bc7",
+    "hash": "4:1937c5833b82",
     "result": "no-impact",
-    "at": "2026-12-16T08:09:38.667Z",
+    "at": "2026-12-21T00:33:23.599Z",
     "tests": [
-      "tests/viewer/domStub.ts",
       "tests/viewer/listLayout.test.ts",
       "tests/viewer/sidebarSearch.test.ts",
       "tests/viewer/sidebarState.test.ts"
     ],
-    "note": "출처 칸에서 아키텍처로 이미 옮긴 화면 흐름 문구만 뺌(약속 칸 그대로) — 동작 요구 변화 없음, 전체 검사 통과",
+    "note": "목록 배치와 사이드바 검색·선택 상태 검사를 검토했다. 가리는 항목과 묶음, 입력을 비웠을 때 복원하는 범위가 같다.",
     "by": "auto-approver"
   },
   "concept-code-binding": {
-    "hash": "3:4f65d8e9de4d",
+    "hash": "4:b97c859919b6",
     "result": "no-tests",
-    "at": "2026-12-16T07:43:32.954Z",
-    "note": "이 개념을 가리키는 검사 파일이 없다(@concept 표식 0건) — 결속 갈래 판정은 사람과 하는 검토 절차라 자동 검사가 아직 없다",
+    "at": "2026-12-21T00:33:07.823Z",
+    "note": "기능 명세의 코드 경로와 개념 매핑, 검사 파일 첫머리의 개념 표식을 대조했다. 이 개념을 직접 가리키는 검사 파일은 없다.",
     "by": "auto-approver"
   },
   "reference-sync": {
-    "hash": "3:4bff5d508553",
+    "hash": "4:a96193ee027d",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:01.441Z",
+    "at": "2026-12-21T00:33:15.329Z",
     "tests": [
       "tests/cli/referenceSync.test.ts",
       "tests/hooks/sessionStartLookups.test.ts",
@@ -468,34 +497,34 @@
       "tests/schema/alignment.test.ts",
       "tests/util/mapLimit.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 기준점에 지문·크기·시각을 적는 저장 형식(tests/reference/fingerprint.test.ts, tests/reference/lock.test.ts, tests/schema/alignment.test.ts 일부)과 알림의 개수·이름 표기(tests/hooks/sessionStartReference.test.ts 일부) — 내용 비공개 부분은 이제 참고자료 비공개 개념이 맡음. 정리 방식은 사람이 정한다",
+    "note": "기준점 저장과 자료 변경 탐지, 영향 개념 계산, 세션 시작 알림 검사를 검토했다. 변경 판정과 알림 실패 시 세션을 계속하는 조건은 그대로다.",
     "by": "auto-approver"
   },
   "redteam-review": {
-    "hash": "3:c53d0b069db4",
+    "hash": "4:da5fd6abbd68",
     "result": "no-impact",
-    "at": "2026-12-16T07:44:39.257Z",
+    "at": "2026-12-21T00:33:14.195Z",
     "tests": [
       "tests/compat/redteamSkill.test.ts"
     ],
-    "note": "연결 검사 통과, 지운 제한의 결과는 남은 허용의 '한해'가 그대로 말해 동작 요구 변화 없음",
+    "note": "레드팀 스킬 호환성 검사와 스킬 절차를 대조했다. 목적과 범위 확인, 수정할 지적을 사람이 고르는 순서가 그대로다.",
     "by": "auto-approver"
   },
   "skill-surface": {
-    "hash": "3:bcf011bf3637",
+    "hash": "4:416e7cf68ef1",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:28.035Z",
+    "at": "2026-12-21T00:42:15.220Z",
     "tests": [
       "tests/compat/skillFrontmatter.test.ts",
       "tests/compat/skillNames.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 설명문 한 줄·쌍점 뒤 공백, 절차 문서 첫머리 머리말 없음 같은 표기 방식 검사(tests/compat/skillFrontmatter.test.ts 일부 — 이제 아키텍처가 맡음) — 정리 방식은 사람이 정한다",
+    "note": "스킬 머리말과 이름 검사를 다시 검토했다. 폴더 이름 일치 및 conceptpowers-update 허용, 일반 낱말이 아닌 이름의 접두사 금지는 기존 검사와 일치한다.",
     "by": "auto-approver"
   },
   "concept-provenance": {
-    "hash": "3:3bb9876ff49e",
+    "hash": "4:c93d02e089f4",
     "result": "no-impact",
-    "at": "2026-12-16T07:43:53.120Z",
+    "at": "2026-12-21T00:33:11.172Z",
     "tests": [
       "tests/audit/codeCoordinates.test.ts",
       "tests/cli/audit.test.ts",
@@ -505,23 +534,22 @@
       "tests/store/conceptStore.test.ts",
       "tests/viewer/sources.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 지운 문장의 결과는 남은 불변 규칙이 그대로 말해 동작 요구 변화 없음",
+    "note": "코드 좌표 감사와 근거 스키마, 출처 표시 검사를 검토했다. 파일·줄·기호가 존재하는지와 근거가 갖춰졌는지 판단하는 기준은 그대로다.",
     "by": "auto-approver"
   },
   "pending-diff": {
-    "hash": "3:8413b24d8aac",
+    "hash": "4:798fbd8ba25c",
     "result": "no-impact",
-    "at": "2026-12-16T08:09:38.388Z",
+    "at": "2026-12-21T00:33:24.297Z",
     "tests": [
+      "tests/cli/notation.test.ts",
       "tests/drift/reconcileApproved.test.ts",
       "tests/store/approvedSnapshot.test.ts",
       "tests/viewer/conceptDiff.test.ts",
-      "tests/viewer/domStub.ts",
       "tests/viewer/pendingDiffView.test.ts",
-      "tests/viewer/renderDisk.test.ts",
       "tests/viewer/serve.test.ts"
     ],
-    "note": "출처 칸 문구만 바뀜(약속 칸 그대로) — 동작 요구 변화 없음, 전체 검사 통과",
+    "note": "승인본 저장과 복구, 차이 계산과 표시 검사를 검토했다. 검토 중에만 비교하는 조건과 이전 승인본이 없을 때의 동작은 같다.",
     "by": "auto-approver"
   }
 }

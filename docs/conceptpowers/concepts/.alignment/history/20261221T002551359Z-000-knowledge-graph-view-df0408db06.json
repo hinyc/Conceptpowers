@@ -1,0 +1,11 @@
+{
+  "slug": "knowledge-graph-view",
+  "hash": "4:c7f27d81cf16",
+  "prevHash": "3:32cc4851d81a",
+  "reason": "기존 그래프와 초점 상태, 화면에서의 편집 금지와 전체 보기의 복원 결과를 형식 표기 1판으로 옮긴다.",
+  "at": "2026-12-21T00:25:51.359Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

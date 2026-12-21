@@ -1,0 +1,11 @@
+{
+  "slug": "skill-surface",
+  "hash": "4:416e7cf68ef1",
+  "prevHash": "4:75ab86c161fa",
+  "reason": "원격의 일반 낱말에 한한 제품 이름 접두어 규칙을 보존하고 스킬 목록·연결 및 이름과 폴더 일치에 로컬 형식 표기를 다시 적용한다.",
+  "at": "2026-12-21T00:40:27.852Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

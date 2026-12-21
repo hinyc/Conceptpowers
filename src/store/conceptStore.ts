@@ -1,10 +1,17 @@
-// @concept:settled-status @concept:viewer-readability @concept:globally-unique-slug @concept:concept-provenance @concept:pending-diff
+// @concept:concept-shape @concept:settled-status @concept:viewer-readability @concept:globally-unique-slug @concept:concept-provenance @concept:pending-diff
 // src/store/conceptStore.ts
 import { readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { cpPaths } from '../paths.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
-import { parseConcept, type Concept, type ConceptStatus } from '../schema/concept.js';
+import { readProjectLocale } from '../init/readConfig.js';
+import { escapeLegacyMarkers } from '../concept/notation.js';
+import {
+  parseStoredConcept,
+  conceptSchemaForWrite,
+  type Concept,
+  type ConceptStatus,
+} from '../schema/concept.js';
 import { clearPendingConflict } from '../concept/pendingConflicts.js';
 import { checkConceptQuality } from '../concept/quality.js';
 import { readAttestLog, freshPassAttest } from '../concept/attest.js';
@@ -66,7 +73,7 @@ export async function listConceptEntries(root: string): Promise<ConceptEntry[]> 
   for (const f of files) {
     try {
       entries.push({
-        concept: parseConcept(JSON.parse(await readFile(f, 'utf8'))),
+        concept: parseStoredConcept(JSON.parse(await readFile(f, 'utf8'))),
         rel: relative(root, f),
       });
     } catch (error) {
@@ -121,10 +128,26 @@ async function persistConcept(
   return concept;
 }
 
+async function validateWrite(
+  root: string,
+  input: unknown,
+  entries: ConceptEntry[]
+): Promise<Concept> {
+  const next = parseStoredConcept(input);
+  const before = entries.find((e) => e.concept.slug === next.slug)?.concept;
+  if (before) escapeLegacyMarkers(before, next);
+  const locale = await readProjectLocale(root);
+  return conceptSchemaForWrite(
+    entries.map((e) => e.concept.slug),
+    locale
+  ).parse(next);
+}
+
 // 새로 쓰거나 같은 자리에 다시 쓴다 — 자리는 group/slug로 정한다.
 export async function writeConcept(root: string, input: unknown): Promise<Concept> {
-  const concept = parseConcept(input);
-  return persistConcept(root, concept, fileFor(root, concept), await listConceptEntries(root));
+  const entries = await listConceptEntries(root);
+  const concept = await validateWrite(root, input, entries);
+  return persistConcept(root, concept, fileFor(root, concept), entries);
 }
 
 interface FoundEntry {
@@ -145,7 +168,12 @@ async function readSingleEntry(root: string, slug: string): Promise<FoundEntry |
 // 파일도 그 자리에서 바뀌고, group/slug로 재구성한 옛 자리에 새 파일이 생기지 않는다.
 async function rewriteConcept(root: string, found: FoundEntry, input: unknown): Promise<Concept> {
   const target = resolve(root, found.entry.rel);
-  return persistConcept(root, parseConcept(input), target, found.entries);
+  return persistConcept(
+    root,
+    await validateWrite(root, input, found.entries),
+    target,
+    found.entries
+  );
 }
 
 export interface DuplicateSlug {
@@ -173,8 +201,7 @@ export async function slugExists(root: string, slug: string): Promise<boolean> {
   return (await readConcept(root, slug)) !== null;
 }
 
-// 허용 상태 전이(programmatic). green/red는 settled — 이 헬퍼로는 변경 불가.
-// red→green은 사람의 승인(approve), pending→green은 일관성 통과, pending→red는 거부.
+// 상태만 바꿀 때 green은 내릴 수 없다. red→green은 승인, pending→green은 정착, pending→red는 거부다.
 // (사용자가 직접 JSON을 다시 작성하는 writeConcept 경로는 이 가드의 대상이 아니다.)
 export const ALLOWED_STATUS_TRANSITIONS: Record<ConceptStatus, readonly ConceptStatus[]> = {
   red: ['red', 'green'],
@@ -196,14 +223,17 @@ export async function setConceptStatus(
   if (!ALLOWED_STATUS_TRANSITIONS[from].includes(status)) {
     throw new Error(
       `Illegal status transition: ${from} → ${status} (${slug}). ` +
-        `green/red are settled; only red→green (human approval) and pending→green/red are allowed.`
+        `Only red→green (approval), pending→green (settlement) and pending→red (rejection) are allowed.`
     );
   }
   // green 승격 전제조건: 결정론적 품질 최소치 + 신선한 충돌 검사 증빙.
   // (증빙은 자기신고 — 검사의 성실성까지 보증하지 않고, 단계 생략만 막는다.)
   if (status === 'green' && from !== 'green') {
-    const knownSlugs = found.entries.map((e) => e.concept.slug);
-    const quality = checkConceptQuality(concept, knownSlugs);
+    const quality = checkConceptQuality(
+      concept,
+      found.entries.map((e) => e.concept),
+      await readProjectLocale(root)
+    );
     if (!quality.ok) {
       throw new Error(
         `Cannot promote to green — quality deficiencies for ${slug}: ` +
@@ -231,6 +261,10 @@ export async function setConceptStatus(
 // 내용 편집으로 바꿀 수 있는 필드(섹션 단위 교체). slug/group(파일 경로 키)과
 // status(상태 전이는 setConceptStatus 전용)는 의도적으로 제외한다.
 const EDITABLE_FIELDS = [
+  'atomic',
+  'notationVersion',
+  'typeParameters',
+  'sync',
   'category',
   'number',
   'title',
@@ -244,11 +278,13 @@ const EDITABLE_FIELDS = [
   'sources',
 ] as const;
 type EditableField = (typeof EDITABLE_FIELDS)[number];
-export type ConceptContentPatch = Partial<Pick<Concept, EditableField>>;
+type RuleSection = 'actions' | 'state' | 'principle';
+export type ConceptContentPatch = Partial<Pick<Concept, Exclude<EditableField, RuleSection>>> & {
+  [K in RuleSection]?: Partial<Concept[K]>;
+};
 
 // 개념 본문을 불변으로 편집한다(읽기 → 화이트리스트 병합 → 검증 → 쓰기).
-// 병합은 "최상위 필드 단위 교체"다(deep-merge 아님): patch에 description이 오면
-// description 전체가 교체된다. 호출자(뷰어 폼)는 각 섹션을 통째로 보내야 부분 유실이 없다.
+// 최상위 필드 단위 교체. 형식 표기 도입·편집 시 규칙 섹션은 일부만 보내도 다른 규칙을 보존한다.
 // 정책: green 개념을 편집하면 status를 pending으로 내려 재검증을 유도한다
 // (이는 setConceptStatus 가드가 막는 전이이므로 별도의 의도된 연산으로 둔다).
 // pending/red는 내용만 바뀌고 상태를 유지한다.
@@ -274,13 +310,25 @@ export async function editConceptContent(
   }
   const downgradedToPending = concept.status === 'green';
   const nextStatus: ConceptStatus = downgradedToPending ? 'pending' : concept.status;
-  const next = parseConcept({
-    ...concept,
-    ...safe,
-    slug: concept.slug,
-    group: concept.group,
-    status: nextStatus,
-  });
+  if (concept.notationVersion || safe.notationVersion) {
+    for (const key of ['actions', 'state', 'principle'] as const) {
+      const section = safe[key];
+      if (section && typeof section === 'object' && !Array.isArray(section)) {
+        Object.assign(safe, { [key]: { ...concept[key], ...section } });
+      }
+    }
+  }
+  const next = await validateWrite(
+    root,
+    {
+      ...concept,
+      ...safe,
+      slug: concept.slug,
+      group: concept.group,
+      status: nextStatus,
+    },
+    found.entries
+  );
   const target = resolve(root, found.entry.rel);
   // 쓰기 전 검증(별칭·중복 이름표)을 모두 통과한 뒤에야 승인본을 만든다.
   assertWritable(root, next, target, found.entries);

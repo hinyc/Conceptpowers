@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "reference-sync",
   "group": "governance",
   "category": [
@@ -15,8 +16,8 @@
   },
   "state": {
     "managed": [
-      "참고자료마다 남긴 기준점",
-      "바뀐 자료와 그것을 출처로 적어 둔 개념의 대응"
+      "formal: 기준점: 참고자료 -> 지문?",
+      "formal: 영향개념: 바뀐자료 -> 출처로적은개념[]"
     ]
   },
   "purpose": {
@@ -26,6 +27,10 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "기준점과비교(대상: 현재참고자료) -> success(변경내역)",
+      "세션시작알림(변경: 변경내역, 영향: 개념[]) -> success | failure \"세션 시작 알림 실패\""
+    ],
     "allow": [
       "사람이 명시적으로 명령하면 현재 참고자료 전체의 상태를 기준점으로 찍는 것",
       "현재 자료를 기준점과 견줘 추가·변경·삭제를 가려내는 것",

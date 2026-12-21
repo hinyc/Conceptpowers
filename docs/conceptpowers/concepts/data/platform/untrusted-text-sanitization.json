@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "untrusted-text-sanitization",
   "group": "platform",
   "category": [
@@ -15,8 +16,8 @@
   },
   "state": {
     "managed": [
-      "AI에게 넘기기 전 걷어내야 하는 문자의 목록",
-      "넘기는 글이 믿을 수 없는 입력이라는 표시"
+      "formal: 인공지능에넘기기전걷어낼문자: 문자[]",
+      "formal: 믿을수없는입력표시: 넘기는글 -> 여부"
     ]
   },
   "purpose": {
@@ -28,7 +29,7 @@
   "actions": {
     "allow": [],
     "restrict": [
-      "제거 대신 화면에 보이는 모양만 바꿔 안전해진 것처럼 다루는 것"
+      "formal: forbid 안전하다고취급(글) if 걷어내는대신화면에보이는모양만바꿈(글)"
     ],
     "interaction": "뷰어에서 개념 고치기(concept-inline-edit)가 지키는 통로와 함께 이 도구의 두 겹 방어를 이룬다. 한쪽은 들어오는 통로를, 한쪽은 들어온 내용을 막는다. 무엇을 걷어내고 얼마나 길게 남기며 어떻게 감싸 넘기는지는 개념이 아니라 상위 기준 문서가 정한다."
   },

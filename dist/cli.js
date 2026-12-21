@@ -122,11 +122,11 @@ var require_argument = __commonJS({
       /**
        * @package
        */
-      _concatValue(value, previous) {
+      _concatValue(value2, previous) {
         if (previous === this.defaultValue || !Array.isArray(previous)) {
-          return [value];
+          return [value2];
         }
-        return previous.concat(value);
+        return previous.concat(value2);
       }
       /**
        * Set the default value, and optionally supply the description to be displayed in the help.
@@ -135,8 +135,8 @@ var require_argument = __commonJS({
        * @param {string} [description]
        * @return {Argument}
        */
-      default(value, description) {
-        this.defaultValue = value;
+      default(value2, description) {
+        this.defaultValue = value2;
         this.defaultValueDescription = description;
         return this;
       }
@@ -655,8 +655,8 @@ var require_option = __commonJS({
        * @param {string} [description]
        * @return {Option}
        */
-      default(value, description) {
-        this.defaultValue = value;
+      default(value2, description) {
+        this.defaultValue = value2;
         this.defaultValueDescription = description;
         return this;
       }
@@ -757,11 +757,11 @@ var require_option = __commonJS({
       /**
        * @package
        */
-      _concatValue(value, previous) {
+      _concatValue(value2, previous) {
         if (previous === this.defaultValue || !Array.isArray(previous)) {
-          return [value];
+          return [value2];
         }
-        return previous.concat(value);
+        return previous.concat(value2);
       }
       /**
        * Only allow option value to be one of choices.
@@ -841,7 +841,7 @@ var require_option = __commonJS({
             this.positiveOptions.set(option.attributeName(), option);
           }
         });
-        this.negativeOptions.forEach((value, key) => {
+        this.negativeOptions.forEach((value2, key) => {
           if (this.positiveOptions.has(key)) {
             this.dualOptions.add(key);
           }
@@ -854,12 +854,12 @@ var require_option = __commonJS({
        * @param {Option} option
        * @returns {boolean}
        */
-      valueFromOption(value, option) {
+      valueFromOption(value2, option) {
         const optionKey = option.attributeName();
         if (!this.dualOptions.has(optionKey)) return true;
         const preset = this.negativeOptions.get(optionKey).presetArg;
         const negativeValue = preset !== void 0 ? preset : false;
-        return option.negate === (negativeValue === value);
+        return option.negate === (negativeValue === value2);
       }
     };
     function camelcase(str) {
@@ -1453,9 +1453,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @param {string} invalidArgumentMessage
        * @private
        */
-      _callParseArg(target2, value, previous, invalidArgumentMessage) {
+      _callParseArg(target2, value2, previous, invalidArgumentMessage) {
         try {
-          return target2.parseArg(value, previous);
+          return target2.parseArg(value2, previous);
         } catch (err) {
           if (err.code === "commander.invalidArgument") {
             const message = `${invalidArgumentMessage} ${err.message}`;
@@ -1740,8 +1740,8 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @param {object} value
        * @return {Command} `this` command for chaining
        */
-      setOptionValue(key, value) {
-        return this.setOptionValueWithSource(key, value, void 0);
+      setOptionValue(key, value2) {
+        return this.setOptionValueWithSource(key, value2, void 0);
       }
       /**
        * Store option value and where the value came from.
@@ -1751,11 +1751,11 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @param {string} source - expected values are default/config/env/cli/implied
        * @return {Command} `this` command for chaining
        */
-      setOptionValueWithSource(key, value, source) {
+      setOptionValueWithSource(key, value2, source) {
         if (this._storeOptionsAsProperties) {
-          this[key] = value;
+          this[key] = value2;
         } else {
-          this._optionValues[key] = value;
+          this._optionValues[key] = value2;
         }
         this._optionValueSources[key] = source;
         return this;
@@ -2074,13 +2074,13 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @private
        */
       _processArguments() {
-        const myParseArg = (argument, value, previous) => {
-          let parsedValue = value;
-          if (value !== null && argument.parseArg) {
-            const invalidValueMessage = `error: command-argument value '${value}' is invalid for argument '${argument.name()}'.`;
+        const myParseArg = (argument, value2, previous) => {
+          let parsedValue = value2;
+          if (value2 !== null && argument.parseArg) {
+            const invalidValueMessage = `error: command-argument value '${value2}' is invalid for argument '${argument.name()}'.`;
             parsedValue = this._callParseArg(
               argument,
-              value,
+              value2,
               previous,
               invalidValueMessage
             );
@@ -2090,25 +2090,25 @@ Expecting one of '${allowedValues.join("', '")}'`);
         this._checkNumberOfArguments();
         const processedArgs = [];
         this.registeredArguments.forEach((declaredArg, index) => {
-          let value = declaredArg.defaultValue;
+          let value2 = declaredArg.defaultValue;
           if (declaredArg.variadic) {
             if (index < this.args.length) {
-              value = this.args.slice(index);
+              value2 = this.args.slice(index);
               if (declaredArg.parseArg) {
-                value = value.reduce((processed, v) => {
+                value2 = value2.reduce((processed, v) => {
                   return myParseArg(declaredArg, v, processed);
                 }, declaredArg.defaultValue);
               }
-            } else if (value === void 0) {
-              value = [];
+            } else if (value2 === void 0) {
+              value2 = [];
             }
           } else if (index < this.args.length) {
-            value = this.args[index];
+            value2 = this.args[index];
             if (declaredArg.parseArg) {
-              value = myParseArg(declaredArg, value, declaredArg.defaultValue);
+              value2 = myParseArg(declaredArg, value2, declaredArg.defaultValue);
             }
           }
-          processedArgs[index] = value;
+          processedArgs[index] = value2;
         });
         this.processedArgs = processedArgs;
       }
@@ -2363,15 +2363,15 @@ Expecting one of '${allowedValues.join("', '")}'`);
             const option = this._findOption(arg);
             if (option) {
               if (option.required) {
-                const value = args.shift();
-                if (value === void 0) this.optionMissingArgument(option);
-                this.emit(`option:${option.name()}`, value);
+                const value2 = args.shift();
+                if (value2 === void 0) this.optionMissingArgument(option);
+                this.emit(`option:${option.name()}`, value2);
               } else if (option.optional) {
-                let value = null;
+                let value2 = null;
                 if (args.length > 0 && !maybeOption(args[0])) {
-                  value = args.shift();
+                  value2 = args.shift();
                 }
-                this.emit(`option:${option.name()}`, value);
+                this.emit(`option:${option.name()}`, value2);
               } else {
                 this.emit(`option:${option.name()}`);
               }
@@ -3257,11 +3257,11 @@ var util;
     return array.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
   }
   util2.joinValues = joinValues;
-  util2.jsonStringifyReplacer = (_, value) => {
-    if (typeof value === "bigint") {
-      return value.toString();
+  util2.jsonStringifyReplacer = (_, value2) => {
+    if (typeof value2 === "bigint") {
+      return value2.toString();
     }
-    return value;
+    return value2;
   };
 })(util || (util = {}));
 var objectUtil;
@@ -3419,9 +3419,9 @@ var ZodError = class _ZodError extends Error {
     processError(this);
     return fieldErrors;
   }
-  static assert(value) {
-    if (!(value instanceof _ZodError)) {
-      throw new Error(`Not a ZodError: ${value}`);
+  static assert(value2) {
+    if (!(value2 instanceof _ZodError)) {
+      throw new Error(`Not a ZodError: ${value2}`);
     }
   }
   toString() {
@@ -3641,10 +3641,10 @@ var ParseStatus = class _ParseStatus {
     const syncPairs = [];
     for (const pair of pairs) {
       const key = await pair.key;
-      const value = await pair.value;
+      const value2 = await pair.value;
       syncPairs.push({
         key,
-        value
+        value: value2
       });
     }
     return _ParseStatus.mergeObjectSync(status, syncPairs);
@@ -3652,17 +3652,17 @@ var ParseStatus = class _ParseStatus {
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
-      const { key, value } = pair;
+      const { key, value: value2 } = pair;
       if (key.status === "aborted")
         return INVALID;
-      if (value.status === "aborted")
+      if (value2.status === "aborted")
         return INVALID;
       if (key.status === "dirty")
         status.dirty();
-      if (value.status === "dirty")
+      if (value2.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
-        finalObject[key.value] = value.value;
+      if (key.value !== "__proto__" && (typeof value2.value !== "undefined" || pair.alwaysSet)) {
+        finalObject[key.value] = value2.value;
       }
     }
     return { status: status.value, value: finalObject };
@@ -3671,8 +3671,8 @@ var ParseStatus = class _ParseStatus {
 var INVALID = Object.freeze({
   status: "aborted"
 });
-var DIRTY = (value) => ({ status: "dirty", value });
-var OK = (value) => ({ status: "valid", value });
+var DIRTY = (value2) => ({ status: "dirty", value: value2 });
+var OK = (value2) => ({ status: "valid", value: value2 });
 var isAborted = (x) => x.status === "aborted";
 var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
@@ -3687,10 +3687,10 @@ var errorUtil;
 
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path, key) {
+  constructor(parent, value2, path, key) {
     this._cachedPath = [];
     this.parent = parent;
-    this.data = value;
+    this.data = value2;
     this._path = path;
     this._key = key;
   }
@@ -4512,25 +4512,25 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(message)
     });
   }
-  includes(value, options) {
+  includes(value2, options) {
     return this._addCheck({
       kind: "includes",
-      value,
+      value: value2,
       position: options?.position,
       ...errorUtil.errToObj(options?.message)
     });
   }
-  startsWith(value, message) {
+  startsWith(value2, message) {
     return this._addCheck({
       kind: "startsWith",
-      value,
+      value: value2,
       ...errorUtil.errToObj(message)
     });
   }
-  endsWith(value, message) {
+  endsWith(value2, message) {
     return this._addCheck({
       kind: "endsWith",
-      value,
+      value: value2,
       ...errorUtil.errToObj(message)
     });
   }
@@ -4752,26 +4752,26 @@ var ZodNumber = class _ZodNumber extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value2, message) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value2, message) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value2, message) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value2, message) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value2, inclusive, message) {
     return new _ZodNumber({
       ...this._def,
       checks: [
         ...this._def.checks,
         {
           kind,
-          value,
+          value: value2,
           inclusive,
           message: errorUtil.toString(message)
         }
@@ -4822,10 +4822,10 @@ var ZodNumber = class _ZodNumber extends ZodType {
       message: errorUtil.toString(message)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value2, message) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value2,
       message: errorUtil.toString(message)
     });
   }
@@ -4968,26 +4968,26 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
     });
     return INVALID;
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value2, message) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value2, message) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value2, message) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value2, message) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value2, inclusive, message) {
     return new _ZodBigInt({
       ...this._def,
       checks: [
         ...this._def.checks,
         {
           kind,
-          value,
+          value: value2,
           inclusive,
           message: errorUtil.toString(message)
         }
@@ -5032,10 +5032,10 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       message: errorUtil.toString(message)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value2, message) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value2,
       message: errorUtil.toString(message)
     });
   }
@@ -5499,10 +5499,10 @@ var ZodObject = class _ZodObject extends ZodType {
     const pairs = [];
     for (const key of shapeKeys) {
       const keyValidator = shape[key];
-      const value = ctx.data[key];
+      const value2 = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
-        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
+        value: keyValidator._parse(new ParseInputLazyPath(ctx, value2, ctx.path, key)),
         alwaysSet: key in ctx.data
       });
     }
@@ -5530,11 +5530,11 @@ var ZodObject = class _ZodObject extends ZodType {
     } else {
       const catchall = this._def.catchall;
       for (const key of extraKeys) {
-        const value = ctx.data[key];
+        const value2 = ctx.data[key];
         pairs.push({
           key: { status: "valid", value: key },
           value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key)
+            new ParseInputLazyPath(ctx, value2, ctx.path, key)
             //, ctx.child(key), value, getParsedType(value)
           ),
           alwaysSet: key in ctx.data
@@ -5546,10 +5546,10 @@ var ZodObject = class _ZodObject extends ZodType {
         const syncPairs = [];
         for (const pair of pairs) {
           const key = await pair.key;
-          const value = await pair.value;
+          const value2 = await pair.value;
           syncPairs.push({
             key,
-            value,
+            value: value2,
             alwaysSet: pair.alwaysSet
           });
         }
@@ -5980,11 +5980,11 @@ var ZodDiscriminatedUnion = class _ZodDiscriminatedUnion extends ZodType {
       if (!discriminatorValues.length) {
         throw new Error(`A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`);
       }
-      for (const value of discriminatorValues) {
-        if (optionsMap.has(value)) {
-          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value)}`);
+      for (const value2 of discriminatorValues) {
+        if (optionsMap.has(value2)) {
+          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value2)}`);
         }
-        optionsMap.set(value, type);
+        optionsMap.set(value2, type);
       }
     }
     return new _ZodDiscriminatedUnion({
@@ -6226,10 +6226,10 @@ var ZodMap = class extends ZodType {
     }
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    const pairs = [...ctx.data.entries()].map(([key, value], index) => {
+    const pairs = [...ctx.data.entries()].map(([key, value2], index) => {
       return {
         key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])),
-        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"]))
+        value: valueType._parse(new ParseInputLazyPath(ctx, value2, ctx.path, [index, "value"]))
       };
     });
     if (ctx.common.async) {
@@ -6237,14 +6237,14 @@ var ZodMap = class extends ZodType {
       return Promise.resolve().then(async () => {
         for (const pair of pairs) {
           const key = await pair.key;
-          const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          const value2 = await pair.value;
+          if (key.status === "aborted" || value2.status === "aborted") {
             return INVALID;
           }
-          if (key.status === "dirty" || value.status === "dirty") {
+          if (key.status === "dirty" || value2.status === "dirty") {
             status.dirty();
           }
-          finalMap.set(key.value, value.value);
+          finalMap.set(key.value, value2.value);
         }
         return { status: status.value, value: finalMap };
       });
@@ -6252,14 +6252,14 @@ var ZodMap = class extends ZodType {
       const finalMap = /* @__PURE__ */ new Map();
       for (const pair of pairs) {
         const key = pair.key;
-        const value = pair.value;
-        if (key.status === "aborted" || value.status === "aborted") {
+        const value2 = pair.value;
+        if (key.status === "aborted" || value2.status === "aborted") {
           return INVALID;
         }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if (key.status === "dirty" || value2.status === "dirty") {
           status.dirty();
         }
-        finalMap.set(key.value, value.value);
+        finalMap.set(key.value, value2.value);
       }
       return { status: status.value, value: finalMap };
     }
@@ -6497,9 +6497,9 @@ var ZodLiteral = class extends ZodType {
     return this._def.value;
   }
 };
-ZodLiteral.create = (value, params) => {
+ZodLiteral.create = (value2, params) => {
   return new ZodLiteral({
-    value,
+    value: value2,
     typeName: ZodFirstPartyTypeKind.ZodLiteral,
     ...processCreateParams(params)
   });
@@ -7392,6 +7392,381 @@ import { mkdir as mkdir3, writeFile as writeFile3, readFile as readFile8 } from 
 import { join as join8, dirname as dirname4 } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// src/concept/notationParser.ts
+var MAX_DEPTH = 128;
+var NAME = /^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u;
+var KEYWORDS = new Set(
+  "concept atomic state actions purpose boundary allow restrict immutable operationalPrinciple sync when where then computed external if forbid always after success failure not and or in forall true false null".split(
+    " "
+  )
+);
+var COMPARISONS = /* @__PURE__ */ new Set(["=", "!=", "<", "<=", ">", ">=", "in"]);
+var NotationError = class extends Error {
+  constructor(offset, expected) {
+    super(expected);
+    this.offset = offset;
+    this.expected = expected;
+  }
+};
+function tokenize(text) {
+  const pattern = /\s+|"[^"\\\u0000-\u001f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\u0000-\u001f]*)*"|@[a-z0-9]+(?:-[a-z0-9]+)*|[\p{L}_][\p{L}\p{M}\p{N}_]*|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|->|!=|<=|>=|[.:(),=<>?{}[\]|]/uy;
+  const tokens = [];
+  while (pattern.lastIndex < text.length) {
+    const offset = pattern.lastIndex;
+    const match = pattern.exec(text);
+    if (!match) throw new NotationError(offset, "token");
+    const value2 = match[0];
+    if (value2.trim())
+      tokens.push({ value: value2.startsWith('"') ? value2 : value2.normalize("NFC"), offset });
+  }
+  return tokens;
+}
+function parseNotation(kind, text) {
+  const tokens = tokenize(text);
+  let cursor = 0;
+  const peek = () => tokens[cursor]?.value ?? "";
+  function fail(expected) {
+    throw new NotationError(tokens[cursor]?.offset ?? text.length, expected);
+  }
+  let depth = 0;
+  function nested(parse2) {
+    if (++depth > MAX_DEPTH) fail("nesting");
+    parse2();
+    depth--;
+  }
+  function accept(value2) {
+    if (peek() !== value2) return false;
+    cursor++;
+    return true;
+  }
+  function expect(value2) {
+    if (!accept(value2)) fail(value2);
+  }
+  function identifier() {
+    if (!NAME.test(peek()) || KEYWORDS.has(peek())) fail("identifier");
+    cursor++;
+  }
+  function qualified(call2 = false) {
+    if (peek().startsWith("@")) {
+      cursor++;
+      if (!call2 && peek() !== ".") return;
+      expect(".");
+    }
+    identifier();
+  }
+  function list(end, item) {
+    if (accept(end)) return;
+    item();
+    while (accept(",")) item();
+    expect(end);
+  }
+  function type() {
+    do {
+      if (accept("(")) {
+        nested(type);
+        expect(")");
+      } else if (accept("{")) {
+        identifier();
+        while (accept(",")) identifier();
+        expect("}");
+      } else qualified();
+      while (peek() === "[" || peek() === "?") {
+        if (accept("[")) expect("]");
+        else expect("?");
+      }
+    } while (accept("->"));
+  }
+  function declaration() {
+    identifier();
+    expect(":");
+    type();
+  }
+  function call() {
+    qualified(true);
+    expect("(");
+    nested(() => list(")", expression));
+  }
+  function expression() {
+    if (/^(?:"|-?\d)/.test(peek()) || ["true", "false", "null"].includes(peek())) {
+      cursor++;
+      return;
+    }
+    const start = cursor;
+    qualified();
+    if (peek() === "(") {
+      cursor = start;
+      call();
+    }
+  }
+  function failure() {
+    expect("failure");
+    if (!peek().startsWith('"') || !JSON.parse(peek()).trim()) fail("reason");
+    cursor++;
+  }
+  function event() {
+    call();
+    if (!accept("->")) return;
+    if (!accept("success")) return failure();
+    if (accept("(")) {
+      expression();
+      expect(")");
+    }
+  }
+  function predicate() {
+    while (accept("not")) {
+    }
+    if (accept("forall")) {
+      identifier();
+      expect("in");
+      expression();
+      expect(":");
+      nested(condition);
+    } else if (accept("(")) {
+      nested(condition);
+      expect(")");
+    } else {
+      const first = peek();
+      expression();
+      if (COMPARISONS.has(peek())) {
+        cursor++;
+        expression();
+      } else if (/^["0-9-]/.test(first) || first === "null") fail("comparison");
+    }
+  }
+  function conjunction() {
+    predicate();
+    while (accept("and")) predicate();
+  }
+  function condition() {
+    conjunction();
+    while (accept("or")) conjunction();
+  }
+  let owned = false;
+  switch (kind) {
+    case "managed": {
+      const computed = accept("computed");
+      owned = !computed && !accept("external");
+      declaration();
+      if (computed) {
+        expect("=");
+        expression();
+      }
+      break;
+    }
+    case "typeParameters":
+      identifier();
+      break;
+    case "signatures":
+      identifier();
+      expect("(");
+      list(")", declaration);
+      expect("->");
+      expect("success");
+      if (accept("(")) {
+        type();
+        expect(")");
+      }
+      while (accept("|")) failure();
+      break;
+    case "allow":
+      call();
+      if (accept("if")) condition();
+      break;
+    case "restrict":
+      if (accept("forbid")) {
+        call();
+        if (accept("if")) condition();
+      } else {
+        call();
+        expect("if");
+        condition();
+        expect("->");
+        failure();
+      }
+      break;
+    case "immutableRules":
+      if (!accept("always")) {
+        expect("after");
+        event();
+      }
+      expect(":");
+      condition();
+      break;
+    case "operationalPrinciple":
+      expect("after");
+      event();
+      expect(":");
+      event();
+      break;
+    case "when":
+      event();
+      break;
+    case "where":
+      condition();
+      break;
+    case "then":
+      call();
+      break;
+  }
+  if (cursor < tokens.length) fail("end");
+  return {
+    owned,
+    normalized: tokens.map((t) => t.value).join(" "),
+    references: tokens.filter((t) => t.value.startsWith("@")).map((t) => ({ slug: t.value.slice(1), offset: t.offset })),
+    literals: tokens.filter((t) => t.value.startsWith('"')).map((t) => JSON.parse(t.value))
+  };
+}
+
+// src/concept/notation.ts
+var FORMAL = "formal: ";
+var PLAIN = "plain: ";
+function ruleValue(c, raw) {
+  if (c.notationVersion === 1) {
+    if (raw.startsWith(FORMAL)) return { formal: true, text: raw.slice(FORMAL.length) };
+    if (raw.startsWith(PLAIN)) return { formal: false, text: raw.slice(PLAIN.length) };
+  }
+  return { formal: false, text: raw };
+}
+function escapeLegacyMarkers(before, next) {
+  if (before.notationVersion || !next.notationVersion) return;
+  const escape = (old, text) => (text.startsWith(FORMAL) || text.startsWith(PLAIN)) && old.includes(text) ? PLAIN + text : text;
+  const list = (old, items) => items.map((text) => escape(old, text));
+  next.state.managed = list(before.state.managed, next.state.managed);
+  next.actions.allow = list(before.actions.allow, next.actions.allow);
+  next.actions.restrict = list(before.actions.restrict, next.actions.restrict);
+  next.principle.immutableRules = list(
+    before.principle.immutableRules,
+    next.principle.immutableRules
+  );
+  next.principle.operationalPrinciple = escape(
+    [before.principle.operationalPrinciple],
+    next.principle.operationalPrinciple
+  );
+}
+function entry(field, kind, raw, c) {
+  const value2 = c ? ruleValue(c, raw) : { formal: true, text: raw };
+  const item = {
+    field,
+    kind,
+    ...value2,
+    prefixLength: raw.length - value2.text.length
+  };
+  if (value2.formal) {
+    try {
+      item.parsed = parseNotation(kind, value2.text);
+    } catch (error) {
+      if (!(error instanceof NotationError)) throw error;
+      item.error = error;
+    }
+  }
+  return item;
+}
+function ruleEntries(c) {
+  const list = (section, kind, items) => items.map((s, i) => entry(`${section}.${kind}[${i}]`, kind, s, c));
+  return [
+    ...list("state", "managed", c.state.managed),
+    ...list("actions", "allow", c.actions.allow),
+    ...list("actions", "restrict", c.actions.restrict),
+    ...list("principle", "immutableRules", c.principle.immutableRules),
+    entry(
+      "principle.operationalPrinciple",
+      "operationalPrinciple",
+      c.principle.operationalPrinciple,
+      c
+    )
+  ];
+}
+function syncEntries(c) {
+  return (c.sync ?? []).flatMap(({ when, where, then }, i) => [
+    entry(`sync[${i}].when`, "when", when),
+    ...where === void 0 ? [] : [entry(`sync[${i}].where`, "where", where)],
+    ...then.map((s, j) => entry(`sync[${i}].then[${j}]`, "then", s))
+  ]);
+}
+function notationEntries(c) {
+  return [
+    ...ruleEntries(c),
+    ...(c.actions.signatures ?? []).map(
+      (s, i) => entry(`actions.signatures[${i}]`, "signatures", s)
+    ),
+    ...syncEntries(c)
+  ];
+}
+var KO = new Map(
+  Object.entries({
+    token: "\uC62C\uBC14\uB978 \uD1A0\uD070",
+    identifier: "\uC2DD\uBCC4\uC790",
+    reason: "\uC0AC\uC720 \uBB38\uC790\uC5F4",
+    end: "\uC785\uB825 \uB05D",
+    comparison: "\uBE44\uAD50 \uC5F0\uC0B0\uC790"
+  })
+);
+function notationIssues(c, knownSlugs, locale = "ko") {
+  const issues = [];
+  const ko2 = locale === "ko";
+  const known = knownSlugs && /* @__PURE__ */ new Set([c.slug, ...knownSlugs]);
+  function unique2(field, names2, suffix = "") {
+    const seen = /* @__PURE__ */ new Set();
+    names2.forEach((name, i) => {
+      const key = name.trim().normalize("NFC");
+      if (!key || seen.has(key))
+        issues.push({
+          field: `${field}[${i}]${suffix}`,
+          position: 1,
+          message: ko2 ? "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4" : "Empty or duplicate name"
+        });
+      seen.add(key);
+    });
+  }
+  const parameters = c.typeParameters ?? [];
+  unique2("typeParameters", parameters);
+  unique2(
+    "sync",
+    (c.sync ?? []).map((s) => s.name),
+    ".name"
+  );
+  for (const [i, s] of (c.sync ?? []).entries()) {
+    if (!s.then.length)
+      issues.push({
+        field: `sync[${i}].then`,
+        position: 1,
+        message: ko2 ? "\uD638\uCD9C\uC774 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4" : "Expected at least one call"
+      });
+  }
+  if (!c.notationVersion) {
+    if (parameters.length || c.actions.signatures?.length || c.sync?.length)
+      issues.push({
+        field: "notationVersion",
+        position: 1,
+        message: ko2 ? "\uD615\uC2DD \uD45C\uAE30\uC5D0\uB294 notationVersion: 1\uC774 \uD544\uC694\uD569\uB2C8\uB2E4" : "Formal fields require notationVersion: 1"
+      });
+    return issues;
+  }
+  for (const item of [
+    ...notationEntries(c),
+    ...parameters.map((p, i) => entry(`typeParameters[${i}]`, "typeParameters", p))
+  ]) {
+    const { field, error, prefixLength, parsed } = item;
+    if (error) {
+      const message = error.expected === "nesting" ? ko2 ? "\uC911\uCCA9\uC774 \uB108\uBB34 \uAE4A\uC2B5\uB2C8\uB2E4" : "Nesting is too deep" : ko2 ? `${KO.get(error.expected) ?? error.expected} \uD544\uC694` : `Expected ${error.expected}`;
+      issues.push({ field, position: 1 + prefixLength + error.offset, message });
+    }
+    if (known)
+      for (const ref of parsed?.references ?? []) {
+        if (!known.has(ref.slug))
+          issues.push({
+            field,
+            position: 1 + prefixLength + ref.offset,
+            message: ko2 ? `\uB4F1\uB85D\uB418\uC9C0 \uC54A\uC740 \uAC1C\uB150 @${ref.slug}` : `Unknown concept @${ref.slug}`
+          });
+      }
+  }
+  return issues;
+}
+function describeNotationIssue(issue) {
+  return `${issue.field}:${issue.position} \u2014 ${issue.message}`;
+}
+
 // src/viewer/graph.ts
 var conceptHref = (c) => `#/concept/${c.slug}`;
 var featureHref = (f) => `#/feature/${f.slug}`;
@@ -7425,7 +7800,8 @@ function buildGraphData(concepts, codeLinksBySlug = {}, features = []) {
       label: c.title,
       type: "concept",
       href: conceptHref(c),
-      title: c.slug
+      title: c.slug,
+      atomic: c.atomic === true
     });
     const links = [.../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own(codeLinksBySlug, c.slug)])];
     for (const path of links) {
@@ -7443,20 +7819,26 @@ var mergeLinks = (c, codeLinksBySlug) => [
   .../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own2(codeLinksBySlug, c.slug)])
 ];
 function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
-  const defined = new Set(concepts.map((c) => c.slug));
+  const slugs = concepts.map((c) => c.slug);
+  const defined = new Set(slugs);
   return {
     version: 1,
     locale,
-    concepts: concepts.map((c) => ({
-      slug: c.slug,
-      group: c.group ?? "",
-      title: c.title,
-      status: c.status,
-      category: c.category,
-      aliases: c.aliases,
-      url: conceptUrl(c),
-      codeLinks: mergeLinks(c, codeLinksBySlug)
-    })),
+    concepts: concepts.map((c) => {
+      const issues = notationIssues(c, slugs, locale);
+      return {
+        slug: c.slug,
+        group: c.group ?? "",
+        title: c.title,
+        status: c.status,
+        category: c.category,
+        atomic: c.atomic === true,
+        aliases: c.aliases,
+        url: conceptUrl(c),
+        codeLinks: mergeLinks(c, codeLinksBySlug),
+        ...issues.length ? { notationIssues: issues } : {}
+      };
+    }),
     features: features.map((f) => ({
       slug: f.slug,
       group: f.group ?? "",
@@ -7470,7 +7852,7 @@ function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
 }
 
 // src/store/conceptStore.ts
-import { readFile as readFile3 } from "node:fs/promises";
+import { readFile as readFile4 } from "node:fs/promises";
 import { join as join4, relative as relative2, resolve as resolve2 } from "node:path";
 
 // src/util/atomicWrite.ts
@@ -7487,6 +7869,76 @@ async function writeFileAtomic(target2, data) {
     await rm(tmp, { force: true });
     throw error;
   }
+}
+
+// src/init/readConfig.ts
+import { readFile } from "node:fs/promises";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+async function isGitRepo(cwd) {
+  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
+}
+
+// src/init/readConfig.ts
+async function readInitConfig(root) {
+  try {
+    const raw = await readFile(cpPaths(root).initFile, "utf8");
+    return parseInitConfig(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+async function readProjectLocale(root) {
+  try {
+    const raw = JSON.parse(await readFile(cpPaths(root).initFile, "utf8"));
+    const parsed = LocaleSchema.safeParse(raw?.locale);
+    return parsed.success ? parsed.data : LEGACY_LOCALE;
+  } catch {
+    return LEGACY_LOCALE;
+  }
+}
+async function readCommittedAutoApprove(root) {
+  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
+async function readAutoApprove(root) {
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root)
+  ]);
+  return working?.autoApprove === true && committed;
 }
 
 // src/schema/concept.ts
@@ -7507,7 +7959,18 @@ var ConceptSource = external_exports.object({
 }).refine((s) => s.kind !== "decision" || s.supports.trim() !== "", {
   message: "decision source requires a non-empty supports"
 });
-var ConceptSchema = external_exports.object({
+var StoredConcept = external_exports.object({
+  atomic: external_exports.boolean().optional(),
+  notationVersion: external_exports.literal(1).optional(),
+  typeParameters: external_exports.array(external_exports.string()).optional(),
+  sync: external_exports.array(
+    external_exports.object({
+      name: external_exports.string(),
+      when: external_exports.string(),
+      where: external_exports.string().optional(),
+      then: external_exports.array(external_exports.string())
+    })
+  ).optional(),
   slug,
   group: external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default(""),
   category: external_exports.array(ConceptCategory).min(1, "category must have at least one item"),
@@ -7535,6 +7998,7 @@ var ConceptSchema = external_exports.object({
     painPoints: external_exports.array(external_exports.string()).default([])
   }),
   actions: external_exports.object({
+    signatures: external_exports.array(external_exports.string()).optional(),
     allow: external_exports.array(external_exports.string()).default([]),
     restrict: external_exports.array(external_exports.string()).default([]),
     interaction: external_exports.string().default("")
@@ -7555,16 +8019,36 @@ var ConceptSchema = external_exports.object({
   codeLinks: external_exports.array(external_exports.string()).default([]),
   sources: external_exports.array(ConceptSource).default([])
 });
+function parseStoredConcept(input) {
+  return StoredConcept.parse(input);
+}
+function conceptSchemaForWrite(knownSlugs, locale = "ko") {
+  return StoredConcept.superRefine((c, ctx) => {
+    for (const issue of notationIssues(c, knownSlugs, locale)) {
+      ctx.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [issue.field],
+        message: describeNotationIssue(issue)
+      });
+    }
+  }).transform((c) => {
+    if (!c.typeParameters?.length) delete c.typeParameters;
+    if (!c.actions.signatures?.length) delete c.actions.signatures;
+    if (!c.sync?.length) delete c.sync;
+    return c;
+  });
+}
+var ConceptSchema = conceptSchemaForWrite();
 function parseConcept(input) {
   return ConceptSchema.parse(input);
 }
 
 // src/util/readJsonStrict.ts
-import { readFile } from "node:fs/promises";
-async function readJsonRecordStrict(file, schema, label) {
+import { readFile as readFile2 } from "node:fs/promises";
+async function readJsonRecordStrict(file, schema, root, labels) {
   let raw;
   try {
-    raw = await readFile(file, "utf8");
+    raw = await readFile2(file, "utf8");
   } catch (error) {
     if (error.code === "ENOENT") return {};
     throw error;
@@ -7572,18 +8056,19 @@ async function readJsonRecordStrict(file, schema, label) {
   try {
     return schema.parse(JSON.parse(raw));
   } catch (error) {
-    throw new Error(`${label}\uC774 \uAE68\uC838 \uC788\uC5B4 \uC4F0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (${file}): ${error.message}`);
+    const locale = await readProjectLocale(root);
+    const message = locale === "ko" ? `${labels.ko}\uC774 \uAE68\uC838 \uC788\uC5B4 \uC4F0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4` : `The ${labels.en} is invalid and was left unchanged`;
+    throw new Error(`${message} (${file}): ${error.message}`, { cause: error });
   }
 }
 
 // src/concept/pendingConflicts.ts
 var PendingConflictsSchema = external_exports.record(external_exports.string(), external_exports.string());
 function readPendingConflictsStrict(root) {
-  return readJsonRecordStrict(
-    cpPaths(root).pendingConflicts,
-    PendingConflictsSchema,
-    "\uCDA9\uB3CC \uC0AC\uC720 \uAE30\uB85D \uD30C\uC77C"
-  );
+  return readJsonRecordStrict(cpPaths(root).pendingConflicts, PendingConflictsSchema, root, {
+    ko: "\uCDA9\uB3CC \uC0AC\uC720 \uAE30\uB85D \uD30C\uC77C",
+    en: "conflict log"
+  });
 }
 async function setPendingConflict(root, slug3, reason) {
   const current = await readPendingConflictsStrict(root);
@@ -7636,56 +8121,54 @@ function scanList(field, items) {
   return items.flatMap((text, i) => scanField(`${field}[${i}]`, text));
 }
 function findImplementationLeaks(concept) {
-  const { description: d, purpose: p, actions: a, principle: r, state: s } = concept;
+  const { description: d, purpose: p, actions: a, principle: r } = concept;
   return [
     ...scanField("description.definition", d.definition),
     ...scanField("description.analogy", d.analogy),
     ...scanList("description.components", d.components),
     ...scanField("description.example", d.example),
-    ...scanList("state.managed", s.managed),
+    // 검증된 도메인 호출과 참조는 구현 표기가 아니다. 사유·문자열과 평문은 기존처럼 검사한다.
+    ...notationEntries(concept).flatMap(
+      ({ field, parsed, text }) => (parsed?.literals ?? [text]).flatMap((value2) => scanField(field, value2))
+    ),
+    ...(concept.sync ?? []).flatMap((s, i) => scanField(`sync[${i}].name`, s.name)),
     ...scanField("purpose.reason", p.reason),
     ...scanList("purpose.benefits", p.benefits),
     ...scanField("purpose.vision", p.vision),
     ...scanList("purpose.painPoints", p.painPoints),
-    ...scanList("actions.allow", a.allow),
-    ...scanList("actions.restrict", a.restrict),
     ...scanField("actions.interaction", a.interaction),
-    ...scanList("principle.immutableRules", r.immutableRules),
-    ...scanField("principle.operationalPrinciple", r.operationalPrinciple),
     ...scanField("principle.tradeoffs", r.tradeoffs),
     ...scanList("principle.lifecycle", r.lifecycle)
   ];
 }
-function describeLeak(leak) {
+function describeLeak(leak, locale = "ko") {
+  if (locale === "en")
+    return `Possible implementation detail in ${leak.field}: "${leak.token}". A parenthetical reference is fine if the rule stands on its own.`;
   return `\uAC1C\uB150 \uBCF8\uBB38\uC5D0 \uCF54\uB4DC \uD45C\uAE30\uB85C \uBCF4\uC774\uB294 \uB9D0\uC774 \uC788\uC2B5\uB2C8\uB2E4 \u2014 ${leak.field}: "${leak.token}" (\uAD04\uD638 \uC548 \uCC38\uACE0 \uD45C\uAE30\uB77C \uBB38\uC7A5\uC774 \uADF8\uB300\uB85C \uC131\uB9BD\uD55C\uB2E4\uBA74 \uADF8\uB300\uB85C \uB450\uC5B4\uB3C4 \uB429\uB2C8\uB2E4)`;
 }
 
 // src/concept/conceptReference.ts
-function escapeRegExp(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var slugOf = (c) => typeof c === "string" ? c : c.slug;
+function mentions(text, slug3) {
+  const escaped = slug3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-])`).test(text);
 }
-function slugPattern(slug3) {
-  return new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp(slug3)}(?![A-Za-z0-9-])`);
+function ruleReferences(c, knownSlugs) {
+  const others = knownSlugs.filter((s) => s !== c.slug).sort((a, b) => b.length - a.length);
+  return ruleEntries(c).flatMap(
+    ({ field, text, formal, parsed }) => others.filter(
+      (slug3) => formal ? parsed?.references.some((ref) => ref.slug === slug3) : mentions(text, slug3)
+    ).map((slug3) => ({ field, slug: slug3 }))
+  );
 }
-function scanText2(field, text, slugs) {
-  return slugs.filter((s) => slugPattern(s).test(text)).map((slug3) => ({ field, slug: slug3 }));
+function findConceptReferences(c, known) {
+  const restricted = known.filter(
+    (target2) => c.atomic || typeof target2 === "string" || !target2.atomic
+  );
+  return ruleReferences(c, restricted.map(slugOf));
 }
-function scanList2(field, items, slugs) {
-  return items.flatMap((text, i) => scanText2(`${field}[${i}]`, text, slugs));
-}
-function findConceptReferences(concept, knownSlugs) {
-  const others = [...knownSlugs].filter((s) => s !== concept.slug).sort((a, b) => b.length - a.length);
-  if (others.length === 0) return [];
-  return [
-    ...scanList2("state.managed", concept.state.managed, others),
-    ...scanList2("actions.allow", concept.actions.allow, others),
-    ...scanList2("actions.restrict", concept.actions.restrict, others),
-    ...scanList2("principle.immutableRules", concept.principle.immutableRules, others),
-    ...scanText2("principle.operationalPrinciple", concept.principle.operationalPrinciple, others)
-  ];
-}
-function describeConceptReference(f) {
-  return `rule depends on another concept's slug \u2014 ${f.field}: "${f.slug}" (concept independence: move the cross-concept coordination to actions.interaction and state the rule so it stands alone)`;
+function describeConceptReference(f, locale = "ko") {
+  return locale === "ko" ? `${f.field} \u2014 "${f.slug}" \uCC38\uC870\uB294 \uBE44\uC6D0\uC790 \uAC1C\uB150\uC5D0\uC11C \uC6D0\uC790 \uAC1C\uB150\uC744 \uAC00\uB9AC\uD0AC \uB54C\uB9CC \uD5C8\uC6A9\uB429\uB2C8\uB2E4. \uC5ED\uD560 \uACBD\uACC4\uB294 actions.interaction\uC5D0, \uC0AC\uAC74 \uC5F0\uACB0\uC740 sync\uC5D0 \uC801\uC73C\uC138\uC694.` : `${f.field} \u2014 a rule may reference another concept ("${f.slug}") only from a non-atomic concept to an atomic one. Describe boundaries in actions.interaction and event connections in sync.`;
 }
 
 // src/i18n/conceptTools.ts
@@ -7777,6 +8260,12 @@ var filledText = (s) => s.trim() !== "";
 var filledList = (items) => items.some(filledText);
 var FIELD_RULES = [
   {
+    field: "actions.signatures",
+    filled: (c) => filledList(c.actions.signatures ?? []),
+    allowed: (f) => f.behavior
+  },
+  { field: "sync", filled: (c) => !!c.sync?.length, allowed: (f) => f.behavior },
+  {
     field: "description.components",
     filled: (c) => filledList(c.description.components),
     allowed: (f) => f.term
@@ -7807,12 +8296,7 @@ function fieldWarnings(c, frames, t) {
   return [...actionWarnings, ...outside];
 }
 function ruleSentences(c) {
-  const list = (field, items) => items.map((text, i) => ({ field: `${field}[${i}]`, text }));
-  return [
-    ...list("actions.allow", c.actions.allow),
-    ...list("actions.restrict", c.actions.restrict),
-    ...list("principle.immutableRules", c.principle.immutableRules)
-  ];
+  return notationEntries(c).filter((e) => e.formal || e.kind !== "managed" && e.kind !== "operationalPrinciple").map(({ field, text }) => ({ field, text }));
 }
 function conceptBodyChars(c) {
   const { sources: _sources, codeLinks: _codeLinks, ...body } = c;
@@ -7863,8 +8347,10 @@ function checkTermConcept(c) {
   ] : [];
 }
 function checkFullConcept(c, rules) {
-  const managed = c.state.managed.filter((m) => m.trim() !== "");
-  const principle = c.principle.operationalPrinciple.trim();
+  const managed = ruleEntries(c).filter(
+    (m) => m.kind === "managed" && (m.formal ? m.parsed?.owned : m.text.trim())
+  );
+  const principle = ruleValue(c, c.principle.operationalPrinciple);
   return [
     ...managed.length === 0 ? [
       "no managed state: state.managed must name at least 1 thing this concept owns and its actions change"
@@ -7872,7 +8358,7 @@ function checkFullConcept(c, rules) {
     ...rules.length === 0 ? [
       "no enforceable rule: actions.allow / actions.restrict / principle.immutableRules must contain at least 1 item in total"
     ] : [],
-    ...principle.length < MIN_RULE_LENGTH ? [
+    ...!principle.formal && principle.text.trim().length < MIN_RULE_LENGTH ? [
       `no operational principle: principle.operationalPrinciple must describe one archetypal scenario (>= ${MIN_RULE_LENGTH} chars after trim)`
     ] : []
   ];
@@ -7880,18 +8366,18 @@ function checkFullConcept(c, rules) {
 function checkSources(c) {
   return c.sources.length === 0 ? ["no source: sources must name at least 1 origin (code / reference / decision)"] : [];
 }
-function checkConceptQuality(c, knownSlugs = [], locale = "ko") {
+function checkConceptQuality(c, known = [], locale = "ko") {
   const rules = [...c.actions.allow, ...c.actions.restrict, ...c.principle.immutableRules];
   const termOnly = c.category.length === 1 && c.category[0] === "term";
   const deficiencies = [
     ...termOnly ? checkTermConcept(c) : checkFullConcept(c, rules),
     ...checkSources(c),
-    ...rules.filter((rule) => rule.trim().length < MIN_RULE_LENGTH).map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule}"`),
-    // 개념 독립성 — 규칙이 다른 개념의 이름을 불러야 판별된다면 혼자 서지 못하는 개념이다.
-    ...findConceptReferences(c, knownSlugs).map(describeConceptReference)
+    ...notationIssues(c, known.map(slugOf), locale).map(describeNotationIssue),
+    ...rules.map((rule) => ruleValue(c, rule)).filter((rule) => !rule.formal && rule.text.trim().length < MIN_RULE_LENGTH).map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`),
+    ...findConceptReferences(c, known).map((f) => describeConceptReference(f, locale))
   ];
   const warnings = [
-    ...findImplementationLeaks(c).map(describeLeak),
+    ...findImplementationLeaks(c).map((leak) => describeLeak(leak, locale)),
     ...findShapeWarnings(c, locale)
   ];
   return { ok: deficiencies.length === 0, deficiencies, warnings };
@@ -7968,21 +8454,41 @@ var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
 import { createHash } from "node:crypto";
-var CONTRACT_HASH_VERSION = 3;
+var CONTRACT_HASH_VERSION = 4;
+function value(entry2) {
+  if (!entry2.formal) return entry2.text;
+  return entry2.parsed ? { formal: entry2.parsed.normalized } : { invalid: entry2.text };
+}
 function contractHash(c) {
+  const entries = notationEntries(c);
+  const list = (kind) => entries.filter((e) => e.kind === kind).map(value);
+  const sync = new Map(
+    entries.filter((e) => e.field.startsWith("sync[")).map((e) => [e.field, value(e)])
+  );
   const contract = {
     definition: c.description.definition,
     components: c.description.components,
-    managed: c.state.managed,
-    allow: c.actions.allow,
-    restrict: c.actions.restrict,
-    immutableRules: c.principle.immutableRules,
-    operationalPrinciple: c.principle.operationalPrinciple,
+    managed: list("managed"),
+    allow: list("allow"),
+    restrict: list("restrict"),
+    immutableRules: list("immutableRules"),
+    operationalPrinciple: list("operationalPrinciple")[0],
     lifecycle: c.principle.lifecycle,
-    reason: c.purpose.reason
+    reason: c.purpose.reason,
+    atomic: c.atomic || void 0,
+    typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
+    signatures: c.actions.signatures?.length ? list("signatures") : void 0,
+    sync: c.sync?.length ? c.sync.map(({ then }, i) => ({
+      when: sync.get(`sync[${i}].when`),
+      where: sync.get(`sync[${i}].where`),
+      then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
+    })) : void 0
   };
   const digest = createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 12);
   return `${CONTRACT_HASH_VERSION}:${digest}`;
+}
+function sameContractHash(recorded, current) {
+  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
 }
 function hashVersion(hash) {
   const m = /^(\d+):/.exec(hash);
@@ -7998,23 +8504,26 @@ async function readAttestLog(root) {
   }
 }
 function readAttestLogStrict(root) {
-  return readJsonRecordStrict(cpPaths(root).attestFile, AttestLog, "\uC99D\uBE59 \uAE30\uB85D \uD30C\uC77C");
+  return readJsonRecordStrict(cpPaths(root).attestFile, AttestLog, root, {
+    ko: "\uC99D\uBE59 \uAE30\uB85D \uD30C\uC77C",
+    en: "attestation file"
+  });
 }
 async function recordAttest(root, concept, result, evidence = {}) {
-  const entry = AttestEntry.parse({
+  const entry2 = AttestEntry.parse({
     hash: contractHash(concept),
     result,
     at: (/* @__PURE__ */ new Date()).toISOString(),
     ...evidence.compared && evidence.compared.length > 0 ? { compared: evidence.compared } : {},
     ...evidence.note ? { note: evidence.note } : {}
   });
-  const next = { ...await readAttestLogStrict(root), [concept.slug]: entry };
+  const next = { ...await readAttestLogStrict(root), [concept.slug]: entry2 };
   await writeFileAtomic(cpPaths(root).attestFile, JSON.stringify(next, null, 2) + "\n");
-  return entry;
+  return entry2;
 }
 function freshPassAttest(log, concept) {
-  const entry = log[concept.slug];
-  return !!entry && entry.result === "pass" && entry.hash === contractHash(concept);
+  const entry2 = log[concept.slug];
+  return !!entry2 && entry2.result === "pass" && sameContractHash(entry2.hash, contractHash(concept));
 }
 
 // src/store/walkJson.ts
@@ -8037,7 +8546,7 @@ async function walkJson(dir) {
 }
 
 // src/store/approvedSnapshot.ts
-import { readFile as readFile2, readdir as readdir2, rm as rm2 } from "node:fs/promises";
+import { readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
 import { join as join3 } from "node:path";
 function fileOf(root, slug3) {
   const safe = SlugSchema.parse(slug3);
@@ -8058,7 +8567,7 @@ async function readApprovedSnapshot(root, slug3) {
   const file = fileOf(root, slug3);
   let text;
   try {
-    text = await readFile2(file, "utf8");
+    text = await readFile3(file, "utf8");
   } catch (error) {
     if (isMissing(error)) return null;
     throw error;
@@ -8083,7 +8592,7 @@ async function removeApprovedSnapshot(root, slug3) {
 }
 async function readApprovedRaw(root, slug3) {
   try {
-    return await readFile2(fileOf(root, slug3), "utf8");
+    return await readFile3(fileOf(root, slug3), "utf8");
   } catch (error) {
     if (isMissing(error)) return null;
     throw error;
@@ -8123,7 +8632,7 @@ async function listConceptEntries(root) {
   for (const f of files) {
     try {
       entries.push({
-        concept: parseConcept(JSON.parse(await readFile3(f, "utf8"))),
+        concept: parseStoredConcept(JSON.parse(await readFile4(f, "utf8"))),
         rel: relative2(root, f)
       });
     } catch (error) {
@@ -8157,6 +8666,16 @@ async function persistConcept(root, concept, target2, entries) {
   await writeFileAtomic(target2, JSON.stringify(concept, null, 2) + "\n");
   return concept;
 }
+async function validateWrite(root, input, entries) {
+  const next = parseStoredConcept(input);
+  const before = entries.find((e) => e.concept.slug === next.slug)?.concept;
+  if (before) escapeLegacyMarkers(before, next);
+  const locale = await readProjectLocale(root);
+  return conceptSchemaForWrite(
+    entries.map((e) => e.concept.slug),
+    locale
+  ).parse(next);
+}
 async function readSingleEntry(root, slug3) {
   const entries = await listConceptEntries(root);
   const matches2 = entries.filter((e) => e.concept.slug === slug3);
@@ -8166,7 +8685,12 @@ async function readSingleEntry(root, slug3) {
 }
 async function rewriteConcept(root, found, input) {
   const target2 = resolve2(root, found.entry.rel);
-  return persistConcept(root, parseConcept(input), target2, found.entries);
+  return persistConcept(
+    root,
+    await validateWrite(root, input, found.entries),
+    target2,
+    found.entries
+  );
 }
 async function findDuplicateSlugs(root) {
   const bySlug = /* @__PURE__ */ new Map();
@@ -8190,12 +8714,15 @@ async function setConceptStatus(root, slug3, status) {
   const from = concept.status;
   if (!ALLOWED_STATUS_TRANSITIONS[from].includes(status)) {
     throw new Error(
-      `Illegal status transition: ${from} \u2192 ${status} (${slug3}). green/red are settled; only red\u2192green (human approval) and pending\u2192green/red are allowed.`
+      `Illegal status transition: ${from} \u2192 ${status} (${slug3}). Only red\u2192green (approval), pending\u2192green (settlement) and pending\u2192red (rejection) are allowed.`
     );
   }
   if (status === "green" && from !== "green") {
-    const knownSlugs = found.entries.map((e) => e.concept.slug);
-    const quality = checkConceptQuality(concept, knownSlugs);
+    const quality = checkConceptQuality(
+      concept,
+      found.entries.map((e) => e.concept),
+      await readProjectLocale(root)
+    );
     if (!quality.ok) {
       throw new Error(
         `Cannot promote to green \u2014 quality deficiencies for ${slug3}: ${quality.deficiencies.join("; ")}. Fill the missing parts together with the user (update-concepts), then retry.`
@@ -8215,6 +8742,10 @@ async function setConceptStatus(root, slug3, status) {
   return updated;
 }
 var EDITABLE_FIELDS = [
+  "atomic",
+  "notationVersion",
+  "typeParameters",
+  "sync",
   "category",
   "number",
   "title",
@@ -8239,13 +8770,25 @@ async function editConceptContent(root, slug3, patch) {
   }
   const downgradedToPending = concept.status === "green";
   const nextStatus = downgradedToPending ? "pending" : concept.status;
-  const next = parseConcept({
-    ...concept,
-    ...safe,
-    slug: concept.slug,
-    group: concept.group,
-    status: nextStatus
-  });
+  if (concept.notationVersion || safe.notationVersion) {
+    for (const key of ["actions", "state", "principle"]) {
+      const section = safe[key];
+      if (section && typeof section === "object" && !Array.isArray(section)) {
+        Object.assign(safe, { [key]: { ...concept[key], ...section } });
+      }
+    }
+  }
+  const next = await validateWrite(
+    root,
+    {
+      ...concept,
+      ...safe,
+      slug: concept.slug,
+      group: concept.group,
+      status: nextStatus
+    },
+    found.entries
+  );
   const target2 = resolve2(root, found.entry.rel);
   assertWritable(root, next, target2, found.entries);
   if (!downgradedToPending) {
@@ -8266,7 +8809,7 @@ async function editConceptContent(root, slug3, patch) {
 }
 
 // src/store/featureStore.ts
-import { readFile as readFile4 } from "node:fs/promises";
+import { readFile as readFile5 } from "node:fs/promises";
 import { join as join5 } from "node:path";
 
 // src/schema/feature.ts
@@ -8305,7 +8848,7 @@ async function listFeatures(root) {
   const features = [];
   for (const file of files) {
     try {
-      features.push(parseFeature(JSON.parse(await readFile4(file, "utf8"))));
+      features.push(parseFeature(JSON.parse(await readFile5(file, "utf8"))));
     } catch (error) {
       throw new Error(`Failed to parse feature file: ${file} \u2014 ${error.message}`);
     }
@@ -8314,7 +8857,7 @@ async function listFeatures(root) {
 }
 
 // src/mapping/scan.ts
-import { readFile as readFile5 } from "node:fs/promises";
+import { readFile as readFile6 } from "node:fs/promises";
 import { join as join6 } from "node:path";
 
 // src/mapping/leadingComment.ts
@@ -8435,7 +8978,7 @@ async function scanTags(root, files, ignoreGlobs = [], opts = {}) {
     if (matchesAny(rel, ignoreGlobs)) continue;
     let content;
     try {
-      content = await readFile5(join6(root, rel), "utf8");
+      content = await readFile6(join6(root, rel), "utf8");
     } catch {
       continue;
     }
@@ -8476,80 +9019,10 @@ async function updateMappingCache(root, files, ignoreGlobs = []) {
 }
 async function readMappingCache(root) {
   try {
-    return MappingSchema.parse(JSON.parse(await readFile5(cpPaths(root).mappingCache, "utf8")));
+    return MappingSchema.parse(JSON.parse(await readFile6(cpPaths(root).mappingCache, "utf8")));
   } catch {
     return {};
   }
-}
-
-// src/init/readConfig.ts
-import { readFile as readFile6 } from "node:fs/promises";
-
-// src/util/git.ts
-import { execFile } from "node:child_process";
-var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
-var GIT_MAX_BUFFER = 64 * 1024 * 1024;
-function git(cwd, args, opts = {}) {
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      "git",
-      [...SAFE_CONFIG, "--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: GIT_MAX_BUFFER,
-        env: opts.env ? { ...process.env, ...opts.env } : process.env,
-        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
-      },
-      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
-    );
-    if (opts.input !== void 0) child.stdin?.end(opts.input);
-    else child.stdin?.end();
-  });
-}
-async function tryGit(cwd, args, opts = {}) {
-  try {
-    return await git(cwd, args, opts);
-  } catch {
-    return null;
-  }
-}
-async function isGitRepo(cwd) {
-  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
-}
-
-// src/init/readConfig.ts
-async function readInitConfig(root) {
-  try {
-    const raw = await readFile6(cpPaths(root).initFile, "utf8");
-    return parseInitConfig(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-async function readProjectLocale(root) {
-  try {
-    const raw = JSON.parse(await readFile6(cpPaths(root).initFile, "utf8"));
-    const parsed = LocaleSchema.safeParse(raw?.locale);
-    return parsed.success ? parsed.data : LEGACY_LOCALE;
-  } catch {
-    return LEGACY_LOCALE;
-  }
-}
-async function readCommittedAutoApprove(root) {
-  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
-  if (raw === null) return false;
-  try {
-    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
-  } catch {
-    return false;
-  }
-}
-async function readAutoApprove(root) {
-  const [working, committed] = await Promise.all([
-    readInitConfig(root),
-    readCommittedAutoApprove(root)
-  ]);
-  return working?.autoApprove === true && committed;
 }
 
 // src/version/checkUpdate.ts
@@ -8679,9 +9152,9 @@ function detectIndent(raw) {
   if (match) return match[1];
   return raw.trimEnd().includes("\n") ? "" : void 0;
 }
-function serializeLike(raw, value) {
+function serializeLike(raw, value2) {
   const eol = raw.endsWith("\n") ? "\n" : "";
-  return JSON.stringify(value, null, detectIndent(raw)) + eol;
+  return JSON.stringify(value2, null, detectIndent(raw)) + eol;
 }
 async function upsertViewerScript(root) {
   const pkgPath = join9(root, "package.json");
@@ -8695,7 +9168,8 @@ async function upsertViewerScript(root) {
   try {
     pkg = JSON.parse(raw);
   } catch (error) {
-    throw new Error(`package.json \uD30C\uC2F1 \uC2E4\uD328: ${error.message}`);
+    const message = await readProjectLocale(root) === "en" ? "Could not parse package.json" : "package.json \uD30C\uC2F1 \uC2E4\uD328";
+    throw new Error(`${message}: ${error.message}`, { cause: error });
   }
   const scripts = pkg.scripts ?? {};
   const existing = scripts[VIEWER_SCRIPT_NAME];
@@ -8738,15 +9212,15 @@ async function walkUsableFiles(dir, visit, limit = SCAN_LIMIT) {
       if (current === dir) return "unreadable";
       continue;
     }
-    for (const entry of entries) {
+    for (const entry2 of entries) {
       if (++visited > limit) return "capped";
-      if (entry.name.startsWith(".")) continue;
-      const full = join10(current, entry.name);
-      if (entry.isDirectory()) {
+      if (entry2.name.startsWith(".")) continue;
+      const full = join10(current, entry2.name);
+      if (entry2.isDirectory()) {
         queue.push(full);
         continue;
       }
-      if (!entry.isFile()) continue;
+      if (!entry2.isFile()) continue;
       const s = await statUsableFile(full);
       if (s && !await visit(full, s)) return "stopped";
     }
@@ -8903,7 +9377,8 @@ async function ensureInitConfigDefaults(root) {
   try {
     await writeFileAtomic(target2, JSON.stringify(next, null, 2) + "\n");
   } catch (error) {
-    throw new Error(`init.json \uC124\uC815 \uBCF4\uCDA9\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4: ${error.message}`);
+    const message = await readProjectLocale(root) === "en" ? "Could not add missing defaults to init.json" : "init.json \uC124\uC815 \uBCF4\uCDA9\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4";
+    throw new Error(`${message}: ${error.message}`, { cause: error });
   }
   return missing;
 }
@@ -9133,7 +9608,7 @@ function parseLockFiles(raw) {
   if (raw === void 0) return {};
   if (!isPlainObject(raw)) throw new Error("reference lock: files must be an object");
   return Object.fromEntries(
-    Object.entries(raw).map(([key, entry]) => [key, ReferenceLockEntry.parse(entry)])
+    Object.entries(raw).map(([key, entry2]) => [key, ReferenceLockEntry.parse(entry2)])
   );
 }
 async function readReferenceLock(root) {
@@ -9165,7 +9640,7 @@ async function fingerprintAll(targets) {
     entry: await fingerprintFile(t.abs)
   }));
   return Object.fromEntries(
-    entries.flatMap(({ key, entry }) => entry ? [[key, entry]] : [])
+    entries.flatMap(({ key, entry: entry2 }) => entry2 ? [[key, entry2]] : [])
   );
 }
 async function snapshotReference(root, at = (/* @__PURE__ */ new Date()).toISOString()) {
@@ -9714,8 +10189,8 @@ function locatorMaxLine(locator) {
   const numbers = [...locator.matchAll(LINE_RANGE)].filter((m) => !isAmount(locator, m)).flatMap((m) => [m[1], m[2], m[4], m[5]]).filter((n) => n !== void 0).map(Number);
   return numbers.length > 0 ? Math.max(...numbers) : null;
 }
-var escapeRegExp2 = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-var containsSymbol = (text, symbol) => new RegExp(`(?<![\\w$])${escapeRegExp2(symbol)}(?![\\w$])`).test(text);
+var escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var containsSymbol = (text, symbol) => new RegExp(`(?<![\\w$])${escapeRegExp(symbol)}(?![\\w$])`).test(text);
 var cleanPath2 = (path) => path.split("#")[0].trim();
 async function readTarget(root, path) {
   try {
@@ -9788,7 +10263,7 @@ async function readRecordFiles(root) {
       }
     })
   );
-  return entries.filter((entry) => entry !== null);
+  return entries.filter((entry2) => entry2 !== null);
 }
 async function readHistory(root) {
   const [legacy, records] = await Promise.all([readLegacyHistory(root), readRecordFiles(root)]);
@@ -9807,25 +10282,25 @@ function toEntry(input, prevHash) {
     at: input.at ?? (/* @__PURE__ */ new Date()).toISOString()
   });
 }
-function recordFileName(entry, order) {
-  const stamp = entry.at.replace(/[^0-9A-Za-z]/g, "") || "unknown";
-  const digest = createHash4("sha256").update(JSON.stringify(entry)).digest("hex").slice(0, 10);
-  return `${stamp}-${String(order).padStart(3, "0")}-${entry.slug}-${digest}.json`;
+function recordFileName(entry2, order) {
+  const stamp = entry2.at.replace(/[^0-9A-Za-z]/g, "") || "unknown";
+  const digest = createHash4("sha256").update(JSON.stringify(entry2)).digest("hex").slice(0, 10);
+  return `${stamp}-${String(order).padStart(3, "0")}-${entry2.slug}-${digest}.json`;
 }
 async function appendHistoryMany(root, inputs) {
   if (inputs.length === 0) return [];
   const existing = await readHistory(root);
-  const lastHash = new Map(existing.map((entry) => [entry.slug, entry.hash]));
+  const lastHash = new Map(existing.map((entry2) => [entry2.slug, entry2.hash]));
   const dir = cpPaths(root).alignmentHistoryDir;
   const added = [];
   for (const [order, input] of inputs.entries()) {
-    const entry = toEntry(input, lastHash.get(input.slug) ?? "");
-    lastHash.set(entry.slug, entry.hash);
+    const entry2 = toEntry(input, lastHash.get(input.slug) ?? "");
+    lastHash.set(entry2.slug, entry2.hash);
     await writeFileAtomic(
-      join24(dir, recordFileName(entry, order)),
-      JSON.stringify(entry, null, 2) + "\n"
+      join24(dir, recordFileName(entry2, order)),
+      JSON.stringify(entry2, null, 2) + "\n"
     );
-    added.push(entry);
+    added.push(entry2);
   }
   return added;
 }
@@ -9868,8 +10343,10 @@ function isAfter(a, b) {
 }
 function pickReason(history, slug3, currentHash, locked) {
   const changes = [...history].reverse().filter((e) => e.slug === slug3 && !e.ignored && !e.aligned && isAfter(e.at, locked.at));
-  const exact = changes.find((e) => e.hash === currentHash);
-  const later = changes.find((e) => e.hash !== locked.hash);
+  const exact = changes.find((e) => sameContractHash(e.hash, currentHash));
+  const later = changes.find(
+    (e) => !sameContractHash(locked.hash, e.hash) && !sameContractHash(e.hash, locked.hash)
+  );
   return (exact ?? later)?.reason ?? "";
 }
 async function computeDrift(root) {
@@ -9886,7 +10363,7 @@ async function computeDrift(root) {
     locked: hasOwn2(lock, c.slug) ? lock[c.slug] : void 0
   })).filter(
     (x) => x.locked !== void 0
-  ).filter((x) => hashVersion(x.locked.hash) === CONTRACT_HASH_VERSION).map((x) => ({ ...x, current: contractHash(x.c) })).filter((x) => x.locked.hash !== x.current).map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
+  ).filter((x) => [3, CONTRACT_HASH_VERSION].includes(hashVersion(x.locked.hash))).map((x) => ({ ...x, current: contractHash(x.c) })).filter((x) => !sameContractHash(x.locked.hash, x.current)).map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
   const unique2 = [...new Set(drifted.flatMap((x) => x.related))];
   const alive = new Set(await pruneMissingPaths(root, unique2));
   return drifted.map((x) => ({
@@ -10010,23 +10487,31 @@ async function currentCodeTags(root) {
 
 // src/concept/attestScope.ts
 var COMPARED_ALL = "all";
-function resolveComparedScope(slug3, requested, knownSlugs, scope = { related: [], requiresAll: true }) {
+function resolveComparedScope(slug3, requested, knownSlugs, scope = { related: [], requiresAll: true }, locale = "ko") {
   const others = knownSlugs.filter((s) => s !== slug3);
   if (requested.includes(slug3)) {
     throw new Error(
-      `--compared\uC5D0 \uC790\uAE30 \uC790\uC2E0(${slug3})\uC740 \uB123\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uC815\uD569\uC131 \uAC80\uC0AC\uB294 \uB2E4\uB978 \uAC1C\uB150\uACFC \uACAC\uC8FC\uB294 \uAC83\uC785\uB2C8\uB2E4`
+      locale === "ko" ? `--compared\uC5D0 \uC790\uAE30 \uC790\uC2E0(${slug3})\uC740 \uB123\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uC815\uD569\uC131 \uAC80\uC0AC\uB294 \uB2E4\uB978 \uAC1C\uB150\uACFC \uACAC\uC8FC\uB294 \uAC83\uC785\uB2C8\uB2E4` : `--compared cannot include the concept itself (${slug3}). Compare it with other concepts.`
     );
   }
   const known = new Set(knownSlugs);
   const unknown = requested.filter((s) => s !== COMPARED_ALL && !known.has(s));
   if (unknown.length > 0) {
-    throw new Error(`--compared has unknown concept slug(s): ${unknown.join(", ")}`);
+    throw new Error(
+      locale === "ko" ? `--compared\uC5D0\uC11C \uCC3E\uC744 \uC218 \uC5C6\uB294 \uAC1C\uB150\uC774 \uC788\uC2B5\uB2C8\uB2E4: ${unknown.join(", ")}` : `--compared has unknown concept slug(s): ${unknown.join(", ")}`
+    );
   }
   if (requested.includes(COMPARED_ALL)) return [...others];
   const requestedSet = new Set(requested);
   const required = scope.requiresAll ? others : scope.related.filter((s) => s !== slug3);
   const missing = required.filter((s) => !requestedSet.has(s));
   if (missing.length > 0) {
+    if (locale === "en") {
+      const hint = scope.requiresAll ? "Compare against all other concepts." : `Run compare-scope ${slug3} to list the required concepts.`;
+      throw new Error(
+        `--compared is missing ${missing.join(", ")}. ${hint} Use --compared all to include every other concept.`
+      );
+    }
     throw new Error(
       scope.requiresAll ? `--compared \uBC94\uC704\uAC00 \uC881\uC2B5\uB2C8\uB2E4 \u2014 \uACAC\uC8FC\uC9C0 \uC54A\uC740 \uAC1C\uB150: ${missing.join(", ")}. \uBE44\uAD50 \uB300\uC0C1\uC774 \uC5C6\uAC70\uB098 \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589\uC774\uBA74 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC90D\uB2C8\uB2E4(--compared all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)` : `--compared \uBC94\uC704\uAC00 \uC881\uC2B5\uB2C8\uB2E4 \u2014 \uACAC\uC8FC\uC9C0 \uC54A\uC740 \uBE44\uAD50 \uB300\uC0C1: ${missing.join(", ")}. \uBE44\uAD50 \uB300\uC0C1\uC740 compare-scope ${slug3} \uB85C \uD655\uC778\uD569\uB2C8\uB2E4(--compared all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4)`
     );
@@ -10035,15 +10520,9 @@ function resolveComparedScope(slug3, requested, knownSlugs, scope = { related: [
 }
 
 // src/concept/compareScope.ts
-function escapeRegExp3(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-function mentions(text, slug3) {
-  return new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp3(slug3)}(?![A-Za-z0-9-])`).test(text);
-}
-function names(version, slug3) {
+function names(version, slug3, targets) {
   const r = version.relations;
-  return r.related.includes(slug3) || r.prev === slug3 || r.next === slug3 || mentions(version.actions.interaction, slug3);
+  return r.related.includes(slug3) || r.prev === slug3 || r.next === slug3 || mentions(version.actions.interaction, slug3) || !version.atomic && targets.some((t) => t.atomic) && ruleReferences(version, [slug3]).length > 0 || syncEntries(version).some((e) => e.parsed?.references.some((r2) => r2.slug === slug3));
 }
 function linkedFile(link) {
   return normalizeRel(
@@ -10069,8 +10548,8 @@ function computeCompareScopeFrom(slug3, versions, tags, opts = {}) {
   const reasons = /* @__PURE__ */ new Map();
   for (const [other, theirs] of versions) {
     if (other === slug3) continue;
-    if (mine.some((v) => names(v, other))) addReason(reasons, other, "names");
-    if (theirs.some((v) => names(v, slug3))) addReason(reasons, other, "named-by");
+    if (mine.some((v) => names(v, other, theirs))) addReason(reasons, other, "names");
+    if (theirs.some((v) => names(v, slug3, mine))) addReason(reasons, other, "named-by");
     const theirFiles = codeFilesOf(theirs, other, tags);
     if ([...theirFiles].some((f) => myFiles.has(f))) addReason(reasons, other, "shared-code");
     if ([...groupsOf(theirs)].some((g) => myGroups.has(g))) addReason(reasons, other, "same-group");
@@ -10123,7 +10602,10 @@ async function readSettleLog(root) {
   }
 }
 function readSettleLogStrict(root) {
-  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C");
+  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, root, {
+    ko: "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C",
+    en: "settlement log"
+  });
 }
 async function readSettleLogAtRef(root, ref) {
   const rel = normalizeRel(relative6(root, cpPaths(root).settledFile));
@@ -10136,31 +10618,31 @@ async function readSettleLogAtRef(root, ref) {
   }
 }
 async function recordSettle(root, concept, from, by) {
-  const entry = SettleEntry.parse({
+  const entry2 = SettleEntry.parse({
     hash: contractHash(concept),
     by,
     from,
     at: (/* @__PURE__ */ new Date()).toISOString()
   });
-  const next = { ...await readSettleLogStrict(root), [concept.slug]: entry };
+  const next = { ...await readSettleLogStrict(root), [concept.slug]: entry2 };
   await writeFileAtomic(cpPaths(root).settledFile, JSON.stringify(next, null, 2) + "\n");
-  return entry;
+  return entry2;
 }
 
 // src/concept/approver.ts
-function parseApprover(value) {
-  if (value === void 0) return "human";
-  const parsed = Approver.safeParse(value);
+function parseApprover(value2) {
+  if (value2 === void 0) return "human";
+  const parsed = Approver.safeParse(value2);
   if (!parsed.success) {
-    throw new Error(`--by must be human|auto-approver, got: ${String(value)}`);
+    throw new Error(`--by must be human|auto-approver, got: ${String(value2)}`);
   }
   return parsed.data;
 }
-function collectApprover(value, previous) {
+function collectApprover(value2, previous) {
   if (previous !== void 0) {
-    throw new Error(`--by must be given once, got: ${previous}, ${value}`);
+    throw new Error(`--by must be given once, got: ${previous}, ${value2}`);
   }
-  return value;
+  return value2;
 }
 async function assertApproverAllowed(root, by) {
   if (by !== "auto-approver") return;
@@ -10172,9 +10654,9 @@ async function assertApproverAllowed(root, by) {
 }
 async function conceptTouchedInWork(root, slug3) {
   if (!await isGitRepo(root)) return true;
-  const entry = (await listConceptEntries(root)).find((e) => e.concept.slug === slug3);
-  if (!entry) return false;
-  const rel = normalizeRel(entry.rel);
+  const entry2 = (await listConceptEntries(root)).find((e) => e.concept.slug === slug3);
+  if (!entry2) return false;
+  const rel = normalizeRel(entry2.rel);
   const status = await tryGit(root, ["status", "--porcelain", "-z", "--", rel]);
   return status !== null && status.trim() !== "";
 }
@@ -10196,20 +10678,20 @@ async function approveConcept(root, slug3) {
 }
 
 // src/concept/settle.ts
-function attestRefusal(entry, concept) {
-  if (!entry) {
+function attestRefusal(entry2, concept) {
+  if (!entry2) {
     return {
       code: "no-attest",
       message: `no consistency attestation \u2014 run the consistency check, then attest-consistency ${concept.slug} --result pass --compared <compare-scope list|all>`
     };
   }
-  if (entry.result !== "pass") {
+  if (entry2.result !== "pass") {
     return {
       code: "attest-conflict",
       message: "the latest consistency attestation is a conflict, not a pass"
     };
   }
-  if (entry.hash !== contractHash(concept)) {
+  if (!sameContractHash(entry2.hash, contractHash(concept))) {
     return {
       code: "attest-stale",
       message: "the consistency attestation is for an older version of the concept \u2014 re-run the check and attest again"
@@ -10240,8 +10722,11 @@ async function settleRefusals(root, concept, by) {
   if (attest) reasons.push(attest);
   const scope = await scopeRefusal(root, concept);
   if (scope) reasons.push(scope);
-  const knownSlugs = (await listConcepts(root)).map((c) => c.slug);
-  const quality = checkConceptQuality(concept, knownSlugs);
+  const quality = checkConceptQuality(
+    concept,
+    await listConcepts(root),
+    await readProjectLocale(root)
+  );
   if (!quality.ok) {
     reasons.push({ code: "quality", message: quality.deficiencies.join("; ") });
   }
@@ -10300,7 +10785,12 @@ var round3 = (n) => Math.round(n * 1e3) / 1e3;
 function identityGrams(c) {
   return bigrams(
     normalizeForCompare(
-      [c.title, c.description.definition, ...c.state.managed, ...c.description.components].join(" ")
+      [
+        c.title,
+        c.description.definition,
+        ...c.state.managed.map((raw) => ruleValue(c, raw).text),
+        ...c.description.components
+      ].join(" ")
     )
   );
 }
@@ -10325,7 +10815,11 @@ function estimateOwner(a, b, identity, weights) {
 }
 function prepareRules(concepts) {
   return concepts.flatMap(
-    (c) => ruleSentences(c).map((r) => ({ slug: c.slug, field: r.field, text: r.text })).filter((r) => normalizeForCompare(r.text).length >= DEDUPE_MIN_RULE_CHARS).map((r) => ({ ...r, grams: bigrams(normalizeForCompare(r.text)) }))
+    (c) => ruleSentences(c).map((r) => ({ slug: c.slug, field: r.field, text: r.text })).filter((r) => normalizeForCompare(r.text).length >= DEDUPE_MIN_RULE_CHARS).map((r) => ({
+      ...r,
+      grams: bigrams(normalizeForCompare(r.text)),
+      signatureName: r.field.startsWith("actions.signatures[") ? r.text.split("(", 1)[0].trim().normalize("NFC") : void 0
+    }))
   );
 }
 function findSimilarPairs(concepts, rules) {
@@ -10336,6 +10830,7 @@ function findSimilarPairs(concepts, rules) {
     for (let j = i + 1; j < rules.length; j++) {
       const [x, y] = [rules[i], rules[j]];
       if (x.slug === y.slug) continue;
+      if (x.signatureName && y.signatureName && x.signatureName !== y.signatureName) continue;
       const similarity = diceSimilarity(x.grams, y.grams);
       if (similarity < DEDUPE_SIMILARITY_MIN) continue;
       const a = { slug: x.slug, field: x.field, text: x.text };
@@ -10436,14 +10931,14 @@ function scanDuplicates(concepts) {
 }
 
 // src/util/canonicalJson.ts
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  if (value !== null && typeof value === "object") {
-    const record = value;
+function canonicalJson(value2) {
+  if (Array.isArray(value2)) return `[${value2.map(canonicalJson).join(",")}]`;
+  if (value2 !== null && typeof value2 === "object") {
+    const record = value2;
     const entries = Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`);
     return `{${entries.join(",")}}`;
   }
-  return JSON.stringify(value) ?? "undefined";
+  return JSON.stringify(value2) ?? "undefined";
 }
 
 // src/concept/changed.ts
@@ -10472,7 +10967,7 @@ async function workChangedFiles(root, ref) {
 }
 function pickReason2(history, slug3, hash, exactOnly) {
   const changes = history.filter((e) => e.slug === slug3 && !e.aligned && !e.ignored && e.reason);
-  const exact = [...changes].reverse().find((e) => e.hash === hash);
+  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash));
   return (exact ?? (exactOnly ? void 0 : changes[changes.length - 1]))?.reason ?? "";
 }
 function changeKind(base, current, settledBefore, settledNow) {
@@ -10523,7 +11018,7 @@ async function listChangedConcepts(root, opts = {}) {
       baseStatus: base?.concept.status ?? null,
       base: base?.kind ?? "none",
       reason: pickReason2(history, concept.slug, hash, kind === "status"),
-      settledBy: settle && settle.hash === hash ? settle.by : null,
+      settledBy: settle && sameContractHash(settle.hash, hash) ? settle.by : null,
       flags: { rulesLoosened: rules.loosened, codeChanged: changedCode.length > 0 },
       removedRules: rules.removed,
       changedCode,
@@ -10626,13 +11121,20 @@ function formatDedupeReport(report, locale) {
 // src/concept/commands.ts
 var viewerHint = () => ({ viewer: VIEWER_INDEX, serve: `npm run ${VIEWER_SCRIPT_NAME}` });
 function registerConceptCommands(program2, io) {
-  program2.command("settle").description(
-    "\uAC80\uD1A0 \uC911(pending) \uAC1C\uB150\uC744 \uCD08\uB85D\uC73C\uB85C \uC815\uCC29 \u2014 \uD1B5\uACFC \uC99D\uBE59(\uC9C0\uAE08 \uB0B4\uC6A9)\xB7\uD488\uC9C8 \uCD5C\uC18C\uCE58\xB7\uB0A8\uC740 \uCDA9\uB3CC \uC5C6\uC74C\uC774 \uBAA8\uB450 \uAC16\uCDB0\uC838\uC57C \uD55C\uB2E4. \uD558\uB098\uB77C\uB3C4 \uBE60\uC9C0\uBA74 \uC774\uC720\uB97C \uC54C\uB9AC\uACE0 \uBC14\uAFB8\uC9C0 \uC54A\uB294\uB2E4"
+  const { t } = io;
+  program2.command("settle").allowExcessArguments(false).description(
+    t(
+      "\uAC80\uD1A0 \uC911(pending) \uAC1C\uB150\uC744 \uCD08\uB85D\uC73C\uB85C \uC815\uCC29 \u2014 \uD1B5\uACFC \uC99D\uBE59(\uC9C0\uAE08 \uB0B4\uC6A9)\xB7\uD488\uC9C8 \uCD5C\uC18C\uCE58\xB7\uB0A8\uC740 \uCDA9\uB3CC \uC5C6\uC74C\uC774 \uBAA8\uB450 \uAC16\uCDB0\uC838\uC57C \uD55C\uB2E4. \uD558\uB098\uB77C\uB3C4 \uBE60\uC9C0\uBA74 \uC774\uC720\uB97C \uC54C\uB9AC\uACE0 \uBC14\uAFB8\uC9C0 \uC54A\uB294\uB2E4",
+      "Settle a pending concept as green. Requires current passing evidence, minimum quality and no outstanding conflicts. Reports unmet requirements without making changes."
+    )
   ).argument("<slug>").option(
     "--by <who>",
-    "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+    t(
+      "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+      "human|auto-approver \u2014 who confirmed the decision (default human, specify once)"
+    ),
     collectApprover
-  ).option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     const by = parseApprover(o.by);
     const result = await settleConcept(o.root, slug3, by);
     if (!result.ok) {
@@ -10646,25 +11148,48 @@ function registerConceptCommands(program2, io) {
     );
   });
   program2.command("compare-scope").description(
-    "\uC815\uD569\uC131 \uAC80\uC0AC\uAC00 \uACAC\uC904 \uBE44\uAD50 \uB300\uC0C1 \u2014 \uC11C\uB85C \uC774\uB984\uD45C\uB85C \uAC00\uB9AC\uD0A4\uB294 \uAC1C\uB150\xB7\uAC19\uC740 \uCF54\uB4DC \uD30C\uC77C\uC5D0 \uC5F0\uACB0\uB41C \uAC1C\uB150\xB7\uAC19\uC740 \uBB36\uC74C. \uC5C6\uAC70\uB098 --for-dedupe\uBA74 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150"
-  ).argument("<slug>").option("--for-dedupe", "\uAC1C\uB150 \uBB38\uC11C \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589 \u2014 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC900\uB2E4").option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+    t(
+      "\uC815\uD569\uC131 \uAC80\uC0AC\uAC00 \uACAC\uC904 \uBE44\uAD50 \uB300\uC0C1 \u2014 \uC11C\uB85C \uC774\uB984\uD45C\uB85C \uAC00\uB9AC\uD0A4\uB294 \uAC1C\uB150\xB7\uAC19\uC740 \uCF54\uB4DC \uD30C\uC77C\uC5D0 \uC5F0\uACB0\uB41C \uAC1C\uB150\xB7\uAC19\uC740 \uBB36\uC74C. \uC5C6\uAC70\uB098 --for-dedupe\uBA74 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150",
+      "Show related concepts for consistency checks, including direct references, shared code and group links. Compare all other concepts if none are related or --for-dedupe is set."
+    )
+  ).argument("<slug>").option(
+    "--for-dedupe",
+    t(
+      "\uAC1C\uB150 \uBB38\uC11C \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589 \u2014 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC900\uB2E4",
+      "Compare with all other concepts during deduplication."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     const scope = await computeCompareScope(o.root, slug3, { forDedupe: o.forDedupe });
     const compared = scope.requiresAll ? "all" : scope.related.join(",");
     io.out(JSON.stringify({ ...scope, compared }));
   });
   program2.command("dedupe-scan").description(
-    "\uAC1C\uB150 \uBB38\uC11C\uB07C\uB9AC\uC758 \uC911\uBCF5 \uD6C4\uBCF4(\uBE44\uC2B7\uD55C \uADDC\uCE59 \uC30D\xB7\uC5EC\uB7EC \uAC1C\uB150\uC5D0 \uBC18\uBCF5\uB41C \uC774\uB984\xB7\uC6A9\uC5B4)\uB97C \uACB0\uC815\uC801\uC73C\uB85C \uCC3E\uB294\uB2E4 \u2014 \uACE0\uCE58\uC9C0 \uC54A\uB294\uB2E4"
-  ).option("--json", "JSON\uC73C\uB85C \uCD9C\uB825").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+    t(
+      "\uAC1C\uB150 \uBB38\uC11C\uB07C\uB9AC\uC758 \uC911\uBCF5 \uD6C4\uBCF4(\uBE44\uC2B7\uD55C \uADDC\uCE59 \uC30D\xB7\uC5EC\uB7EC \uAC1C\uB150\uC5D0 \uBC18\uBCF5\uB41C \uC774\uB984\xB7\uC6A9\uC5B4)\uB97C \uACB0\uC815\uC801\uC73C\uB85C \uCC3E\uB294\uB2E4 \u2014 \uACE0\uCE58\uC9C0 \uC54A\uB294\uB2E4",
+      "Report potential duplicate rules and repeated terms across concepts without editing them."
+    )
+  ).option("--json", t("JSON\uC73C\uB85C \uCD9C\uB825", "Print JSON.")).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     const report = scanDuplicates(await listConcepts(o.root));
     io.out(
       o.json ? JSON.stringify(report) : formatDedupeReport(report, await readProjectLocale(o.root))
     );
   });
   program2.command("changed").description(
-    "\uC791\uC5C5 \uC804 \uAE30\uC900\uACFC \uACAC\uC918 \uACC4\uC57D\uC774 \uBC14\uB010 \uAC1C\uB150 \uBAA9\uB85D \u2014 \uAE30\uC900\uC740 \uC2B9\uC778\uBCF8(.approved), \uC5C6\uC73C\uBA74 \uB9C8\uC9C0\uB9C9 \uCEE4\uBC0B. \uB0B4\uC6A9\uC740 \uADF8\uB300\uB85C\uC774\uACE0 \uC0C1\uD0DC\xB7\uC815\uCC29 \uAE30\uB85D\uB9CC \uB2EC\uB77C\uC9C4 \uAC1C\uB150\uB3C4 \uC2E3\uB294\uB2E4. \u26A0R \uADDC\uCE59\uC774 \uC904\uAC70\uB098 \uBE60\uC9D0, \u26A0C \uC5F0\uACB0 \uCF54\uB4DC\uB3C4 \uBC14\uB01C"
-  ).option("--since <ref>", "\uAE30\uC900\uC73C\uB85C \uC0BC\uC744 git \uC2DC\uC810(\uCEE4\uBC0B\xB7\uBE0C\uB79C\uCE58\xB7\uD0DC\uADF8)").option("--json", "JSON\uC73C\uB85C \uCD9C\uB825").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+    t(
+      "\uC791\uC5C5 \uC804 \uAE30\uC900\uACFC \uACAC\uC918 \uACC4\uC57D\uC774 \uBC14\uB010 \uAC1C\uB150 \uBAA9\uB85D \u2014 \uAE30\uC900\uC740 \uC2B9\uC778\uBCF8(.approved), \uC5C6\uC73C\uBA74 \uB9C8\uC9C0\uB9C9 \uCEE4\uBC0B. \uB0B4\uC6A9\uC740 \uADF8\uB300\uB85C\uC774\uACE0 \uC0C1\uD0DC\xB7\uC815\uCC29 \uAE30\uB85D\uB9CC \uB2EC\uB77C\uC9C4 \uAC1C\uB150\uB3C4 \uC2E3\uB294\uB2E4. \u26A0R \uADDC\uCE59\uC774 \uC904\uAC70\uB098 \uBE60\uC9D0, \u26A0C \uC5F0\uACB0 \uCF54\uB4DC\uB3C4 \uBC14\uB01C",
+      "List contracts changed since approval or, if unavailable, the last commit. Includes status and settlement record changes. \u26A0R flags reduced rules and \u26A0C flags changed linked code."
+    )
+  ).option(
+    "--since <ref>",
+    t("\uAE30\uC900\uC73C\uB85C \uC0BC\uC744 git \uC2DC\uC810(\uCEE4\uBC0B\xB7\uBE0C\uB79C\uCE58\xB7\uD0DC\uADF8)", "Git commit, branch or tag to compare against.")
+  ).option("--json", t("JSON\uC73C\uB85C \uCD9C\uB825", "Print JSON.")).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     if (o.since !== void 0 && (o.since.startsWith("-") || !await refExists(o.root, o.since))) {
-      throw new Error(`--since does not name a commit: ${o.since}`);
+      throw new Error(
+        t(
+          `--since\uC5D0 \uC9C0\uC815\uD55C \uCEE4\uBC0B\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${o.since}`,
+          `--since does not name a commit: ${o.since}`
+        )
+      );
     }
     const report = await listChangedConcepts(o.root, { since: o.since });
     io.out(
@@ -10701,7 +11226,7 @@ async function readTestReviewLog(root) {
   }
 }
 async function recordTestReview(root, concept, result, evidence = {}) {
-  const entry = TestReviewEntry.parse({
+  const entry2 = TestReviewEntry.parse({
     hash: contractHash(concept),
     result,
     at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -10709,9 +11234,9 @@ async function recordTestReview(root, concept, result, evidence = {}) {
     ...evidence.note ? { note: evidence.note } : {},
     ...evidence.by === "auto-approver" ? { by: evidence.by } : {}
   });
-  const next = { ...await readTestReviewLog(root), [concept.slug]: entry };
+  const next = { ...await readTestReviewLog(root), [concept.slug]: entry2 };
   await writeFileAtomic(cpPaths(root).testReviewFile, JSON.stringify(next, null, 2) + "\n");
-  return entry;
+  return entry2;
 }
 
 // src/drift/noCode.ts
@@ -10724,15 +11249,15 @@ async function readNoCodeLog(root) {
   }
 }
 async function recordNoCode(root, concept, note, by = "human") {
-  const entry = NoCodeEntry.parse({
+  const entry2 = NoCodeEntry.parse({
     hash: contractHash(concept),
     note,
     at: (/* @__PURE__ */ new Date()).toISOString(),
     ...by === "auto-approver" ? { by } : {}
   });
-  const next = { ...await readNoCodeLog(root), [concept.slug]: entry };
+  const next = { ...await readNoCodeLog(root), [concept.slug]: entry2 };
   await writeFileAtomic(cpPaths(root).noCodeFile, JSON.stringify(next, null, 2) + "\n");
-  return entry;
+  return entry2;
 }
 
 // src/init/addReferencePath.ts
@@ -10755,29 +11280,29 @@ async function addReferencePath(root, raws) {
     );
   }
   const registered = new Set(
-    parseReferencePaths(existing).map((entry) => resolveReferencePath(root, entry))
+    parseReferencePaths(existing).map((entry2) => resolveReferencePath(root, entry2))
   );
   const added = [];
   const skipped = [];
   for (const raw of raws) {
-    const entry = normalizeEntry(raw);
-    if (entry === "" || entry.startsWith("#")) {
+    const entry2 = normalizeEntry(raw);
+    if (entry2 === "" || entry2.startsWith("#")) {
       skipped.push({ raw, reason: "invalid" });
       continue;
     }
-    const resolved = resolveReferencePath(root, entry);
+    const resolved = resolveReferencePath(root, entry2);
     if (registered.has(resolved)) {
       skipped.push({ raw, reason: "duplicate" });
       continue;
     }
     registered.add(resolved);
-    added.push(entry);
+    added.push(entry2);
   }
   if (added.length > 0) {
     const base = existing === "" || existing.endsWith("\n") ? existing : `${existing}
 `;
     try {
-      await writeFileAtomic(target2, `${base}${added.map((entry) => `- ${entry}`).join("\n")}
+      await writeFileAtomic(target2, `${base}${added.map((entry2) => `- ${entry2}`).join("\n")}
 `);
     } catch (error) {
       throw new Error(
@@ -10854,16 +11379,16 @@ function memoCanon(root, aliases) {
   return (path) => {
     const hit = memo.get(path);
     if (hit !== void 0) return hit;
-    const value = canonicalKeyOf(root, path, aliases);
-    memo.set(path, value);
-    return value;
+    const value2 = canonicalKeyOf(root, path, aliases);
+    memo.set(path, value2);
+    return value2;
   };
 }
 function canonicalLockFiles(files, canon) {
   const own3 = new Map(Object.entries(files));
-  const pairs = [...own3].map(([key, entry]) => [key, canon(key), entry]);
+  const pairs = [...own3].map(([key, entry2]) => [key, canon(key), entry2]);
   return new Map(
-    pairs.filter(([key, canonKey]) => canonKey === key || !own3.has(canonKey)).map(([, canonKey, entry]) => [canonKey, entry])
+    pairs.filter(([key, canonKey]) => canonKey === key || !own3.has(canonKey)).map(([, canonKey, entry2]) => [canonKey, entry2])
   );
 }
 function unlockedDiff(inv, concepts, canon) {
@@ -10930,23 +11455,31 @@ var isFile = async (p) => {
 function viewerHint2() {
   return { viewer: VIEWER_INDEX, serve: `npm run ${VIEWER_SCRIPT_NAME}` };
 }
-function reportFailedSteps(err, failed, hint) {
+function reportFailedSteps(err, failed, locale, retry = false) {
   if (failed.length === 0) return;
-  const tail = hint ? ` \u2014 ${hint}` : "";
-  err(
-    `[conceptpowers] some generated-artifact steps failed \u2014 ${formatFailedSteps(failed)}${tail}
-`
-  );
+  const title = locale === "ko" ? "\uC0DD\uC131\uBB3C\uC744 \uAC31\uC2E0\uD558\uB294 \uC911 \uC77C\uBD80 \uB2E8\uACC4\uAC00 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4" : "some generated-artifact steps failed";
+  const hint = locale === "ko" ? "\uBC84\uC804 \uB3C4\uC7A5\uC744 \uBCF4\uB958\uD588\uC2B5\uB2C8\uB2E4. \uC6D0\uC778\uC744 \uACE0\uCE5C \uB4A4 version-sync\uB97C \uC2E4\uD589\uD558\uC138\uC694. \uB2E4\uC74C \uBA85\uB839\uB3C4 \uB2E4\uC2DC \uC2DC\uB3C4\uD569\uB2C8\uB2E4." : "Auto version-sync held the version stamp. Fix the cause, then run version-sync. The next command also retries.";
+  err(`[conceptpowers] ${title} \u2014 ${formatFailedSteps(failed)}${retry ? " \u2014 " + hint : ""}
+`);
 }
-var AUTO_SYNC_RETRY_HINT = "auto version-sync held the version stamp; fix the cause, then run version-sync (the next command also retries)";
+function helpRoot(argv) {
+  for (let i = argv.length - 1; i >= 0; i--) {
+    if (argv[i] === "--root") return argv[i + 1] ?? process.cwd();
+    if (argv[i].startsWith("--root=")) return argv[i].slice("--root=".length);
+  }
+  return process.cwd();
+}
 async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => process.stderr.write(s)) {
   const program2 = new Command();
-  program2.name("conceptpowers").exitOverride();
+  let locale = argv.some((a) => ["--help", "-h", "help"].includes(a)) ? await readProjectLocale(helpRoot(argv)) : NEW_PROJECT_LOCALE;
+  const t = (ko2, en2) => locale === "ko" ? ko2 : en2;
+  program2.name("conceptpowers").exitOverride().configureOutput({ writeOut: out, writeErr: err }).helpOption("-h, --help", t("\uB3C4\uC6C0\uB9D0 \uD45C\uC2DC", "display help for command")).helpCommand("help [command]", t("\uC9C0\uC815\uD55C \uBA85\uB839\uC758 \uB3C4\uC6C0\uB9D0 \uD45C\uC2DC", "display help for command"));
   let code = 0;
   const NO_INIT_REQUIRED = /* @__PURE__ */ new Set(["init", "status"]);
   program2.hook("preAction", async (_thisCommand, actionCommand) => {
     if (NO_INIT_REQUIRED.has(actionCommand.name())) return;
     const root = actionCommand.opts().root ?? process.cwd();
+    locale = await readProjectLocale(root);
     if (!await isInitialized(root)) {
       throw new Error(
         "not initialized \u2014 run /conceptpowers:init first (docs/conceptpowers/init.json missing)"
@@ -10958,23 +11491,31 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
       if (!pluginRoot) return;
       const syncResult = await syncIfStale(root, pluginRoot);
       if (syncResult.synced) {
+        const previous = syncResult.generator ? `v${syncResult.generator}` : t("\uBC84\uC804 \uB3C4\uC7A5 \uC5C6\uC74C", "previously unstamped");
         err(
-          `[conceptpowers] auto version-sync: generated artifacts patched to v${syncResult.installed}${syncResult.generator ? ` (were v${syncResult.generator})` : " (previously unstamped)"} \u2014 baseline untouched
+          `[conceptpowers] auto version-sync: ${t(
+            `\uC0DD\uC131\uBB3C\uC744 \uAC31\uC2E0\uD588\uC2B5\uB2C8\uB2E4 (${previous} \u2192 v${syncResult.installed}). \uAE30\uC900 \uBB38\uC11C\uB294 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4.`,
+            `generated artifacts patched to v${syncResult.installed} (${previous}) \u2014 baseline untouched`
+          )}
 `
         );
       } else if (syncResult.failedSteps?.length) {
-        reportFailedSteps(err, syncResult.failedSteps, AUTO_SYNC_RETRY_HINT);
+        reportFailedSteps(err, syncResult.failedSteps, locale, true);
       }
     } catch {
     }
   });
-  program2.command("init").option("--root <dir>", "project root", process.cwd()).option("--lang <lang>", "ko|en (default: en)", NEW_PROJECT_LOCALE).option("--enforcement <level>", "strict|standard|light (\uCEE4\uBC0B \uAC8C\uC774\uD2B8 \uAC15\uB3C4)", "standard").action(async (o) => {
+  program2.command("init").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option("--lang <lang>", t("ko|en (\uAE30\uBCF8 en)", "ko|en (default: en)"), NEW_PROJECT_LOCALE).option(
+    "--enforcement <level>",
+    t("strict|standard|light (\uCEE4\uBC0B \uAC8C\uC774\uD2B8 \uAC15\uB3C4)", "strict|standard|light (commit gate strength)"),
+    "standard"
+  ).action(async (o) => {
     const result = await scaffoldInit(o.root, {
       locale: o.lang,
       enforcement: o.enforcement
     });
-    reportFailedSteps(err, result.synced.failedSteps);
     const hintLocale = await readProjectLocale(o.root);
+    reportFailedSteps(err, result.synced.failedSteps, hintLocale);
     out(
       buildInitHint(hintLocale, {
         viewerScriptAdded: result.viewerScriptAdded,
@@ -10984,8 +11525,14 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     );
   });
   program2.command("version-sync").alias("sync").description(
-    "\uD50C\uB7EC\uADF8\uC778 \uBC84\uC804 \uB3D9\uAE30\uD654 \u2014 \uC0DD\uC131\uBB3C(\uBDF0\uC5B4 \uC5D0\uC14B\xB7\uC2A4\uD06C\uB9BD\uD2B8)\uC744 \uC124\uCE58 \uBC84\uC804\uC73C\uB85C \uD328\uCE58 (baseline \uBD88\uBCC0)"
-  ).option("--root <dir>", "project root", process.cwd()).option("--force", "\uBC84\uC804\uC774 \uAC19\uC544\uB3C4 \uC0DD\uC131\uBB3C\uC744 \uB2E4\uC2DC \uB9CC\uB4E0\uB2E4").action(async (o) => {
+    t(
+      "\uD50C\uB7EC\uADF8\uC778 \uBC84\uC804 \uB3D9\uAE30\uD654 \u2014 \uC0DD\uC131\uBB3C(\uBDF0\uC5B4 \uC5D0\uC14B\xB7\uC2A4\uD06C\uB9BD\uD2B8)\uC744 \uC124\uCE58 \uBC84\uC804\uC73C\uB85C \uD328\uCE58 (baseline \uBD88\uBCC0)",
+      "Sync generated viewer assets and scripts with the installed plugin version. Leave baseline documents unchanged."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
+    "--force",
+    t("\uBC84\uC804\uC774 \uAC19\uC544\uB3C4 \uC0DD\uC131\uBB3C\uC744 \uB2E4\uC2DC \uB9CC\uB4E0\uB2E4", "Regenerate artifacts even if the version matches.")
+  ).action(async (o) => {
     const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT ?? findPluginRoot(dirname5(fileURLToPath3(import.meta.url)));
     const state = pluginRoot ? await checkStale(o.root, pluginRoot) : { installed: null, generator: null, stale: true };
     if (!o.force && !state.stale) {
@@ -11005,7 +11552,7 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     out(JSON.stringify({ ok, installed: state.installed, ...result }));
     if (!ok) code = 1;
   });
-  program2.command("status").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+  program2.command("status").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(
       JSON.stringify({
         initialized: await isInitialized(o.root),
@@ -11014,19 +11561,32 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
       })
     );
   });
-  program2.command("render").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+  program2.command("render").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     await renderViewerToDisk(o.root);
     out(JSON.stringify({ ok: true, ...viewerHint2() }));
   });
-  program2.command("viewer-link").description("\uC774 \uD504\uB85C\uC81D\uD2B8\uC758 \uBDF0\uC5B4(\uC5C6\uC73C\uBA74 \uBE0C\uB77C\uC6B0\uC800 \uC5C6\uC774 \uC2E4\uD589)\uC640 \uAC1C\uB150 \uB9C1\uD06C\uB97C JSON\uC73C\uB85C \uB3CC\uB824\uC900\uB2E4").argument("[slug]").option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+  program2.command("viewer-link").description(
+    t(
+      "\uC774 \uD504\uB85C\uC81D\uD2B8\uC758 \uBDF0\uC5B4(\uC5C6\uC73C\uBA74 \uBE0C\uB77C\uC6B0\uC800 \uC5C6\uC774 \uC2E4\uD589)\uC640 \uAC1C\uB150 \uB9C1\uD06C\uB97C JSON\uC73C\uB85C \uB3CC\uB824\uC900\uB2E4",
+      "Return viewer and concept links as JSON. Start a local viewer without opening a browser if needed."
+    )
+  ).argument("[slug]").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     out(JSON.stringify(await viewerLink(o.root, slug3)));
   });
-  program2.command("viewer-stop").description("\uC774 \uD504\uB85C\uC81D\uD2B8\uC758 \uBDF0\uC5B4 \uC11C\uBC84\uB97C \uBAA8\uB450 \uB048\uB2E4(\uB2E4\uB978 \uD504\uB85C\uC81D\uD2B8 \uBDF0\uC5B4\uB294 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uB294\uB2E4)").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+  program2.command("viewer-stop").description(
+    t(
+      "\uC774 \uD504\uB85C\uC81D\uD2B8\uC758 \uBDF0\uC5B4 \uC11C\uBC84\uB97C \uBAA8\uB450 \uB048\uB2E4(\uB2E4\uB978 \uD504\uB85C\uC81D\uD2B8 \uBDF0\uC5B4\uB294 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uB294\uB2E4)",
+      "Stop all viewer servers for this project only."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await viewerStop(o.root)));
   });
-  program2.command("approve").option("--root <dir>", "project root", process.cwd()).option(
+  program2.command("approve").allowExcessArguments(false).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
     "--by <who>",
-    "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uC815\uCC29 \uAE30\uB85D\uC5D0 \uB0A8\uB294\uB2E4, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+    t(
+      "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uC815\uCC29 \uAE30\uB85D\uC5D0 \uB0A8\uB294\uB2E4, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+      "human|auto-approver \u2014 who confirmed the decision (default human, specify once)"
+    ),
     collectApprover
   ).argument("<slug>").action(async (slug3, o) => {
     const { record } = await approveWithRecord(o.root, slug3, parseApprover(o.by));
@@ -11034,12 +11594,30 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     out(JSON.stringify({ ok: true, slug: slug3, by: record.by, ...viewerHint2() }));
   });
   program2.command("edit-concept").description(
-    "\uAC1C\uB150 \uBCF8\uBB38 \uC218\uC815 \u2014 \uC0AC\uC6A9\uC790 \uC2B9\uC778 \uD6C4\uC5D0\uB9CC \uC2E4\uD589\uD55C\uB2E4. green \uAC1C\uB150\uC740 \uC790\uB3D9\uC73C\uB85C pending\uC73C\uB85C \uB0B4\uB824\uAC00\uBA70, \uC815\uD569\uC131 \uAC80\uC0AC \uC99D\uBE59\uACFC \uC0AC\uC6A9\uC790 \uD655\uC778\uC744 \uAC70\uCCD0 green\uC73C\uB85C \uC7AC\uC815\uCC29\uD574\uC57C \uAC1C\uB150\uC73C\uB85C \uC7AC\uD65C\uC131\uD654\uB41C\uB2E4 \u2014 approve\uB294 red \uC804\uC6A9 (human-owns-contract\xB7settled-status)."
-  ).argument("<slug>").requiredOption("--file <path>", "\uC218\uC815\uD560 \uD544\uB4DC\uB9CC \uB2F4\uC740 \uD328\uCE58 JSON \uACBD\uB85C").option("--reason <reason>", "\uBCC0\uACBD \uC0AC\uC720 (\uD544\uC218, drift \uC774\uB825\uC5D0 \uAE30\uB85D)").option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+    t(
+      "\uC2B9\uC778 \uD6C4 \uAC1C\uB150 \uBCF8\uBB38\uC744 \uC218\uC815\uD55C\uB2E4. green \uAC1C\uB150\uC740 pending\uC73C\uB85C \uBC14\uB00C\uBA70, \uB2E4\uC2DC \uC815\uD569\uC131 \uAC80\uC0AC\uB97C \uD1B5\uACFC\uD558\uACE0 \uC815\uCC29\uD574\uC57C \uD55C\uB2E4. approve\uB294 red \uC804\uC6A9\uC774\uB2E4.",
+      "Edit a concept after approval. Green concepts return to pending and must pass consistency checks and settle again. Use approve only for red concepts."
+    )
+  ).argument("<slug>").requiredOption(
+    "--file <path>",
+    t(
+      "\uC218\uC815\uD560 \uD544\uB4DC\uB9CC \uB2F4\uC740 \uD328\uCE58 JSON \uACBD\uB85C",
+      "Path to a JSON patch containing only the fields to edit."
+    )
+  ).option(
+    "--reason <reason>",
+    t(
+      "\uBCC0\uACBD \uC0AC\uC720 (\uD544\uC218, drift \uC774\uB825\uC5D0 \uAE30\uB85D)",
+      "Reason for the change (required, recorded in drift history)."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     if (typeof o.reason !== "string" || o.reason.trim() === "") {
       out(
         JSON.stringify({
-          error: "--reason\uC774 \uD544\uC694\uD569\uB2C8\uB2E4 \u2014 \uC65C \uACE0\uCE58\uB294\uC9C0 \uD55C \uBB38\uC7A5\uC73C\uB85C \uC801\uC5B4 \uC8FC\uC138\uC694(\uC5B4\uAE0B\uB0A8 \uC548\uB0B4\uC640 \uC774\uB825\uC5D0 \uB0A8\uC2B5\uB2C8\uB2E4)."
+          error: t(
+            "--reason\uC774 \uD544\uC694\uD569\uB2C8\uB2E4 \u2014 \uC65C \uACE0\uCE58\uB294\uC9C0 \uD55C \uBB38\uC7A5\uC73C\uB85C \uC801\uC5B4 \uC8FC\uC138\uC694(\uC5B4\uAE0B\uB0A8 \uC548\uB0B4\uC640 \uC774\uB825\uC5D0 \uB0A8\uC2B5\uB2C8\uB2E4).",
+            "--reason is required. Describe the change in one sentence for the drift notice and history."
+          )
         })
       );
       code = 1;
@@ -11063,19 +11641,33 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
       })
     );
   });
-  program2.command("feature").description("feature \uBA85\uC138\uB97C \uAC80\uC99D\uD574 features/\uC5D0 \uAE30\uB85D (\uAE30\uB2A5\u2194\uAC1C\uB150\xB7\uAE30\uB2A5\u2194\uCF54\uB4DC \uBC30\uC120)").requiredOption("--file <path>", "feature JSON \uD30C\uC77C \uACBD\uB85C").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+  program2.command("feature").description(
+    t(
+      "feature \uBA85\uC138\uB97C \uAC80\uC99D\uD574 features/\uC5D0 \uAE30\uB85D (\uAE30\uB2A5\u2194\uAC1C\uB150\xB7\uAE30\uB2A5\u2194\uCF54\uB4DC \uBC30\uC120)",
+      "Validate a feature specification and save its links to concepts and code under features/."
+    )
+  ).requiredOption("--file <path>", t("feature JSON \uD30C\uC77C \uACBD\uB85C", "Path to the feature JSON file.")).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     const feature = await writeFeature(o.root, JSON.parse(await readFile23(o.file, "utf8")));
     out(JSON.stringify({ ok: true, slug: feature.slug, group: feature.group }));
   });
-  program2.command("map").option("--root <dir>", "project root", process.cwd()).option("--full", "rebuild the cache from only the given files (discard existing entries)").argument("<files...>").action(async (files, o) => {
+  program2.command("map").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
+    "--full",
+    t(
+      "\uC9C0\uC815\uD55C \uD30C\uC77C\uB9CC\uC73C\uB85C \uCE90\uC2DC\uB97C \uB2E4\uC2DC \uB9CC\uB4E0\uB2E4",
+      "rebuild the cache from only the given files (discard existing entries)"
+    )
+  ).argument("<files...>").action(async (files, o) => {
     const cfg = await readInitConfig(o.root);
     const ignoreGlobs = cfg?.ignoreGlobs ?? defaultIgnoreGlobs();
     if (o.full) await writeMappingCache(o.root, await buildMapping(o.root, files, ignoreGlobs));
     else await updateMappingCache(o.root, files, ignoreGlobs);
   });
   program2.command("audit").description(
-    "\uD30C\uC77C \uC9C0\uC815: \uD0DC\uADF8 \uC815\uD569\uC131 \uAC80\uC0AC / \uC778\uC790 \uC5C6\uC74C: \uC804\uCCB4 \uC2A4\uCE94 + \uAC1C\uB150 \uC5C6\uB294 \uCF54\uB4DC(gap)\xB7\uAE68\uC9C4 \uCF54\uB4DC \uC790\uB9AC(\uADFC\uAC70\xB7\uCF54\uB4DC \uC5F0\uACB0)\xB7\uC5F0\uACB0 \uCF54\uB4DC \uC5C6\uB294 green \uAC1C\uB150 \uD0D0\uC9C0"
-  ).option("--root <dir>", "project root", process.cwd()).argument("[files...]").action(async (files, o) => {
+    t(
+      "\uD30C\uC77C \uC9C0\uC815: \uD0DC\uADF8 \uC815\uD569\uC131 \uAC80\uC0AC / \uC778\uC790 \uC5C6\uC74C: \uC804\uCCB4 \uC2A4\uCE94 + \uAC1C\uB150 \uC5C6\uB294 \uCF54\uB4DC(gap)\xB7\uAE68\uC9C4 \uCF54\uB4DC \uC790\uB9AC(\uADFC\uAC70\xB7\uCF54\uB4DC \uC5F0\uACB0)\xB7\uC5F0\uACB0 \uCF54\uB4DC \uC5C6\uB294 green \uAC1C\uB150 \uD0D0\uC9C0",
+      "Check tags in the specified files, or scan the whole project for unmapped code, broken code links and unlinked green concepts."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).argument("[files...]").action(async (files, o) => {
     if (files.length > 0) {
       const r2 = await auditIntegrity(o.root, files);
       out(JSON.stringify(r2));
@@ -11109,26 +11701,30 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     out(JSON.stringify({ ...r, conceptless, brokenCodeLinks, unlinkedConcepts }));
     if (!r.ok || conceptless.length > 0 || brokenCodeLinks.length > 0) code = 1;
   });
-  program2.command("drift").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+  program2.command("drift").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await computeDrift(o.root)));
   });
-  program2.command("note-change").option("--root <dir>", "project root", process.cwd()).requiredOption("--reason <reason>", "why the concept changed").argument("<slug>").action(async (slug3, o) => {
+  program2.command("note-change").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).requiredOption("--reason <reason>", t("\uBCC0\uACBD \uC0AC\uC720", "why the concept changed")).argument("<slug>").action(async (slug3, o) => {
     await noteChange(o.root, slug3, o.reason);
   });
-  program2.command("note-conflict").argument("<slug>").requiredOption("--reason <reason>", "\uCDA9\uB3CC \uC0AC\uC720").option("--root <root>", "\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", process.cwd()).action(async (slug3, o) => {
+  program2.command("note-conflict").argument("<slug>").requiredOption("--reason <reason>", t("\uCDA9\uB3CC \uC0AC\uC720", "Reason for the conflict.")).option("--root <root>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     await setPendingConflict(o.root, slug3, o.reason);
   });
-  program2.command("resolve-conflict").argument("<slug>").option("--root <root>", "\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", process.cwd()).action(async (slug3, o) => {
+  program2.command("resolve-conflict").argument("<slug>").option("--root <root>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     await clearPendingConflict(o.root, slug3);
   });
-  program2.command("quality").description("\uAC1C\uB150\uC758 \uACB0\uC815\uB860\uC801 \uD488\uC9C8 \uCD5C\uC18C\uCE58 \uAC80\uC0AC (green \uC2B9\uACA9 \uC804\uC81C\uC870\uAC74). slug\uB97C \uBE7C\uBA74 \uC804 \uAC1C\uB150 \uAC80\uC0AC").argument("[slug]").option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+  program2.command("quality").description(
+    t(
+      "\uAC1C\uB150\uC758 \uACB0\uC815\uB860\uC801 \uD488\uC9C8 \uCD5C\uC18C\uCE58 \uAC80\uC0AC (green \uC2B9\uACA9 \uC804\uC81C\uC870\uAC74). slug\uB97C \uBE7C\uBA74 \uC804 \uAC1C\uB150 \uAC80\uC0AC",
+      "Check the minimum quality requirements for green status. Omit the slug to check all concepts."
+    )
+  ).argument("[slug]").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     if (!slug3) {
       const concepts = await listConcepts(o.root);
-      const allSlugs = concepts.map((c) => c.slug);
-      const locale = await readProjectLocale(o.root);
+      const locale2 = await readProjectLocale(o.root);
       const reports = concepts.map((c) => ({
         slug: c.slug,
-        ...checkConceptQuality(c, allSlugs, locale)
+        ...checkConceptQuality(c, concepts, locale2)
       }));
       const failed = reports.filter((r2) => !r2.ok).length;
       const warned = reports.filter((r2) => r2.warnings.length > 0).length;
@@ -11144,13 +11740,21 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     }
     const r = checkConceptQuality(
       concept,
-      (await listConcepts(o.root)).map((c) => c.slug),
+      await listConcepts(o.root),
       await readProjectLocale(o.root)
     );
     out(JSON.stringify(r));
     if (!r.ok) code = 1;
   });
-  program2.command("reference-add").description("\uCC38\uACE0\uC790\uB8CC \uACBD\uB85C \uB4F1\uB85D \u2014 paths.md\uC5D0 \uD3F4\uB354/\uD30C\uC77C \uACBD\uB85C\uB97C \uCD94\uAC00\uD558\uACE0 \uC804\uCCB4 \uD604\uD669\uC744 \uBC18\uD658").argument("<paths...>", "\uB4F1\uB85D\uD560 \uD3F4\uB354 \uB610\uB294 \uD30C\uC77C \uACBD\uB85C (\uC5EC\uB7EC \uAC1C \uAC00\uB2A5)").option("--root <dir>", "project root", process.cwd()).action(async (paths, o) => {
+  program2.command("reference-add").description(
+    t(
+      "\uCC38\uACE0\uC790\uB8CC \uACBD\uB85C \uB4F1\uB85D \u2014 paths.md\uC5D0 \uD3F4\uB354/\uD30C\uC77C \uACBD\uB85C\uB97C \uCD94\uAC00\uD558\uACE0 \uC804\uCCB4 \uD604\uD669\uC744 \uBC18\uD658",
+      "Add paths to paths.md and return the reference inventory."
+    )
+  ).argument(
+    "<paths...>",
+    t("\uB4F1\uB85D\uD560 \uD3F4\uB354 \uB610\uB294 \uD30C\uC77C \uACBD\uB85C (\uC5EC\uB7EC \uAC1C \uAC00\uB2A5)", "One or more file or directory paths.")
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (paths, o) => {
     const { added, skipped } = await addReferencePath(o.root, paths);
     out(
       JSON.stringify({
@@ -11163,15 +11767,27 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     );
   });
   program2.command("reference-snapshot").description(
-    "\uCC38\uACE0\uC790\uB8CC \uAE30\uC900\uC810 \uCC0D\uAE30 \u2014 \uD604\uC7AC \uC790\uB8CC \uC804\uCCB4\uC758 \uC9C0\uBB38\uC744 .alignment/reference.lock.json\uC5D0 \uAE30\uB85D"
-  ).option("--reviewed", "\uC601\uD5A5 \uAC1C\uB150\uC744 \uC0AC\uB78C\uACFC \uD568\uAED8 \uB2E4\uC2DC \uBCF8 \uB4A4\uC784\uC744 \uBC1D\uD788\uACE0 \uCC0D\uB294\uB2E4").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+    t(
+      "\uCC38\uACE0\uC790\uB8CC \uAE30\uC900\uC810 \uCC0D\uAE30 \u2014 \uD604\uC7AC \uC790\uB8CC \uC804\uCCB4\uC758 \uC9C0\uBB38\uC744 .alignment/reference.lock.json\uC5D0 \uAE30\uB85D",
+      "Save fingerprints for all current reference files in .alignment/reference.lock.json."
+    )
+  ).option(
+    "--reviewed",
+    t(
+      "\uC601\uD5A5 \uAC1C\uB150\uC744 \uC0AC\uB78C\uACFC \uD568\uAED8 \uB2E4\uC2DC \uBCF8 \uB4A4\uC784\uC744 \uBC1D\uD788\uACE0 \uCC0D\uB294\uB2E4",
+      "Confirm that you reviewed the affected concepts with the user."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     const before = await diffReference(o.root, "full");
     const pending = before.affected.map((a) => a.slug);
     if (pending.length > 0 && !o.reviewed) {
       out(
         JSON.stringify({
           ok: false,
-          error: "affected concepts not reviewed \u2014 review them with the user, then pass --reviewed",
+          error: t(
+            "\uC601\uD5A5 \uAC1C\uB150\uC744 \uC0AC\uC6A9\uC790\uC640 \uD568\uAED8 \uAC80\uD1A0\uD55C \uB4A4 --reviewed\uB97C \uC9C0\uC815\uD558\uC138\uC694.",
+            "Review the affected concepts with the user, then pass --reviewed."
+          ),
           affected: pending
         })
       );
@@ -11194,13 +11810,38 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
       })
     );
   });
-  program2.command("reference-diff").description("\uCC38\uACE0\uC790\uB8CC \uBCC0\uACBD \uD655\uC778 \u2014 \uAE30\uC900\uC810\uACFC \uACAC\uC918 \uCD94\uAC00\xB7\uBCC0\uACBD\xB7\uC0AD\uC81C\uC640 \uC601\uD5A5 \uAC1C\uB150\uC744 \uBC18\uD658").option("--quick", "\uD06C\uAE30\xB7\uC218\uC815\uC2DC\uAC01\uC774 \uAC19\uC740 \uD30C\uC77C\uC740 \uD574\uC2DC\uD558\uC9C0 \uC54A\uC74C").option("--root <dir>", "project root", process.cwd()).action(async (o) => {
+  program2.command("reference-diff").description(
+    t(
+      "\uCC38\uACE0\uC790\uB8CC \uBCC0\uACBD \uD655\uC778 \u2014 \uAE30\uC900\uC810\uACFC \uACAC\uC918 \uCD94\uAC00\xB7\uBCC0\uACBD\xB7\uC0AD\uC81C\uC640 \uC601\uD5A5 \uAC1C\uB150\uC744 \uBC18\uD658",
+      "Show added, changed and deleted references and the affected concepts since the last snapshot."
+    )
+  ).option(
+    "--quick",
+    t(
+      "\uD06C\uAE30\xB7\uC218\uC815\uC2DC\uAC01\uC774 \uAC19\uC740 \uD30C\uC77C\uC740 \uD574\uC2DC\uD558\uC9C0 \uC54A\uC74C",
+      "Skip hashing files with unchanged size and modification time."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await diffReference(o.root, o.quick ? "quick" : "full")));
   });
-  program2.command("attest-consistency").description("check-consistency \uC2E4\uD589 \uACB0\uACFC\uB97C \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uC99D\uBE59)").argument("<slug>").requiredOption("--result <result>", "pass|conflict").requiredOption(
+  program2.command("attest-consistency").allowExcessArguments(false).description(
+    t(
+      "check-consistency \uC2E4\uD589 \uACB0\uACFC\uB97C \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uC99D\uBE59)",
+      "Record consistency check results against the current contract hash."
+    )
+  ).argument("<slug>").requiredOption("--result <result>", "pass|conflict").requiredOption(
     "--compared <slugs>",
-    "\uBE44\uAD50\uD55C \uB300\uC0C1 \uAC1C\uB150 slug \uBAA9\uB85D (\uC27C\uD45C \uAD6C\uBD84) \u2014 compare-scope\uC758 \uBE44\uAD50 \uB300\uC0C1\uC744 \uBAA8\uB450 \uB2F4\uC544\uC57C \uD558\uBA70(\uC5C6\uC73C\uBA74 \uB2E4\uB978 \uAC1C\uB150 \uC804\uBD80) all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uB2E4"
-  ).option("--for-dedupe", "\uAC1C\uB150 \uBB38\uC11C \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589 \uC911\uC758 \uAC80\uC0AC \u2014 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC918\uC57C \uD55C\uB2E4").option("--note <text>", "\uD310\uB2E8 \uC694\uC57D").option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+    t(
+      "\uBE44\uAD50\uD55C \uB300\uC0C1 \uAC1C\uB150 slug \uBAA9\uB85D (\uC27C\uD45C \uAD6C\uBD84) \u2014 compare-scope\uC758 \uBE44\uAD50 \uB300\uC0C1\uC744 \uBAA8\uB450 \uB2F4\uC544\uC57C \uD558\uBA70(\uC5C6\uC73C\uBA74 \uB2E4\uB978 \uAC1C\uB150 \uC804\uBD80) all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uB2E4",
+      "Comma-separated concept slugs covering compare-scope. Use all for every other concept. If the scope is empty, compare all other concepts."
+    )
+  ).option(
+    "--for-dedupe",
+    t(
+      "\uAC1C\uB150 \uBB38\uC11C \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589 \uC911\uC758 \uAC80\uC0AC \u2014 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC918\uC57C \uD55C\uB2E4",
+      "Require comparison with every other concept for a deduplication run."
+    )
+  ).option("--note <text>", t("\uD310\uB2E8 \uC694\uC57D", "Decision summary.")).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     if (o.result !== "pass" && o.result !== "conflict") {
       throw new Error(`--result must be pass|conflict, got: ${o.result}`);
     }
@@ -11212,18 +11853,38 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     }
     const knownSlugs = (await listConcepts(o.root)).map((c) => c.slug);
     const scope = requested.includes("all") ? void 0 : await computeCompareScope(o.root, slug3, { forDedupe: o.forDedupe === true });
-    const compared = resolveComparedScope(slug3, requested, knownSlugs, scope);
-    const entry = await recordAttest(o.root, concept, o.result, {
+    const compared = resolveComparedScope(slug3, requested, knownSlugs, scope, locale);
+    const entry2 = await recordAttest(o.root, concept, o.result, {
       compared,
       note: o.note
     });
-    out(JSON.stringify({ ok: true, slug: slug3, ...entry }));
+    out(JSON.stringify({ ok: true, slug: slug3, ...entry2 }));
   });
-  program2.command("attest-test-review").description("\uAC1C\uB150 \uBCC0\uACBD\uC5D0 \uB538\uB9B0 \uAC80\uC0AC\uB97C \uC5B4\uB5BB\uAC8C \uCC98\uB9AC\uD588\uB294\uC9C0 \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uAC80\uD1A0 \uAE30\uB85D)").argument("<slug>").requiredOption("--result <result>", "updated|no-impact|no-tests").option("--tests <paths>", "\uAC80\uD1A0\xB7\uC218\uC815\uD55C \uAC80\uC0AC \uD30C\uC77C \uACBD\uB85C \uBAA9\uB85D (\uC27C\uD45C \uAD6C\uBD84)").option("--note <text>", "\uD310\uB2E8 \uC694\uC57D (no-impact\xB7no-tests\uB294 \uC0AC\uC720\uB97C \uBC18\uB4DC\uC2DC \uC801\uB294\uB2E4)").option(
+  program2.command("attest-test-review").allowExcessArguments(false).description(
+    t(
+      "\uAC1C\uB150 \uBCC0\uACBD\uC5D0 \uB538\uB9B0 \uAC80\uC0AC\uB97C \uC5B4\uB5BB\uAC8C \uCC98\uB9AC\uD588\uB294\uC9C0 \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uAC80\uD1A0 \uAE30\uB85D)",
+      "Record the test review for a concept change against its contract hash."
+    )
+  ).argument("<slug>").requiredOption("--result <result>", "updated|no-impact|no-tests").option(
+    "--tests <paths>",
+    t(
+      "\uAC80\uD1A0\xB7\uC218\uC815\uD55C \uAC80\uC0AC \uD30C\uC77C \uACBD\uB85C \uBAA9\uB85D (\uC27C\uD45C \uAD6C\uBD84)",
+      "Comma-separated paths to reviewed or updated test files."
+    )
+  ).option(
+    "--note <text>",
+    t(
+      "\uD310\uB2E8 \uC694\uC57D (no-impact\xB7no-tests\uB294 \uC0AC\uC720\uB97C \uBC18\uB4DC\uC2DC \uC801\uB294\uB2E4)",
+      "Decision summary (required for no-impact and no-tests)."
+    )
+  ).option(
     "--by <who>",
-    "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+    t(
+      "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+      "human|auto-approver \u2014 who confirmed the decision (default human, specify once)"
+    ),
     collectApprover
-  ).option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     const by = parseApprover(o.by);
     await assertApproverAllowed(o.root, by);
     const results = ["updated", "no-impact", "no-tests"];
@@ -11240,41 +11901,54 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     }
     const testGlobs = (await readInitConfig(o.root))?.testGlobs ?? [];
     const invalid = [];
-    for (const t of tests) {
-      const rel = normalizeRel(relative7(resolve5(o.root), resolve5(o.root, t)));
+    for (const t2 of tests) {
+      const rel = normalizeRel(relative7(resolve5(o.root), resolve5(o.root, t2)));
       const inside = rel !== "" && rel !== ".." && !rel.startsWith("../") && !isAbsolute4(rel);
       const ok = inside && matchesAny(rel, testGlobs) && await isFile(join27(o.root, rel));
-      if (!ok) invalid.push(t);
+      if (!ok) invalid.push(t2);
     }
     if (invalid.length > 0) {
       throw new Error(
-        `--tests\uC5D0 \uD504\uB85C\uC81D\uD2B8 \uC548\uC758 \uC2E4\uC81C \uAC80\uC0AC \uD30C\uC77C\uC774 \uC544\uB2CC \uACBD\uB85C\uAC00 \uC788\uC2B5\uB2C8\uB2E4: ${invalid.join(", ")}`
+        t(
+          `--tests\uC5D0 \uD504\uB85C\uC81D\uD2B8 \uC548\uC758 \uC2E4\uC81C \uAC80\uC0AC \uD30C\uC77C\uC774 \uC544\uB2CC \uACBD\uB85C\uAC00 \uC788\uC2B5\uB2C8\uB2E4: ${invalid.join(", ")}`,
+          `--tests must point to real test files in the project. Invalid paths: ${invalid.join(", ")}`
+        )
       );
     }
     if (o.result !== "updated" && !o.note) {
       throw new Error(`--note is required when --result ${o.result}`);
     }
-    const entry = await recordTestReview(o.root, concept, o.result, { tests, note: o.note, by });
-    out(JSON.stringify({ ok: true, slug: slug3, ...entry }));
+    const entry2 = await recordTestReview(o.root, concept, o.result, { tests, note: o.note, by });
+    out(JSON.stringify({ ok: true, slug: slug3, ...entry2 }));
   });
-  program2.command("attest-no-code").description(
-    "\uAC1C\uB150 \uC218\uC815\uC774 \uCF54\uB4DC \uBCC0\uACBD\uC744 \uD544\uC694\uB85C \uD558\uC9C0 \uC54A\uB294\uB2E4\uB294 \uD310\uB2E8\uC744 \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uCF54\uB4DC\uBB34\uAD00 \uAE30\uB85D)"
-  ).argument("<slug>").requiredOption("--note <text>", "\uC0AC\uC720 (\uD544\uC218 \u2014 \uAE30\uB85D\uC758 \uBAA9\uC801\uC774 \uC0AC\uC720 \uBCF4\uC874\uC774\uB2E4)").option(
+  program2.command("attest-no-code").allowExcessArguments(false).description(
+    t(
+      "\uAC1C\uB150 \uC218\uC815\uC774 \uCF54\uB4DC \uBCC0\uACBD\uC744 \uD544\uC694\uB85C \uD558\uC9C0 \uC54A\uB294\uB2E4\uB294 \uD310\uB2E8\uC744 \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uCF54\uB4DC\uBB34\uAD00 \uAE30\uB85D)",
+      "Record why this concept change needs no code change against the current contract hash."
+    )
+  ).argument("<slug>").requiredOption(
+    "--note <text>",
+    t("\uC0AC\uC720 (\uD544\uC218 \u2014 \uAE30\uB85D\uC758 \uBAA9\uC801\uC774 \uC0AC\uC720 \uBCF4\uC874\uC774\uB2E4)", "Reason (required for this record).")
+  ).option(
     "--by <who>",
-    "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+    t(
+      "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
+      "human|auto-approver \u2014 who confirmed the decision (default human, specify once)"
+    ),
     collectApprover
-  ).option("--root <dir>", "project root", process.cwd()).action(async (slug3, o) => {
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     const by = parseApprover(o.by);
     await assertApproverAllowed(o.root, by);
     const concept = await readConcept(o.root, slug3);
     if (!concept) throw new Error(`Concept not found: ${slug3}`);
     const untouched = await assertTouchedForApprover(o.root, slug3, by);
     if (untouched) throw new Error(untouched);
-    const entry = await recordNoCode(o.root, concept, o.note, by);
-    out(JSON.stringify({ ok: true, slug: slug3, ...entry }));
+    const entry2 = await recordNoCode(o.root, concept, o.note, by);
+    out(JSON.stringify({ ok: true, slug: slug3, ...entry2 }));
   });
   registerConceptCommands(program2, {
     out,
+    t,
     fail: () => {
       code = 1;
     }
@@ -11282,6 +11956,7 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
   try {
     await program2.parseAsync(argv, { from: "user" });
   } catch (error) {
+    if (error instanceof CommanderError && error.code === "commander.helpDisplayed") return 0;
     out(JSON.stringify({ error: error.message }));
     return 1;
   }

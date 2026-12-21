@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "generated-not-hand-edited",
   "group": "platform",
   "category": [
@@ -15,7 +16,7 @@
   },
   "state": {
     "managed": [
-      "무엇이 원본이고 무엇이 생성물인지의 구분"
+      "formal: 구분: 대상 -> {원본, 생성물}"
     ]
   },
   "purpose": {
@@ -25,8 +26,11 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "다시만든결과비교(대상: 생성물) -> success(변경여부)"
+    ],
     "allow": [
-      "다시 만들었을 때 결과가 달라지는지 확인하는 것"
+      "formal: 다시만든결과비교(대상)"
     ],
     "restrict": [],
     "interaction": "버전 동기화(plugin-version-sync)가 생성물만 골라 갱신하는 것도 같은 원칙에서 나온다."

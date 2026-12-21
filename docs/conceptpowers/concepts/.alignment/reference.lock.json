@@ -1,7 +1,12 @@
 {
   "version": 1,
-  "at": "2026-09-14T05:49:07.705Z",
+  "at": "2026-12-21T00:23:52.523Z",
   "files": {
+    "docs/conceptpowers/reference/What You See Is What It Does- A Structural Pattern for Legible Software.pdf": {
+      "hash": "5b19ee29da3f",
+      "size": 559475,
+      "mtime": "2026-12-18T06:11:13.407Z"
+    },
     "docs/conceptpowers/reference/concept-centric-software-design.md": {
       "hash": "23992d4b77c7",
       "size": 19631,
@@ -17,12 +22,12 @@
       "size": 4294622,
       "mtime": "2025-11-06T10:27:53.711Z"
     },
-    "~/Documents/인텔리코드/세미나/Concept_Centric_Software_Development/Seminar_Concept_Centric_Software_Development_홍인열.pdf": {
+    "~/Documents/인텔리코드/세미나/Concept_Centric_Software_Development/Seminar_Concept_Centric_Software_Development_홍인열.pdf": {
       "hash": "f53310b19079",
       "size": 3276251,
       "mtime": "2026-09-12T04:57:13.677Z"
     },
-    "~/Documents/인텔리코드/세미나/Concept_Centric_Software_Development/Seminar_Concept_Centric_Software_Development_홍인열.pptx": {
+    "~/Documents/인텔리코드/세미나/Concept_Centric_Software_Development/Seminar_Concept_Centric_Software_Development_홍인열.pptx": {
       "hash": "d0ac273de4b0",
       "size": 10860110,
       "mtime": "2025-07-11T03:58:02.232Z"

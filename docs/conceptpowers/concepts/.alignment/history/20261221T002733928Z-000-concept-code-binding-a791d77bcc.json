@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-binding",
+  "hash": "4:b97c859919b6",
+  "prevHash": "4:ba37880e6737",
+  "reason": "동반 표기를 다른 갈래와 함께 붙일 수 있음을 보존하려고 결속 갈래 판정을 기존 평문으로 복원하고 분리 검토의 행동 선언은 유지한다.",
+  "at": "2026-12-21T00:27:33.928Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

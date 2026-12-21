@@ -27,9 +27,9 @@ edit the concept until the human decides.
      change through any path" ✓)
    - Are file paths, function names or how-to-call details absent from the subject and predicate of the rule
      sentence? If present, move them to `codeLinks`.
-   - Is another concept's name label absent from the rule fields (`state.managed` / `actions.allow` /
-     `actions.restrict` / `principle.immutableRules` / `principle.operationalPrinciple`)? Interlocks go in
-     `actions.interaction`.
+   - Check [notation v1](notation.md) for both kinds of entries. Does the condition or outcome now
+     decide the disputed case? Are any cross-concept rule references from non-atomic to atomic?
+     Describe boundaries in `actions.interaction` and event links in `sync`.
    - Does it state a result only? A rule settled from an undecidable verdict must not freeze a one-off decision on
      how it is built (timing, values, cache) or operated (buttons, order, screen look, placement, wording) into a
      concept, repeat what other rules already give, or restate a cross-cutting policy — see "Results only" in the

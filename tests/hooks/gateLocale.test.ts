@@ -16,6 +16,17 @@ import { decidePreToolUse, decidePreToolUseSafe } from '../../src/hooks/preToolU
 import { scaffoldInit } from '../../src/init/scaffold.js';
 
 const HANGUL = /[가-힣]/;
+it('커밋 트리 계산에 실패해도 한국어로 안내한다 [규칙: 문지기 사유의 프로젝트 언어]', async () => {
+  const bare = mkdtempSync(join(tmpdir(), 'cp-loc-bare-'));
+  await scaffoldInit(bare, { locale: 'ko', enforcement: 'strict' });
+  const result = await decidePreToolUseSafe(bare, {
+    tool: 'Bash',
+    input: { command: 'git commit -m x' },
+  });
+  expect(result?.hookSpecificOutput.permissionDecision).toBe('deny');
+  expect(reasonOf(result)).toContain('커밋에 들어갈 내용');
+  expect(reasonOf(result)).not.toContain('Could not compute');
+});
 let root: string;
 const initFile = () => join(root, 'docs/conceptpowers/init.json');
 

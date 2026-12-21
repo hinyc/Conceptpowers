@@ -1,0 +1,11 @@
+{
+  "slug": "untrusted-text-sanitization",
+  "hash": "4:a61320d53958",
+  "prevHash": "3:43f33d45b2fe",
+  "reason": "걷어낼 문자와 신뢰할 수 없는 입력 표시를 구분하고 화면에 보이는 모양만 바꾼 글을 안전하게 취급할 수 없다는 제한을 형식으로 적습니다.",
+  "at": "2026-12-21T00:25:26.834Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -9,6 +9,8 @@
 
 - `docs/conceptpowers/.cache/mapping.json`의 `slug → files` + 그 개념을 가리키는 feature의 `codePaths`
   (`docs/conceptpowers/features/**`). 디스크에 없는 경로는 건너뛴다.
+- [형식 항목](../../update-concepts/references/notation.md)이 있으면 여러 파일에 걸쳐 사건을 일으키고
+  받는 곳을 따라간다. 정확한 칸이나 `sync` 이름을 밝히고 확인하지 못한 결과를 보고한다.
 - 파일이 많으면 규칙과 맞닿는 파일부터(허용·제한 행동이 바꾸는 관리 대상을 다루는 파일) 보고, 나머지는
   표본 검사한다고 사용자에게 밝힌다.
 

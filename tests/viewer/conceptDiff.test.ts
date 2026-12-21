@@ -59,6 +59,33 @@ describe('diffConcepts', () => {
     expect(diff(base(), { ...base(), status: 'pending' })).toEqual([]);
   });
 
+  it('형식 표기 추가와 sync 동작 순서 수정을 항목별로 표시한다', () => {
+    const before = {
+      sync: [{ name: 'notify', when: 'save() -> success', then: ['log()', 'send()'] }],
+    };
+    const after = {
+      atomic: true,
+      notationVersion: 1,
+      typeParameters: ['Item'],
+      actions: { signatures: ['save(item: Item) -> success'] },
+      sync: [{ name: 'notify', when: 'save() -> success', then: ['send()', 'log()'] }],
+    };
+    const changes = diff(before, after);
+    expect(changes).toMatchObject([
+      { field: 'atomic', kind: 'changed', before: 'false', after: 'true' },
+      { field: 'notationVersion', kind: 'added', after: '1' },
+      { field: 'typeParameters', kind: 'added', after: 'Item' },
+      { field: 'actions.signatures', kind: 'added', after: 'save(item: Item) -> success' },
+      {
+        field: 'sync',
+        kind: 'changed',
+        before: 'sync notify\n  when: save() -> success\n  then: log()\n  then: send()',
+        after: 'sync notify\n  when: save() -> success\n  then: send()\n  then: log()',
+      },
+    ]);
+    expect(diff({}, { atomic: false })).toEqual([]);
+  });
+
   it('글 칸: 없음→있음은 추가', () => {
     const cur = base();
     (cur.description as Record<string, unknown>).analogy = '비유';

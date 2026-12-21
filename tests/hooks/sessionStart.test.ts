@@ -1,4 +1,4 @@
-// @concept:plugin-version-sync @concept:concept-driven-tests @concept:init-gate @concept:settled-status @concept:concept-scope @concept:feature-spec-bridge @concept:drift-reconcile @concept:governance-mode @concept:output-locale @concept:reference-privacy @concept:reference-first-duty @concept:generated-not-hand-edited
+// @concept:concept-code-mapping @concept:concept-shape @concept:plugin-version-sync @concept:concept-driven-tests @concept:init-gate @concept:settled-status @concept:concept-scope @concept:feature-spec-bridge @concept:drift-reconcile @concept:governance-mode @concept:output-locale @concept:reference-privacy @concept:reference-first-duty @concept:generated-not-hand-edited
 // tests/hooks/sessionStart.test.ts
 // 세션 시작 컨텍스트(buildSessionStartOutput)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
@@ -598,10 +598,22 @@ describe('표시 생략 허용 안내 [규칙: 사람이 켠 프로젝트만, �
     expect(ctx).toContain('Test files still need');
     expect(ctx).toContain('Never turn this setting on or off yourself');
   });
-  it('검사 개념 스위치가 꺼져 있으면 검사 파일 문장은 싣지 않는다', async () => {
-    const ctx = await contextWith({ allowUntagged: true, conceptDrivenTests: false });
+  it('표식 생략은 검사 파일에 미치지 않고 전용 게이트만 스위치를 따른다 [규칙: 검사 파일 예외]', async () => {
+    const ctx = await contextWith({
+      allowUntagged: true,
+      conceptDrivenTests: false,
+      enforcement: 'strict',
+    });
+    expect(ctx).toContain('still check test files for missing tags');
+    expect(ctx).not.toContain('the two test rules above are DENY-level');
     expect(ctx).toContain('allowUntagged is on');
     expect(ctx).not.toContain('Test files still need');
+  });
+  it('형식 규칙의 원자 참조와 sync 자리를 알린다 [규칙: 비원자에서 원자로만 참조]', async () => {
+    const ctx = await contextWith({});
+    expect(ctx).toContain('notationVersion: 1');
+    expect(ctx).toContain('Only non-atomic concepts');
+    expect(ctx).toContain('sync for event links');
   });
   it('꺼져 있으면(기본) 안내가 없다', async () => {
     const ctx = await contextWith({});

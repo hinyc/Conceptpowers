@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "4:1ec5438ef407",
+  "prevHash": "3:1d84e5f2dda9",
+  "reason": "지문 4판의 약속 범위와 3판 어긋남 보존, 문서만 커밋하는 조건 및 결산 미룸을 명시하고 대응 강도는 커밋 게이트 강도에 맡긴다.",
+  "at": "2026-12-18T09:43:40.216Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

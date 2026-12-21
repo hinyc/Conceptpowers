@@ -4,7 +4,7 @@ import { listFeatures } from '../store/featureStore.js';
 import { readMappingCache } from '../mapping/scan.js';
 import { readLock } from './lock.js';
 import { readHistory } from './history.js';
-import { contractHash, hashVersion, CONTRACT_HASH_VERSION } from './hash.js';
+import { contractHash, sameContractHash, hashVersion, CONTRACT_HASH_VERSION } from './hash.js';
 import { normalizeRel } from './safe.js';
 import { pruneMissingPaths } from './follow.js';
 import type { Concept } from '../schema/concept.js';
@@ -58,8 +58,10 @@ function pickReason(
   const changes = [...history]
     .reverse()
     .filter((e) => e.slug === slug && !e.ignored && !e.aligned && isAfter(e.at, locked.at));
-  const exact = changes.find((e) => e.hash === currentHash);
-  const later = changes.find((e) => e.hash !== locked.hash);
+  const exact = changes.find((e) => sameContractHash(e.hash, currentHash));
+  const later = changes.find(
+    (e) => !sameContractHash(locked.hash, e.hash) && !sameContractHash(e.hash, locked.hash)
+  );
   return (exact ?? later)?.reason ?? '';
 }
 
@@ -82,11 +84,10 @@ export async function computeDrift(root: string): Promise<DriftItem[]> {
       (x): x is { c: Concept; rel: string; locked: { hash: string; at: string } } =>
         x.locked !== undefined
     ) // 신규: 첫 커밋에서 등록됨
-    // 판이 다른 기준선과는 견주지 않는다 — 계산 규칙이 바뀐 것이지 개념이 바뀐 게 아니다.
-    // 이런 항목은 어긋남이 아니라 재기준 대상이며, 다음 결산(reconcile)이 현재 판으로 다시 맞춘다.
-    .filter((x) => hashVersion(x.locked.hash) === CONTRACT_HASH_VERSION)
+    // 3판의 열린 어긋남도 보존한다. 대조할 수 없는 더 오래된 기준선은 결산에서 재기준한다.
+    .filter((x) => [3, CONTRACT_HASH_VERSION].includes(hashVersion(x.locked.hash)))
     .map((x) => ({ ...x, current: contractHash(x.c) }))
-    .filter((x) => x.locked.hash !== x.current) // 정렬됨
+    .filter((x) => !sameContractHash(x.locked.hash, x.current)) // 정렬됨
     .map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
   // 존재 확인은 전 개념의 경로를 모아 한 번만 한다(같은 파일을 여러 개념이 공유한다).
   // 이제 존재하지 않는 경로는 연결된 코드에서 뺀다(drift-reconcile: 사라진 경로 제외).

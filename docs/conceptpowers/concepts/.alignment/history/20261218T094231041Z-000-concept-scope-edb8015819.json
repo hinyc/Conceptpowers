@@ -1,0 +1,11 @@
+{
+  "slug": "concept-scope",
+  "hash": "4:cf1d8ac8b326",
+  "prevHash": "3:2ed30d0df9ff",
+  "reason": "원자 여부에 따라 규칙 다섯 칸의 참조 범위를 정하고 소유 상태와 사용자 행동을 계산값·입력·구현 표기와 구별한다.",
+  "at": "2026-12-18T09:42:31.041Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

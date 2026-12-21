@@ -94,3 +94,47 @@ describe('contractHash', () => {
     expect(hashVersion('abc123def456')).toBe(1);
   });
 });
+
+describe('4판 지문 [규칙: 약속이 달라질 때만 지문이 달라진다]', () => {
+  const sync = { name: '링크', when: 'A(x) -> success', where: 'x > 0', then: ['B(x)', 'C(x)'] };
+  const fields = {
+    notationVersion: 1,
+    typeParameters: ['T'],
+    actions: { signatures: ['A(x: T) -> success'], allow: ['formal: A("x  y")'] },
+    sync: [sync],
+  };
+  const hash = (extra: Record<string, unknown> = {}) =>
+    contractHash(parseConcept({ ...base, ...fields, ...extra }));
+  it('문서 판·sync 이름·토큰 사이 공백은 계약에서 제외한다', () => {
+    expect(hash()).toMatch(/^4:/);
+    expect(hash({ sync: [{ ...sync, name: '이름 변경', when: 'A ( x )  ->success' }] })).toBe(
+      hash()
+    );
+    expect(
+      hash({ actions: { allow: ['formal: A ( "x  y" ) '], signatures: ['A ( x : T )->success'] } })
+    ).toBe(hash());
+    expect(contractHash(parseConcept({ ...base, notationVersion: 1, atomic: false }))).toBe(
+      contractHash(parseConcept(base))
+    );
+  });
+  it('평문·형식은 구별하고 이스케이프만 적용한 문장은 같다', () => {
+    const raw = 'formal: A()';
+    const legacy = contractHash(parseConcept({ ...base, actions: { allow: [raw] } }));
+    const v1 = (rule: string) =>
+      contractHash(parseConcept({ ...base, notationVersion: 1, actions: { allow: [rule] } }));
+    expect(v1(raw)).not.toBe(legacy);
+    expect(v1('plain: ' + raw)).toBe(legacy);
+  });
+  it.each([
+    { atomic: true },
+    { typeParameters: ['X'] },
+    { sync: [] },
+    { sync: [{ ...sync, where: undefined }] },
+    { sync: [{ ...sync, when: 'A(x) -> failure "거부"' }] },
+    { sync: [{ ...sync, then: ['C(x)', 'B(x)'] }] },
+    { actions: { ...fields.actions, signatures: ['A(x: T?) -> success'] } },
+    { actions: { ...fields.actions, allow: ['formal: A("x y")'] } },
+  ])('계약 값·리터럴 공백·순서 변화가 지문을 바꾼다 %o', (over) =>
+    expect(hash(over)).not.toBe(hash())
+  );
+});

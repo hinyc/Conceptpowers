@@ -3,6 +3,8 @@
 // 개념 본문에 남은 코드 표기(파일 경로·폴더 경로·함수 호출·붙여쓴 식별자)를 찾아낸다.
 // 사람이 판단할 후보를 모으는 것이 목적이므로 결격이 아니라 경고로만 쓰인다 —
 // 품질 최소치(quality.ts)의 통과 여부는 이 결과에 영향받지 않는다.
+import { notationEntries } from './notation.js';
+import type { Locale } from '../schema/initConfig.js';
 import type { Concept } from '../schema/concept.js';
 
 export interface LeakFinding {
@@ -72,28 +74,30 @@ function scanList(field: string, items: readonly string[]): readonly LeakFinding
  * 코드 연결 목록·이름표·제목·별칭·관계는 코드를 가리키라고 있는 자리이므로 검사하지 않는다.
  */
 export function findImplementationLeaks(concept: Concept): readonly LeakFinding[] {
-  const { description: d, purpose: p, actions: a, principle: r, state: s } = concept;
+  const { description: d, purpose: p, actions: a, principle: r } = concept;
   return [
     ...scanField('description.definition', d.definition),
     ...scanField('description.analogy', d.analogy),
     ...scanList('description.components', d.components),
     ...scanField('description.example', d.example),
-    ...scanList('state.managed', s.managed),
+    // 검증된 도메인 호출과 참조는 구현 표기가 아니다. 사유·문자열과 평문은 기존처럼 검사한다.
+    ...notationEntries(concept).flatMap(({ field, parsed, text }) =>
+      (parsed?.literals ?? [text]).flatMap((value) => scanField(field, value))
+    ),
+    ...(concept.sync ?? []).flatMap((s, i) => scanField(`sync[${i}].name`, s.name)),
     ...scanField('purpose.reason', p.reason),
     ...scanList('purpose.benefits', p.benefits),
     ...scanField('purpose.vision', p.vision),
     ...scanList('purpose.painPoints', p.painPoints),
-    ...scanList('actions.allow', a.allow),
-    ...scanList('actions.restrict', a.restrict),
     ...scanField('actions.interaction', a.interaction),
-    ...scanList('principle.immutableRules', r.immutableRules),
-    ...scanField('principle.operationalPrinciple', r.operationalPrinciple),
     ...scanField('principle.tradeoffs', r.tradeoffs),
     ...scanList('principle.lifecycle', r.lifecycle),
   ];
 }
 
 /** 경고 문구로 옮긴다 — 사람이 판단할 후보라는 점을 문구에 남긴다. */
-export function describeLeak(leak: LeakFinding): string {
+export function describeLeak(leak: LeakFinding, locale: Locale = 'ko'): string {
+  if (locale === 'en')
+    return `Possible implementation detail in ${leak.field}: "${leak.token}". A parenthetical reference is fine if the rule stands on its own.`;
   return `개념 본문에 코드 표기로 보이는 말이 있습니다 — ${leak.field}: "${leak.token}" (괄호 안 참고 표기라 문장이 그대로 성립한다면 그대로 두어도 됩니다)`;
 }

@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "concept-provenance",
   "group": "governance",
   "category": [
@@ -20,7 +21,7 @@
   },
   "state": {
     "managed": [
-      "개념마다 기록된 근거 목록 — 코드 자리·참고자료 좌표·사람의 결정"
+      "formal: 근거목록: 개념 -> 근거[]"
     ]
   },
   "purpose": {
@@ -30,6 +31,9 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "코드자리확인(대상: 코드자리) -> success(존재여부)"
+    ],
     "allow": [
       "코드에도 참고자료에도 없는 규칙을 사람의 결정으로 밝히고 그 판단이 무엇에 기댔는지 요약을 남기는 것",
       "근거와 코드 연결 목록에 적힌 코드 자리가 지금도 실재하는지(파일·짚은 심볼·줄 범위) 감사에서 확인해 알리는 것"

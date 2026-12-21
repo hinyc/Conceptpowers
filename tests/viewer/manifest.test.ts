@@ -22,7 +22,7 @@
 //   뜻이다 — 개념의 규칙으로 못박은 것이 아니다.
 import { describe, it, expect } from 'vitest';
 import { buildManifest } from '../../src/viewer/manifest.js';
-import type { Concept } from '../../src/schema/concept.js';
+import { parseStoredConcept, type Concept } from '../../src/schema/concept.js';
 import type { Feature } from '../../src/schema/feature.js';
 
 const concept = (slug: string, group = ''): Concept =>
@@ -78,6 +78,31 @@ describe('buildManifest', () => {
   it('그룹 없는 개념 URL은 ../data/<slug>.json [규칙: 묶음 구조와 무관하게 이름표만으로 찾아간다]', () => {
     const m = buildManifest([concept('solo')], [], 'ko');
     expect(m.concepts[0].url).toBe('../data/solo.json');
+  });
+  it('원자 여부와 현지화한 오류 위치를 싣고 원문은 JSON에 둔다 [규칙: 생성물은 원본에서 만들어진다]', () => {
+    const c = parseStoredConcept({
+      ...concept('atomic'),
+      atomic: true,
+      notationVersion: 1,
+      state: { managed: ['formal: invalid declaration'] },
+    });
+    const m = buildManifest([c, concept('ordinary')], [], 'en');
+    expect(m.concepts[0]).toMatchObject({
+      atomic: true,
+      notationIssues: [
+        {
+          field: 'state.managed[0]',
+          position: expect.any(Number),
+          message: expect.stringContaining('Expected'),
+        },
+      ],
+    });
+    expect(m.concepts[1]).toMatchObject({ atomic: false });
+    expect(m.graph.nodes).toEqual([
+      expect.objectContaining({ id: 'c:atomic', atomic: true }),
+      expect.objectContaining({ id: 'c:ordinary', atomic: false }),
+    ]);
+    expect(JSON.stringify(m)).not.toContain('formal: invalid declaration');
   });
   it('기능 엔트리는 색인 줄에 필요한 것만 담는다 — 따르는 개념 전부, 코드 경로는 없이 [규칙: 기능을 보여주는 자리에는 따르는 개념이 빠짐없이 드러난다] [기준 문서: 기능이 나타나는 자리 — 기능 줄에 코드 경로는 늘어놓지 않는다]', () => {
     const m = buildManifest(

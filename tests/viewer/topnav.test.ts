@@ -1,4 +1,4 @@
-// @concept:viewer-navigation
+// @concept:viewer-readability
 // tests/viewer/topnav.test.ts
 // 상단 묶음 메뉴(assets/topnav.js)를 node:vm + 최소 DOM 스텁으로 검증한다.
 // 이 파일의 시나리오는 대부분 상위 기준 문서(화면 사이 이동)가 정한 생김새·배치다 — 그 절은

@@ -24,7 +24,10 @@ export async function readSettleLog(root: string): Promise<SettleLog> {
 // 쓰기 경로용: 파일이 없을 때만 빈 기록. 깨진 파일은 던져서 다른 개념의 기록을 빈 값으로 덮어쓰지 않는다.
 // 정착·승인은 개념을 바꾸기 전에도 이것으로 먼저 읽어, 기록을 남길 수 없으면 아무것도 바꾸지 않는다.
 export function readSettleLogStrict(root: string): Promise<SettleLog> {
-  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, '정착 기록 파일');
+  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, root, {
+    ko: '정착 기록 파일',
+    en: 'settlement log',
+  });
 }
 
 /** git의 한 시점에 있던 정착 기록. 저장소가 아니거나 그 시점에 파일이 없거나 깨졌으면 빈 기록이다. */

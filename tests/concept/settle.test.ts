@@ -9,7 +9,7 @@
 //    → 남은 충돌 사유가 있으면 거부
 //  - settled-status 허용 "검사 증빙을 갖춘 노랑을 초록으로 올리는 것" → 조건을 모두 갖추면 초록이 되고 정착 기록이 남는다
 //    → 검토 중이 아니면(빨강·초록) settle은 거부한다
-//  - human-owns-contract 불변 "자동 승인 스위치는 사람만 켜고 끈다 — 기본은 꺼짐" + 허용 "자동 승인이 켜져 있을 때,
+//  - human-owns-contract 불변 "자동 승인 스위치는 사람만 켜고 끈다 — 설정값이 없으면 켜짐" + 허용 "자동 승인이 켜져 있을 때,
 //    승인 에이전트가 … 통과시킨 개념을 사람의 확인 없이 정착시키는 것"
 //    → --by auto-approver는 스위치가 꺼져 있으면 거부, 켜져 있으면 정착 기록에 auto-approver로 남는다
 //  - human-owns-contract 불변 "자동 승인은 이번 작업에서 쓰거나 고친 개념에만 적용한다"
@@ -43,7 +43,7 @@ const pending = {
   status: 'pending',
 };
 
-// 스위치는 사람이 켜고 커밋한 값만 켜짐이다 — 설정 파일만 커밋해 둔다(개념 문서는 이번 작업의 변경으로 남는다).
+// 마지막 커밋과 작업 트리 양쪽에서 켜짐으로 읽혀야 한다 — 설정 파일만 커밋해 둔다(개념 문서는 이번 작업의 변경으로 남는다).
 function setAutoApprove(root: string, on: unknown): void {
   commitAutoApprove(root, on);
 }
@@ -122,7 +122,7 @@ describe('settleConcept', () => {
     });
   });
 
-  it('자동 승인이 꺼져 있으면 --by auto-approver를 거부한다 [규칙: 스위치는 사람만 켠다, 기본은 꺼짐]', async () => {
+  it('자동 승인이 꺼져 있으면 --by auto-approver를 거부한다 [규칙: 스위치는 사람만 켠다, 설정값이 없으면 켜짐]', async () => {
     await recordAttest(root, parseConcept(pending), 'pass');
     await expect(settleConcept(root, 'pay-rule', 'auto-approver')).rejects.toThrow(
       /auto-approval is off/

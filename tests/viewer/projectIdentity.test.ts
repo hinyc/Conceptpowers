@@ -1,9 +1,9 @@
-// @concept:human-owns-contract @concept:concept-inline-edit
+// @concept:concept-inline-edit
 // tests/viewer/projectIdentity.test.ts
 // 뷰어 서버의 프로젝트 식별과 브라우저 없는 실행(승인 요청 때 CLI가 이 프로젝트의 뷰어를 찾아 조용히 띄운다)을 검증한다.
-//  - 같은 폴더는 실제 경로든 심볼릭 링크 경로든 같은 id, 다른 폴더는 다른 id
+//  - 상위 기준 문서(infra.md 「뷰어 서버」): 같은 폴더는 실제 경로든 심볼릭 링크 경로든 같은 id, 다른 폴더는 다른 id
 //  - name은 package.json의 비어 있지 않은 name, 없거나 깨졌거나 비었으면 폴더 이름
-//  - /api/health는 project {id, name}만(pid·전체 경로 없음) 싣되 전체 경로는 싣지 않고, 비로컬 요청은 여전히 403
+//  - /api/health에는 project {id, name}만 싣는다. 비로컬 요청 403은 concept-inline-edit 불변[2]의 경계를 확인한다.
 //  - 포트 범위 4173~4192, EADDRINUSE·EACCES는 다음 포트로, --no-open이면 브라우저를 열지 않는다
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';

@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "4:1cdc14c95644",
+  "prevHash": "3:7a7c65981847",
+  "reason": "생성물의 버전 도장과 기존 설정값을 구분하고 버전을 맞출 때 개념 문서와 상위 기준 문서를 보존한다는 규칙을 형식으로 적습니다.",
+  "at": "2026-12-21T00:25:25.768Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -6,6 +6,10 @@
 // 판독은 글자 기준이다 — 명령에 init.json이 적혀 있고 쓰기 신호가 함께 있으면 쓰기로 본다. 읽기만 하는 명령
 // (cat·grep·jq 출력·git diff·스크립트의 읽기)은 쓰기 신호가 없으므로 묻지 않는다. 오탐은 질문 한 번으로 끝난다.
 
+import { lstatSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseShellCommand } from './shellWords.js';
+
 const CONFIG_NAME = /init\.json/;
 
 // 제자리 편집 옵션(-i·-pi·-Ei·--in-place)을 단 sed·perl·ruby. 한 명령 구간(; & | 줄바꿈 전) 안에서만 본다.
@@ -46,11 +50,98 @@ function redirectsToConfig(command: string): boolean {
   );
 }
 
-/** 명령이 init.json을 쓰는 것으로 보이면 참. init.json이 적혀 있지 않으면 거짓이다. */
-export function writesGovernanceConfig(command: string): boolean {
-  if (!CONFIG_NAME.test(command)) return false;
-  return (
-    redirectsToConfig(command) ||
-    [...IN_PLACE, ...WRITING_COMMANDS, ...SCRIPT_WRITES].some((pattern) => pattern.test(command))
+// 스킬 문서의 예시를 바꾸는 단일 Python 명령은 쓰는 대상이 명확할 때만 분리한다.
+// 파이썬을 실행하지 않는다. 경로 생성·읽기·문자열 치환·쓰기 외의 문장이 섞이면 기존 판정을 유지한다.
+function editsSkillText(command: string, cwd: string): boolean {
+  if (command.length > 16_384) return false;
+  const parsed = parseShellCommand(command);
+  if (
+    parsed.ambiguous ||
+    parsed.incomplete ||
+    parsed.functionDefined ||
+    parsed.segments.length !== 1
+  )
+    return false;
+  const { words, writes, substitutions, dynamicWords, heredocs } = parsed.segments[0];
+  if (
+    writes ||
+    substitutions.length ||
+    dynamicWords.some(Boolean) ||
+    !/^python(?:3(?:\.\d+)?)?$/.test(words[0])
+  )
+    return false;
+  const script =
+    words.length === 3 && words[1] === '-c' && !heredocs.length
+      ? words[2]
+      : heredocs.length === 1 && (words.length === 1 || (words.length === 2 && words[1] === '-'))
+        ? heredocs[0]
+        : '';
+  if (!script || /[$`]/.test(script)) return false;
+
+  // 덧붙이기·변수 치환·문자열 밖의 코드는 인자로 인정하지 않는다.
+  const strings: string[] = [];
+  if (script.includes('\u0000')) return false;
+  const tokenized = script.replace(
+    /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,
+    (s) => `\u0000${strings.push(s.slice(1, -1)) - 1}`
   );
+  if (tokenized.includes('#')) return false;
+  const source = tokenized.replaceAll('\u0000', '#');
+  const paths = new Set<string>();
+  const text = new Set<string>();
+  let writesDocument = false;
+  for (const line of source
+    .split(/[;\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean)) {
+    if (line === 'from pathlib import Path' || line === 'import pathlib') continue;
+    const path = /^(?:(\w+)\s*=\s*)?(?:pathlib\.)?Path\(\s*#(\d+)\s*\)(.*)$/.exec(line);
+    let value = line;
+    if (path) {
+      const [, name, index, tail] = path;
+      const file = strings[Number(index)];
+      if (!/^(?:\.\/)?skills\/(?:[\w-]+\/)*[\w.-]+\.md$/.test(file)) return false;
+      try {
+        const stat = lstatSync(resolve(cwd, file));
+        if (!stat.isFile() || stat.nlink !== 1) return false;
+      } catch {
+        return false;
+      }
+      if (name) {
+        if (tail || text.has(name)) return false;
+        paths.add(name);
+        continue;
+      }
+      value = 'Path' + tail;
+      paths.add('Path');
+    }
+    const assignment = /^(\w+)\s*=\s*(.+)$/.exec(value);
+    const expression = assignment?.[2] ?? value;
+    const write = /^(\w+)\.write_text\((.*)\)$/.exec(expression);
+    if (write && (assignment || !paths.has(write[1]))) return false;
+    const body = (write?.[2] ?? expression).trim().replace(/,\s*encoding\s*=\s*#\d+$/, '');
+    const first = body.replace(/(?:\.replace\(\s*#\d+\s*,\s*#\d+\s*\))+$/, '');
+    const read = /^(\w+)\.read_text\(\s*(?:encoding\s*=\s*#\d+\s*)?\)$/.exec(first);
+    if (read ? !paths.has(read[1]) : !text.has(first) && !/^#\d+$/.test(first)) return false;
+    if (write) writesDocument = true;
+    else if (assignment && !paths.has(assignment[1])) text.add(assignment[1]);
+    else return false;
+  }
+  return writesDocument;
+}
+
+/** 명령이 init.json을 쓰는 것으로 보이면 참. init.json이 적혀 있지 않으면 거짓이다. */
+export function writesGovernanceConfig(command: string, cwd = process.cwd()): boolean {
+  if (!CONFIG_NAME.test(command)) return false;
+  if (
+    redirectsToConfig(command) ||
+    [...IN_PLACE, ...WRITING_COMMANDS].some((pattern) => pattern.test(command))
+  )
+    return true;
+  if (!SCRIPT_WRITES.some((pattern) => pattern.test(command))) return false;
+  try {
+    return !editsSkillText(command, cwd);
+  } catch {
+    return true;
+  }
 }

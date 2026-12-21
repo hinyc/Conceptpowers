@@ -12,6 +12,8 @@ var CPConceptDiff = (function () {
   var TEXT_FIELDS = [
     'title',
     'group',
+    'atomic',
+    'notationVersion',
     'description.definition',
     'description.analogy',
     'description.example',
@@ -26,15 +28,18 @@ var CPConceptDiff = (function () {
   var LIST_FIELDS = [
     'aliases',
     'category',
+    'typeParameters',
     'description.components',
     'state.managed',
     'purpose.benefits',
     'purpose.painPoints',
+    'actions.signatures',
     'actions.allow',
     'actions.restrict',
     'principle.immutableRules',
     'principle.lifecycle',
     'relations.related',
+    'sync',
     'codeLinks',
     'sources',
   ];
@@ -42,7 +47,7 @@ var CPConceptDiff = (function () {
   // 글자 2-gram Dice 계수(0~1). 문장 한두 단어를 고친 정도(약 0.6 이상)는 수정으로, 전혀 다른 문장(약 0.2 이하)은
   // 삭제+추가로 남기는 경계(tests/viewer/conceptDiff.test.ts가 근거를 확인한다).
   var SIMILARITY_THRESHOLD = 0.5;
-  var KNOWN_KEY_ORDER = ['kind', 'path', 'locator', 'supports'];
+  var KNOWN_KEY_ORDER = ['kind', 'path', 'locator', 'supports', 'name', 'when', 'where', 'then'];
 
   function pick(obj, path) {
     var cur = obj;
@@ -84,6 +89,16 @@ var CPConceptDiff = (function () {
   function itemText(v) {
     if (v === null || v === undefined) return '';
     if (typeof v === 'object' && !Array.isArray(v)) {
+      if (Array.isArray(v.then)) {
+        return ['sync ' + v.name, '  when: ' + v.when, v.where ? '  where: ' + v.where : null]
+          .filter(Boolean)
+          .concat(
+            v.then.map(function (call) {
+              return '  then: ' + call;
+            })
+          )
+          .join('\n');
+      }
       return orderedKeys(v)
         .map(function (k) {
           return v[k] == null ? '' : String(v[k]);
@@ -138,11 +153,13 @@ var CPConceptDiff = (function () {
 
   // 남은 삭제·추가를 유사도 높은 쌍부터 짝짓는다(같으면 원래 순서 우선, 한 항목은 한 번만).
   // 반환: { pairs: [[removedIdx, addedIdx]], ... } — 기준 미만은 짝이 되지 않는다.
-  function pairBySimilarity(removed, added) {
+  function pairBySimilarity(field, removed, added) {
     var cands = [];
     removed.forEach(function (r, i) {
       added.forEach(function (a, j) {
-        var sim = similarity(itemText(r), itemText(a));
+        // A sync's unique name identifies the block even when every clause changes.
+        var sim =
+          field === 'sync' ? Number(r.name === a.name) : similarity(itemText(r), itemText(a));
         if (sim >= SIMILARITY_THRESHOLD) cands.push({ i: i, j: j, sim: sim });
       });
     });
@@ -195,7 +212,7 @@ var CPConceptDiff = (function () {
       else added.push(v);
     });
     var out = [];
-    var matched = pairBySimilarity(removed, added);
+    var matched = pairBySimilarity(field, removed, added);
     matched.pairs.forEach(function (p) {
       out.push({
         field: field,
@@ -241,7 +258,13 @@ var CPConceptDiff = (function () {
     var c = current || {};
     var out = [];
     TEXT_FIELDS.forEach(function (f) {
-      out = out.concat(diffText(f, pick(a, f), pick(c, f)));
+      var before = pick(a, f);
+      var after = pick(c, f);
+      if (f === 'atomic') {
+        before = before === true;
+        after = after === true;
+      }
+      out = out.concat(diffText(f, before, after));
     });
     LIST_FIELDS.forEach(function (f) {
       out = out.concat(diffList(f, pick(a, f), pick(c, f)));

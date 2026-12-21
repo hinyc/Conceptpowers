@@ -1,4 +1,4 @@
-// @concept:pending-diff @concept:home-search @concept:knowledge-graph-view @concept:concept-inline-edit @concept:settled-status @concept:viewer-readability @concept:feature-spec-bridge @concept:globally-unique-slug @concept:concept-provenance
+// @concept:pending-diff @concept:home-search @concept:knowledge-graph-view @concept:concept-inline-edit @concept:settled-status @concept:viewer-readability @concept:feature-spec-bridge @concept:globally-unique-slug @concept:concept-provenance @concept:output-locale
 // assets/viewer.js — Conceptpowers 단일 뷰어(SPA). 의존성 0.
 // manifest.json을 읽고, 개념/기능 본문은 원본 data/*.json을 fetch해 렌더한다.
 // 해시 라우트: #/ (목록) · #/group/:g(/:featureSlug) (목록의 그룹 위치·기능 색인 줄) ·
@@ -11,6 +11,19 @@ var I18N = {
     description: '설명',
     purpose: '목적',
     managedState: '관리 대상',
+    actionSignatures: '행동 시그니처',
+    formalNotation: '형식 표기',
+    enableNotation: '형식 표기 1판 사용',
+    unsupportedNotation: '지원되지 않는 형식 표기 버전',
+    notationErrors: '형식 표기 오류',
+    typeParameters: '타입 매개변수',
+    atomic: '원자 개념',
+    notationHint:
+      '형식 규칙은 “formal: ”로 시작합니다. “formal: ”나 “plain: ”로 시작하는 평문 앞에는 “plain: ”를 붙입니다.',
+    sync: 'sync',
+    syncName: '이름',
+    addSync: 'sync 추가',
+    removeSync: 'sync 삭제',
     allow: '허용 행동',
     restrict: '제한 행동',
     principle: '운영 원칙',
@@ -132,6 +145,19 @@ var I18N = {
     description: 'Description',
     purpose: 'Purpose',
     managedState: 'Managed state',
+    actionSignatures: 'Action signatures',
+    formalNotation: 'Formal notation',
+    enableNotation: 'Enable formal notation v1',
+    unsupportedNotation: 'Unsupported formal notation version',
+    notationErrors: 'Formal notation errors',
+    typeParameters: 'Type parameters',
+    atomic: 'Atomic concept',
+    notationHint:
+      'Start formal rules with “formal: ”. Add “plain: ” before prose that starts with “formal: ” or “plain: ”.',
+    sync: 'sync',
+    syncName: 'Name',
+    addSync: 'Add sync',
+    removeSync: 'Remove sync',
     allow: 'Allowed',
     restrict: 'Restricted',
     principle: 'Operating Principles',
@@ -254,7 +280,7 @@ var I18N = {
 // 받지 못하면 null → 어떤 상태 단추도 켜지 않는다(안전한 쪽).
 var state = {
   manifest: null,
-  t: I18N.en,
+  t: I18N.ko,
   editable: false,
   editing: false,
   current: null,
@@ -304,6 +330,25 @@ function ul(items, cls) {
   );
 }
 
+function notationCode(text) {
+  return h('code', { class: 'notation-code' }, text);
+}
+function notationLabel(keyword, text) {
+  return keyword ? [text, ' ', notationCode(keyword + ':')] : text;
+}
+function ruleContent(value, notation) {
+  if (!notation) return value;
+  if (value.startsWith('formal: ')) return notationCode(value.slice('formal: '.length));
+  return value.startsWith('plain: ') ? value.slice('plain: '.length) : value;
+}
+function ruleList(items, notation) {
+  return ul(
+    (items || []).map(function (item) {
+      return ruleContent(item, notation);
+    })
+  );
+}
+
 // ---- 상세 화면 제목 아래 요약(viewer-readability) ----
 // 뜻이 마무리되는 자리에서 요약을 끊어 이야기 단위 항목으로 나눈다. 끊을 때 글자를
 // 더하거나 빼지 않고 나눌 자리만 정한다. 마침표 바로 앞이 영문자·숫자면(assets/viewer.js,
@@ -335,15 +380,18 @@ function heroSummary(text) {
 
 // 허용·제한 카드 — 항목이 있는 쪽만 그리고, 둘 다 비면 절 자체를 두지 않는다.
 // (내용 없는 자리를 화면이 만들지 않는다: 관련 기능·구현 경로 절과 같은 처리)
-function actionCard(kind, title, items) {
+function actionCard(kind, title, items, notation) {
   if (!items || !items.length) return null;
-  return h('div', { class: 'col-card col-card--' + kind }, [h('h3', null, title), ul(items)]);
+  return h('div', { class: 'col-card col-card--' + kind }, [
+    h('h3', null, notationLabel(notation && kind, title)),
+    ruleList(items, notation),
+  ]);
 }
-function actionsSection(t, actions) {
+function actionsSection(t, actions, notation) {
   var a = actions || {};
   var cards = [
-    actionCard('allow', t.allow, a.allow),
-    actionCard('restrict', t.restrict, a.restrict),
+    actionCard('allow', t.allow, a.allow, notation),
+    actionCard('restrict', t.restrict, a.restrict, notation),
   ];
   var shown = cards.filter(Boolean);
   return shown.length ? h('section', { class: 'section cols' }, shown) : null;
@@ -359,6 +407,11 @@ function statusLabel(status) {
 // 상세 화면(hero)용 알약형 배지. 목록은 글자 없이 동그라미(statusDot)만 쓴다.
 function statusBadge(status) {
   return h('span', { class: 'badge badge--' + (status || 'red') }, statusLabel(status));
+}
+function atomicBadge(atomic) {
+  return atomic
+    ? h('span', { class: 'badge badge--atomic', title: state.t.atomic }, 'atomic')
+    : null;
 }
 // 목록·사이드바용 축약 표시: 글자 없이 상태색 동그라미 하나만 둔다.
 // 색만으로는 뜻이 전달되지 않으므로 (a) 각 아이콘에 title/aria-label을 달고
@@ -1065,7 +1118,7 @@ function viewConcept(slug) {
 // 저장/상태변경 후 manifest+data를 다시 읽어 목록 배지까지 최신화한 뒤 재렌더.
 function reloadConcept(slug) {
   return fetchJson('manifest.json').then(function (m) {
-    state.manifest = m;
+    setManifest(m);
     var entry = conceptEntry(slug);
     if (!entry) return renderMissing();
     return fetchJson(entry.url).then(function (c) {
@@ -1193,6 +1246,7 @@ function conceptHero(slug, c) {
   var aliases = c.aliases || [];
   return h('header', { class: 'hero' }, [
     statusBadge(c.status),
+    atomicBadge(c.atomic),
     h('h1', null, displayName(c.title, slug)),
     aliases.length
       ? h('p', { class: 'aliases' }, state.t.aliases + ' : ' + aliases.join(', '))
@@ -1225,6 +1279,9 @@ function relatedFeaturesSection(related) {
 var DIFF_FIELD_LABEL = {
   title: 'title',
   group: 'colGroup',
+  atomic: 'atomic',
+  notationVersion: 'formalNotation',
+  typeParameters: 'typeParameters',
   'description.definition': 'definition',
   'description.analogy': 'analogy',
   'description.example': 'example',
@@ -1235,6 +1292,7 @@ var DIFF_FIELD_LABEL = {
   'purpose.vision': 'vision',
   'purpose.painPoints': 'painPoints',
   'actions.allow': 'allow',
+  'actions.signatures': 'actionSignatures',
   'actions.restrict': 'restrict',
   'actions.interaction': 'interaction',
   'principle.immutableRules': 'immutableRules',
@@ -1244,6 +1302,7 @@ var DIFF_FIELD_LABEL = {
   'relations.prev': 'diffPrev',
   'relations.next': 'diffNext',
   'relations.related': 'relatedSlugs',
+  sync: 'sync',
   aliases: 'aliases',
   category: 'category',
   codeLinks: 'codeLinksLabel',
@@ -1391,12 +1450,17 @@ function renderConceptRead(slug) {
   var related = relatedFeatures(slug);
   var codeLinks = (entry && entry.codeLinks) || [];
   var sources = c.sources || [];
-  var editBar = state.editable
-    ? h('div', { class: 'edit-bar' }, [
-        statusControl(slug, c),
-        h('button', { type: 'button', class: 'edit-btn' }, t.edit),
-      ])
-    : null;
+  var notation = c.notationVersion === 1;
+  var unsupportedNotation = c.notationVersion !== undefined && !notation;
+  var typeParameters = c.typeParameters || [];
+  var signatures = c.actions.signatures || [];
+  var editBar =
+    state.editable && !unsupportedNotation
+      ? h('div', { class: 'edit-bar' }, [
+          statusControl(slug, c),
+          h('button', { type: 'button', class: 'edit-btn' }, t.edit),
+        ])
+      : null;
   if (editBar) {
     editBar.querySelector('.edit-btn').addEventListener('click', function () {
       state.editing = true;
@@ -1413,6 +1477,20 @@ function renderConceptRead(slug) {
     conceptHero(slug, c),
     editBar,
     pendingDiffSection(slug, c),
+    unsupportedNotation
+      ? h('p', { role: 'alert' }, t.unsupportedNotation + ' (' + String(c.notationVersion) + ')')
+      : null,
+    notationIssueSection(entry, c),
+    notation
+      ? h('section', { class: 'section' }, [
+          h('h2', null, t.formalNotation),
+          notationCode(
+            'concept ' +
+              c.title +
+              (typeParameters.length ? ' [' + typeParameters.join(', ') + ']' : '')
+          ),
+        ])
+      : null,
     // 정의는 hero(제목 아래)에서 이미 보여주므로 여기서 반복하지 않는다.
     c.description.analogy || (c.description.components || []).length || c.description.example
       ? h('section', { class: 'section' }, [
@@ -1423,25 +1501,44 @@ function renderConceptRead(slug) {
         ])
       : null,
     h('section', { class: 'section' }, [
-      h('h2', null, t.purpose),
+      h('h2', null, notationLabel(notation && 'purpose', t.purpose)),
       h('p', null, c.purpose.reason),
       ul(c.purpose.benefits),
     ]),
-    (c.state && (c.state.managed || []).length)
+    c.state && (c.state.managed || []).length
       ? h('section', { class: 'section' }, [
-          h('h2', null, t.managedState),
-          ul(c.state.managed),
+          h('h2', null, notationLabel(notation && 'state', t.managedState)),
+          ruleList(c.state.managed, notation),
         ])
       : null,
-    actionsSection(t, c.actions),
+    notation && signatures.length
+      ? h('section', { class: 'section' }, [
+          h('h2', null, notationLabel('actions', t.actionSignatures)),
+          ul(signatures.map(notationCode)),
+        ])
+      : null,
+    actionsSection(t, c.actions, notation),
+    notation && c.actions.interaction
+      ? h('section', { class: 'section' }, [
+          h('h2', null, notationLabel('boundary', t.interaction)),
+          h('p', null, c.actions.interaction),
+        ])
+      : null,
     h('section', { class: 'section' }, [
       h('h2', null, t.principle),
       c.principle.operationalPrinciple
-        ? h('p', { class: 'op-principle' }, c.principle.operationalPrinciple)
+        ? h('p', { class: 'op-principle' }, [
+            notation ? [notationCode('operationalPrinciple:'), ' '] : null,
+            ruleContent(c.principle.operationalPrinciple, notation),
+          ])
         : null,
-      ul(c.principle.immutableRules),
+      notation && (c.principle.immutableRules || []).length
+        ? h('h3', null, notationLabel('immutable', t.immutableRules))
+        : null,
+      ruleList(c.principle.immutableRules, notation),
       c.principle.tradeoffs ? h('p', null, c.principle.tradeoffs) : null,
     ]),
+    notation ? syncSection(c.sync) : null,
     relatedFeaturesSection(related),
     sources.length
       ? h('section', { class: 'section' }, [
@@ -1474,6 +1571,54 @@ function renderConceptRead(slug) {
     ]),
   ];
   setApp(CPSidebar.shell(slug, h('div', { class: 'wrap' }, sections)));
+}
+
+function syncSection(syncs) {
+  if (!syncs || !syncs.length) return null;
+  return h('section', { class: 'section sync-section' }, [
+    h('h2', null, state.t.sync),
+    syncs.map(function (sync) {
+      return h('div', { class: 'sync-block' }, [
+        h('h3', null, notationCode('sync ' + sync.name)),
+        ul(
+          [
+            notationCode('when: ' + sync.when),
+            sync.where ? notationCode('where: ' + sync.where) : null,
+          ]
+            .filter(Boolean)
+            .concat(
+              sync.then.map(function (call) {
+                return notationCode('then: ' + call);
+              })
+            ),
+          'sync-clauses'
+        ),
+      ]);
+    }),
+  ]);
+}
+
+function notationIssueSection(entry, concept) {
+  var issues = entry && entry.notationIssues;
+  if (!issues || !issues.length) return null;
+  return h('section', { class: 'section notation-errors' }, [
+    h('h2', null, state.t.notationErrors),
+    ul(
+      issues.map(function (issue) {
+        var parts = issue.field.replace(/\[(\d+)\]/g, '.$1').split('.');
+        var raw = parts.reduce(function (value, part) {
+          return value && Object.prototype.hasOwnProperty.call(value, part)
+            ? value[part]
+            : undefined;
+        }, concept);
+        return [
+          notationCode(issue.field + ':' + issue.position),
+          ' — ' + issue.message,
+          typeof raw === 'string' ? h('div', null, notationCode(raw)) : null,
+        ];
+      })
+    ),
+  ]);
 }
 
 // ---- 편집 폼 헬퍼 ----
@@ -1537,13 +1682,102 @@ function area(value, rows) {
   return n;
 }
 
-// 편집 모드: 화이트리스트 필드만 폼으로. 저장 시 섹션 전체를 patch로 보낸다.
+function choiceField(labelText, ctrl) {
+  return h('label', { class: 'choice-field' }, [ctrl, ' ', labelText]);
+}
+
+function syncEditor(t, syncs) {
+  var rows = [];
+  var list = h('div');
+  var add = h('button', { type: 'button', class: 'edit-btn' }, t.addSync);
+  function addSync(sync) {
+    var row = {
+      name: input(sync.name),
+      when: area(sync.when, 2),
+      where: area(sync.where, 2),
+      then: area(linesOf(sync.then), 3),
+    };
+    var initialWhen = row.when.value;
+    var initialWhere = row.where.value;
+    var initialThen = row.then.value;
+    row.value = function () {
+      var edited = {
+        name: row.name.value.trim(),
+        when: row.when.value === initialWhen ? sync.when : row.when.value.trim(),
+        then: row.then.value === initialThen ? sync.then : toLines(row.then.value),
+      };
+      var where = row.where.value === initialWhere ? sync.where : row.where.value.trim();
+      if (where) edited.where = where;
+      return edited;
+    };
+    var remove = h('button', { type: 'button', class: 'edit-btn' }, t.removeSync);
+    var group = h('fieldset', { class: 'sync-block' }, [
+      h('legend', null, sync.name ? t.sync + ' ' + sync.name : t.sync),
+      field(t.syncName, row.name),
+      field('when', row.when),
+      field('where', row.where),
+      field('then', row.then, t.linesHint),
+      remove,
+    ]);
+    remove.addEventListener('click', function () {
+      rows.splice(rows.indexOf(row), 1);
+      list.removeChild(group);
+      add.focus();
+    });
+    rows.push(row);
+    list.appendChild(group);
+    return row.name;
+  }
+  (syncs || []).forEach(addSync);
+  add.addEventListener('click', function () {
+    addSync({ name: '', when: '', then: [] }).focus();
+  });
+  return {
+    node: h('div', null, [list, add]),
+    value: function () {
+      return rows.map(function (row) {
+        return row.value();
+      });
+    },
+  };
+}
+
+function collectEditPatch(concept, before, after) {
+  var patch = {};
+  Object.keys(after).forEach(function (key) {
+    var value = after[key];
+    if (JSON.stringify(value) === JSON.stringify(before[key])) return;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      patch[key] = value;
+      return;
+    }
+    var section = Object.assign({}, concept[key]);
+    Object.keys(value).forEach(function (field) {
+      if (JSON.stringify(value[field]) !== JSON.stringify(before[key][field])) {
+        section[field] = value[field];
+      }
+    });
+    patch[key] = section;
+  });
+  return patch;
+}
+
+// 편집 모드: 바뀐 칸만 모으되 섹션 단위로 교체하는 칸의 나머지 값도 보존한다.
 function renderConceptEdit(slug) {
   diffGen++;
   var t = state.t;
   var c = state.current;
+  var relations = c.relations || {};
   var f = {};
   f.title = input(c.title);
+  f.atomic = h('input', { type: 'checkbox' });
+  f.atomic.checked = c.atomic === true;
+  f.notation = h('input', { type: 'checkbox' });
+  f.notation.checked = c.notationVersion === 1;
+  f.notation.disabled = f.notation.checked;
+  f.typeParameters = area(linesOf(c.typeParameters), 2);
+  f.signatures = area(linesOf(c.actions.signatures), 3);
+  var syncs = syncEditor(t, c.sync);
   var catBox = h(
     'div',
     { class: 'cats-pick' },
@@ -1570,11 +1804,23 @@ function renderConceptEdit(slug) {
   f.operationalPrinciple = area(c.principle.operationalPrinciple || '', 2);
   f.tradeoffs = area(c.principle.tradeoffs, 2);
   f.lifecycle = area(linesOf(c.principle.lifecycle), 3);
-  f.prev = input(c.relations.prev);
-  f.next = input(c.relations.next);
-  f.related = area(linesOf(c.relations.related), 2);
+  f.prev = input(relations.prev);
+  f.next = input(relations.next);
+  f.related = area(linesOf(relations.related), 2);
   f.codeLinks = area(linesOf(c.codeLinks), 3);
   f.sources = area(sourcesToLines(c.sources), 3);
+  var notationFields = h('div', null, [
+    h('p', { class: 'muted' }, t.notationHint),
+    field(t.typeParameters, f.typeParameters, t.linesHint),
+    field(t.actionSignatures, f.signatures, t.linesHint),
+    h('h2', null, t.sync),
+    syncs.node,
+  ]);
+  function showNotationFields() {
+    notationFields.hidden = !f.notation.checked;
+  }
+  f.notation.addEventListener('change', showNotationFields);
+  showNotationFields();
 
   function collect() {
     var category = CATEGORIES.filter(function (cat) {
@@ -1582,6 +1828,10 @@ function renderConceptEdit(slug) {
     });
     return {
       title: f.title.value.trim(),
+      atomic: f.atomic.checked,
+      notationVersion: f.notation.checked ? 1 : undefined,
+      typeParameters: f.notation.checked ? toLines(f.typeParameters.value) : [],
+      sync: f.notation.checked ? syncs.value() : [],
       category: category,
       description: {
         definition: f.definition.value.trim(),
@@ -1599,6 +1849,7 @@ function renderConceptEdit(slug) {
         painPoints: toLines(f.painPoints.value),
       },
       actions: {
+        signatures: f.notation.checked ? toLines(f.signatures.value) : [],
         allow: toLines(f.allow.value),
         restrict: toLines(f.restrict.value),
         interaction: f.interaction.value.trim(),
@@ -1619,41 +1870,49 @@ function renderConceptEdit(slug) {
     };
   }
 
+  var initial = collect();
+  var errorMessage = h('p', { class: 'edit-error', role: 'alert' });
   var saveBtn = h('button', { type: 'button', class: 'edit-btn edit-btn--save' }, t.save);
   var cancelBtn = h('button', { type: 'button', class: 'edit-btn' }, t.cancel);
+  function leaveEdit() {
+    state.editing = false;
+    renderConcept(slug);
+  }
   saveBtn.addEventListener('click', function () {
-    var patch = collect();
-    if (!patch.category.length) {
-      toast(t.saveFailed + ': category', 'err');
+    errorMessage.textContent = '';
+    var edited = collect();
+    if (!edited.category.length) {
+      toast(t.saveFailed + ': ' + t.category, 'err');
       return;
     }
-    if (!patch.description.definition) {
+    if (!edited.description.definition) {
       toast(t.saveFailed + ': ' + t.definition, 'err');
       return;
     }
-    if (!patch.purpose.reason) {
+    if (!edited.purpose.reason) {
       toast(t.saveFailed + ': ' + t.reason, 'err');
       return;
     }
-    var wasGreen = c.status === 'green';
+    var patch = collectEditPatch(c, initial, edited);
+    if (!Object.keys(patch).length) {
+      leaveEdit();
+      return;
+    }
     saveBtn.disabled = 'disabled';
     sendJson('PUT', '/api/concept/' + encodeURIComponent(slug), { patch: patch })
-      .then(function () {
+      .then(function (result) {
         // green→pending 강등 시엔 안내를 합쳐 한 토스트로(겹침 방지), 아니면 저장 완료만.
-        if (wasGreen) toast(t.saved + ' — ' + t.downgradedNotice, 'warn');
+        if (result.downgradedToPending) toast(t.saved + ' — ' + t.downgradedNotice, 'warn');
         else toast(t.saved, 'ok');
         state.editing = false;
         return reloadConcept(slug);
       })
       .catch(function (e) {
         saveBtn.disabled = null;
-        toast(t.saveFailed + ': ' + e.message, 'err');
+        errorMessage.textContent = t.saveFailed + ': ' + e.message;
       });
   });
-  cancelBtn.addEventListener('click', function () {
-    state.editing = false;
-    renderConcept(slug);
-  });
+  cancelBtn.addEventListener('click', leaveEdit);
 
   var editEntry = conceptEntry(slug);
   var editGroup = CPTopnav.groupKeyOf(editEntry);
@@ -1668,12 +1927,18 @@ function renderConceptEdit(slug) {
         ]),
         h('header', { class: 'hero' }, [
           statusBadge(c.status),
+          atomicBadge(c.atomic),
           h('h1', null, displayName(c.title, slug)),
         ]),
         h('div', { class: 'edit-bar' }, [saveBtn, cancelBtn]),
+        errorMessage,
+        notationIssueSection(editEntry, c),
         h('section', { class: 'section edit-form' }, [
           field(t.title, f.title),
           field(t.category, catBox),
+          choiceField(t.atomic, f.atomic),
+          choiceField(t.enableNotation, f.notation),
+          notationFields,
           h('h2', null, t.description),
           field(t.definition, f.definition),
           field(t.analogy, f.analogy),
@@ -1823,7 +2088,7 @@ function viewGraph(focusSlug) {
 
 // 의존성 없는 force-directed 시뮬레이션. 라벨은 textContent로만 설정한다.
 // 카메라(viewBox) 배율: 프리셋 선택(폭맞춤·쪽맞춤·75~200%) — 휠 줌은 민감해서 제공하지 않는다.
-// 휠은 상하좌우 스크롤(팬), 빈 배경 드래그도 팬. 기본은 폭맞춤이며, 사용자가 팬하기 전까지
+// 휠은 상하좌우 스크롤(팬), 빈 배경 드래그도 팬. 처음에는 쪽맞춤하며, 사용자가 팬하기 전까지
 // 시뮬레이션이 움직이는 동안 계속 다시 맞춘다(추적).
 function renderGraph(svg, data, gen, zoomBox) {
   var NS = 'http://www.w3.org/2000/svg';
@@ -1837,7 +2102,7 @@ function renderGraph(svg, data, gen, zoomBox) {
     W = dim.w,
     H = dim.h;
   var view = { x: 0, y: 0, w: W, h: H };
-  // 처음 들어오면 그래프 전체가 한 화면에 들어오게 쪽맞춤한다(knowledge-graph-view).
+  // architecture.md의 「지식 그래프의 생김새」에 따라 처음에는 그래프 전체를 쪽맞춤한다.
   var trackMode = 'fitp'; // 'fitw'(폭맞춤) | 'fitp'(쪽맞춤) — 퍼센트 배율은 추적 없음
   var tracking = true; // 팬/스크롤하는 순간 false — 같은 옵션을 다시 선택하면 재추적
   function applyView() {
@@ -1854,6 +2119,7 @@ function renderGraph(svg, data, gen, zoomBox) {
       type: d.type,
       href: d.href,
       title: d.title,
+      atomic: d.atomic === true,
       x: W / 2 + Math.cos(a) * R,
       y: H / 2 + Math.sin(a) * R,
       vx: 0,
@@ -1919,7 +2185,7 @@ function renderGraph(svg, data, gen, zoomBox) {
     view.h = bh;
     applyView();
   }
-  // 폭맞춤(기본): 그래프 폭을 화면 폭에 맞추고 위 정렬 — 세로로 길면 휠 스크롤로 내려본다
+  // 폭맞춤: 그래프 폭을 화면 폭에 맞추고 위 정렬 — 세로로 길면 휠 스크롤로 내려본다
   function fitWidth() {
     if (!nodes.length) return;
     var b = bbox();
@@ -1978,7 +2244,7 @@ function renderGraph(svg, data, gen, zoomBox) {
     window.addEventListener('mouseup', up);
   });
 
-  // 배율 프리셋 선택: 폭맞춤(기본) · 쪽맞춤 · 75~200%
+  // 배율 프리셋 선택: 폭맞춤 · 쪽맞춤(기본) · 75~200%
   if (zoomBox) {
     var zsel = h('select', {
       class: 'graph-focus graph-zoom-sel',
@@ -2052,12 +2318,12 @@ function renderGraph(svg, data, gen, zoomBox) {
     var tx = document.createElementNS(NS, 'text');
     tx.setAttribute('x', 13);
     tx.setAttribute('y', 4);
-    tx.textContent = d.label;
+    tx.textContent = d.label + (d.atomic ? ' · atomic' : '');
     g.appendChild(tx);
     // 파일 노드는 커스텀 툴팁이 경로를 보여주므로 네이티브 <title>은 개념·기능에만 둔다.
     if (d.type !== 'file') {
       var tt = document.createElementNS(NS, 'title');
-      tt.textContent = d.title || d.label;
+      tt.textContent = (d.title || d.label) + (d.atomic ? ' · ' + state.t.atomic : '');
       g.appendChild(tt);
     }
     g.addEventListener('mousedown', function (ev) {
@@ -2355,23 +2621,25 @@ function detectEditable() {
     });
 }
 
+function setManifest(manifest) {
+  state.manifest = manifest;
+  // locale이 없는 옛 manifest는 기존 프로젝트 기본 언어인 한국어로 표시한다.
+  var locale = manifest.locale === 'en' ? 'en' : 'ko';
+  state.t = I18N[locale];
+  document.documentElement.lang = locale;
+}
+
 function boot() {
   Promise.all([fetchJson('manifest.json'), detectEditable()])
     .then(function (res) {
-      var m = res[0];
-      state.manifest = m;
-      // UI 문구는 프로젝트 locale(manifest.locale)을 따른다. locale이 없는 옛 manifest는 한국어(기존 프로젝트 기본).
-      // 개념/기능 본문(data/*.json)은 작성된 언어 그대로 렌더한다.
-      var uiLocale = m.locale || 'ko';
-      state.t = I18N[uiLocale] || I18N.en;
-      document.documentElement.lang = uiLocale;
+      setManifest(res[0]);
       window.addEventListener('hashchange', route);
       route();
     })
     .catch(function () {
       var app = document.getElementById('app');
       app.textContent = '';
-      app.appendChild(h('div', { class: 'wrap' }, h('p', { class: 'muted' }, I18N.en.loadError)));
+      app.appendChild(h('div', { class: 'wrap' }, h('p', { class: 'muted' }, state.t.loadError)));
     });
 }
 

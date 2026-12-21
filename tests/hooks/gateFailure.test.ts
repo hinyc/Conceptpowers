@@ -92,7 +92,9 @@ describe('커밋 게이트 실행 실패 (fail-closed)', () => {
       input: { command: 'git commit -m x' },
     });
     expect(r!.hookSpecificOutput.permissionDecision).toBe('deny');
-    expect(r!.hookSpecificOutput.permissionDecisionReason).toContain('content to be committed');
+    expect(r!.hookSpecificOutput.permissionDecisionReason).toContain(
+      '커밋에 들어갈 내용을 확인하지 못했습니다'
+    );
   });
 
   it('오류 문구의 프로젝트 절대경로는 상대경로로 줄여 싣는다', async () => {

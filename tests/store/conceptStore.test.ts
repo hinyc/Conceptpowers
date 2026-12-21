@@ -5,8 +5,8 @@
 //  - globally-unique-slug 불변[0] "개념 이름표는 개념들 사이에서, 기능 이름표는 기능들 사이에서 유일하다 —
 //    묶음이 달라도 같은 벌 안에서는 두 번 쓸 수 없다" → slug 존재 여부를 전역으로 판단 / 다른 그룹에 동일 slug
 //    쓰기 거부 / 동일 경로 덮어쓰기 허용
-//  - settled-status 불변[2] "한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다"
-//    → settled green은 다른 상태로 전이할 수 없다 / settled red는 pending으로 되돌릴 수 없다
+//  - settled-status 불변[2] "상태만 바꿀 때 초록은 내릴 수 없고 빨강은 승인으로만 초록이 된다"
+//    → settled green은 다른 상태로 전이할 수 없다 / 미승인 red는 pending으로 되돌릴 수 없다
 //  - settled-status 구성요소[1] "노랑: 검토 중인 초안 — 검토가 끝나면 초록이 된다"
 //    → pending은 green/red로 정착할 수 있다 / 동일 상태 전이는 idempotent
 //  - human-owns-contract 불변[1] "자동 승인이 꺼져 있으면 개념 문서의 내용 변경은 반드시 사람의 확인을 거친다"
@@ -17,7 +17,7 @@
 //    → 편집 결과가 내려갔는지(downgradedToPending)를 함께 돌려준다 — pending·red 편집은 거짓
 //  - human-owns-contract 불변[14] "자동 추론한 빨강 제안은 규칙이 아니다 — 사람이 승인하거나, 자동 승인이 켜져
 //    있을 때 승인 에이전트가 통과시켜야 개념의 규칙이 되고, 그 전에는 코드를 다스리지 않는다"
-//    → red는 편집해도 red로 남는다(편집이 승인을 대신하지 않는다) / settled red는 pending으로 되돌릴 수 없다
+//    → red는 편집해도 red로 남는다(편집이 승인을 대신하지 않는다) / 미승인 red는 pending으로 되돌릴 수 없다
 //    (red가 벗어나는 길은 승인으로 green이 되는 것뿐) — 승인 명령 자체의 가드는 approve 테스트가 맡는다
 //  - concept-inline-edit 제한[0] "이름표·묶음(주소가 되는 값)이나 승인 상태를 편집 저장에 끼워 넣는 것 — 승인
 //    상태는 별도 절차로만 바뀐다" (고칠 수 있는 것과 없는 것의 구분은 관리 대상[0])
@@ -125,7 +125,7 @@ describe('conceptStore', () => {
     await expect(setConceptStatus(root, 'admin-role', 'red')).rejects.toThrow(/transition/i);
     await expect(setConceptStatus(root, 'admin-role', 'pending')).rejects.toThrow(/transition/i);
   });
-  it('settled red는 pending으로 되돌릴 수 없다(red→green만 허용)', async () => {
+  it('미승인 red는 pending으로 되돌릴 수 없다(red→green만 허용)', async () => {
     await writeConcept(root, base as any); // 기본 red
     await expect(setConceptStatus(root, 'admin-role', 'pending')).rejects.toThrow(/transition/i);
   });

@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "reference-first-duty",
   "group": "governance",
   "category": [
@@ -15,8 +16,8 @@
   },
   "state": {
     "managed": [
-      "참고자료를 읽는 단계와 읽지 않는 단계의 구분",
-      "참고자료에서 개념의 문장으로 옮겨진 규칙"
+      "formal: 참고자료읽기: 단계 -> {읽음, 읽지않음}",
+      "formal: 개념에옮긴규칙: 참고자료 -> 규칙[]"
     ]
   },
   "purpose": {
@@ -26,6 +27,9 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "개념다듬기제안(대상: 개념, 사유: 판단할수없는모호한규칙) -> success"
+    ],
     "allow": [
       "개념의 규칙이 모호해 판단이 안 될 때 그 사실을 알리고 개념을 다듬자고 제안하는 것"
     ],

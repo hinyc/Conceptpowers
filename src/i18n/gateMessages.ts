@@ -25,9 +25,11 @@ const ko = {
   recordReferenceSnapshot:
     '참고자료 기준점 이동 — 자동 승인이 켜져 있어도 사용자만 합니다(영향 개념을 다시 본 뒤 사용자가 명시적으로 요청해야 합니다)',
   recordUnresolved:
-    '명령 이름이 변수로 적혀 어떤 기록 명령인지 실행 전에 알 수 없는 호출 — 승인·정착·판단 기록일 수 있습니다(명령 이름을 그대로 적으면 이 질문은 사라집니다)',
+    '실행할 명령을 미리 확정할 수 없습니다. 승인·정착·판단 기록이나 참고자료 기준점 이동이 포함될 수 있습니다',
   humanRecordCommand: (records: string, meanings: string) =>
     `[HUMAN RECORD] ${records} — ${meanings}. 사람의 확인을 거쳐 남겨야 합니다 — 사유가 맞는지 확인한 뒤 진행하세요.`,
+  snapshotFailure: '커밋에 들어갈 내용을 확인하지 못했습니다. Git 저장소와 색인 상태를 확인하세요.',
+  evidenceFailure: '증빙 기록 파일 상태를 확인하지 못했습니다. Git 저장소를 확인하세요.',
   gateFailureChecks: (count: number, names: string) =>
     `[GATE FAILURE] 커밋 게이트 검사 ${count}종을 실행하지 못했습니다(${names})`,
   gateFailureCrash: (error: string) =>
@@ -49,7 +51,7 @@ const ko = {
   unapprovedRed: (list: string) =>
     `[WARNING] 미승인 개념 참조 (status=red) — ${list}. 사용자가 아직 승인하지 않은 개념을 참조합니다. 승인은 사용자가 직접 요청할 때만 합니다(update-concepts 승인 흐름) — 커밋을 통과시키려고 승인하지 않습니다.`,
   quality: (detail: string) =>
-    `[WARNING] 품질 미달 green 개념 — ${detail}. green 개념은 관리 대상·작동 원리·집행 가능한 규칙이 필요하고, 규칙은 다른 개념 이름 없이 그대로 판별되어야 합니다. update-concepts로 사용자와 함께 부족한 부분을 채우세요.`,
+    `[WARNING] 품질 미달 green 개념 — ${detail}. green 개념은 관리 대상·작동 원리·집행 가능한 규칙이 필요하고, 규칙에서 다른 개념을 참조할 때는 비원자 개념에서 원자 개념만 가리킬 수 있습니다. update-concepts로 사용자와 함께 부족한 부분을 채우세요.`,
 
   attestMissing: (list: string) =>
     `[WARNING] 충돌 검사 미실행 — ${list}. 이 개념 변경에 대한 신선한 정합성 검사 증빙이 없습니다. conceptpowers:update-concepts의 정합성 검사를 실행한 뒤 attest-consistency <slug> --result pass --compared all 로 기록하세요.`,
@@ -134,9 +136,13 @@ const en: GateText = {
   recordReferenceSnapshot:
     'moving the reference baseline — only the user does this, even with auto-approval on (after re-checking the affected concepts, on their explicit request)',
   recordUnresolved:
-    'a call whose command name is a variable, so it cannot be told before running which record command it is — it may be an approval, a settlement or a judgment record (write the command name literally and this question goes away)',
+    'the requested command cannot be determined before it runs. It may approve or settle a concept, record a judgment, or move the reference baseline',
   humanRecordCommand: (records, meanings) =>
     `[HUMAN RECORD] ${records} — ${meanings}. This must be recorded with a person's confirmation — check that the reason is right, then proceed.`,
+  snapshotFailure:
+    'Could not compute the content to be committed. Check the Git repository and index.',
+  evidenceFailure:
+    'Could not read the state of the evidence record files. Check the Git repository.',
   gateFailureChecks: (count, names) =>
     `[GATE FAILURE] ${count} commit-gate check(s) could not be run (${names})`,
   gateFailureCrash: (error) => `[GATE FAILURE] The commit gate could not run — ${error}`,
@@ -155,7 +161,7 @@ const en: GateText = {
   unapprovedRed: (list) =>
     `[WARNING] Reference to an unapproved concept (status=red) — ${list}. This references a concept the user has not approved yet. Approval happens only when the user asks for it directly (update-concepts approval flow) — never approve just to get a commit through.`,
   quality: (detail) =>
-    `[WARNING] Green concept below the quality floor — ${detail}. A green concept needs a managed subject, an operating principle, and enforceable rules, and each rule must be decidable without naming other concepts. Fill in the missing parts together with the user using update-concepts.`,
+    `[WARNING] Green concept below the quality floor — ${detail}. A green concept needs a managed subject, an operating principle, and enforceable rules, and only non-atomic concepts may reference other atomic concepts in rules. Fill in the missing parts together with the user using update-concepts.`,
 
   attestMissing: (list) =>
     `[WARNING] Conflict check not run — ${list}. There is no fresh consistency-check attestation for this concept change. Run the consistency check of conceptpowers:update-concepts, then record it with attest-consistency <slug> --result pass --compared all.`,

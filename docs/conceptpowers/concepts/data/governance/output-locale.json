@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "output-locale",
   "group": "governance",
   "category": [
@@ -15,7 +16,7 @@
   },
   "state": {
     "managed": [
-      "이 프로젝트가 정한 산출물 언어 한 값"
+      "formal: 산출물언어: 프로젝트 -> 언어"
     ]
   },
   "purpose": {
@@ -25,6 +26,9 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "산출물작성(대상: 프로젝트, 산출물: 사람이읽을새산출물) -> success"
+    ],
     "allow": [],
     "restrict": [],
     "interaction": "소유권 원칙(human-owns-contract)에 따라 언어 설정을 바꾸는 것도 사람의 결정이다."

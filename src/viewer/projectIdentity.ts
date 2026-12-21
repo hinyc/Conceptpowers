@@ -1,5 +1,6 @@
-// @concept:human-owns-contract
+// @concept:none
 // src/viewer/projectIdentity.ts — 뷰어가 "어느 프로젝트의 것인지" 알리는 식별 정보.
+// 근거: docs/conceptpowers/infra/infra.md의 「뷰어 서버」.
 // 같은 폴더는 어떤 경로로 들어와도(심볼릭 링크·macOS /var→/private/var·Windows 드라이브 대소문자)
 // 같은 id가 나오도록 실제 경로로 정규화한다. 던지지 않는다.
 import { createHash } from 'node:crypto';

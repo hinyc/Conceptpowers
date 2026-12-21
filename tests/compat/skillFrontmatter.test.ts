@@ -9,7 +9,7 @@
 //  - skill-surface 불변 "절차 문서는 스킬로 노출되지 않는다 — 첫머리에 스킬 머리말을 두지 않는다"
 //    → references/*.md는 머리말로 시작하지 않는다
 //  - skill-surface 불변 "스킬이 가리키는 절차 문서·스킬·도구 명령은 실제로 존재한다"
-//    → conceptpowers:<skill> 언급은 실제 스킬 / references/<file>.md는 같은 스킬 폴더에 실재 /
+//    → conceptpowers:<skill> 언급은 실제 스킬 / 절차 문서 경로는 같은 스킬 또는 명시한 상대 경로에 실재 /
 //      node "<cli>" <subcommand>는 src/cli.ts에 정의된 명령 (원본·번역본 모두 — 번역본의 안내도 실재를 가리킨다.
 //      번역본은 원본 references/<file>.md를 가리킬 수 있다)
 //  - skill-surface 불변 "도구가 열고 따르는 원본은 영어로 쓴다 — 설명문에는 사용자가 실제로 쓰는 다른 언어의 말을 함께 담을 수 있다"
@@ -20,7 +20,7 @@
 //    → 원본은 .ko.md를 가리키지 않는다 / 스킬 검사·절차 문서 검사 대상에서 번역본을 뺀다
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const SKILLS_DIR = 'skills';
 const TRANSLATION = /\.ko\.md$/;
@@ -196,13 +196,14 @@ describe('skill cross-references', () => {
     }
   });
 
-  it('references/<file>.md 언급은 같은 스킬 폴더에 실제로 있다', () => {
+  it('절차 문서가 해당 스킬 또는 명시된 상대 경로에 실제로 있다', () => {
     for (const doc of allDocs) {
-      for (const m of doc.text.matchAll(/references\/([a-z-]+\.md)/g)) {
-        expect(
-          existsSync(join(SKILLS_DIR, doc.dir, 'references', m[1])),
-          `${doc.path} → ${m[0]}`
-        ).toBe(true);
+      for (const [ref] of doc.text.matchAll(/(?:(?:\.\.\/)+[a-z-]+\/)?references\/[a-z-]+\.md/g)) {
+        const base = ref.startsWith('../') ? dirname(doc.path) : join(SKILLS_DIR, doc.dir);
+        expect(existsSync(join(base, ref)), `${doc.path} → ${ref}`).toBe(true);
+      }
+      for (const [, sibling] of doc.text.matchAll(/\]\(([a-z-]+\.md)\)/g)) {
+        expect(existsSync(join(dirname(doc.path), sibling)), `${doc.path} → ${sibling}`).toBe(true);
       }
     }
   });

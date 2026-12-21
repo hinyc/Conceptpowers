@@ -232,7 +232,7 @@ export async function decidePreToolUse(
     const records = recordCommandsToAsk(command, autoApprove);
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
-    const recordAsk = commandAsk(command, records, t, locale);
+    const recordAsk = commandAsk(command, records, t, locale, ev.cwd ?? root);
     // 명령 글자가 아니라 실제로 실행될 커밋 호출을 해석하고, 실제로 커밋될 파일을 검사한다
     // (governance-mode 불변: 실행 전에 그 파일들을 확정할 수 없으면 강도에 맞춰 대응).
     const plan = await planCommit(command, { resolveAlias: createAliasResolver(root) });
@@ -322,7 +322,7 @@ function recordCommandFinding(records: string[], t: GateText): GateFinding {
       records.map((r) => recordMeaning(r, t)).join(' / ')
     ),
     context:
-      "This command records a human judgment: letting a changed concept pass the commit gate without code or test changes (attest-no-code / attest-test-review), approving a red concept to green (approve — only on the user's explicit request), or settling a pending concept to green (settle). The record must reflect the user's confirmation, so it asks every time in every enforcement mode. State the concept and the exact reason to the user; proceed only if they confirm. (When the user has turned auto-approval on in init.json, a separate auto-approver agent runs these with --by auto-approver and is not asked.)",
+      'State the action and the exact reason to the user and proceed only if they confirm. When auto-approval is off, approve, settle, attest-no-code and attest-test-review require confirmation. With auto-approval on, those calls proceed without a question regardless of --by. Moving the reference baseline remains a human decision, including when a dynamic invocation could run reference-snapshot.',
   };
 }
 
@@ -332,11 +332,12 @@ function commandAsk(
   command: string,
   records: string[],
   t: GateText,
-  locale: Locale
+  locale: Locale,
+  cwd: string
 ): GateFinding | null {
   return mergeAlwaysAsk(
     records.length > 0 ? recordCommandFinding(records, t) : null,
-    configShellWriteFinding(command, locale)
+    configShellWriteFinding(command, locale, cwd)
   );
 }
 
@@ -404,7 +405,7 @@ async function decideCommit(
   const { cfg, autoApprove } = settings;
   // 커밋될 트리를 미리 만들어 목록과 파일마다 커밋될 내용을 git에게서 받는다. 호출자가 목록을 준 경우(테스트)는
   // 목록에 든 파일은 디스크 내용, 나머지는 마지막 커밋 내용이 커밋된다고 본다.
-  const snapshot = ev.changedFiles ? null : await snapshotCommit(root, target);
+  const snapshot = ev.changedFiles ? null : await snapshotCommit(root, target, locale);
   const files = ev.changedFiles ?? snapshot!.files;
   const deleted = snapshot ? snapshot.deleted : (ev.deletedFiles ?? []);
   const commit = snapshot ? snapshot.content : injectedContent(root, files);
@@ -602,7 +603,7 @@ export async function decidePreToolUseSafe(
     const t = gateText[locale];
     let recordAsk: GateFinding | null = null;
     try {
-      recordAsk = commandAsk(command, records, t, locale);
+      recordAsk = commandAsk(command, records, t, locale, ev.cwd ?? root);
     } catch {
       recordAsk = records.length > 0 ? recordCommandFinding(records, t) : null;
     }

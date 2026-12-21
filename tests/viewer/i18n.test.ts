@@ -87,6 +87,12 @@ describe('뷰어 UI 문구표', () => {
     const r = await bootWith({});
     expect(r.t.conceptList).toBe('개념 목록');
   });
+
+  it('지원하지 않는 locale 값은 기존 프로젝트 기본(ko)을 따른다', async () => {
+    const r = await bootWith({ locale: 'ja' });
+    expect(r.t.conceptList).toBe('개념 목록');
+    expect(r.lang).toBe('ko');
+  });
 });
 
 describe('프로젝트 locale이 manifest로 전달된다', () => {

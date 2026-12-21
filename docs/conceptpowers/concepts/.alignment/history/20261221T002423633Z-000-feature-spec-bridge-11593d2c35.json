@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "4:336eab9aed06",
+  "prevHash": "3:14822e161c95",
+  "reason": "기능 기록, 따르는 개념 이름표와 구현 코드 경로의 관계를 형식으로 적는다.",
+  "at": "2026-12-21T00:24:23.633Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "globally-unique-slug",
   "group": "governance",
   "category": [
@@ -22,8 +23,8 @@
   },
   "state": {
     "managed": [
-      "개념과 기능마다 하나씩 정해진 이름표",
-      "각 개념에 달려 있는 별칭 목록"
+      "formal: 이름표: 개념또는기능 -> 이름표",
+      "formal: 별칭목록: 개념 -> 별칭[]"
     ]
   },
   "purpose": {
@@ -33,6 +34,10 @@
     "painPoints": []
   },
   "actions": {
+    "signatures": [
+      "이름표로찾기(종류: {개념, 기능}, 이름: 이름표) -> success(개념또는기능)",
+      "별칭으로찾기(이름: 별칭) -> success(개념)"
+    ],
     "allow": [
       "묶음 구조와 무관하게 이름표만으로 개념이나 기능을 찾아가는 것",
       "별칭이 있는 개념을 보여줄 때 그 별칭들을 별칭이라고 밝힌 채 함께 보여주는 것"

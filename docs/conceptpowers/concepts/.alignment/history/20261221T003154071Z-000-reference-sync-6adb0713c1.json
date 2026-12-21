@@ -1,0 +1,11 @@
+{
+  "slug": "reference-sync",
+  "hash": "4:a96193ee027d",
+  "prevHash": "4:fcd00e0f75c5",
+  "reason": "알림에 실패해도 세션을 막지 않는 기존 불변 규칙에 맞춰 세션 시작 알림의 실패 결과를 명시한다.",
+  "at": "2026-12-21T00:31:54.071Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

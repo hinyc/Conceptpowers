@@ -1,5 +1,5 @@
 // @concept:generated-not-hand-edited @concept:plugin-version-sync
-// 릴리스 절차를 한 번에 강제한다: develop·깨끗한 트리 확인 → 검증(타입 검사·커버리지 기준 테스트·포맷) → 버전 4곳 동기화 →
+// 릴리스 절차를 한 번에 강제한다: develop·깨끗한 트리 확인 → 검증(포맷·타입 검사·커버리지 기준 테스트) → 버전 4곳 동기화 →
 // 재빌드·렌더 → develop에 릴리스 커밋 → main에 허용 목록 파일만 반영한 배포 커밋 + annotated 태그(태그는 main 커밋에).
 // Claude Code·Codex 자동 업데이트는 plugin.json의 version 문자열이 바뀔 때만 사용자에게 반영되고 사용자 설치는 main을 따르므로,
 // "버전만 올리고 빌드를 안 담거나" "검증 없이 올리는" 실수를 구조적으로 막는다. push는 하지 않는다 — 명령만 출력한다.

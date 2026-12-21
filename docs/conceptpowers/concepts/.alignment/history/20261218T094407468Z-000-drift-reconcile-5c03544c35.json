@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "4:5947bb43b695",
+  "prevHash": "4:1ec5438ef407",
+  "reason": "결산 근거의 정확한 위치를 적고 코드무관 기록을 남길 때와 커밋할 때의 확인을 구분한다.",
+  "at": "2026-12-18T09:44:07.468Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

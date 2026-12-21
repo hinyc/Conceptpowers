@@ -11,8 +11,12 @@ import type { GateFinding } from './types.js';
 
 const INIT_REL = `${CP_REL}/init.json`;
 
-export function configShellWriteFinding(command: string, locale: Locale): GateFinding | null {
-  if (!writesGovernanceConfig(command)) return null;
+export function configShellWriteFinding(
+  command: string,
+  locale: Locale,
+  cwd?: string
+): GateFinding | null {
+  if (!writesGovernanceConfig(command, cwd)) return null;
   return {
     gate: 'governance-files',
     reason: gateText[locale].govShellWriteConfig(INIT_REL),

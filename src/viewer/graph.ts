@@ -14,6 +14,7 @@ export interface GraphNode {
   type: NodeType;
   href: string;
   title: string;
+  atomic?: boolean;
 }
 
 export interface GraphEdge {
@@ -75,6 +76,7 @@ export function buildGraphData(
       type: 'concept',
       href: conceptHref(c),
       title: c.slug,
+      atomic: c.atomic === true,
     });
     const links = [...new Set([...(c.codeLinks ?? []), ...own(codeLinksBySlug, c.slug)])];
     for (const path of links) {

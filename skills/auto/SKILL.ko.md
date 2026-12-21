@@ -66,6 +66,9 @@ architecture.md / infra.md가 아직 템플릿이면:
 
 ## Stage 2 — 개념 업데이트
 
+모든 단계에서 개념별 평문 또는 [형식 표기 1판](../update-concepts/references/notation.md)을 `atomic`과
+`sync`까지 유지해 넘긴다. 개념 수정은 `conceptpowers:update-concepts`에 맡긴다.
+
 `conceptpowers:update-concepts` 호출. 진단 결과에 따라 계기가 정해진다:
 
 - `changed/removed` 또는 `added`가 있으면 **계기 A(참고자료 변경 반영)** — 영향 개념부터. 끝나면 사용자 확인 후 기준점 기록.

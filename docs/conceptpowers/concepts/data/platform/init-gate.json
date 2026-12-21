@@ -1,4 +1,5 @@
 {
+  "notationVersion": 1,
   "slug": "init-gate",
   "group": "platform",
   "category": [
@@ -15,7 +16,7 @@
   },
   "state": {
     "managed": [
-      "프로젝트에 개념 관리를 시작했다는 표시가 있는지 여부"
+      "formal: 초기화표시: 프로젝트 -> 여부"
     ]
   },
   "purpose": {
@@ -27,7 +28,7 @@
   "actions": {
     "allow": [],
     "restrict": [
-      "초기화 표시가 없는 상태를 정상으로 보고하는 것"
+      "formal: forbid 정상보고(대상) if not 초기화표시(대상)"
     ],
     "interaction": "커밋 게이트 강도(governance-mode)와는 적용 범위가 다르다. 그쪽은 커밋할 때 발견된 문제를 강도에 따라 차단·질문·경고로 다루고, 이쪽은 명령을 실행할 수 있는지를 미리 따진다. 초기화 여부 확인에는 문지기 강도가 적용되지 않는다."
   },

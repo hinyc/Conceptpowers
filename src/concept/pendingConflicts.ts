@@ -12,11 +12,10 @@ const PendingConflictsSchema = z.record(z.string(), z.string());
 // 판독은 이 엄격 판독 하나다(쓰기 경로·문지기 공용): 파일이 없을 때만 빈 기록. 깨진 파일(파싱·검증 실패)은
 // 던져서 다른 개념의 충돌 사유를 빈 값으로 덮어쓰지 않게 한다.
 export function readPendingConflictsStrict(root: string): Promise<PendingConflicts> {
-  return readJsonRecordStrict(
-    cpPaths(root).pendingConflicts,
-    PendingConflictsSchema,
-    '충돌 사유 기록 파일'
-  );
+  return readJsonRecordStrict(cpPaths(root).pendingConflicts, PendingConflictsSchema, root, {
+    ko: '충돌 사유 기록 파일',
+    en: 'conflict log',
+  });
 }
 
 export async function setPendingConflict(

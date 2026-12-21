@@ -1,0 +1,11 @@
+{
+  "slug": "pending-diff",
+  "hash": "4:798fbd8ba25c",
+  "prevHash": "3:8413b24d8aac",
+  "reason": "기존 승인본의 보관 기준과 비교 중 내용·상태 변경 금지, 검토 중 전용 표시를 형식 표기 1판으로 옮긴다.",
+  "at": "2026-12-21T00:25:51.747Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

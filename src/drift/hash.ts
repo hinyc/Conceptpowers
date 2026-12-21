@@ -1,30 +1,57 @@
 // @concept:drift-reconcile
 import { createHash } from 'node:crypto';
 import type { Concept } from '../schema/concept.js';
+import { notationEntries, type NotationEntry } from '../concept/notation.js';
 
-// 지문 계산 규칙의 판(version). 계약에 넣는 항목이 바뀌면 판을 올린다 —
-// 판이 다른 지문끼리는 견주지 않고(가짜 어긋남 방지), 다음 결산 때 현재 판으로 재기준된다.
-// 2판: 상호작용(interaction)을 계약에서 제외 — 역할 경계 서술이라 개념의 독립 편집을 막지 않는다.
-// 3판: 관리 대상(state.managed)과 작동 원리(operationalPrinciple)를 계약에 포함 —
-//      개념이 무엇을 쥐고 있고 어떤 장면으로 목적을 이루는지가 바뀌면 코드도 따라와야 한다.
-export const CONTRACT_HASH_VERSION = 3;
+// 2판부터 역할 경계(interaction)를 제외하고, 3판부터 관리 대상과 작동 원리를 포함한다.
+// 4판은 원자 여부·형식 규칙·타입 매개변수·시그니처·sync의 계약을 구별한다.
+export const CONTRACT_HASH_VERSION = 4;
 
-// 코드가 따라야 할 "계약" 필드만 해시한다. 표현/메타 필드(title, status,
-// analogy, example, interaction, aliases 등)는 제외해 사소한 편집을 drift로 오인하지 않는다.
+function value(entry: NotationEntry): string | { formal: string } | { invalid: string } {
+  if (!entry.formal) return entry.text;
+  return entry.parsed ? { formal: entry.parsed.normalized } : { invalid: entry.text };
+}
+
 export function contractHash(c: Concept): string {
+  const entries = notationEntries(c);
+  const list = (kind: NotationEntry['kind']) => entries.filter((e) => e.kind === kind).map(value);
+  const sync = new Map(
+    entries.filter((e) => e.field.startsWith('sync[')).map((e) => [e.field, value(e)])
+  );
+  // 평문 계약은 3판과 JSON 키 순서·타입·값까지 동일하게 직렬화한다.
+  // 따라서 3판 기록은 접두만 옮겨 대조할 수 있고, 형식으로 전환한 항목은 객체라 평문과 구별된다.
   const contract = {
     definition: c.description.definition,
     components: c.description.components,
-    managed: c.state.managed,
-    allow: c.actions.allow,
-    restrict: c.actions.restrict,
-    immutableRules: c.principle.immutableRules,
-    operationalPrinciple: c.principle.operationalPrinciple,
+    managed: list('managed'),
+    allow: list('allow'),
+    restrict: list('restrict'),
+    immutableRules: list('immutableRules'),
+    operationalPrinciple: list('operationalPrinciple')[0],
     lifecycle: c.principle.lifecycle,
     reason: c.purpose.reason,
+    atomic: c.atomic || undefined,
+    typeParameters: c.typeParameters?.length
+      ? c.typeParameters.map((t) => t.normalize('NFC'))
+      : undefined,
+    signatures: c.actions.signatures?.length ? list('signatures') : undefined,
+    sync: c.sync?.length
+      ? c.sync.map(({ then }, i) => ({
+          when: sync.get(`sync[${i}].when`),
+          where: sync.get(`sync[${i}].where`),
+          then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`)),
+        }))
+      : undefined,
   };
   const digest = createHash('sha256').update(JSON.stringify(contract)).digest('hex').slice(0, 12);
   return `${CONTRACT_HASH_VERSION}:${digest}`;
+}
+
+// 3→4만 평문 계약을 그대로 인식한다. 이전 판끼리 혹은 알 수 없는 판은 호환시키지 않는다.
+export function sameContractHash(recorded: string, current: string): boolean {
+  return (
+    recorded === current || (recorded.startsWith('3:') && current === '4:' + recorded.slice(2))
+  );
 }
 
 // 지문 문자열에서 판을 읽는다. 접두가 없는 옛 지문은 1판이다.

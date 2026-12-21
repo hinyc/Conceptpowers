@@ -1,10 +1,11 @@
-// @concept:plugin-version-sync
+// @concept:output-locale @concept:plugin-version-sync
 // src/init/packageScript.ts
 // 대상 프로젝트의 package.json에 "뷰어 열기" 스크립트(concepts:view)를 보장한다.
 // 뷰어는 data/*.json을 fetch하므로 file://가 아닌 http로 열어야 한다.
 // 의존성 0인 정적 서버(serve.mjs)를 node로 실행해 기본 브라우저를 띄운다.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { readProjectLocale } from './readConfig.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 
 export const VIEWER_SCRIPT_NAME = 'concepts:view';
@@ -53,7 +54,11 @@ export async function upsertViewerScript(root: string): Promise<ViewerScriptStat
   try {
     pkg = JSON.parse(raw);
   } catch (error) {
-    throw new Error(`package.json 파싱 실패: ${(error as Error).message}`);
+    const message =
+      (await readProjectLocale(root)) === 'en'
+        ? 'Could not parse package.json'
+        : 'package.json 파싱 실패';
+    throw new Error(`${message}: ${(error as Error).message}`, { cause: error });
   }
   const scripts = (pkg.scripts as Record<string, string> | undefined) ?? {};
   const existing = scripts[VIEWER_SCRIPT_NAME];

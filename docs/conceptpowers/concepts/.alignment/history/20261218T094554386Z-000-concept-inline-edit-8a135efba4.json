@@ -1,0 +1,11 @@
+{
+  "slug": "concept-inline-edit",
+  "hash": "4:e0b627abdd26",
+  "prevHash": "4:a52c2a6e5c2a",
+  "reason": "뷰어에서 원자 여부와 새 형식 항목을 편집하고 평문 문서에 형식 표기를 켤 수 있는 범위를 명확히 한다.",
+  "at": "2026-12-18T09:45:54.386Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

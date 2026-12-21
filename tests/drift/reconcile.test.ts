@@ -29,6 +29,9 @@ import { join, dirname } from 'node:path';
 import { reconcileAfterCommit } from '../../src/drift/reconcile.js';
 import { writeConcept, readConcept } from '../../src/store/conceptStore.js';
 import { writeFeature } from '../../src/store/featureStore.js';
+import { computeDrift } from '../../src/drift/detect.js';
+import { checkDrift } from '../../src/hooks/gates/driftGate.js';
+import { auditIntegrity } from '../../src/audit/audit.js';
 import { writeLock, readLock } from '../../src/drift/lock.js';
 import { readHistory } from '../../src/drift/history.js';
 import { contractHash } from '../../src/drift/hash.js';
@@ -313,5 +316,46 @@ describe('reconcileAfterCommit', () => {
       const res = await reconcileAfterCommit(root, [DOC]);
       expect(res.pruned).toEqual([]);
     });
+  });
+});
+
+describe('3판 기준선 [규칙: 판 변경만 재기준, 열린 어긋남은 맞물릴 때 결산]', () => {
+  // 기존 평문 concept()을 3판 직렬화로 계산한 실제 지문. 새 알고리즘으로 만들지 않는다.
+  const lock = { hash: '3:84e2d33fd305', at: 't' };
+  it('판만 다르면 어긋남이나 무시함을 기록하지 않는다', async () => {
+    const c = await writeConcept(root, concept({ notationVersion: 1 }));
+    await writeLock(root, { 'auth-token': lock });
+    expect(await computeDrift(root)).toEqual([]);
+    await reconcileAfterCommit(root, [], 'next');
+    expect((await readLock(root))[c.slug].hash).toBe(contractHash(c));
+    expect(await readHistory(root)).toEqual([]);
+  });
+  it.each([
+    { description: { definition: 'v2' } },
+    { atomic: true },
+    { notationVersion: 1, typeParameters: ['T'] },
+    { notationVersion: 1, actions: { signatures: ['A() -> success'] } },
+    { notationVersion: 1, sync: [{ name: '연결', when: 'A()', then: ['B()'] }] },
+  ])('기존 내용 차이나 새 계약은 무관한 커밋에서 닫지 않는다 %o', async (over) => {
+    await makeDrift();
+    const c = await writeConcept(root, concept(over));
+    await writeLock(root, { 'auth-token': lock });
+    const input = {
+      root,
+      files: [DOC],
+      locale: 'ko' as const,
+      cfg: null,
+      report: await auditIntegrity(root, []),
+    };
+    expect(await checkDrift(input)).not.toBeNull();
+    await reconcileAfterCommit(root, ['other.ts'], 't2');
+    expect((await readLock(root))[c.slug]).toEqual(lock);
+    expect(await computeDrift(root)).toMatchObject([
+      { slug: c.slug, lockedHash: lock.hash, currentHash: contractHash(c) },
+    ]);
+    expect((await reconcileAfterCommit(root, [DOC, 'src/login.ts'], 't3')).aligned).toEqual([
+      c.slug,
+    ]);
+    expect((await readLock(root))[c.slug].hash).toBe(contractHash(c));
   });
 });

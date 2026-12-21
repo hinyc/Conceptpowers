@@ -1,0 +1,11 @@
+{
+  "slug": "reference-sync",
+  "hash": "4:fcd00e0f75c5",
+  "prevHash": "3:4bff5d508553",
+  "reason": "자료별 기준점과 영향 개념, 변경 비교·세션 시작 알림을 형식으로 적는다. 기준점 이동 조건은 그대로 둔다.",
+  "at": "2026-12-21T00:24:59.341Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

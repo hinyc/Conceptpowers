@@ -6,6 +6,7 @@
 import type { Concept, ConceptStatus, ConceptCategory } from '../schema/concept.js';
 import type { Feature } from '../schema/feature.js';
 import { type Locale } from '../schema/initConfig.js';
+import { notationIssues, type NotationIssue } from '../concept/notation.js';
 import { buildGraphData, type GraphData } from './graph.js';
 
 export interface ConceptEntry {
@@ -14,10 +15,12 @@ export interface ConceptEntry {
   title: string;
   status: ConceptStatus;
   category: ConceptCategory[];
+  atomic: boolean;
   // 찾아오는 길을 넓히는 다른 이름들(globally-unique-slug). 가리키는 열쇠는 언제나 slug다.
   aliases: string[];
   url: string;
   codeLinks: string[];
+  notationIssues?: NotationIssue[];
 }
 
 // 기능은 목록의 색인 줄로만 나타난다(feature-spec-bridge) — 줄에 필요한 것만 담고,
@@ -55,20 +58,26 @@ export function buildManifest(
   locale: Locale,
   codeLinksBySlug: Record<string, string[]> = {}
 ): Manifest {
-  const defined = new Set(concepts.map((c) => c.slug));
+  const slugs = concepts.map((c) => c.slug);
+  const defined = new Set(slugs);
   return {
     version: 1,
     locale,
-    concepts: concepts.map((c) => ({
-      slug: c.slug,
-      group: c.group ?? '',
-      title: c.title,
-      status: c.status,
-      category: c.category,
-      aliases: c.aliases,
-      url: conceptUrl(c),
-      codeLinks: mergeLinks(c, codeLinksBySlug),
-    })),
+    concepts: concepts.map((c) => {
+      const issues = notationIssues(c, slugs, locale);
+      return {
+        slug: c.slug,
+        group: c.group ?? '',
+        title: c.title,
+        status: c.status,
+        category: c.category,
+        atomic: c.atomic === true,
+        aliases: c.aliases,
+        url: conceptUrl(c),
+        codeLinks: mergeLinks(c, codeLinksBySlug),
+        ...(issues.length ? { notationIssues: issues } : {}),
+      };
+    }),
     features: features.map((f) => ({
       slug: f.slug,
       group: f.group ?? '',

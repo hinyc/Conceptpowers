@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "4:069047f4dbdf",
+  "prevHash": "4:1cdc14c95644",
+  "reason": "원격의 환경별 업데이트 절차와 사람의 확인 규칙을 보존하고 버전 도장·기존 설정값 및 기준 문서 불변에 로컬 형식 표기를 다시 적용한다.",
+  "at": "2026-12-21T00:40:27.466Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

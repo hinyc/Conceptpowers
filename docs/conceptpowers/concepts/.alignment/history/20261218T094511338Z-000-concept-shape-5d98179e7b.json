@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "4:bf4f2ad610de",
+  "prevHash": "4:4b55b9a3cbd8",
+  "reason": "발견 목록에는 현재 문서에서 반복되는 용어도 포함하며, 다시 훑었을 때의 문서를 기준으로 삼는다.",
+  "at": "2026-12-18T09:45:11.338Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -58,8 +58,10 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    and let the user cut or change it before anything is edited. Switch on: continue, and the end-of-task `changed` list
    is where the user looks.
 6. **Edit through update-concepts.** For each non-owner concept, remove the repeated rule (or rewrite the sentence so
-   it no longer explains the term) and name the owner in `actions.interaction` — never inside a rule field, where
-   another concept's name makes the concept fail `quality`. If the owner's wording needs a tidy-up, edit the owner
+   it no longer explains the term). Apply [notation v1](../update-concepts/references/notation.md).
+   Compare meaning across formal entries and prose. Preserve distinct outcomes, conditions and `sync`
+   calls. Using an atomic concept in a non-atomic rule does not duplicate it. Name the owner in
+   `actions.interaction` for a boundary. If the owner's wording needs a tidy-up, edit the owner
    too. Follow the "Concept shape" section of `conceptpowers:update-concepts` and apply with
    `edit-concept <slug> --file <patch.json> --reason "<rule> is owned by <owner>" --root .`. If the edit would leave a
    concept with no rule at all, stop and ask the user — that is a merge or a deletion, which is the user's call.

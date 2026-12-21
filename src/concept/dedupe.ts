@@ -5,6 +5,7 @@
 //  (b) 여러 개념의 규칙에 반복 등장하는 이름·용어 — 개념이 정의한 용어(제목·별칭·구성 항목 머리말)와
 //      정의되지 않은 채 여러 개념에 되풀이되는 두 낱말 묶음
 import type { Concept } from '../schema/concept.js';
+import { ruleValue } from './notation.js';
 import { ruleSentences } from './shape.js';
 import {
   DEDUPE_MAX_PHRASES,
@@ -73,7 +74,12 @@ const round3 = (n: number): number => Math.round(n * 1000) / 1000;
 function identityGrams(c: Concept): Set<string> {
   return bigrams(
     normalizeForCompare(
-      [c.title, c.description.definition, ...c.state.managed, ...c.description.components].join(' ')
+      [
+        c.title,
+        c.description.definition,
+        ...c.state.managed.map((raw) => ruleValue(c, raw).text),
+        ...c.description.components,
+      ].join(' ')
     )
   );
 }
@@ -113,6 +119,7 @@ function estimateOwner(
 }
 
 interface PreparedRule extends RuleRef {
+  signatureName?: string;
   grams: Set<string>;
 }
 
@@ -121,7 +128,13 @@ function prepareRules(concepts: readonly Concept[]): PreparedRule[] {
     ruleSentences(c)
       .map((r) => ({ slug: c.slug, field: r.field, text: r.text }))
       .filter((r) => normalizeForCompare(r.text).length >= DEDUPE_MIN_RULE_CHARS)
-      .map((r) => ({ ...r, grams: bigrams(normalizeForCompare(r.text)) }))
+      .map((r) => ({
+        ...r,
+        grams: bigrams(normalizeForCompare(r.text)),
+        signatureName: r.field.startsWith('actions.signatures[')
+          ? r.text.split('(', 1)[0].trim().normalize('NFC')
+          : undefined,
+      }))
   );
 }
 
@@ -136,6 +149,8 @@ function findSimilarPairs(
     for (let j = i + 1; j < rules.length; j++) {
       const [x, y] = [rules[i], rules[j]];
       if (x.slug === y.slug) continue;
+      // 같은 매개변수·성공 표기만으로 서로 다른 행동이 반복으로 잡히지 않게 한다.
+      if (x.signatureName && y.signatureName && x.signatureName !== y.signatureName) continue;
       const similarity = diceSimilarity(x.grams, y.grams);
       if (similarity < DEDUPE_SIMILARITY_MIN) continue;
       const a = { slug: x.slug, field: x.field, text: x.text };

@@ -7,6 +7,8 @@ reads it. The judgment rules, the concepts-only basis and the prohibitions stay 
 
 - `slug → files` in `docs/conceptpowers/.cache/mapping.json` + the `codePaths` of features that point to that concept
   (`docs/conceptpowers/features/**`). Skip paths that are not on disk.
+- For [formal entries](../../update-concepts/references/notation.md), trace event producers and
+  consumers across files. Cite the field or `sync` name and report any unverified outcome.
 - If there are many files, look first at the files that touch the rules (files handling the managed state that the
   allowed/restricted actions change), and tell the user the rest are sample-checked.
 

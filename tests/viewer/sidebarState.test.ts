@@ -6,7 +6,7 @@
 // 검증 대상 규칙 ↔ 시나리오:
 //  - viewer-navigation 허용 "사람이 아무 선택도 한 적 없을 때만 기본값을 쓰는 것"
 //    → 아무 선택도 한 적 없으면 기본 열림이다 (곁 목록은 넓은 화면 전용이라 너비는 보지 않는다)
-//  - viewer-navigation 불변 "기록된 선택이 있으면 기본값보다 그 선택을 우선한다"
+//  - viewer-navigation 허용 "사람이 직접 조작한 선택을 남겨 두었다가 다음에 그대로 되살리는 것"
 //    → 사용자가 닫으면 닫힘을 기억해 유지한다 / 닫았다가 다시 열면 열림을 기억해 유지한다
 //  - viewer-navigation 불변 "선택을 기록하는 것은 사람이 직접 조작했을 때뿐이다 — 상황 변화로는
 //    기록하지 않는다"
@@ -61,7 +61,7 @@ describe('CPSidebar 열림 상태 (viewer-navigation: 기본 열림, 저장된 �
     expect(loadSidebar(320).isOpen()).toBe(true);
   });
 
-  it('사용자가 닫으면 닫힘 상태를 기억해 유지한다 (규칙: 저장된 선택이 기본값보다 우선)', () => {
+  it('사용자가 닫으면 닫힘 상태를 기억해 유지한다 [규칙: 사람이 직접 조작한 선택을 다음에 그대로 되살린다]', () => {
     const sidebar = loadSidebar(1920);
     sidebar.setOpen(false);
     expect(sidebar.isOpen()).toBe(false);

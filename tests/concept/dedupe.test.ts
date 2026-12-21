@@ -79,6 +79,19 @@ describe('scanDuplicates', () => {
     expect(term?.concepts.map((x) => x.slug).sort()).toEqual(['another-rule', 'other-rule']);
   });
 
+  it('시그니처의 공통 문법만 같은 행동은 반복으로 잡지 않는다 [규칙: 반복된 규칙을 찾아 알린다]', () => {
+    const action = (slug: string, name: string) =>
+      c(slug, [], {
+        notationVersion: 1,
+        actions: { signatures: [`${name}(대상: 개념) -> success`] },
+      });
+    const report = scanDuplicates([
+      action('a', '내용수정'),
+      action('b', '검토중알림'),
+      action('c', '내용수정'.normalize('NFD')),
+    ]);
+    expect(report.pairs.map((pair) => [pair.a.slug, pair.b.slug])).toEqual([['a', 'c']]);
+  });
   it('결과는 결정적이다', () => {
     expect(scanDuplicates(concepts)).toEqual(scanDuplicates(concepts));
   });

@@ -1,4 +1,4 @@
-// @concept:governance-mode @concept:settled-status
+// @concept:output-locale @concept:governance-mode @concept:settled-status
 // tests/hooks/evidenceGate.test.ts
 // 고쳐진 개념과 맞물린 커밋에 판정 근거 기록(검사 증빙·검토 기록·코드무관 기록)의 지금 내용이 함께 들어오는지
 // 검사하는 문지기를 실제 git 저장소와 실제 커밋 범위(커밋될 트리)로 검증한다.
@@ -181,6 +181,6 @@ describe('evidence-staged 문지기', () => {
         locale: 'ko',
         report: {} as never,
       })
-    ).rejects.toThrow();
+    ).rejects.toThrow(/증빙 기록 파일/);
   });
 });

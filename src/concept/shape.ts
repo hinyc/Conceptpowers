@@ -4,6 +4,7 @@
 // 모두 경고다(품질 최소치의 결격이 아니다): 정리 기능이 찾아 알리고, 고치는 일은 사람의 확인 절차를 거친다.
 import type { Concept, ConceptCategory } from '../schema/concept.js';
 import type { Locale } from '../schema/initConfig.js';
+import { notationEntries } from './notation.js';
 import { conceptToolText, type ConceptToolText } from '../i18n/conceptTools.js';
 import { CONCEPT_MAX_CHARS, DEFINITION_MAX_CHARS, RULE_MAX_CHARS } from './shapeLimits.js';
 
@@ -38,6 +39,12 @@ interface FieldRule {
 // 분류에 따라 쓸 수 있는 칸. 공통 칸(제목·분류·별칭·관련 개념 목록·코드 연결 목록·존재 이유·관리 대상·작동 원리·
 // 상호작용·출처)과 모든 분류가 쓰는 정의·불변 규칙은 여기 없다 — 언제나 허용이다.
 const FIELD_RULES: readonly FieldRule[] = [
+  {
+    field: 'actions.signatures',
+    filled: (c) => filledList(c.actions.signatures ?? []),
+    allowed: (f) => f.behavior,
+  },
+  { field: 'sync', filled: (c) => !!c.sync?.length, allowed: (f) => f.behavior },
   {
     field: 'description.components',
     filled: (c) => filledList(c.description.components),
@@ -79,13 +86,10 @@ interface RuleSentence {
 }
 
 export function ruleSentences(c: Concept): RuleSentence[] {
-  const list = (field: string, items: readonly string[]) =>
-    items.map((text, i) => ({ field: `${field}[${i}]`, text }));
-  return [
-    ...list('actions.allow', c.actions.allow),
-    ...list('actions.restrict', c.actions.restrict),
-    ...list('principle.immutableRules', c.principle.immutableRules),
-  ];
+  // 평문 문서의 기존 탐지 범위는 유지한다. 형식은 관리 대상·작동 원리와 시그니처·sync도 센다.
+  return notationEntries(c)
+    .filter((e) => e.formal || (e.kind !== 'managed' && e.kind !== 'operationalPrinciple'))
+    .map(({ field, text }) => ({ field, text }));
 }
 
 // 본문 분량: 출처·코드 연결 목록을 뺀 나머지를 들여쓰기 2칸 JSON으로 적은 글자 수.

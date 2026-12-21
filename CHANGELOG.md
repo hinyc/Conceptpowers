@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Versions before 1.14.0 are not summarized here; see the git history and tags.
 
+## [Unreleased]
+
+### 추가
+
+- 개념별 형식 표기 1판을 도입했다. 기존 평문과 함께 상태, 행동 시그니처, 허용·제한·불변 규칙, 작동 원리, 개념 간 `sync`를 쓸 수 있다.
+- 뷰어에서 원자 개념을 표시하고, 형식 항목을 편집하거나 승인본과 비교할 수 있다. 문법 오류와 미등록 참조는 해당 위치에 표시한다.
+
+### 변경
+
+- 비원자 개념의 규칙에서 원자 개념을 직접 참조할 수 있다. 허용된 참조와 `sync` 연결은 정합성 비교 범위에 반영한다.
+- 계약 지문을 4판으로 올렸다. 형식 규칙·행동 선언·`sync`를 지문에 반영하고, 3판에서 열려 있던 어긋남을 보존한다.
+- 한영 작성·검토 지침을 갱신했다. CI에 Ubuntu Node.js 20 검사와 Windows 형식 표기 기본 검증을 추가했다.
+
+### 수정
+
+- 스킬 문서의 Python 인라인 편집이 설정 파일 수정으로 감지되던 오탐을 줄였다. CLI 도움말은 정상 종료하고, 승인·증빙 명령은 초과 인자를 거부한다.
+
 ## [1.26.0] - 2026-12-19
 
 ### Added
@@ -226,7 +243,7 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 - Skills were consolidated from 11 to 5 (`init`, `auto`, `scan`, `review`, `update-concepts`).
 
-[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.26.0...HEAD
 [1.18.0]: https://github.com/hinyc/Conceptpowers/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/hinyc/Conceptpowers/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/hinyc/Conceptpowers/compare/v1.16.0...v1.16.1

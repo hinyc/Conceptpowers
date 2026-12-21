@@ -1,4 +1,4 @@
-// @concept:concept-provenance @concept:viewer-readability
+// @concept:concept-provenance @concept:output-locale
 // tests/viewer/sources.test.ts
 // 뷰어의 근거(sources) 표시·편집 헬퍼(assets/viewer.js)를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
@@ -13,7 +13,8 @@
 //    → 칸이 모자란 줄은 빈 값으로 채우고, 넘치는 줄은 앞 네 칸만 쓴다
 //  - 편집 화면의 한 줄 형식 세부(설계 C) "kind가 셋 중 하나가 아닌 줄은 버린다"
 //    → 알 수 없는 kind의 줄은 파싱 결과에서 제외된다
-//  - viewer-readability 대응: I18N ko/en에 근거 라벨이 존재한다(다른 필드 라벨과 동일한 관례)
+//  - output-locale 불변[0] "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다"
+//    → I18N ko/en에 근거 라벨을 갖춘다
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

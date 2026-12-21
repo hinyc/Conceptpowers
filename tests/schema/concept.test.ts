@@ -1,4 +1,4 @@
-// @concept:globally-unique-slug @concept:settled-status @concept:concept-provenance
+// @concept:concept-shape @concept:globally-unique-slug @concept:settled-status @concept:concept-provenance
 // 개념 본문의 스키마를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
 //  - globally-unique-slug 불변 "이름표는 소문자·숫자·붙임표만으로 이루어진다"
@@ -148,5 +148,31 @@ describe('ConceptSchema', () => {
         sources: [{ kind: 'decision', locator: 'today', supports: '사람이 정함' }],
       })
     ).not.toThrow();
+  });
+});
+
+describe('형식 표기 구조 [규칙: 형식 칸의 판·이름·sync]', () => {
+  const sync = { name: '동기화', when: '보관()', then: ['알림()'] };
+  it('기존 평문 접두어는 문법으로 해석하지 않으며 빈 선택 배열은 쓰지 않는다', () => {
+    const c = parseConcept({
+      ...valid,
+      typeParameters: [],
+      sync: [],
+      actions: { signatures: [], allow: ['formal: 이것은 평문이다.'] },
+    });
+    expect(c.actions.allow).toEqual(['formal: 이것은 평문이다.']);
+    expect(JSON.stringify(c)).not.toMatch(/notationVersion|sync|signatures|typeParameters/);
+  });
+  it.each([
+    { notationVersion: 2 },
+    { atomic: 1 },
+    { typeParameters: ['T'] },
+    { actions: { signatures: ['A() -> success'] } },
+    { sync: [sync] },
+    { notationVersion: 1, typeParameters: ['가', '가'.normalize('NFD')] },
+    { notationVersion: 1, sync: [sync, sync] },
+    { notationVersion: 1, sync: [{ ...sync, then: [] }] },
+  ])('미지원 판, 판 누락, 중복 이름과 빈 호출 목록을 거부한다 %o', (over) => {
+    expect(ConceptSchema.safeParse({ ...valid, ...over }).success).toBe(false);
   });
 });

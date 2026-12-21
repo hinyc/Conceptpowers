@@ -7,7 +7,7 @@
 //    켜져 있으면 그 승인으로 갈음한다" + 불변[0] "초록이 되려면 두 가지가 갖춰져야 한다 — … 지킬 수 있는 규칙이
 //    실제로 적혀 있을 것(품질 최소치), … 검사한 기록이 있을 것(검사 증빙)"
 //    → 증빙을 갖춘 red→green 요청은 반영되고 manifest도 새 상태로 갱신된다 / 증빙이 없으면 400
-//  - settled-status 불변[2] "한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다"
+//  - settled-status 불변[2] "상태만 바꿀 때 초록은 내릴 수 없고 빨강은 승인으로만 초록이 된다"
 //    → green→red, red→pending 요청은 400이고 디스크는 그대로다
 //  - 메서드·이름표·본문 오류(405/400)와 없는 개념(404)은 개념 규칙이 아니라 HTTP 계약이다.
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -68,7 +68,7 @@ describe('handleStatusApi — 상태 전이 규칙', () => {
     expect((await readConcept(root, 'admin-role'))?.status).toBe('red');
   });
 
-  it('확정된 green·red는 되돌리지 않는다(400, 디스크 그대로)', async () => {
+  it('green→red와 red→pending 전이는 허용되지 않는다(400, 디스크 그대로)', async () => {
     await writeConcept(root, { ...base, status: 'green' });
     expect((await handleStatusApi(root, 'POST', 'admin-role', body('red'))).status).toBe(400);
     expect((await readConcept(root, 'admin-role'))?.status).toBe('green');

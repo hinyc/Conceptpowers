@@ -12,6 +12,7 @@ docs/conceptpowers
 
 # 작업 기록물 — 작성 시점의 원문을 그대로 보존한다(재포맷은 이력만 흐린다)
 .superpowers
+.playwright-mcp
 docs/plans
 docs/specs
 docs/superpowers

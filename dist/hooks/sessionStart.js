@@ -214,11 +214,11 @@ var util;
     return array.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
   }
   util2.joinValues = joinValues;
-  util2.jsonStringifyReplacer = (_, value) => {
-    if (typeof value === "bigint") {
-      return value.toString();
+  util2.jsonStringifyReplacer = (_, value2) => {
+    if (typeof value2 === "bigint") {
+      return value2.toString();
     }
-    return value;
+    return value2;
   };
 })(util || (util = {}));
 var objectUtil;
@@ -376,9 +376,9 @@ var ZodError = class _ZodError extends Error {
     processError(this);
     return fieldErrors;
   }
-  static assert(value) {
-    if (!(value instanceof _ZodError)) {
-      throw new Error(`Not a ZodError: ${value}`);
+  static assert(value2) {
+    if (!(value2 instanceof _ZodError)) {
+      throw new Error(`Not a ZodError: ${value2}`);
     }
   }
   toString() {
@@ -598,10 +598,10 @@ var ParseStatus = class _ParseStatus {
     const syncPairs = [];
     for (const pair of pairs) {
       const key = await pair.key;
-      const value = await pair.value;
+      const value2 = await pair.value;
       syncPairs.push({
         key,
-        value
+        value: value2
       });
     }
     return _ParseStatus.mergeObjectSync(status, syncPairs);
@@ -609,17 +609,17 @@ var ParseStatus = class _ParseStatus {
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
-      const { key, value } = pair;
+      const { key, value: value2 } = pair;
       if (key.status === "aborted")
         return INVALID;
-      if (value.status === "aborted")
+      if (value2.status === "aborted")
         return INVALID;
       if (key.status === "dirty")
         status.dirty();
-      if (value.status === "dirty")
+      if (value2.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
-        finalObject[key.value] = value.value;
+      if (key.value !== "__proto__" && (typeof value2.value !== "undefined" || pair.alwaysSet)) {
+        finalObject[key.value] = value2.value;
       }
     }
     return { status: status.value, value: finalObject };
@@ -628,8 +628,8 @@ var ParseStatus = class _ParseStatus {
 var INVALID = Object.freeze({
   status: "aborted"
 });
-var DIRTY = (value) => ({ status: "dirty", value });
-var OK = (value) => ({ status: "valid", value });
+var DIRTY = (value2) => ({ status: "dirty", value: value2 });
+var OK = (value2) => ({ status: "valid", value: value2 });
 var isAborted = (x) => x.status === "aborted";
 var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
@@ -644,10 +644,10 @@ var errorUtil;
 
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path, key) {
+  constructor(parent, value2, path, key) {
     this._cachedPath = [];
     this.parent = parent;
-    this.data = value;
+    this.data = value2;
     this._path = path;
     this._key = key;
   }
@@ -1469,25 +1469,25 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(message)
     });
   }
-  includes(value, options) {
+  includes(value2, options) {
     return this._addCheck({
       kind: "includes",
-      value,
+      value: value2,
       position: options?.position,
       ...errorUtil.errToObj(options?.message)
     });
   }
-  startsWith(value, message) {
+  startsWith(value2, message) {
     return this._addCheck({
       kind: "startsWith",
-      value,
+      value: value2,
       ...errorUtil.errToObj(message)
     });
   }
-  endsWith(value, message) {
+  endsWith(value2, message) {
     return this._addCheck({
       kind: "endsWith",
-      value,
+      value: value2,
       ...errorUtil.errToObj(message)
     });
   }
@@ -1709,26 +1709,26 @@ var ZodNumber = class _ZodNumber extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value2, message) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value2, message) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value2, message) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value2, message) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value2, inclusive, message) {
     return new _ZodNumber({
       ...this._def,
       checks: [
         ...this._def.checks,
         {
           kind,
-          value,
+          value: value2,
           inclusive,
           message: errorUtil.toString(message)
         }
@@ -1779,10 +1779,10 @@ var ZodNumber = class _ZodNumber extends ZodType {
       message: errorUtil.toString(message)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value2, message) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value2,
       message: errorUtil.toString(message)
     });
   }
@@ -1925,26 +1925,26 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
     });
     return INVALID;
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value2, message) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value2, message) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value2, message) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value2, message) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value2, inclusive, message) {
     return new _ZodBigInt({
       ...this._def,
       checks: [
         ...this._def.checks,
         {
           kind,
-          value,
+          value: value2,
           inclusive,
           message: errorUtil.toString(message)
         }
@@ -1989,10 +1989,10 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       message: errorUtil.toString(message)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value2, message) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value2,
       message: errorUtil.toString(message)
     });
   }
@@ -2456,10 +2456,10 @@ var ZodObject = class _ZodObject extends ZodType {
     const pairs = [];
     for (const key of shapeKeys) {
       const keyValidator = shape[key];
-      const value = ctx.data[key];
+      const value2 = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
-        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
+        value: keyValidator._parse(new ParseInputLazyPath(ctx, value2, ctx.path, key)),
         alwaysSet: key in ctx.data
       });
     }
@@ -2487,11 +2487,11 @@ var ZodObject = class _ZodObject extends ZodType {
     } else {
       const catchall = this._def.catchall;
       for (const key of extraKeys) {
-        const value = ctx.data[key];
+        const value2 = ctx.data[key];
         pairs.push({
           key: { status: "valid", value: key },
           value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key)
+            new ParseInputLazyPath(ctx, value2, ctx.path, key)
             //, ctx.child(key), value, getParsedType(value)
           ),
           alwaysSet: key in ctx.data
@@ -2503,10 +2503,10 @@ var ZodObject = class _ZodObject extends ZodType {
         const syncPairs = [];
         for (const pair of pairs) {
           const key = await pair.key;
-          const value = await pair.value;
+          const value2 = await pair.value;
           syncPairs.push({
             key,
-            value,
+            value: value2,
             alwaysSet: pair.alwaysSet
           });
         }
@@ -2937,11 +2937,11 @@ var ZodDiscriminatedUnion = class _ZodDiscriminatedUnion extends ZodType {
       if (!discriminatorValues.length) {
         throw new Error(`A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`);
       }
-      for (const value of discriminatorValues) {
-        if (optionsMap.has(value)) {
-          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value)}`);
+      for (const value2 of discriminatorValues) {
+        if (optionsMap.has(value2)) {
+          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value2)}`);
         }
-        optionsMap.set(value, type);
+        optionsMap.set(value2, type);
       }
     }
     return new _ZodDiscriminatedUnion({
@@ -3183,10 +3183,10 @@ var ZodMap = class extends ZodType {
     }
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    const pairs = [...ctx.data.entries()].map(([key, value], index) => {
+    const pairs = [...ctx.data.entries()].map(([key, value2], index) => {
       return {
         key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])),
-        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"]))
+        value: valueType._parse(new ParseInputLazyPath(ctx, value2, ctx.path, [index, "value"]))
       };
     });
     if (ctx.common.async) {
@@ -3194,14 +3194,14 @@ var ZodMap = class extends ZodType {
       return Promise.resolve().then(async () => {
         for (const pair of pairs) {
           const key = await pair.key;
-          const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          const value2 = await pair.value;
+          if (key.status === "aborted" || value2.status === "aborted") {
             return INVALID;
           }
-          if (key.status === "dirty" || value.status === "dirty") {
+          if (key.status === "dirty" || value2.status === "dirty") {
             status.dirty();
           }
-          finalMap.set(key.value, value.value);
+          finalMap.set(key.value, value2.value);
         }
         return { status: status.value, value: finalMap };
       });
@@ -3209,14 +3209,14 @@ var ZodMap = class extends ZodType {
       const finalMap = /* @__PURE__ */ new Map();
       for (const pair of pairs) {
         const key = pair.key;
-        const value = pair.value;
-        if (key.status === "aborted" || value.status === "aborted") {
+        const value2 = pair.value;
+        if (key.status === "aborted" || value2.status === "aborted") {
           return INVALID;
         }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if (key.status === "dirty" || value2.status === "dirty") {
           status.dirty();
         }
-        finalMap.set(key.value, value.value);
+        finalMap.set(key.value, value2.value);
       }
       return { status: status.value, value: finalMap };
     }
@@ -3454,9 +3454,9 @@ var ZodLiteral = class extends ZodType {
     return this._def.value;
   }
 };
-ZodLiteral.create = (value, params) => {
+ZodLiteral.create = (value2, params) => {
   return new ZodLiteral({
-    value,
+    value: value2,
     typeName: ZodFirstPartyTypeKind.ZodLiteral,
     ...processCreateParams(params)
   });
@@ -4288,6 +4288,365 @@ import { mkdir as mkdir3, writeFile as writeFile3, readFile as readFile6 } from 
 import { join as join5, dirname as dirname4 } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// src/concept/notationParser.ts
+var MAX_DEPTH = 128;
+var NAME = /^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u;
+var KEYWORDS = new Set(
+  "concept atomic state actions purpose boundary allow restrict immutable operationalPrinciple sync when where then computed external if forbid always after success failure not and or in forall true false null".split(
+    " "
+  )
+);
+var COMPARISONS = /* @__PURE__ */ new Set(["=", "!=", "<", "<=", ">", ">=", "in"]);
+var NotationError = class extends Error {
+  constructor(offset, expected) {
+    super(expected);
+    this.offset = offset;
+    this.expected = expected;
+  }
+};
+function tokenize(text) {
+  const pattern = /\s+|"[^"\\\u0000-\u001f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\u0000-\u001f]*)*"|@[a-z0-9]+(?:-[a-z0-9]+)*|[\p{L}_][\p{L}\p{M}\p{N}_]*|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|->|!=|<=|>=|[.:(),=<>?{}[\]|]/uy;
+  const tokens = [];
+  while (pattern.lastIndex < text.length) {
+    const offset = pattern.lastIndex;
+    const match = pattern.exec(text);
+    if (!match) throw new NotationError(offset, "token");
+    const value2 = match[0];
+    if (value2.trim())
+      tokens.push({ value: value2.startsWith('"') ? value2 : value2.normalize("NFC"), offset });
+  }
+  return tokens;
+}
+function parseNotation(kind, text) {
+  const tokens = tokenize(text);
+  let cursor = 0;
+  const peek = () => tokens[cursor]?.value ?? "";
+  function fail(expected) {
+    throw new NotationError(tokens[cursor]?.offset ?? text.length, expected);
+  }
+  let depth = 0;
+  function nested(parse2) {
+    if (++depth > MAX_DEPTH) fail("nesting");
+    parse2();
+    depth--;
+  }
+  function accept(value2) {
+    if (peek() !== value2) return false;
+    cursor++;
+    return true;
+  }
+  function expect(value2) {
+    if (!accept(value2)) fail(value2);
+  }
+  function identifier() {
+    if (!NAME.test(peek()) || KEYWORDS.has(peek())) fail("identifier");
+    cursor++;
+  }
+  function qualified(call2 = false) {
+    if (peek().startsWith("@")) {
+      cursor++;
+      if (!call2 && peek() !== ".") return;
+      expect(".");
+    }
+    identifier();
+  }
+  function list(end, item) {
+    if (accept(end)) return;
+    item();
+    while (accept(",")) item();
+    expect(end);
+  }
+  function type() {
+    do {
+      if (accept("(")) {
+        nested(type);
+        expect(")");
+      } else if (accept("{")) {
+        identifier();
+        while (accept(",")) identifier();
+        expect("}");
+      } else qualified();
+      while (peek() === "[" || peek() === "?") {
+        if (accept("[")) expect("]");
+        else expect("?");
+      }
+    } while (accept("->"));
+  }
+  function declaration() {
+    identifier();
+    expect(":");
+    type();
+  }
+  function call() {
+    qualified(true);
+    expect("(");
+    nested(() => list(")", expression));
+  }
+  function expression() {
+    if (/^(?:"|-?\d)/.test(peek()) || ["true", "false", "null"].includes(peek())) {
+      cursor++;
+      return;
+    }
+    const start = cursor;
+    qualified();
+    if (peek() === "(") {
+      cursor = start;
+      call();
+    }
+  }
+  function failure() {
+    expect("failure");
+    if (!peek().startsWith('"') || !JSON.parse(peek()).trim()) fail("reason");
+    cursor++;
+  }
+  function event() {
+    call();
+    if (!accept("->")) return;
+    if (!accept("success")) return failure();
+    if (accept("(")) {
+      expression();
+      expect(")");
+    }
+  }
+  function predicate() {
+    while (accept("not")) {
+    }
+    if (accept("forall")) {
+      identifier();
+      expect("in");
+      expression();
+      expect(":");
+      nested(condition);
+    } else if (accept("(")) {
+      nested(condition);
+      expect(")");
+    } else {
+      const first = peek();
+      expression();
+      if (COMPARISONS.has(peek())) {
+        cursor++;
+        expression();
+      } else if (/^["0-9-]/.test(first) || first === "null") fail("comparison");
+    }
+  }
+  function conjunction() {
+    predicate();
+    while (accept("and")) predicate();
+  }
+  function condition() {
+    conjunction();
+    while (accept("or")) conjunction();
+  }
+  let owned = false;
+  switch (kind) {
+    case "managed": {
+      const computed = accept("computed");
+      owned = !computed && !accept("external");
+      declaration();
+      if (computed) {
+        expect("=");
+        expression();
+      }
+      break;
+    }
+    case "typeParameters":
+      identifier();
+      break;
+    case "signatures":
+      identifier();
+      expect("(");
+      list(")", declaration);
+      expect("->");
+      expect("success");
+      if (accept("(")) {
+        type();
+        expect(")");
+      }
+      while (accept("|")) failure();
+      break;
+    case "allow":
+      call();
+      if (accept("if")) condition();
+      break;
+    case "restrict":
+      if (accept("forbid")) {
+        call();
+        if (accept("if")) condition();
+      } else {
+        call();
+        expect("if");
+        condition();
+        expect("->");
+        failure();
+      }
+      break;
+    case "immutableRules":
+      if (!accept("always")) {
+        expect("after");
+        event();
+      }
+      expect(":");
+      condition();
+      break;
+    case "operationalPrinciple":
+      expect("after");
+      event();
+      expect(":");
+      event();
+      break;
+    case "when":
+      event();
+      break;
+    case "where":
+      condition();
+      break;
+    case "then":
+      call();
+      break;
+  }
+  if (cursor < tokens.length) fail("end");
+  return {
+    owned,
+    normalized: tokens.map((t) => t.value).join(" "),
+    references: tokens.filter((t) => t.value.startsWith("@")).map((t) => ({ slug: t.value.slice(1), offset: t.offset })),
+    literals: tokens.filter((t) => t.value.startsWith('"')).map((t) => JSON.parse(t.value))
+  };
+}
+
+// src/concept/notation.ts
+var FORMAL = "formal: ";
+var PLAIN = "plain: ";
+function ruleValue(c, raw) {
+  if (c.notationVersion === 1) {
+    if (raw.startsWith(FORMAL)) return { formal: true, text: raw.slice(FORMAL.length) };
+    if (raw.startsWith(PLAIN)) return { formal: false, text: raw.slice(PLAIN.length) };
+  }
+  return { formal: false, text: raw };
+}
+function entry(field, kind, raw, c) {
+  const value2 = c ? ruleValue(c, raw) : { formal: true, text: raw };
+  const item = {
+    field,
+    kind,
+    ...value2,
+    prefixLength: raw.length - value2.text.length
+  };
+  if (value2.formal) {
+    try {
+      item.parsed = parseNotation(kind, value2.text);
+    } catch (error) {
+      if (!(error instanceof NotationError)) throw error;
+      item.error = error;
+    }
+  }
+  return item;
+}
+function ruleEntries(c) {
+  const list = (section, kind, items) => items.map((s, i) => entry(`${section}.${kind}[${i}]`, kind, s, c));
+  return [
+    ...list("state", "managed", c.state.managed),
+    ...list("actions", "allow", c.actions.allow),
+    ...list("actions", "restrict", c.actions.restrict),
+    ...list("principle", "immutableRules", c.principle.immutableRules),
+    entry(
+      "principle.operationalPrinciple",
+      "operationalPrinciple",
+      c.principle.operationalPrinciple,
+      c
+    )
+  ];
+}
+function syncEntries(c) {
+  return (c.sync ?? []).flatMap(({ when, where, then }, i) => [
+    entry(`sync[${i}].when`, "when", when),
+    ...where === void 0 ? [] : [entry(`sync[${i}].where`, "where", where)],
+    ...then.map((s, j) => entry(`sync[${i}].then[${j}]`, "then", s))
+  ]);
+}
+function notationEntries(c) {
+  return [
+    ...ruleEntries(c),
+    ...(c.actions.signatures ?? []).map(
+      (s, i) => entry(`actions.signatures[${i}]`, "signatures", s)
+    ),
+    ...syncEntries(c)
+  ];
+}
+var KO = new Map(
+  Object.entries({
+    token: "\uC62C\uBC14\uB978 \uD1A0\uD070",
+    identifier: "\uC2DD\uBCC4\uC790",
+    reason: "\uC0AC\uC720 \uBB38\uC790\uC5F4",
+    end: "\uC785\uB825 \uB05D",
+    comparison: "\uBE44\uAD50 \uC5F0\uC0B0\uC790"
+  })
+);
+function notationIssues(c, knownSlugs, locale = "ko") {
+  const issues = [];
+  const ko = locale === "ko";
+  const known = knownSlugs && /* @__PURE__ */ new Set([c.slug, ...knownSlugs]);
+  function unique2(field, names, suffix = "") {
+    const seen = /* @__PURE__ */ new Set();
+    names.forEach((name, i) => {
+      const key = name.trim().normalize("NFC");
+      if (!key || seen.has(key))
+        issues.push({
+          field: `${field}[${i}]${suffix}`,
+          position: 1,
+          message: ko ? "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4" : "Empty or duplicate name"
+        });
+      seen.add(key);
+    });
+  }
+  const parameters = c.typeParameters ?? [];
+  unique2("typeParameters", parameters);
+  unique2(
+    "sync",
+    (c.sync ?? []).map((s) => s.name),
+    ".name"
+  );
+  for (const [i, s] of (c.sync ?? []).entries()) {
+    if (!s.then.length)
+      issues.push({
+        field: `sync[${i}].then`,
+        position: 1,
+        message: ko ? "\uD638\uCD9C\uC774 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4" : "Expected at least one call"
+      });
+  }
+  if (!c.notationVersion) {
+    if (parameters.length || c.actions.signatures?.length || c.sync?.length)
+      issues.push({
+        field: "notationVersion",
+        position: 1,
+        message: ko ? "\uD615\uC2DD \uD45C\uAE30\uC5D0\uB294 notationVersion: 1\uC774 \uD544\uC694\uD569\uB2C8\uB2E4" : "Formal fields require notationVersion: 1"
+      });
+    return issues;
+  }
+  for (const item of [
+    ...notationEntries(c),
+    ...parameters.map((p, i) => entry(`typeParameters[${i}]`, "typeParameters", p))
+  ]) {
+    const { field, error, prefixLength, parsed } = item;
+    if (error) {
+      const message = error.expected === "nesting" ? ko ? "\uC911\uCCA9\uC774 \uB108\uBB34 \uAE4A\uC2B5\uB2C8\uB2E4" : "Nesting is too deep" : ko ? `${KO.get(error.expected) ?? error.expected} \uD544\uC694` : `Expected ${error.expected}`;
+      issues.push({ field, position: 1 + prefixLength + error.offset, message });
+    }
+    if (known)
+      for (const ref of parsed?.references ?? []) {
+        if (!known.has(ref.slug))
+          issues.push({
+            field,
+            position: 1 + prefixLength + ref.offset,
+            message: ko ? `\uB4F1\uB85D\uB418\uC9C0 \uC54A\uC740 \uAC1C\uB150 @${ref.slug}` : `Unknown concept @${ref.slug}`
+          });
+      }
+  }
+  return issues;
+}
+function describeNotationIssue(issue) {
+  return `${issue.field}:${issue.position} \u2014 ${issue.message}`;
+}
+
 // src/viewer/graph.ts
 var conceptHref = (c) => `#/concept/${c.slug}`;
 var featureHref = (f) => `#/feature/${f.slug}`;
@@ -4321,7 +4680,8 @@ function buildGraphData(concepts, codeLinksBySlug = {}, features = []) {
       label: c.title,
       type: "concept",
       href: conceptHref(c),
-      title: c.slug
+      title: c.slug,
+      atomic: c.atomic === true
     });
     const links = [.../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own(codeLinksBySlug, c.slug)])];
     for (const path of links) {
@@ -4339,20 +4699,26 @@ var mergeLinks = (c, codeLinksBySlug) => [
   .../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own2(codeLinksBySlug, c.slug)])
 ];
 function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
-  const defined = new Set(concepts.map((c) => c.slug));
+  const slugs = concepts.map((c) => c.slug);
+  const defined = new Set(slugs);
   return {
     version: 1,
     locale,
-    concepts: concepts.map((c) => ({
-      slug: c.slug,
-      group: c.group ?? "",
-      title: c.title,
-      status: c.status,
-      category: c.category,
-      aliases: c.aliases,
-      url: conceptUrl(c),
-      codeLinks: mergeLinks(c, codeLinksBySlug)
-    })),
+    concepts: concepts.map((c) => {
+      const issues = notationIssues(c, slugs, locale);
+      return {
+        slug: c.slug,
+        group: c.group ?? "",
+        title: c.title,
+        status: c.status,
+        category: c.category,
+        atomic: c.atomic === true,
+        aliases: c.aliases,
+        url: conceptUrl(c),
+        codeLinks: mergeLinks(c, codeLinksBySlug),
+        ...issues.length ? { notationIssues: issues } : {}
+      };
+    }),
     features: features.map((f) => ({
       slug: f.slug,
       group: f.group ?? "",
@@ -4366,7 +4732,7 @@ function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
 }
 
 // src/store/conceptStore.ts
-import { readFile } from "node:fs/promises";
+import { readFile as readFile2 } from "node:fs/promises";
 import { join as join3, relative as relative2, resolve as resolve2 } from "node:path";
 
 // src/util/atomicWrite.ts
@@ -4383,6 +4749,73 @@ async function writeFileAtomic(target2, data) {
     await rm(tmp, { force: true });
     throw error;
   }
+}
+
+// src/init/readConfig.ts
+import { readFile } from "node:fs/promises";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+
+// src/init/readConfig.ts
+async function readInitConfig(root) {
+  try {
+    const raw = await readFile(cpPaths(root).initFile, "utf8");
+    return parseInitConfig(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+async function readProjectLocale(root) {
+  try {
+    const raw = JSON.parse(await readFile(cpPaths(root).initFile, "utf8"));
+    const parsed = LocaleSchema.safeParse(raw?.locale);
+    return parsed.success ? parsed.data : LEGACY_LOCALE;
+  } catch {
+    return LEGACY_LOCALE;
+  }
+}
+async function readCommittedAutoApprove(root) {
+  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
+async function readAutoApprove(root) {
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root)
+  ]);
+  return working?.autoApprove === true && committed;
 }
 
 // src/schema/concept.ts
@@ -4403,7 +4836,18 @@ var ConceptSource = external_exports.object({
 }).refine((s) => s.kind !== "decision" || s.supports.trim() !== "", {
   message: "decision source requires a non-empty supports"
 });
-var ConceptSchema = external_exports.object({
+var StoredConcept = external_exports.object({
+  atomic: external_exports.boolean().optional(),
+  notationVersion: external_exports.literal(1).optional(),
+  typeParameters: external_exports.array(external_exports.string()).optional(),
+  sync: external_exports.array(
+    external_exports.object({
+      name: external_exports.string(),
+      when: external_exports.string(),
+      where: external_exports.string().optional(),
+      then: external_exports.array(external_exports.string())
+    })
+  ).optional(),
   slug,
   group: external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default(""),
   category: external_exports.array(ConceptCategory).min(1, "category must have at least one item"),
@@ -4431,6 +4875,7 @@ var ConceptSchema = external_exports.object({
     painPoints: external_exports.array(external_exports.string()).default([])
   }),
   actions: external_exports.object({
+    signatures: external_exports.array(external_exports.string()).optional(),
     allow: external_exports.array(external_exports.string()).default([]),
     restrict: external_exports.array(external_exports.string()).default([]),
     interaction: external_exports.string().default("")
@@ -4451,9 +4896,26 @@ var ConceptSchema = external_exports.object({
   codeLinks: external_exports.array(external_exports.string()).default([]),
   sources: external_exports.array(ConceptSource).default([])
 });
-function parseConcept(input) {
-  return ConceptSchema.parse(input);
+function parseStoredConcept(input) {
+  return StoredConcept.parse(input);
 }
+function conceptSchemaForWrite(knownSlugs, locale = "ko") {
+  return StoredConcept.superRefine((c, ctx) => {
+    for (const issue of notationIssues(c, knownSlugs, locale)) {
+      ctx.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [issue.field],
+        message: describeNotationIssue(issue)
+      });
+    }
+  }).transform((c) => {
+    if (!c.typeParameters?.length) delete c.typeParameters;
+    if (!c.actions.signatures?.length) delete c.actions.signatures;
+    if (!c.sync?.length) delete c.sync;
+    return c;
+  });
+}
+var ConceptSchema = conceptSchemaForWrite();
 
 // src/concept/pendingConflicts.ts
 var PendingConflictsSchema = external_exports.record(external_exports.string(), external_exports.string());
@@ -4544,21 +5006,41 @@ var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
 import { createHash } from "node:crypto";
-var CONTRACT_HASH_VERSION = 3;
+var CONTRACT_HASH_VERSION = 4;
+function value(entry2) {
+  if (!entry2.formal) return entry2.text;
+  return entry2.parsed ? { formal: entry2.parsed.normalized } : { invalid: entry2.text };
+}
 function contractHash(c) {
+  const entries = notationEntries(c);
+  const list = (kind) => entries.filter((e) => e.kind === kind).map(value);
+  const sync = new Map(
+    entries.filter((e) => e.field.startsWith("sync[")).map((e) => [e.field, value(e)])
+  );
   const contract = {
     definition: c.description.definition,
     components: c.description.components,
-    managed: c.state.managed,
-    allow: c.actions.allow,
-    restrict: c.actions.restrict,
-    immutableRules: c.principle.immutableRules,
-    operationalPrinciple: c.principle.operationalPrinciple,
+    managed: list("managed"),
+    allow: list("allow"),
+    restrict: list("restrict"),
+    immutableRules: list("immutableRules"),
+    operationalPrinciple: list("operationalPrinciple")[0],
     lifecycle: c.principle.lifecycle,
-    reason: c.purpose.reason
+    reason: c.purpose.reason,
+    atomic: c.atomic || void 0,
+    typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
+    signatures: c.actions.signatures?.length ? list("signatures") : void 0,
+    sync: c.sync?.length ? c.sync.map(({ then }, i) => ({
+      when: sync.get(`sync[${i}].when`),
+      where: sync.get(`sync[${i}].where`),
+      then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
+    })) : void 0
   };
   const digest = createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 12);
   return `${CONTRACT_HASH_VERSION}:${digest}`;
+}
+function sameContractHash(recorded, current) {
+  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
 }
 function hashVersion(hash) {
   const m = /^(\d+):/.exec(hash);
@@ -4591,7 +5073,7 @@ async function listConceptEntries(root) {
   for (const f of files) {
     try {
       entries.push({
-        concept: parseConcept(JSON.parse(await readFile(f, "utf8"))),
+        concept: parseStoredConcept(JSON.parse(await readFile2(f, "utf8"))),
         rel: relative2(root, f)
       });
     } catch (error) {
@@ -4605,7 +5087,7 @@ async function listConcepts(root) {
 }
 
 // src/store/featureStore.ts
-import { readFile as readFile2 } from "node:fs/promises";
+import { readFile as readFile3 } from "node:fs/promises";
 
 // src/schema/feature.ts
 var slug2 = SlugSchema;
@@ -4628,7 +5110,7 @@ async function listFeatures(root) {
   const features = [];
   for (const file of files) {
     try {
-      features.push(parseFeature(JSON.parse(await readFile2(file, "utf8"))));
+      features.push(parseFeature(JSON.parse(await readFile3(file, "utf8"))));
     } catch (error) {
       throw new Error(`Failed to parse feature file: ${file} \u2014 ${error.message}`);
     }
@@ -4637,7 +5119,7 @@ async function listFeatures(root) {
 }
 
 // src/mapping/scan.ts
-import { readFile as readFile3 } from "node:fs/promises";
+import { readFile as readFile4 } from "node:fs/promises";
 
 // src/drift/safe.ts
 function normalizeRel(p) {
@@ -4675,77 +5157,10 @@ function describeError(error, root, max = 400) {
 var MappingSchema = external_exports.record(external_exports.string(), external_exports.array(external_exports.string()));
 async function readMappingCache(root) {
   try {
-    return MappingSchema.parse(JSON.parse(await readFile3(cpPaths(root).mappingCache, "utf8")));
+    return MappingSchema.parse(JSON.parse(await readFile4(cpPaths(root).mappingCache, "utf8")));
   } catch {
     return {};
   }
-}
-
-// src/init/readConfig.ts
-import { readFile as readFile4 } from "node:fs/promises";
-
-// src/util/git.ts
-import { execFile } from "node:child_process";
-var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
-var GIT_MAX_BUFFER = 64 * 1024 * 1024;
-function git(cwd, args, opts = {}) {
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      "git",
-      [...SAFE_CONFIG, "--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: GIT_MAX_BUFFER,
-        env: opts.env ? { ...process.env, ...opts.env } : process.env,
-        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
-      },
-      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
-    );
-    if (opts.input !== void 0) child.stdin?.end(opts.input);
-    else child.stdin?.end();
-  });
-}
-async function tryGit(cwd, args, opts = {}) {
-  try {
-    return await git(cwd, args, opts);
-  } catch {
-    return null;
-  }
-}
-
-// src/init/readConfig.ts
-async function readInitConfig(root) {
-  try {
-    const raw = await readFile4(cpPaths(root).initFile, "utf8");
-    return parseInitConfig(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-async function readProjectLocale(root) {
-  try {
-    const raw = JSON.parse(await readFile4(cpPaths(root).initFile, "utf8"));
-    const parsed = LocaleSchema.safeParse(raw?.locale);
-    return parsed.success ? parsed.data : LEGACY_LOCALE;
-  } catch {
-    return LEGACY_LOCALE;
-  }
-}
-async function readCommittedAutoApprove(root) {
-  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
-  if (raw === null) return false;
-  try {
-    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
-  } catch {
-    return false;
-  }
-}
-async function readAutoApprove(root) {
-  const [working, committed] = await Promise.all([
-    readInitConfig(root),
-    readCommittedAutoApprove(root)
-  ]);
-  return working?.autoApprove === true && committed;
 }
 
 // src/version/checkUpdate.ts
@@ -4936,9 +5351,9 @@ function detectIndent(raw) {
   if (match) return match[1];
   return raw.trimEnd().includes("\n") ? "" : void 0;
 }
-function serializeLike(raw, value) {
+function serializeLike(raw, value2) {
   const eol = raw.endsWith("\n") ? "\n" : "";
-  return JSON.stringify(value, null, detectIndent(raw)) + eol;
+  return JSON.stringify(value2, null, detectIndent(raw)) + eol;
 }
 async function upsertViewerScript(root) {
   const pkgPath = join6(root, "package.json");
@@ -4952,7 +5367,8 @@ async function upsertViewerScript(root) {
   try {
     pkg = JSON.parse(raw);
   } catch (error) {
-    throw new Error(`package.json \uD30C\uC2F1 \uC2E4\uD328: ${error.message}`);
+    const message = await readProjectLocale(root) === "en" ? "Could not parse package.json" : "package.json \uD30C\uC2F1 \uC2E4\uD328";
+    throw new Error(`${message}: ${error.message}`, { cause: error });
   }
   const scripts = pkg.scripts ?? {};
   const existing = scripts[VIEWER_SCRIPT_NAME];
@@ -4995,15 +5411,15 @@ async function walkUsableFiles(dir, visit, limit = SCAN_LIMIT) {
       if (current === dir) return "unreadable";
       continue;
     }
-    for (const entry of entries) {
+    for (const entry2 of entries) {
       if (++visited > limit) return "capped";
-      if (entry.name.startsWith(".")) continue;
-      const full = join7(current, entry.name);
-      if (entry.isDirectory()) {
+      if (entry2.name.startsWith(".")) continue;
+      const full = join7(current, entry2.name);
+      if (entry2.isDirectory()) {
         queue.push(full);
         continue;
       }
-      if (!entry.isFile()) continue;
+      if (!entry2.isFile()) continue;
       const s = await statUsableFile(full);
       if (s && !await visit(full, s)) return "stopped";
     }
@@ -5160,7 +5576,8 @@ async function ensureInitConfigDefaults(root) {
   try {
     await writeFileAtomic(target2, JSON.stringify(next, null, 2) + "\n");
   } catch (error) {
-    throw new Error(`init.json \uC124\uC815 \uBCF4\uCDA9\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4: ${error.message}`);
+    const message = await readProjectLocale(root) === "en" ? "Could not add missing defaults to init.json" : "init.json \uC124\uC815 \uBCF4\uCDA9\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4";
+    throw new Error(`${message}: ${error.message}`, { cause: error });
   }
   return missing;
 }
@@ -5370,7 +5787,7 @@ function parseLockFiles(raw) {
   if (raw === void 0) return {};
   if (!isPlainObject(raw)) throw new Error("reference lock: files must be an object");
   return Object.fromEntries(
-    Object.entries(raw).map(([key, entry]) => [key, ReferenceLockEntry.parse(entry)])
+    Object.entries(raw).map(([key, entry2]) => [key, ReferenceLockEntry.parse(entry2)])
   );
 }
 async function readReferenceLock(root) {
@@ -5623,16 +6040,16 @@ function memoCanon(root, aliases) {
   return (path) => {
     const hit = memo.get(path);
     if (hit !== void 0) return hit;
-    const value = canonicalKeyOf(root, path, aliases);
-    memo.set(path, value);
-    return value;
+    const value2 = canonicalKeyOf(root, path, aliases);
+    memo.set(path, value2);
+    return value2;
   };
 }
 function canonicalLockFiles(files, canon) {
   const own3 = new Map(Object.entries(files));
-  const pairs = [...own3].map(([key, entry]) => [key, canon(key), entry]);
+  const pairs = [...own3].map(([key, entry2]) => [key, canon(key), entry2]);
   return new Map(
-    pairs.filter(([key, canonKey]) => canonKey === key || !own3.has(canonKey)).map(([, canonKey, entry]) => [canonKey, entry])
+    pairs.filter(([key, canonKey]) => canonKey === key || !own3.has(canonKey)).map(([, canonKey, entry2]) => [canonKey, entry2])
   );
 }
 function unlockedDiff(inv, concepts, canon) {
@@ -5761,7 +6178,7 @@ async function readRecordFiles(root) {
       }
     })
   );
-  return entries.filter((entry) => entry !== null);
+  return entries.filter((entry2) => entry2 !== null);
 }
 async function readHistory(root) {
   const [legacy, records] = await Promise.all([readLegacyHistory(root), readRecordFiles(root)]);
@@ -5803,8 +6220,10 @@ function isAfter(a, b) {
 }
 function pickReason(history, slug3, currentHash, locked) {
   const changes = [...history].reverse().filter((e) => e.slug === slug3 && !e.ignored && !e.aligned && isAfter(e.at, locked.at));
-  const exact = changes.find((e) => e.hash === currentHash);
-  const later = changes.find((e) => e.hash !== locked.hash);
+  const exact = changes.find((e) => sameContractHash(e.hash, currentHash));
+  const later = changes.find(
+    (e) => !sameContractHash(locked.hash, e.hash) && !sameContractHash(e.hash, locked.hash)
+  );
   return (exact ?? later)?.reason ?? "";
 }
 async function computeDrift(root) {
@@ -5821,7 +6240,7 @@ async function computeDrift(root) {
     locked: hasOwn(lock, c.slug) ? lock[c.slug] : void 0
   })).filter(
     (x) => x.locked !== void 0
-  ).filter((x) => hashVersion(x.locked.hash) === CONTRACT_HASH_VERSION).map((x) => ({ ...x, current: contractHash(x.c) })).filter((x) => x.locked.hash !== x.current).map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
+  ).filter((x) => [3, CONTRACT_HASH_VERSION].includes(hashVersion(x.locked.hash))).map((x) => ({ ...x, current: contractHash(x.c) })).filter((x) => !sameContractHash(x.locked.hash, x.current)).map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
   const unique2 = [...new Set(drifted.flatMap((x) => x.related))];
   const alive = new Set(await pruneMissingPaths(root, unique2));
   return drifted.map((x) => ({
@@ -5898,12 +6317,14 @@ async function buildSessionStartOutput(root, pluginRoot, deps = {}) {
   ] : [];
   const untaggedTestNote = config?.conceptDrivenTests !== false ? " Test files still need a @concept tag naming a real concept." : "";
   const untaggedLine = config?.allowUntagged ? [
-    `- init.json allowUntagged is on: a hand-written code file with no @concept marker counts as "none", so the commit gate and audit do not ask for one. A file that implements a concept's rules should still carry @concept:<slug> \u2014 that tag is what links it to the concept for review and drift checks.${untaggedTestNote} Never turn this setting on or off yourself; only the user edits it.`
+    `- init.json allowUntagged is on: a hand-written non-test code file with no @concept marker counts as "none". The gate and audit still check test files for missing tags even with conceptDrivenTests off. A file that implements a concept's rules should still carry @concept:<slug> \u2014 that tag is what links it to the concept for review and drift checks.${untaggedTestNote} Never turn this setting on or off yourself; only the user edits it.`
   ] : [];
   const enforcement = config?.enforcement ?? "standard";
   const enforcementLine = enforcement === "strict" ? [
     "- Commit gate enforcement: strict \u2014 governance violations DENY the commit. Never bypass or weaken a denial (no --no-verify, no hook/config edits); resolve each violation (define/update concepts with user approval via conceptpowers:update-concepts, stage related code together, run its consistency check + attest) or report to the user. Only the user may change the enforcement level.",
-    "- Under strict, the two test rules above are DENY-level: a concept change with no test follow-up and no test-review record is blocked, and so is a staged test file with no real @concept tag. Resolve them by reviewing the tests (or recording the reason with attest-test-review) \u2014 never by loosening testGlobs, turning conceptDrivenTests off, or dropping the tests."
+    ...config?.conceptDrivenTests === false ? [] : [
+      "- Under strict, the two test rules above are DENY-level: a concept change with no test follow-up and no test-review record is blocked, and so is a staged test file with no real @concept tag. Resolve them by reviewing the tests (or recording the reason with attest-test-review) \u2014 never by loosening testGlobs, turning conceptDrivenTests off, or dropping the tests."
+    ]
   ] : enforcement === "light" ? [
     "- Commit gate enforcement: light \u2014 governance issues do NOT stop commits; they pass with warnings in additionalContext. After each commit, summarize any passed warnings to the user in one concise line. Confidential-reference checks still ask. Only the user may change the enforcement level."
   ] : [];
@@ -5921,6 +6342,7 @@ async function buildSessionStartOutput(root, pluginRoot, deps = {}) {
     "Rules:",
     "- Before adding a feature or changing behavior, verify related concepts with the conceptpowers:review skill (pre-change mode).",
     "- If no related concept exists, define it first with conceptpowers:update-concepts.",
+    "- With notationVersion: 1, read formal: entries as contracts. Only non-atomic concepts may reference other atomic concepts in rules (state, allow, restrict, immutable, operationalPrinciple). Use sync for event links and actions.interaction for boundaries.",
     "- On a violation, do not modify code on your own; ask the user to update the concept or split the feature.",
     "- Concept rules are requirements, not observations: a green concept states what MUST hold, and the current code may not comply yet. Before telling the user how the system behaves, confirm it in the code; when code and a concept disagree, report it as a possible violation (conceptpowers:review) instead of presenting the rule as current fact.",
     `- Where to look first: start from concepts for intent, rules spread across files, and "is X allowed / why is it like this" questions (viewer manifest index, then 1-3 concept files); go straight to the code for a single value, one file's implementation detail, UI specifics, or "where/how is X implemented" \u2014 concepts do not say where or how something is implemented, and anything outside every concept's scope is answered from the code.`,

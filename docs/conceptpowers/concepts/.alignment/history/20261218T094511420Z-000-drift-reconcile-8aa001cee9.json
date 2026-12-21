@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "4:0eed15df58d7",
+  "prevHash": "4:5947bb43b695",
+  "reason": "지문 4판의 약속에는 sync 내용이 들어가고 역할 경계는 빠진다. 사건 연결을 적는 위치는 개념 문서 모양에만 둔다.",
+  "at": "2026-12-18T09:45:11.420Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

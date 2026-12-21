@@ -25,9 +25,9 @@ export const RELEASE_PATHS = [...MANIFESTS, ...BUILD_OUTPUTS, ...RENDERED_OUTPUT
 
 // 버전을 올리기 전에 반드시 통과해야 하는 검증. 커버리지 기준(vitest.config.ts thresholds)까지 함께 본다.
 export const VERIFY_COMMANDS = [
+  ['pnpm', ['format:check']],
   ['pnpm', ['typecheck']],
   ['pnpm', ['test:coverage']],
-  ['pnpm', ['format:check']],
 ];
 
 // 개발 브랜치(릴리스를 시작하는 곳)와 배포 브랜치(사용자 설치가 따르는 곳).

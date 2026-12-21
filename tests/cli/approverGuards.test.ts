@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { runCli } from '../../src/cli.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 import { readConcept, writeConcept } from '../../src/store/conceptStore.js';
-import { recordAttest } from '../../src/concept/attest.js';
+import { recordAttest, readAttestLog } from '../../src/concept/attest.js';
 import { readNoCodeLog } from '../../src/drift/noCode.js';
 import { readTestReviewLog } from '../../src/concept/testReview.js';
 
@@ -59,6 +59,25 @@ describe('cli: 승인 에이전트 표시의 빈틈', () => {
     const cfg = JSON.parse(readFileSync(init, 'utf8'));
     writeFileSync(init, JSON.stringify({ ...cfg, autoApprove: true }, null, 2));
     await writeConcept(root, concept());
+  });
+
+  it('대상이 모호하면 승인·증빙 명령이 남는 인자를 거부하고 기존 개념과 기록을 보존한다', async () => {
+    await recordAttest(root, (await readConcept(root, 'pay-rule'))!, 'pass');
+    const before = await readAttestLog(root);
+    for (const args of [
+      ['settle', 'pay-rule'],
+      ['approve', 'pay-rule'],
+      NO_CODE,
+      REVIEW,
+      ['attest-consistency', 'pay-rule', '--result', 'conflict', '--compared', 'all'],
+    ]) {
+      const { code, json } = await run(...args, 'unexpected');
+      expect(code, args[0]).toBe(1);
+      expect(json.error, args[0]).toContain('too many arguments');
+    }
+    expect((await readConcept(root, 'pay-rule'))?.status).toBe('pending');
+    expect(await readAttestLog(root)).toEqual(before);
+    await expectNoRecords();
   });
 
   it('--by를 두 번 이상 적으면 네 명령 모두 거부한다', async () => {

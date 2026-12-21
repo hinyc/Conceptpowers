@@ -11,7 +11,7 @@
 //    → 기록 명령 질문과 한 명령에 섞이면 두 사유를 함께 싣는다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, symlinkSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { decidePreToolUse, decidePreToolUseSafe } from '../../src/hooks/preToolUse.js';
@@ -102,6 +102,32 @@ describe('PreToolUse Bash — init.json 쓰기 명령은 실행 전에 묻는다
     expect(r?.hookSpecificOutput.permissionDecisionReason).toContain('GOVERNANCE CONFIG');
     expect(r?.hookSpecificOutput.permissionDecisionReason).toContain(INIT);
     expect(r?.hookSpecificOutput.additionalContext).toContain('autoApprove');
+  });
+
+  it('스킬 문서에서 init.json을 설명하는 편집만 가려낸다 [규칙: 설정 파일 변경은 사람이 한다]', async () => {
+    const path = 'skills/example/SKILL.md';
+    mkdirSync(join(root, 'skills/example'), { recursive: true });
+    writeFileSync(join(root, path), 'init.json 안내');
+    const script = `from pathlib import Path;p=Path('${path}');s=p.read_text();p.write_text(s.replace('init.json', 'init.json 설정'))`;
+    for (const cmd of [
+      `python3 -c "${script}"`,
+      `python - <<'PY'\n${script.replaceAll(';', '\n')}\nPY`,
+      `python -c "from pathlib import Path;Path('${path}').write_text('init.json')"`,
+    ]) {
+      expect(await bash(cmd), cmd).toBeNull();
+    }
+    for (const cmd of [
+      `python3 -c "${script};Path('${INIT}').write_text('{}')"`,
+      `python3 -c "${script};p=Path(target);p.write_text(s)"`,
+      `python3 -c "${script}" && echo x > ${INIT}`,
+      `python3 -c "${script};exec(s)"`,
+      `python3 -c "${script}" > "$target"`,
+    ])
+      expect((await bash(cmd))?.hookSpecificOutput.permissionDecision, cmd).toBe('ask');
+    symlinkSync(join(root, INIT), join(root, 'skills/example/LINK.md'));
+    expect(
+      writesGovernanceConfig(`python3 -c "${script.replace('SKILL.md', 'LINK.md')}"`, root)
+    ).toBe(true);
   });
 
   it('판정이 무너지는 경로(decidePreToolUseSafe)에서도 묻는다', async () => {

@@ -1,0 +1,11 @@
+{
+  "slug": "concept-inline-edit",
+  "hash": "4:a52c2a6e5c2a",
+  "prevHash": "3:1fc4013f2b16",
+  "reason": "원자 여부와 형식 표기 항목을 편집할 수 있게 하고 미편집 값 보존, 오류 위치와 저장 뒤 상태 안내를 명시한다.",
+  "at": "2026-12-18T09:44:07.666Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}
