@@ -31,6 +31,7 @@ export interface SessionStartOutput {
 }
 
 export interface SessionStartDeps {
+  codex?: boolean;
   checkForUpdate?: (pluginRoot: string) => Promise<UpdateInfo | null>;
 }
 
@@ -96,7 +97,7 @@ export async function buildSessionStartOutput(
     config?.conceptDrivenTests !== false
       ? [
           '- Test code is governed too: before writing or modifying tests, locate the concept(s) for the code under test (@concept tag → manifest index) and derive the test scenarios from their actions.allow / actions.restrict / principle.immutableRules — each scenario should state which rule it verifies. If no concept exists, define it first (conceptpowers:update-concepts). Every test file must carry an @concept tag naming a real concept; `@concept:none` is not accepted for tests (commit gate: concept-test-scope).',
-          '- When a concept changes, its tests MUST be reviewed in the same commit: update them to match the new rules and stage them (staged tests pass the gate with no record), or — only when the change genuinely needs no test change, or the concept has no tests yet — get the user\'s confirmation and record it: attest-test-review <slug> --result no-impact|no-tests --tests <paths> --note "<why>". The record is bound to the concept hash, so editing the concept again invalidates it (commit gate: concept-test-follow).',
+          '- When a concept changes, its tests MUST be reviewed in the same commit: update them to match the new rules and stage them (staged tests pass the gate with no record), or — only when the change genuinely needs no test change, or the concept has no tests yet — follow the confirmation path in the auto-approval line and record it: attest-test-review <slug> --result no-impact|no-tests --tests <paths> --note "<why>". The record is bound to the concept hash, so editing the concept again invalidates it (commit gate: concept-test-follow).',
           '- Test changes must stay inside the concept: never assert behavior the concept does not state, and never weaken/delete a test just to make code pass. If the check you need lies outside the concept, stop and ask the user to change the concept first (conceptpowers:update-concepts) — the test follows the concept, never the other way around.',
         ]
       : [];
@@ -136,23 +137,28 @@ export async function buildSessionStartOutput(
       ? ' init.json turns auto-approval on (autoApprove: true, or the key is absent — on by default), but that is not committed, so it is not in effect — it applies only after the user commits init.json. Never commit or change it yourself.'
       : '';
   const autoApproveLine = autoApproveOn
-    ? `- Auto-approval: ON (init.json autoApprove — on by default when the key is absent; only the user turns it off with autoApprove: false — never turn it on or off yourself). A separate auto-approver agent at the deepest reasoning level — never the agent that wrote or edited the concept — stands in for the user's confirmation in exactly three things: settling concepts written or changed in this work (approve <slug> / settle <slug> --by auto-approver, only after the consistency check passes, the quality floor holds and the attestation is fresh), the no-code record (attest-no-code --by auto-approver) and the test-review record (attest-test-review --by auto-approver); those commands (signed or not), concept-document edits and those records in a commit are not asked — still sign them --by auto-approver: an unsigned record is saved as the user's confirmation and the end-of-work list marks it needs review. Still asked of the user even when on: resolving a conflict between green concepts, init.json changes, moving the reference baseline (reference-snapshot), reference confidentiality, and deleting concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD; when it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root . — without --since the list goes empty once the work is committed) with each concept's one-line reason, and flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.`
-    : `- Auto-approval: OFF (init.json autoApprove is false or not a boolean, the file cannot be read, or the on value is not committed; only the user turns it on or off). Settling a concept, the no-code record and the test-review record need the user's confirmation.${autoApproveUncommitted}`;
+    ? `- Auto-approval: ON (init.json autoApprove — on by default when the key is absent; only the user turns it on or off). A separate auto-approver agent at the deepest reasoning level stands in for the user. It may approve red concepts (approve <slug> --by auto-approver) or settle pending concepts (settle <slug> --by auto-approver) written or changed in this work, after the consistency check passes, the quality floor holds and the attestation is fresh. Untouched red and pending concepts still need the user's confirmation. The approver may also record no-code and test-review judgments for concepts written or changed in this work (attest-no-code / attest-test-review --by auto-approver). These commands (signed or unsigned), concept-document edits and those records in a commit proceed without a permission prompt. The approver signs each record with --by auto-approver. The end-of-work list marks an unsigned record as needing review because it is attributed to the user. Still ask the user to resolve conflicts between green concepts, change init.json, move the reference baseline (reference-snapshot), decide reference confidentiality, or delete concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD. When it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root .) with each concept's one-line reason. Flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.`
+    : `- Auto-approval: OFF (init.json autoApprove is false or not a boolean, the file cannot be read, or the on value is not committed; only the user turns it on or off). Approving a red concept, settling a pending concept, and recording a no-code or test-review judgment all need the user's confirmation.${autoApproveUncommitted}`;
   const all = await listConcepts(root);
   const reds = all.filter((c) => (c.status ?? 'red') === 'red').map((c) => c.slug);
   const pendings = all.filter((c) => c.status === 'pending').map((c) => c.slug);
   const redLine =
     reds.length > 0
-      ? `- Unapproved auto-inferred (status=red, ${reds.length}): ${capped(reds, MAX_LISTED_CONCEPTS)}${reds.length > MAX_LISTED_CONCEPTS ? ` — full list: node "${cli}" audit --root .` : ''}. These were inferred without the user; guide the user to review and approve (red→green).`
-      : '- No unapproved auto-inferred (red) concepts.';
+      ? `- Unapproved (status=red, ${reds.length}): ${capped(reds, MAX_LISTED_CONCEPTS)}${reds.length > MAX_LISTED_CONCEPTS ? ` — full list: node "${cli}" audit --root .` : ''}.`
+      : '- No unapproved (red) concepts.';
   const pendingLine =
     pendings.length > 0
-      ? `- Lingering pending (status=pending, ${pendings.length}): ${capped(pendings, MAX_LISTED_CONCEPTS)}${pendings.length > MAX_LISTED_CONCEPTS ? ` — full list: node "${cli}" audit --root .` : ''}. User-authored, not yet settled; they settle to green only after a passing, attested consistency check AND the user's confirmation, and stay pending while a conflict remains.`
+      ? `- Lingering pending (status=pending, ${pendings.length}): ${capped(pendings, MAX_LISTED_CONCEPTS)}${pendings.length > MAX_LISTED_CONCEPTS ? ` — full list: node "${cli}" audit --root .` : ''}.`
       : '- No lingering pending concepts.';
   const context = [
     '<CONCEPTPOWERS-ACTIVE>',
     'This project has Conceptpowers governance enabled (docs/conceptpowers/init.json present).',
     'Rules:',
+    ...(deps.codex
+      ? [
+          '- Codex blocks any action described below as requiring a hook confirmation (ask). Explain the finding. Resolve it before retrying, or leave the action for the user to review and perform. Chat consent alone cannot release the block. For partial changes to concept documents use edit-concept.',
+        ]
+      : []),
     '- Before adding a feature or changing behavior, verify related concepts with the conceptpowers:review skill (pre-change mode).',
     '- If no related concept exists, define it first with conceptpowers:update-concepts.',
     '- With notationVersion: 1, read formal: entries as contracts. Only non-atomic concepts may reference other atomic concepts in rules (state, allow, restrict, immutable, operationalPrinciple). Use sync for event links and actions.interaction for boundaries.',
@@ -160,11 +166,11 @@ export async function buildSessionStartOutput(
     '- Concept rules are requirements, not observations: a green concept states what MUST hold, and the current code may not comply yet. Before telling the user how the system behaves, confirm it in the code; when code and a concept disagree, report it as a possible violation (conceptpowers:review) instead of presenting the rule as current fact.',
     '- Where to look first: start from concepts for intent, rules spread across files, and "is X allowed / why is it like this" questions (viewer manifest index, then 1-3 concept files); go straight to the code for a single value, one file\'s implementation detail, UI specifics, or "where/how is X implemented" — concepts do not say where or how something is implemented, and anything outside every concept\'s scope is answered from the code.',
     '- What the commit gate does NOT check: it never judges whether code obeys a concept, changed or not. For a changed concept it only checks that related code (or a no-code record) and the evidence ride in the same commit; beyond that it checks tags, unapproved/conflicted concepts, quality floors, test follow-up and scope, reference confidentiality and governance files; whether code follows a rule is judged only when conceptpowers:review runs — so run it for behavior changes.',
-    '- docs/conceptpowers/ is the baseline: never edit it on your own judgment. You MAY edit a concept when the user explicitly approves the exact change (conceptpowers:update-concepts / edit-concept) — but editing a green concept drops it to pending, and it does not govern code again until a fresh consistency check passes (attested) and the user confirms settling it back to green — the approve flow is red-only. Never keep a hand-edited concept green.',
+    '- docs/conceptpowers/ is the baseline. Use conceptpowers:update-concepts / edit-concept and follow its confirmation path for any concept changes. Editing a green concept drops it to pending. A fresh consistency check and confirmation are required for it to govern code again. Never keep a hand-edited concept green or demote a concept without the user.',
     '- reference/ (docs/conceptpowers/reference/) is consumed ONLY when authoring/upgrading concepts (conceptpowers:update-concepts). Code verification (review, scan) judges against concept rules alone — if a concept is too vague to judge with, upgrade the concept; never fall back to reference at check time.',
     `- Deterministic CLI: node "${cli}" <init|status|render|map|audit|approve|settle|compare-scope|changed|dedupe-scan|viewer-link|viewer-stop>`,
     `- Output language: write all generated artifacts (concept definitions, architecture/infra docs) and user-facing messages in ${localeLabel[locale]}.`,
-    `- Concept status: green(settled contract: user-authored, consistency-checked, user-confirmed)/pending(user-authored, awaiting settle)/red(auto-inferred or rejected). The agent may only promote a user-authored pending to green (settle <slug>) after a passing, attested consistency check and the user's confirmation; it must NEVER demote or change a settled green/red — the user does that directly. Never auto-approve a red (un-authored) concept.`,
+    '- Concept status: green (settled contract), pending (draft or revision), red (auto-inferred or rejected). Use settle for pending and approve for red. Both need a passing, freshly attested consistency check, the quality floor, and no unresolved conflict. An agent never confirms its own concept changes. Follow the confirmation path below.',
     autoApproveLine,
     ...conceptTestsLine,
     ...untaggedLine,
@@ -173,7 +179,7 @@ export async function buildSessionStartOutput(
     '- Run staging (git add/rm/restore) and `git commit` as SEPARATE Bash commands. A commit chained after staging, builds, formatters, scripts or other file-changing commands in the same command cannot be verified beforehand — the gate treats it as unresolved (strict: deny, standard: ask, light: warn — or ask when a changed init.json, new/changed no-code or test-review records, or deleted concept docs/records could ride along).',
     '- Stage concept JSON edits (docs/conceptpowers/concepts/data/**) together with the code you changed for them AND the fresh consistency attestation (docs/conceptpowers/concepts/.alignment/attest.json — plus test-review.json / no-code.json / settled.json when those were recorded; the gate `evidence-staged` catches a commit that engages a changed concept while the current content of a record is not part of it) in the SAME commit. The post-commit reconcile rewrites the alignment lock and adds new record files under .alignment/history/ — include them in your next commit; a lock-only follow-up commit is expected, not drift.',
     '- A drifted concept is judged ONLY when this commit engages it — its concept doc (docs/conceptpowers/concepts/data/**) or at least one of its related paths (@concept-tagged files + feature codePaths) is staged. A staged file whose leading comment block carries the @concept:<slug> tag also counts even if the mapping cache is stale.',
-    '- Staging mapped code for a drifted concept WITHOUT its edited concept doc is caught by the gate — stage the doc in the same commit (not required when the doc has no uncommitted changes, e.g. it already landed via a merge). Staging the doc without any related code is also caught — when the concept change genuinely needs no code change, confirm with the user and record it (attest-no-code <slug> --note "<why>"); the record is bound to the concept hash and the gate then passes in every enforcement mode, with the reason kept in the reconcile history.',
+    '- Staging mapped code for a drifted concept WITHOUT its edited concept doc is caught by the gate — stage the doc in the same commit (not required when the doc has no uncommitted changes, e.g. it already landed via a merge). Staging the doc without any related code is also caught. When the concept change genuinely needs no code change, follow the confirmation path in the auto-approval line and record it (attest-no-code <slug> --note "<why>"). The record is bound to the concept hash and the gate then passes in every enforcement mode, with the reason kept in the reconcile history.',
     '- A commit unrelated to every drifted concept passes with a [DRIFT REVIEW] note — double-check the staged files are truly unrelated; the drift obligation stays open (baseline untouched) for a later engaged commit.',
     '- When moving or deleting files, migrate the @concept tags and refresh the mapping (conceptpowers:scan, `map`) in the SAME commit. Paths that no longer exist on disk are excluded from the follow judgment, so a stale deleted path cannot block the gate — but it does leave the mapping inaccurate until refreshed.',
     '- Editing only a path string inside a concept body still changes its hash and counts as drift; update path wording in the same commit that moves the path.',
@@ -181,7 +187,7 @@ export async function buildSessionStartOutput(
     '- Governance files are user-owned: a commit that changes or deletes docs/conceptpowers/init.json, deletes or renames a concept document or a governance record, or adds/changes a no-code or test-review record ASKS the user in every enforcement mode (however the record was written), and Edit/Write/MultiEdit on init.json, concept documents, or the .alignment records asks before writing — never hand-edit records (use the CLI record commands) and never change init.json on your own. Running the no-code, test-review, approve or settle commands also asks the user first — state the concept and the exact reason before running it. (With auto-approval on, the record and settle commands — signed or not —, no-code and test-review records in a commit and concept-document edits are the exceptions — see the auto-approval line.)',
     '- If any commit-gate check itself fails to run, the commit is unverified: strict denies and standard asks. An always-ask question never hides other findings — they are reported together.',
     '- A staged file whose only content is the @concept tag (or only punctuation, an empty export, docstrings or comments after it) does not count as code (or as a test) that followed the concept. When most staged code files are marked @concept:none the gate adds a [NO-CONCEPT REVIEW] note — re-check that they truly belong to no concept.',
-    '- Never force past the gate (Drift Ignored). When the concept change genuinely needs no code change, the legitimate path is attest-no-code (user-confirmed, reason recorded); otherwise fix the code and stage it. Each `ignored: true` history entry without a noCode reason is an unexplained exception — accumulated ones void the concept–code alignment guarantee.',
+    '- Never force past the gate (Drift Ignored). When the concept change genuinely needs no code change, the legitimate path is a confirmed attest-no-code record with a reason. Otherwise fix the code and stage it. Each `ignored: true` history entry without a noCode reason is an unexplained exception — accumulated ones void the concept–code alignment guarantee.',
     redLine,
     pendingLine,
     '</CONCEPTPOWERS-ACTIVE>',
@@ -386,7 +392,9 @@ if (isMain) {
     process.cwd();
   // 하위 폴더에서 시작해도 초기화된 프로젝트 루트를 찾는다(hookRoot).
   hookRootOf()
-    .then((root) => buildSessionStartOutputSafe(root, pluginRoot))
+    .then((root) =>
+      buildSessionStartOutputSafe(root, pluginRoot, { codex: process.argv[2] === '--codex' })
+    )
     .then((o) => (o ? JSON.stringify(o) : null))
     .catch(() => null)
     .then((text) => exitAfterWrite(text));

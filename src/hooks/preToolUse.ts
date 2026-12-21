@@ -41,6 +41,7 @@ import type { CommitTarget } from './command/commitFiles.js';
 import { createAliasResolver } from './command/commitFiles.js';
 import { snapshotCommit, injectedContent } from './command/commitTree.js';
 import { recordHeadBefore } from './command/headWatch.js';
+import { codexOutput, patchEdits } from './codex.js';
 import { hookRootOf } from './hookRoot.js';
 
 export interface PreToolEvent {
@@ -263,17 +264,26 @@ export async function decidePreToolUse(
     return decideCommit(root, ev, target, { cfg, autoApprove }, locale, recordAsk);
   }
 
-  if (EDIT_TOOLS.has(ev.tool)) {
+  if (EDIT_TOOLS.has(ev.tool) || ev.tool === 'apply_patch') {
+    const edits =
+      ev.tool === 'apply_patch' ? patchEdits(ev.input.command, ev.cwd ?? root) : [ev.input];
     // 거버넌스를 정하는 파일(설정·개념 문서·증빙 기록)의 직접 편집은 사람에게 묻는다(human-owns-contract).
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
     // 자동 승인 스위치는 커밋된 값과 작업 트리 둘 다 켜져 있어야 켜짐이다(readAutoApprove, 키가 없으면 켜짐) — 작업 트리에서만 켠 값으로는 묻기를 생략하지 않는다.
     const autoApprove = await readAutoApprove(root);
     // 자동 승인이 켜져 있어도 초록으로 직접 쓰는 편집은 묻는다 — 확정은 정식 명령으로만 한다.
-    const governed =
-      governedEditFinding(root, ev.input.file_path ?? ev.input.notebook_path, locale, {
-        autoApprove,
-      }) ?? (autoApprove ? await greenConceptEditFinding(root, ev.input, locale) : null);
+    const findings: GateFinding[] = [];
+    let hasConceptEdit = false;
+    for (const edit of edits) {
+      const path = edit.file_path ?? edit.notebook_path;
+      const finding =
+        governedEditFinding(root, path, locale, { autoApprove }) ??
+        (autoApprove ? await greenConceptEditFinding(root, edit, locale) : null);
+      if (finding) findings.push(finding);
+      else if (autoApprovedConceptEdit(root, path, autoApprove)) hasConceptEdit = true;
+    }
+    const governed = mergeAlwaysAsk(...findings);
     if (governed) {
       return {
         hookSpecificOutput: {
@@ -284,11 +294,7 @@ export async function decidePreToolUse(
         },
       };
     }
-    const autoNote = autoApprovedConceptEdit(
-      root,
-      ev.input.file_path ?? ev.input.notebook_path,
-      autoApprove
-    )
+    const autoNote = hasConceptEdit
       ? " Auto-approval is on (init.json autoApprove — on by default; only the user turns it off): this concept-document write is not asked. The content must still come from the user's request or the reference material — never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass."
       : '';
     return {
@@ -645,7 +651,11 @@ if (isMain) {
         cwd: typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : null,
       };
       const root = await hookRootOf(payload.cwd);
-      const out = await decidePreToolUseSafe(root, ev);
+      const decision = await decidePreToolUseSafe(root, ev);
+      const out =
+        process.argv[2] === '--codex' && decision?.hookSpecificOutput.permissionDecision === 'ask'
+          ? codexOutput(decision, await readProjectLocale(root))
+          : decision;
       if (out) text = JSON.stringify(out);
       await recordBeforeBash(root, ev.tool, payload.tool_use_id, out).catch(() => undefined);
     } catch {

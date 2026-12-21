@@ -11698,8 +11698,9 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
       codeScanned,
       ignoreGlobs
     );
-    out(JSON.stringify({ ...r, conceptless, brokenCodeLinks, unlinkedConcepts }));
-    if (!r.ok || conceptless.length > 0 || brokenCodeLinks.length > 0) code = 1;
+    const ok = r.ok && conceptless.length === 0 && brokenCodeLinks.length === 0;
+    out(JSON.stringify({ ...r, ok, conceptless, brokenCodeLinks, unlinkedConcepts }));
+    if (!ok) code = 1;
   });
   program2.command("drift").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await computeDrift(o.root)));

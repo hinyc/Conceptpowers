@@ -12,7 +12,7 @@
   "license": "MIT",
   "keywords": ["concept", "governance", "skills", "consistency", "guardrails"],
   "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
+  "hooks": "./.codex-plugin/hooks.json",
   "interface": {
     "displayName": "Conceptpowers",
     "shortDescription": "Concept-first governance that keeps code aligned with its concepts",

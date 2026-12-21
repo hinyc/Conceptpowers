@@ -66,6 +66,7 @@ describe('cli: audit 전체 스캔 모드', () => {
     const code = await runCli(['audit', '--root', root], out);
     expect(code).toBe(1);
     const r = JSON.parse(output);
+    expect(r.ok).toBe(false);
     expect(r.conceptless).toContain('src/naked.ts');
   });
 
@@ -76,6 +77,7 @@ describe('cli: audit 전체 스캔 모드', () => {
     const code = await runCli(['audit', '--root', root], out);
     expect(code).toBe(1);
     const r = JSON.parse(output);
+    expect(r.ok).toBe(false);
     expect(r.brokenCodeLinks).toEqual([
       expect.objectContaining({ slug: 'known-one', path: 'src/gone.ts', problem: 'missing-file' }),
     ]);
@@ -87,7 +89,7 @@ describe('cli: audit 전체 스캔 모드', () => {
     execSync(COMMIT_ALL, { cwd: root });
     const code = await runCli(['audit', '--root', root], out);
     expect(code).toBe(0);
-    expect(JSON.parse(output).unlinkedConcepts).toEqual(['known-one']);
+    expect(JSON.parse(output)).toMatchObject({ ok: true, unlinkedConcepts: ['known-one'] });
   });
 
   it('개념 없음 영역 안의 표식 없는 파일은 conceptless가 아니고, 영역 안의 미정의 태그는 그대로 잡는다 [불변: 영역 안도 표식 검사를 받는다]', async () => {
@@ -101,6 +103,7 @@ describe('cli: audit 전체 스캔 모드', () => {
     const code = await runCli(['audit', '--root', root], out);
     expect(code).toBe(1);
     const r = JSON.parse(output);
+    expect(r.ok).toBe(false);
     expect(r.conceptless).not.toContain('src/ui/Modal.ts');
     expect(JSON.stringify(r.unknownTags)).toContain('ghost');
   });

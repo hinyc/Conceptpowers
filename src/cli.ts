@@ -431,8 +431,9 @@ export async function runCli(
         codeScanned,
         ignoreGlobs
       );
-      out(JSON.stringify({ ...r, conceptless, brokenCodeLinks, unlinkedConcepts }));
-      if (!r.ok || conceptless.length > 0 || brokenCodeLinks.length > 0) code = 1;
+      const ok = r.ok && conceptless.length === 0 && brokenCodeLinks.length === 0;
+      out(JSON.stringify({ ...r, ok, conceptless, brokenCodeLinks, unlinkedConcepts }));
+      if (!ok) code = 1;
     });
 
   program

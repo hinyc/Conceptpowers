@@ -26,7 +26,7 @@
 //  - output-locale 불변 "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다"
 //    → ko면 Output language가 Korean(기본) / en이면 English
 //  - settled-status 제한 "AI가 스스로 판단해서 승인하는 것"
-//    → 보류(pending) 잔존과 자동승인 금지 규칙을 컨텍스트에 담는다
+//    → 보류(pending) 잔존과 자동승인이 꺼진 경우의 사람 확인 규칙을 컨텍스트에 담는다
 //  - settled-status 불변 "초록은 코드가 따라야 할 약속이 확정됐다는 뜻이지, 지금 코드가 그 약속을 지킨다는 뜻이
 //    아니다 — 작업 시작 안내는 동작을 말하기 전에 코드로 확인하라고 알린다"
 //    → 규칙은 요구이지 현재 사실이 아니라는 안내를 담는다 / 미정착 개념은 자동이 아니라 사용자 확인 뒤 정착한다고 알린다
@@ -269,7 +269,7 @@ describe('buildSessionStartOutput', () => {
     expect(ctx).toContain('Output language');
     expect(ctx).toContain('English');
   });
-  it('보류(pending) 잔존과 자동승인 금지 규칙을 컨텍스트에 담는다', async () => {
+  it('red와 pending 목록 및 자동 승인이 꺼진 경우의 확인 경로를 담는다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     await writeConcept(root, {
       slug: 'red-one',
@@ -293,10 +293,12 @@ describe('buildSessionStartOutput', () => {
     } as any);
     const o = await buildSessionStartOutput(root, '/plugin');
     const ctx = o!.hookSpecificOutput.additionalContext;
-    expect(ctx).toContain('pending-one');
-    expect(ctx).toContain('pending');
+    expect(ctx).toContain('Unapproved (status=red, 1): red-one.');
+    expect(ctx).toContain('Lingering pending (status=pending, 1): pending-one.');
     expect(ctx).not.toContain('approvalMode');
-    expect(ctx).toContain('Never auto-approve');
+    expect(ctx).toContain('Auto-approval: OFF');
+    expect(ctx).toContain('Approving a red concept, settling a pending concept');
+    expect(ctx).toContain("all need the user's confirmation");
     expect(ctx).toContain('consumed ONLY when authoring/upgrading concepts');
   });
   it('drift가 있으면 <CONCEPT-DRIFT> 블록과 이유를 주입한다', async () => {

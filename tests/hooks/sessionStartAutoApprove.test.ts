@@ -6,6 +6,8 @@
 //    → 키가 없고 커밋돼 있으면 ON(기본값이라고 밝힌다), true면 ON 한 줄(사람에게 남는 일과 작업 끝 바뀐 개념 목록 안내 포함)
 //    → false·깨진 값이면 OFF 한 줄(기본이 꺼짐이라고 말하지 않는다)
 //    → 키가 없어도 커밋되지 않았으면 OFF이고 커밋해야 적용된다고 밝힌다
+//  - human-owns-contract 불변 "자동 승인은 이번 작업에서 쓰거나 고친 개념에만 적용한다"
+//    → ON이면 red 승인과 pending 정착 모두 별도 승인 경로를 알리고 손대지 않은 개념은 사람에게 맡긴다
 //  - settled-status 불변 "검사 증빙은 비교 대상 개념 전부와 견준 기록이어야 한다" → 비교 대상 명령(compare-scope)을 안내한다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildSessionStartOutput } from '../../src/hooks/sessionStart.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
+import { writeConcept } from '../../src/store/conceptStore.js';
 import { commitAutoApprove, writeAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 let root: string;
@@ -66,6 +69,30 @@ describe('작업 시작 안내의 자동 승인 줄', () => {
     expect(ctx).toContain('git rev-parse HEAD');
     expect(ctx).toMatch(/changed --since <[^>]+> --root \./);
     expect(ctx).not.toContain('changed --root .');
+  });
+  it('ON이면 red 승인과 pending 정착을 별도 승인 에이전트에 맡길 수 있다고 일관되게 안내한다', async () => {
+    commitAutoApprove(root, true);
+    const draft = {
+      category: ['behavior'],
+      title: 'Rule',
+      description: { definition: 'A rule' },
+      purpose: { reason: 'Record the behavior' },
+      actions: {},
+      principle: {},
+    };
+    await writeConcept(root, { ...draft, slug: 'inferred-rule', status: 'red' });
+    await writeConcept(root, { ...draft, slug: 'revised-rule', status: 'pending' });
+
+    const ctx = await context();
+    expect(ctx).toContain('Unapproved (status=red, 1): inferred-rule.');
+    expect(ctx).toContain('Lingering pending (status=pending, 1): revised-rule.');
+    expect(ctx).toContain('approve red concepts (approve <slug> --by auto-approver)');
+    expect(ctx).toContain('settle pending concepts (settle <slug> --by auto-approver)');
+    expect(ctx).toContain('written or changed in this work');
+    expect(ctx).toContain("Untouched red and pending concepts still need the user's confirmation.");
+    expect(ctx).toContain('An agent never confirms its own concept changes.');
+    expect(ctx).not.toContain('Never auto-approve a red');
+    expect(ctx).not.toContain("AND the user's confirmation");
   });
   it('정합성 검사의 비교 대상 명령을 안내한다', async () => {
     expect(await context()).toContain('compare-scope <slug>');

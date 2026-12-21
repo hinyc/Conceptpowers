@@ -5,17 +5,16 @@ change no concept body. The common wrap-up and prohibitions stay in the skill's 
 
 ## D. Approving a red concept (red → green)
 
-Human-written concepts never come here (pending → green settles with `settle`, through a consistency attestation and
-the confirmation of "Settlement paths" in `SKILL.md`). Only when the user has reviewed a 🔴 red concept that the full
-scan **auto-inferred** and requests approval — or, with the auto-approve switch on, when the approver agent approves a
-red concept written or edited in this same task (never an untouched one):
+Use this procedure for a 🔴 red concept, including an auto-inferred proposal from a full scan. A separate approver
+agent may confirm a red concept written or edited in the current task when auto-approval is on. The writer never
+confirms their own work. In other cases, the user must request and confirm approval. Use procedure G for a pending concept.
 
 1. Run `references/consistency.md` first (comparison set from `compare-scope`, attested with `--compared`) — green
    takes precedence over red, and a green↔green conflict goes back to the user even with the switch on. If a
    conflict remains, do not approve.
-2. Switch off (or the user asked): show the check result and ask the user to confirm approving this content, by the
-   "Viewer link procedure" of `SKILL.md`. This flow exists only because the user asked; if they do not confirm, the
-   concept stays red. Switch on, concept touched in this task: the approver agent does this step by itself.
+2. When the user is confirming, follow the "Viewer link procedure" in `SKILL.md` to show the check result and ask
+   them to confirm the content. Honor a request for direct confirmation even when auto-approval is on. The concept
+   stays red until the user confirms or the separate approver passes it.
 3. `node "<cli>" approve --root . <slug>` (the engine refuses without the quality floor + a fresh pass attestation).
    The approver agent writes `--by auto-approver` as well; without `--by` the record is the user's own.
    - Manual alternative (only when the user does it themselves): change `status` in the JSON to `green`, then
@@ -24,8 +23,7 @@ red concept written or edited in this same task (never an untouched one):
      `status: red` — also only at the user's request. When the agent writes the concept file with Edit/Write an
      edit-permission prompt appears (writing via Bash shows none) — either way, proceed only for a change the user
      approved.
-4. Report the result: it is now green, and if any red concept was pushed aside, say it was revised / re-flagged.
-   Approve **only at the user's request** — never approve to get your own change through.
+4. Report the result. If any other red concept was revised or re-flagged, include that in the report.
 
 ## G. Re-checking and settling a pending concept
 
