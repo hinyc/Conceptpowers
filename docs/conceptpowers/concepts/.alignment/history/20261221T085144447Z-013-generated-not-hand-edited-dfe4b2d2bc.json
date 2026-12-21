@@ -1,0 +1,11 @@
+{
+  "slug": "generated-not-hand-edited",
+  "hash": "4:686e8f274f1a",
+  "prevHash": "4:686e8f274f1a",
+  "reason": "원본과 생성물의 구분을 밝히고 다시 만든 결과의 차이를 확인하는 기존 허용을 형식으로 적습니다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

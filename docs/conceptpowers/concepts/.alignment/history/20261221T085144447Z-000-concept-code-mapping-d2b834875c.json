@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-mapping",
+  "hash": "4:163d94f7424d",
+  "prevHash": "4:163d94f7424d",
+  "reason": "미정의 표식의 검사와 대응을 나누고 대응 강도는 커밋 게이트 강도 한 곳에 둔다. 표식과 지도는 형식으로 적는다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

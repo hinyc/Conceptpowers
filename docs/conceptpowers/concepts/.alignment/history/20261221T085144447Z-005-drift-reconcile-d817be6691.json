@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "4:2ad71806cf60",
+  "prevHash": "4:2ad71806cf60",
+  "reason": "문서만 커밋할 때 연결 코드가 아예 없는 경우와 코드가 있는데 빠진 경우를 구별해 결산 결과를 명시한다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

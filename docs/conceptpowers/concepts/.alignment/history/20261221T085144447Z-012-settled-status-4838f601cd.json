@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "4:e8a587fafaf3",
+  "prevHash": "4:e8a587fafaf3",
+  "reason": "빨강의 승인·거부와 확인자 규칙에 맞게 사람이 명시적으로 승인 요청하는 예시에 자동 승인 꺼짐을 명시한다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

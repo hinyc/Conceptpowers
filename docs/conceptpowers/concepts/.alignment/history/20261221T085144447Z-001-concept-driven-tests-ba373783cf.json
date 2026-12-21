@@ -1,0 +1,11 @@
+{
+  "slug": "concept-driven-tests",
+  "hash": "4:21493e0f828b",
+  "prevHash": "4:21493e0f828b",
+  "reason": "딸린 검사 누락의 대응 강도는 커밋 게이트 강도에 맡기고, 검사 조건과 검토 기록의 범위는 유지한다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "init-gate",
+  "hash": "4:6dc3d854d8fd",
+  "prevHash": "4:6dc3d854d8fd",
+  "reason": "초기화 표시가 없는 프로젝트를 정상으로 보고할 수 없다는 제한과 그 조건을 형식으로 적습니다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

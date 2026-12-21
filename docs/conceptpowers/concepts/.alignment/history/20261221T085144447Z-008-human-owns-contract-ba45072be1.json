@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "4:9f9ed8f70a19",
+  "prevHash": "4:9f9ed8f70a19",
+  "reason": "자동 승인 스위치와 초안·사후 확인 목록을 보여 주는 행동을 형식으로 적고, 확인 주체와 예외 조건은 그대로 둔다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

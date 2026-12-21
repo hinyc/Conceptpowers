@@ -1,0 +1,11 @@
+{
+  "slug": "reference-privacy",
+  "hash": "4:7c04251a9ce9",
+  "prevHash": "4:7c04251a9ce9",
+  "reason": "참고자료의 추적 제외 여부와 사용자가 알려준 바깥 경로를 구분하고 폴더 안의 자료를 읽어 개념 작업에 반영하는 허용을 형식으로 적습니다.",
+  "at": "2026-12-21T08:51:44.447Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
