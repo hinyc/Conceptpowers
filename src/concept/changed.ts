@@ -10,7 +10,7 @@ import { readApprovedSnapshot } from '../store/approvedSnapshot.js';
 import { readConceptsAtRef } from '../store/conceptAtRef.js';
 import { currentCodeTags } from '../mapping/currentTags.js';
 import { readHistory } from '../drift/history.js';
-import { contractHash } from '../drift/hash.js';
+import { contractHash, sameContractHash } from '../drift/hash.js';
 import { normalizeRel } from '../drift/safe.js';
 import { readSettleLog, readSettleLogAtRef } from './settleLog.js';
 import { canonicalJson } from '../util/canonicalJson.js';
@@ -96,7 +96,7 @@ export function pickReason(
   exactOnly: boolean
 ): string {
   const changes = history.filter((e) => e.slug === slug && !e.aligned && !e.ignored && e.reason);
-  const exact = [...changes].reverse().find((e) => e.hash === hash);
+  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash));
   return (exact ?? (exactOnly ? undefined : changes[changes.length - 1]))?.reason ?? '';
 }
 
@@ -174,7 +174,7 @@ export async function listChangedConcepts(
       baseStatus: base?.concept.status ?? null,
       base: base?.kind ?? 'none',
       reason: pickReason(history, concept.slug, hash, kind === 'status'),
-      settledBy: settle && settle.hash === hash ? settle.by : null,
+      settledBy: settle && sameContractHash(settle.hash, hash) ? settle.by : null,
       flags: { rulesLoosened: rules.loosened, codeChanged: changedCode.length > 0 },
       removedRules: rules.removed,
       changedCode,

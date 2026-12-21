@@ -1,67 +1,53 @@
 // @concept:concept-scope
-// src/concept/conceptReference.ts
-// 개념의 규칙 문장에 남은 "다른 개념의 이름"을 찾아낸다. 규칙이 다른 개념을 불러야만
-// 판별되면 그 개념은 혼자 서지 못하고, 개념 사이의 맞물림이 규칙 속에 숨는다.
-// 맞물림을 적는 자리는 상호작용이므로 상호작용 칸은 훑지 않는다.
 import type { Concept } from '../schema/concept.js';
+import type { Locale } from '../schema/initConfig.js';
+import { ruleEntries } from './notation.js';
+
+export type KnownConcept = string | Pick<Concept, 'slug' | 'atomic'>;
+export const slugOf = (c: KnownConcept): string => (typeof c === 'string' ? c : c.slug);
 
 export interface ConceptReferenceFinding {
-  /** 어느 규칙 칸에서 나왔는지 (예: actions.restrict[0]) */
   field: string;
-  /** 그 칸에 적힌 다른 개념의 이름표 */
   slug: string;
 }
 
-// 정규식 특수문자를 막는다 — 이름표는 소문자·숫자·붙임표뿐이지만 입력을 믿지 않는다.
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// 이름표 경계 — 앞뒤가 영문·숫자·붙임표면 더 긴 이름의 일부다.
+export function mentions(text: string, slug: string): boolean {
+  const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-])`).test(text);
 }
 
-// 이름표 경계 — 앞뒤가 영문·숫자·붙임표면 더 긴 이름의 일부이므로 참조로 세지 않는다.
-function slugPattern(slug: string): RegExp {
-  return new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp(slug)}(?![A-Za-z0-9-])`);
-}
-
-function scanText(
-  field: string,
-  text: string,
-  slugs: readonly string[]
-): ConceptReferenceFinding[] {
-  return slugs.filter((s) => slugPattern(s).test(text)).map((slug) => ({ field, slug }));
-}
-
-function scanList(
-  field: string,
-  items: readonly string[],
-  slugs: readonly string[]
-): ConceptReferenceFinding[] {
-  return items.flatMap((text, i) => scanText(`${field}[${i}]`, text, slugs));
-}
-
-/**
- * 규칙 칸(관리 대상·허용·제한·불변 규칙·작동 원리)에 적힌 다른 개념의 이름을 찾는다.
- * 상호작용·설명·목적은 맞물림과 배경을 적는 자리라 훑지 않고, 자기 이름도 세지 않는다.
- */
-export function findConceptReferences(
-  concept: Concept,
+// 규칙 다섯 칸만 본다. 형식에서는 명시 참조만, 평문에서는 기존 이름표 경계를 쓴다.
+export function ruleReferences(
+  c: Concept,
   knownSlugs: readonly string[]
-): readonly ConceptReferenceFinding[] {
-  // 겹쳐 든 조각을 긴 이름이 먼저 차지하도록 길이 내림차순으로 본다.
-  const others = [...knownSlugs]
-    .filter((s) => s !== concept.slug)
-    .sort((a, b) => b.length - a.length);
-  if (others.length === 0) return [];
-
-  return [
-    ...scanList('state.managed', concept.state.managed, others),
-    ...scanList('actions.allow', concept.actions.allow, others),
-    ...scanList('actions.restrict', concept.actions.restrict, others),
-    ...scanList('principle.immutableRules', concept.principle.immutableRules, others),
-    ...scanText('principle.operationalPrinciple', concept.principle.operationalPrinciple, others),
-  ];
+): ConceptReferenceFinding[] {
+  const others = knownSlugs.filter((s) => s !== c.slug).sort((a, b) => b.length - a.length);
+  return ruleEntries(c).flatMap(({ field, text, formal, parsed }) =>
+    others
+      .filter((slug) =>
+        formal ? parsed?.references.some((ref) => ref.slug === slug) : mentions(text, slug)
+      )
+      .map((slug) => ({ field, slug }))
+  );
 }
 
-/** 결격 문구로 옮긴다 — 옮겨 적을 자리(상호작용)를 함께 알려준다. */
-export function describeConceptReference(f: ConceptReferenceFinding): string {
-  return `rule depends on another concept's slug — ${f.field}: "${f.slug}" (concept independence: move the cross-concept coordination to actions.interaction and state the rule so it stands alone)`;
+/** 결격 참조만 반환한다. 미등록 형식 참조는 notationIssues에서 위치와 함께 알린다. */
+export function findConceptReferences(
+  c: Concept,
+  known: readonly KnownConcept[]
+): readonly ConceptReferenceFinding[] {
+  const restricted = known.filter(
+    (target) => c.atomic || typeof target === 'string' || !target.atomic
+  );
+  return ruleReferences(c, restricted.map(slugOf));
+}
+
+export function describeConceptReference(
+  f: ConceptReferenceFinding,
+  locale: Locale = 'ko'
+): string {
+  return locale === 'ko'
+    ? `${f.field} — "${f.slug}" 참조는 비원자 개념에서 원자 개념을 가리킬 때만 허용됩니다. 역할 경계는 actions.interaction에, 사건 연결은 sync에 적으세요.`
+    : `${f.field} — a rule may reference another concept ("${f.slug}") only from a non-atomic concept to an atomic one. Describe boundaries in actions.interaction and event connections in sync.`;
 }

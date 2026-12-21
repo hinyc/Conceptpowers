@@ -89,12 +89,13 @@ surface — what becomes a concept is not the button but **the promise the butto
   Even if ten other menus and buttons keep the same promise, it is one concept.
 - Pass: "the cancel-order button is enabled only for orders that have not started shipping" → the promise
   _when an order can be cancelled_.
-- Fail: "put the cancel button at the bottom right, in grey" → look and placement, so it goes to the top-level baseline
-  documents.
-- Fail: "read the menu list once and cache it" → a method of keeping a promise, so it goes to the top-level baseline
-  documents.
+- Fail: "put the cancel button at the bottom right, in grey" → record the placement in the feature spec or screen design.
+- Fail: "read the menu list once and cache it" → leave caching to code unless it is a shared technical decision.
 - Fail: "the choice is saved only when Confirm is pressed" → which button and flow is interaction method, so it goes
   to a feature spec; the promise behind it, if any, is written as a result.
+
+For each draft apply [notation v1](notation.md) individually. Check that proposed atomic concepts
+stand alone. Resolve slug targets across the batch before checking rules and `sync`. Preserve existing prose.
 
 When writing a concept that passed:
 

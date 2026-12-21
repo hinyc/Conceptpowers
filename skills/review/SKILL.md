@@ -11,8 +11,7 @@ description: Use BEFORE writing/modifying code (including tests) that adds a fea
 Talk to the user in the project's output language (`locale` in `init.json`; missing → `ko`); quoted prompts, labels and report
 formats below are templates to render in that language.
 
-Judges whether mapped code is implemented according to the concept's rules (`actions.allow` / `actions.restrict` /
-`principle.immutableRules`). **There is one judgment procedure** with three entry doors.
+Judges mapped code against the concept's plain and formal rules. **There is one judgment procedure** with three entry doors.
 
 | Mode                   | Starting point                                       | Who calls it                                            |
 | ---------------------- | ---------------------------------------------------- | ------------------------------------------------------- |
@@ -70,8 +69,15 @@ through ② or ③.
 
 ## Judgment (common to all modes)
 
-Read the concept's **actions.allow / actions.restrict / principle.immutableRules** and give each file (or planned
-change) one of three verdicts:
+Read the green concept's `actions.allow`, `actions.restrict` and `principle.immutableRules`.
+For [notation v1](../update-concepts/references/notation.md), also trace owned state, each
+signature's success and failure outcomes and the scene in `principle.operationalPrinciple`. For each
+`sync`, check whether `when` under `where` leads to every `then` call. A false condition removes
+that obligation. It does not by itself prohibit the call. Follow only references needed here.
+A non-atomic rule may use an atomic concept. Never infer an internal algorithm from a call.
+If precedence, a predicate or a required outcome is unclear, use verdict ③.
+
+Give each file or planned change one verdict.
 
 - **① No violation** → proceed. When changing code, update the `@concept` tags and mapping too (`map`).
 - **② Violation** → **do not fix the code on your own.** Report it to the user and let them choose:
@@ -97,11 +103,11 @@ When the purpose of the change is writing or modifying **tests** and `conceptDri
 
 - Do not stop at a violation verdict — turn the rules of the concept you found into a list of scenarios: at least one
   scenario per item in `actions.allow` / `actions.restrict` / `principle.immutableRules` where possible, each scenario
-  stating which rule it checks.
+  stating which rule it checks. Include promised outcomes, state changes and conditional `sync` calls.
 - Finding the concept follows the ① procedure above exactly — no extra scanning.
 - **Every test file points to a concept.** `@concept:<slug>` in its top comment block. The reserved `@concept:none` is
   allowed for ordinary code but **not** for tests (commit gate `concept-test-scope`).
-- **Stay inside the concept.** Every scenario must trace back to one rule in `allow / restrict / immutableRules`.
+- **Stay inside the concept.** Every scenario must trace back to an explicit rule of the green concept.
   Asserting behavior the concept does not state creates a second, ownerless contract. If a needed check is outside
   the concept, stop and tell the user the concept must be widened first (`update-concepts`) — do not widen the test.
   Conversely, never weaken or delete a test to let the code pass.

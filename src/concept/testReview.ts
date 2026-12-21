@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { cpPaths } from '../paths.js';
 import { TestReviewEntry, TestReviewLog, type Approver } from '../schema/alignment.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
-import { contractHash } from '../drift/hash.js';
+import { contractHash, sameContractHash } from '../drift/hash.js';
 import type { Concept } from '../schema/concept.js';
 
 export type TestReviewResult = TestReviewEntry['result'];
@@ -67,5 +67,5 @@ export async function pruneTestReviewLog(
 // 지금의 개념 계약에 붙은 기록만 유효하다 — 개념을 다시 고치면 지난 기록은 효력을 잃는다.
 export function freshTestReview(log: TestReviewLog, concept: Concept): boolean {
   const entry = log[concept.slug];
-  return !!entry && entry.hash === contractHash(concept);
+  return !!entry && sameContractHash(entry.hash, contractHash(concept));
 }

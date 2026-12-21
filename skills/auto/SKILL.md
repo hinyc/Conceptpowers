@@ -82,6 +82,9 @@ If architecture.md / infra.md are still the template:
 
 ## Stage 2 — Update concepts
 
+Pass through each concept's prose or [notation v1](../update-concepts/references/notation.md)
+including `atomic` and `sync` at every stage. Delegate changes to `conceptpowers:update-concepts`.
+
 Call `conceptpowers:update-concepts`. The diagnosis decides the trigger:
 
 - If there are `changed/removed` or `added` → **trigger A (applying reference changes)** — affected concepts first.

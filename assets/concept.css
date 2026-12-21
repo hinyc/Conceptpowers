@@ -498,6 +498,30 @@ li::marker {
   font-weight: 600;
 }
 
+.notation-code {
+  color: var(--fg);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  white-space: pre-wrap;
+}
+.sync-block {
+  min-inline-size: 0;
+  margin: 0.75rem 0;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.sync-block h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.sync-clauses {
+  margin: 0;
+  padding-left: 1rem;
+  list-style: none;
+}
+
 /* allow / restrict 대비 카드 */
 .cols {
   display: flex;
@@ -861,6 +885,11 @@ li::marker {
   background: #fdeaea;
   color: #b42318;
   border: 1px solid #f3b4ae;
+}
+.badge--atomic {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
 }
 .hero .badge {
   margin-left: 0.5rem;
@@ -1280,6 +1309,20 @@ body.viewing-graph .graph-shell {
 }
 .edit-form > h2 {
   margin-top: 1.2rem;
+}
+.choice-field {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.55rem 0;
+}
+.edit-error {
+  color: var(--restrict);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.edit-error:empty {
+  margin: 0;
 }
 .fld {
   display: flex;

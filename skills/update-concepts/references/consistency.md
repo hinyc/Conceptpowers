@@ -20,6 +20,9 @@ all, compared}`. `related` are the concepts that name each other, are linked to 
    nothing related — and always when the run is part of `conceptpowers:dedupe` (`--for-dedupe`) — the set is every
    other concept. Load those concepts from `concepts/data/`.
 2. Compare the target (new/modified) concept against the concepts of that set and check for:
+   - Follow [notation v1](notation.md). Check `names` and `named-by` in both the previous and current
+     versions for permitted rule references and explicit `sync` references. Compare signatures, outcomes
+     and invariants across linked events, including each `where` condition and `then` call.
    - **Permission/role conflict**: does one concept allow a capability that another restricts?
    - **Term conflict**: is the same term defined differently?
    - **Immutable-rule violation**: does the target concept break another concept's immutableRules?
@@ -30,8 +33,8 @@ all, compared}`. `related` are the concepts that name each other, are linked to 
      ("Results only" in the quality self-check of `references/define.md`, with its tests)? Do not report it as a
      conflict — report it as "the rule carries <kind> — candidate to take out of the concept", with the result
      sentence to keep instead, if any, and where the line goes (the destination table of `references/define.md`:
-     implementation method and derivable rules are deleted; interaction method goes to a feature spec or top-level
-     baseline document; a cross-cutting policy goes to the one place that owns it). A rule that states only a result
+     implementation belongs in code, shared technical decisions in baseline documents, UX in feature specs or
+     screen designs and shared policy with its owner. Remove derived rules). A rule that states only a result
      — permission, target scope, whether something can be done at all, that two things do not change each other —
      is not reported. Who decides the move follows "Settlement paths" of
      `SKILL.md`: switch off — leave it to the user's decision; switch on — do not ask: the rule is taken out through

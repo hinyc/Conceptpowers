@@ -4208,8 +4208,367 @@ var REFERENCE_PATHS_EN = [
   ""
 ].join("\n");
 
+// src/concept/notationParser.ts
+var MAX_DEPTH = 128;
+var NAME = /^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u;
+var KEYWORDS = new Set(
+  "concept atomic state actions purpose boundary allow restrict immutable operationalPrinciple sync when where then computed external if forbid always after success failure not and or in forall true false null".split(
+    " "
+  )
+);
+var COMPARISONS = /* @__PURE__ */ new Set(["=", "!=", "<", "<=", ">", ">=", "in"]);
+var NotationError = class extends Error {
+  constructor(offset, expected) {
+    super(expected);
+    this.offset = offset;
+    this.expected = expected;
+  }
+};
+function tokenize(text) {
+  const pattern = /\s+|"[^"\\\u0000-\u001f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\u0000-\u001f]*)*"|@[a-z0-9]+(?:-[a-z0-9]+)*|[\p{L}_][\p{L}\p{M}\p{N}_]*|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|->|!=|<=|>=|[.:(),=<>?{}[\]|]/uy;
+  const tokens = [];
+  while (pattern.lastIndex < text.length) {
+    const offset = pattern.lastIndex;
+    const match = pattern.exec(text);
+    if (!match) throw new NotationError(offset, "token");
+    const value = match[0];
+    if (value.trim())
+      tokens.push({ value: value.startsWith('"') ? value : value.normalize("NFC"), offset });
+  }
+  return tokens;
+}
+function parseNotation(kind, text) {
+  const tokens = tokenize(text);
+  let cursor = 0;
+  const peek = () => tokens[cursor]?.value ?? "";
+  function fail(expected) {
+    throw new NotationError(tokens[cursor]?.offset ?? text.length, expected);
+  }
+  let depth = 0;
+  function nested(parse) {
+    if (++depth > MAX_DEPTH) fail("nesting");
+    parse();
+    depth--;
+  }
+  function accept(value) {
+    if (peek() !== value) return false;
+    cursor++;
+    return true;
+  }
+  function expect(value) {
+    if (!accept(value)) fail(value);
+  }
+  function identifier() {
+    if (!NAME.test(peek()) || KEYWORDS.has(peek())) fail("identifier");
+    cursor++;
+  }
+  function qualified(call2 = false) {
+    if (peek().startsWith("@")) {
+      cursor++;
+      if (!call2 && peek() !== ".") return;
+      expect(".");
+    }
+    identifier();
+  }
+  function list(end, item) {
+    if (accept(end)) return;
+    item();
+    while (accept(",")) item();
+    expect(end);
+  }
+  function type() {
+    do {
+      if (accept("(")) {
+        nested(type);
+        expect(")");
+      } else if (accept("{")) {
+        identifier();
+        while (accept(",")) identifier();
+        expect("}");
+      } else qualified();
+      while (peek() === "[" || peek() === "?") {
+        if (accept("[")) expect("]");
+        else expect("?");
+      }
+    } while (accept("->"));
+  }
+  function declaration() {
+    identifier();
+    expect(":");
+    type();
+  }
+  function call() {
+    qualified(true);
+    expect("(");
+    nested(() => list(")", expression));
+  }
+  function expression() {
+    if (/^(?:"|-?\d)/.test(peek()) || ["true", "false", "null"].includes(peek())) {
+      cursor++;
+      return;
+    }
+    const start = cursor;
+    qualified();
+    if (peek() === "(") {
+      cursor = start;
+      call();
+    }
+  }
+  function failure() {
+    expect("failure");
+    if (!peek().startsWith('"') || !JSON.parse(peek()).trim()) fail("reason");
+    cursor++;
+  }
+  function event() {
+    call();
+    if (!accept("->")) return;
+    if (!accept("success")) return failure();
+    if (accept("(")) {
+      expression();
+      expect(")");
+    }
+  }
+  function predicate() {
+    while (accept("not")) {
+    }
+    if (accept("forall")) {
+      identifier();
+      expect("in");
+      expression();
+      expect(":");
+      nested(condition);
+    } else if (accept("(")) {
+      nested(condition);
+      expect(")");
+    } else {
+      const first = peek();
+      expression();
+      if (COMPARISONS.has(peek())) {
+        cursor++;
+        expression();
+      } else if (/^["0-9-]/.test(first) || first === "null") fail("comparison");
+    }
+  }
+  function conjunction() {
+    predicate();
+    while (accept("and")) predicate();
+  }
+  function condition() {
+    conjunction();
+    while (accept("or")) conjunction();
+  }
+  let owned = false;
+  switch (kind) {
+    case "managed": {
+      const computed = accept("computed");
+      owned = !computed && !accept("external");
+      declaration();
+      if (computed) {
+        expect("=");
+        expression();
+      }
+      break;
+    }
+    case "typeParameters":
+      identifier();
+      break;
+    case "signatures":
+      identifier();
+      expect("(");
+      list(")", declaration);
+      expect("->");
+      expect("success");
+      if (accept("(")) {
+        type();
+        expect(")");
+      }
+      while (accept("|")) failure();
+      break;
+    case "allow":
+      call();
+      if (accept("if")) condition();
+      break;
+    case "restrict":
+      if (accept("forbid")) {
+        call();
+        if (accept("if")) condition();
+      } else {
+        call();
+        expect("if");
+        condition();
+        expect("->");
+        failure();
+      }
+      break;
+    case "immutableRules":
+      if (!accept("always")) {
+        expect("after");
+        event();
+      }
+      expect(":");
+      condition();
+      break;
+    case "operationalPrinciple":
+      expect("after");
+      event();
+      expect(":");
+      event();
+      break;
+    case "when":
+      event();
+      break;
+    case "where":
+      condition();
+      break;
+    case "then":
+      call();
+      break;
+  }
+  if (cursor < tokens.length) fail("end");
+  return {
+    owned,
+    normalized: tokens.map((t) => t.value).join(" "),
+    references: tokens.filter((t) => t.value.startsWith("@")).map((t) => ({ slug: t.value.slice(1), offset: t.offset })),
+    literals: tokens.filter((t) => t.value.startsWith('"')).map((t) => JSON.parse(t.value))
+  };
+}
+
+// src/concept/notation.ts
+var FORMAL = "formal: ";
+var PLAIN = "plain: ";
+function ruleValue(c, raw) {
+  if (c.notationVersion === 1) {
+    if (raw.startsWith(FORMAL)) return { formal: true, text: raw.slice(FORMAL.length) };
+    if (raw.startsWith(PLAIN)) return { formal: false, text: raw.slice(PLAIN.length) };
+  }
+  return { formal: false, text: raw };
+}
+function entry(field, kind, raw, c) {
+  const value = c ? ruleValue(c, raw) : { formal: true, text: raw };
+  const item = {
+    field,
+    kind,
+    ...value,
+    prefixLength: raw.length - value.text.length
+  };
+  if (value.formal) {
+    try {
+      item.parsed = parseNotation(kind, value.text);
+    } catch (error) {
+      if (!(error instanceof NotationError)) throw error;
+      item.error = error;
+    }
+  }
+  return item;
+}
+function ruleEntries(c) {
+  const list = (section, kind, items) => items.map((s, i) => entry(`${section}.${kind}[${i}]`, kind, s, c));
+  return [
+    ...list("state", "managed", c.state.managed),
+    ...list("actions", "allow", c.actions.allow),
+    ...list("actions", "restrict", c.actions.restrict),
+    ...list("principle", "immutableRules", c.principle.immutableRules),
+    entry(
+      "principle.operationalPrinciple",
+      "operationalPrinciple",
+      c.principle.operationalPrinciple,
+      c
+    )
+  ];
+}
+function syncEntries(c) {
+  return (c.sync ?? []).flatMap(({ when, where, then }, i) => [
+    entry(`sync[${i}].when`, "when", when),
+    ...where === void 0 ? [] : [entry(`sync[${i}].where`, "where", where)],
+    ...then.map((s, j) => entry(`sync[${i}].then[${j}]`, "then", s))
+  ]);
+}
+function notationEntries(c) {
+  return [
+    ...ruleEntries(c),
+    ...(c.actions.signatures ?? []).map(
+      (s, i) => entry(`actions.signatures[${i}]`, "signatures", s)
+    ),
+    ...syncEntries(c)
+  ];
+}
+var KO = new Map(
+  Object.entries({
+    token: "\uC62C\uBC14\uB978 \uD1A0\uD070",
+    identifier: "\uC2DD\uBCC4\uC790",
+    reason: "\uC0AC\uC720 \uBB38\uC790\uC5F4",
+    end: "\uC785\uB825 \uB05D",
+    comparison: "\uBE44\uAD50 \uC5F0\uC0B0\uC790"
+  })
+);
+function notationIssues(c, knownSlugs, locale = "ko") {
+  const issues = [];
+  const ko2 = locale === "ko";
+  const known = knownSlugs && /* @__PURE__ */ new Set([c.slug, ...knownSlugs]);
+  function unique(field, names, suffix = "") {
+    const seen = /* @__PURE__ */ new Set();
+    names.forEach((name, i) => {
+      const key = name.trim().normalize("NFC");
+      if (!key || seen.has(key))
+        issues.push({
+          field: `${field}[${i}]${suffix}`,
+          position: 1,
+          message: ko2 ? "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4" : "Empty or duplicate name"
+        });
+      seen.add(key);
+    });
+  }
+  const parameters = c.typeParameters ?? [];
+  unique("typeParameters", parameters);
+  unique(
+    "sync",
+    (c.sync ?? []).map((s) => s.name),
+    ".name"
+  );
+  for (const [i, s] of (c.sync ?? []).entries()) {
+    if (!s.then.length)
+      issues.push({
+        field: `sync[${i}].then`,
+        position: 1,
+        message: ko2 ? "\uD638\uCD9C\uC774 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4" : "Expected at least one call"
+      });
+  }
+  if (!c.notationVersion) {
+    if (parameters.length || c.actions.signatures?.length || c.sync?.length)
+      issues.push({
+        field: "notationVersion",
+        position: 1,
+        message: ko2 ? "\uD615\uC2DD \uD45C\uAE30\uC5D0\uB294 notationVersion: 1\uC774 \uD544\uC694\uD569\uB2C8\uB2E4" : "Formal fields require notationVersion: 1"
+      });
+    return issues;
+  }
+  for (const item of [
+    ...notationEntries(c),
+    ...parameters.map((p, i) => entry(`typeParameters[${i}]`, "typeParameters", p))
+  ]) {
+    const { field, error, prefixLength, parsed } = item;
+    if (error) {
+      const message = error.expected === "nesting" ? ko2 ? "\uC911\uCCA9\uC774 \uB108\uBB34 \uAE4A\uC2B5\uB2C8\uB2E4" : "Nesting is too deep" : ko2 ? `${KO.get(error.expected) ?? error.expected} \uD544\uC694` : `Expected ${error.expected}`;
+      issues.push({ field, position: 1 + prefixLength + error.offset, message });
+    }
+    if (known)
+      for (const ref of parsed?.references ?? []) {
+        if (!known.has(ref.slug))
+          issues.push({
+            field,
+            position: 1 + prefixLength + ref.offset,
+            message: ko2 ? `\uB4F1\uB85D\uB418\uC9C0 \uC54A\uC740 \uAC1C\uB150 @${ref.slug}` : `Unknown concept @${ref.slug}`
+          });
+      }
+  }
+  return issues;
+}
+function describeNotationIssue(issue) {
+  return `${issue.field}:${issue.position} \u2014 ${issue.message}`;
+}
+
 // src/store/conceptStore.ts
-import { readFile as readFile2 } from "node:fs/promises";
+import { readFile as readFile3 } from "node:fs/promises";
 import { join as join3, relative as relative2, resolve as resolve2 } from "node:path";
 
 // src/util/atomicWrite.ts
@@ -4226,6 +4585,73 @@ async function writeFileAtomic(target, data) {
     await rm(tmp, { force: true });
     throw error;
   }
+}
+
+// src/init/readConfig.ts
+import { readFile } from "node:fs/promises";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+
+// src/init/readConfig.ts
+async function readInitConfig(root) {
+  try {
+    const raw = await readFile(cpPaths(root).initFile, "utf8");
+    return parseInitConfig(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+async function readProjectLocale(root) {
+  try {
+    const raw = JSON.parse(await readFile(cpPaths(root).initFile, "utf8"));
+    const parsed = LocaleSchema.safeParse(raw?.locale);
+    return parsed.success ? parsed.data : LEGACY_LOCALE;
+  } catch {
+    return LEGACY_LOCALE;
+  }
+}
+async function readCommittedAutoApprove(root) {
+  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
+async function readAutoApprove(root) {
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root)
+  ]);
+  return working?.autoApprove === true && committed;
 }
 
 // src/schema/concept.ts
@@ -4246,7 +4672,18 @@ var ConceptSource = external_exports.object({
 }).refine((s) => s.kind !== "decision" || s.supports.trim() !== "", {
   message: "decision source requires a non-empty supports"
 });
-var ConceptSchema = external_exports.object({
+var StoredConcept = external_exports.object({
+  atomic: external_exports.boolean().optional(),
+  notationVersion: external_exports.literal(1).optional(),
+  typeParameters: external_exports.array(external_exports.string()).optional(),
+  sync: external_exports.array(
+    external_exports.object({
+      name: external_exports.string(),
+      when: external_exports.string(),
+      where: external_exports.string().optional(),
+      then: external_exports.array(external_exports.string())
+    })
+  ).optional(),
   slug,
   group: external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default(""),
   category: external_exports.array(ConceptCategory).min(1, "category must have at least one item"),
@@ -4274,6 +4711,7 @@ var ConceptSchema = external_exports.object({
     painPoints: external_exports.array(external_exports.string()).default([])
   }),
   actions: external_exports.object({
+    signatures: external_exports.array(external_exports.string()).optional(),
     allow: external_exports.array(external_exports.string()).default([]),
     restrict: external_exports.array(external_exports.string()).default([]),
     interaction: external_exports.string().default("")
@@ -4294,16 +4732,33 @@ var ConceptSchema = external_exports.object({
   codeLinks: external_exports.array(external_exports.string()).default([]),
   sources: external_exports.array(ConceptSource).default([])
 });
-function parseConcept(input) {
-  return ConceptSchema.parse(input);
+function parseStoredConcept(input) {
+  return StoredConcept.parse(input);
 }
+function conceptSchemaForWrite(knownSlugs, locale = "ko") {
+  return StoredConcept.superRefine((c, ctx) => {
+    for (const issue of notationIssues(c, knownSlugs, locale)) {
+      ctx.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [issue.field],
+        message: describeNotationIssue(issue)
+      });
+    }
+  }).transform((c) => {
+    if (!c.typeParameters?.length) delete c.typeParameters;
+    if (!c.actions.signatures?.length) delete c.actions.signatures;
+    if (!c.sync?.length) delete c.sync;
+    return c;
+  });
+}
+var ConceptSchema = conceptSchemaForWrite();
 
 // src/util/readJsonStrict.ts
-import { readFile } from "node:fs/promises";
-async function readJsonRecordStrict(file, schema, label) {
+import { readFile as readFile2 } from "node:fs/promises";
+async function readJsonRecordStrict(file, schema, root, labels) {
   let raw;
   try {
-    raw = await readFile(file, "utf8");
+    raw = await readFile2(file, "utf8");
   } catch (error) {
     if (error.code === "ENOENT") return {};
     throw error;
@@ -4311,7 +4766,9 @@ async function readJsonRecordStrict(file, schema, label) {
   try {
     return schema.parse(JSON.parse(raw));
   } catch (error) {
-    throw new Error(`${label}\uC774 \uAE68\uC838 \uC788\uC5B4 \uC4F0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (${file}): ${error.message}`);
+    const locale = await readProjectLocale(root);
+    const message = locale === "ko" ? `${labels.ko}\uC774 \uAE68\uC838 \uC788\uC5B4 \uC4F0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4` : `The ${labels.en} is invalid and was left unchanged`;
+    throw new Error(`${message} (${file}): ${error.message}`, { cause: error });
   }
 }
 
@@ -4402,6 +4859,11 @@ var SettleEntry = external_exports.object({
 });
 var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
+// src/drift/hash.ts
+function sameContractHash(recorded, current) {
+  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
+}
+
 // src/store/walkJson.ts
 import { readdir } from "node:fs/promises";
 import { join as join2 } from "node:path";
@@ -4428,7 +4890,7 @@ async function listConceptEntries(root) {
   for (const f of files) {
     try {
       entries.push({
-        concept: parseConcept(JSON.parse(await readFile2(f, "utf8"))),
+        concept: parseStoredConcept(JSON.parse(await readFile3(f, "utf8"))),
         rel: relative2(root, f)
       });
     } catch (error) {
@@ -4451,7 +4913,7 @@ var FeatureSchema = external_exports.object({
 });
 
 // src/mapping/scan.ts
-import { readFile as readFile3 } from "node:fs/promises";
+import { readFile as readFile4 } from "node:fs/promises";
 import { join as join4 } from "node:path";
 
 // src/mapping/leadingComment.ts
@@ -4572,7 +5034,7 @@ async function scanTags(root, files, ignoreGlobs = [], opts = {}) {
     if (matchesAny(rel, ignoreGlobs)) continue;
     let content;
     try {
-      content = await readFile3(join4(root, rel), "utf8");
+      content = await readFile4(join4(root, rel), "utf8");
     } catch {
       continue;
     }
@@ -4595,77 +5057,10 @@ async function buildMapping(root, files, ignoreGlobs = [], opts = {}) {
 }
 async function readMappingCache(root) {
   try {
-    return MappingSchema.parse(JSON.parse(await readFile3(cpPaths(root).mappingCache, "utf8")));
+    return MappingSchema.parse(JSON.parse(await readFile4(cpPaths(root).mappingCache, "utf8")));
   } catch {
     return {};
   }
-}
-
-// src/init/readConfig.ts
-import { readFile as readFile4 } from "node:fs/promises";
-
-// src/util/git.ts
-import { execFile } from "node:child_process";
-var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
-var GIT_MAX_BUFFER = 64 * 1024 * 1024;
-function git(cwd, args, opts = {}) {
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      "git",
-      [...SAFE_CONFIG, "--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: GIT_MAX_BUFFER,
-        env: opts.env ? { ...process.env, ...opts.env } : process.env,
-        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
-      },
-      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
-    );
-    if (opts.input !== void 0) child.stdin?.end(opts.input);
-    else child.stdin?.end();
-  });
-}
-async function tryGit(cwd, args, opts = {}) {
-  try {
-    return await git(cwd, args, opts);
-  } catch {
-    return null;
-  }
-}
-
-// src/init/readConfig.ts
-async function readInitConfig(root) {
-  try {
-    const raw = await readFile4(cpPaths(root).initFile, "utf8");
-    return parseInitConfig(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-async function readProjectLocale(root) {
-  try {
-    const raw = JSON.parse(await readFile4(cpPaths(root).initFile, "utf8"));
-    const parsed = LocaleSchema.safeParse(raw?.locale);
-    return parsed.success ? parsed.data : LEGACY_LOCALE;
-  } catch {
-    return LEGACY_LOCALE;
-  }
-}
-async function readCommittedAutoApprove(root) {
-  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
-  if (raw === null) return false;
-  try {
-    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
-  } catch {
-    return false;
-  }
-}
-async function readAutoApprove(root) {
-  const [working, committed] = await Promise.all([
-    readInitConfig(root),
-    readCommittedAutoApprove(root)
-  ]);
-  return working?.autoApprove === true && committed;
 }
 
 // src/init/packageScript.ts
@@ -4776,7 +5171,10 @@ async function readSettleLog(root) {
   }
 }
 function readSettleLogStrict(root) {
-  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C");
+  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, root, {
+    ko: "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C",
+    en: "settlement log"
+  });
 }
 
 // src/concept/testReview.ts
@@ -4826,7 +5224,7 @@ async function readRecordFiles(root) {
       }
     })
   );
-  return entries.filter((entry) => entry !== null);
+  return entries.filter((entry2) => entry2 !== null);
 }
 async function readHistory(root) {
   const [legacy, records] = await Promise.all([readLegacyHistory(root), readRecordFiles(root)]);
@@ -4886,7 +5284,7 @@ function linkedFiles(slug3, versions, tags) {
 }
 function pickReason(history, slug3, hash, exactOnly) {
   const changes = history.filter((e) => e.slug === slug3 && !e.aligned && !e.ignored && e.reason);
-  const exact = [...changes].reverse().find((e) => e.hash === hash);
+  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash));
   return (exact ?? (exactOnly ? void 0 : changes[changes.length - 1]))?.reason ?? "";
 }
 

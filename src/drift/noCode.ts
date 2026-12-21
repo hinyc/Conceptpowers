@@ -9,7 +9,7 @@ import { cpPaths } from '../paths.js';
 import { NoCodeEntry, NoCodeLog, type Approver } from '../schema/alignment.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 import { git, isGitRepo } from '../util/git.js';
-import { contractHash } from './hash.js';
+import { contractHash, sameContractHash } from './hash.js';
 import type { Concept } from '../schema/concept.js';
 
 export async function readNoCodeLog(root: string): Promise<NoCodeLog> {
@@ -71,5 +71,5 @@ export async function pruneNoCodeLog(
 // 문지기·결산은 개념 전체가 아니라 DriftItem의 현재 지문만 들고 있으므로 해시로 받는다.
 export function freshNoCode(log: NoCodeLog, slug: string, currentHash: string): boolean {
   const entry = log[slug];
-  return !!entry && entry.hash === currentHash;
+  return !!entry && sameContractHash(entry.hash, currentHash);
 }

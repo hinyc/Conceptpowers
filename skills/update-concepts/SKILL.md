@@ -109,13 +109,19 @@ trigger changes mid-flow is written in each procedure document.
    rule written", "line moved" or "boundary decided" mark was made — show the user
    `node "<cli>" changed --since <start commit> --root .` and those marks — see "Settlement paths" below.
 
+Run CLI commands directly as `node "<path>/cli.js" <command>`. Shell variables for the entire
+command and wrapper functions can interfere with hook recognition. The Stop hook reports fresh
+judgment records as a system message. Still give the full closing report above.
+
 ## Concept shape (when writing or changing a concept body)
 
 Keep a concept short — concept `concept-shape`. Whoever writes or edits a concept body (B, C, F, and `dedupe`) follows
 it; the concept text itself is read-only here.
 
-- A concept keeps only: what is **allowed**, what is **not allowed**, a **brief description of the function**, and
-  **why it is needed**. Nothing else is worth a field.
+- Use [notation v1](references/notation.md) to express state, action signatures and outcomes,
+  rules, one operational scene and event links (`sync`). Keep prose for purpose and boundaries.
+  A non-atomic concept may use an atomic concept in a rule. Atomic concepts stand alone.
+  Existing prose remains valid. Never add implementation steps.
 - A **term or role** concept (category `term` / `role` only) has **no allow / restrict fields** — a short definition,
   a component list and immutable rules are enough. A behavior / feature / permission concept fills one-line function,
   reason, allow and restrict (immutable rules are allowed there too). A concept with several categories may use both

@@ -66,8 +66,8 @@ needed, hand off to `conceptpowers:update-concepts`.
      `src/components/ui/**`) — the user edits the config file. Files inside the area that carry a marker follow their
      marker, so do not declare a folder as an area if it mixes in files that keep some promise.
    - **A screen or modal for one specific feature** (e.g. an admin delete-confirmation dialog) → tag it with that
-     feature's concept. Do not carve one modal out as a separate concept (part of one concept's behavior is not a
-     separate concept).
+     feature's concept. Do not carve one modal out as a separate concept (it cannot explain its purpose without
+     that feature's concept, so it fails the atomic criterion of `concept-scope`).
    - **Only when the behavior of shared UI is itself a promise to the user** (e.g. unsaved input is never discarded
      without confirmation) hand that promise off as a concept candidate — appearance, layout and wording belong to
      the top-level baseline documents, not to concepts.
@@ -105,6 +105,10 @@ needed, hand off to `conceptpowers:update-concepts`.
      screen look, placement or wording), **derivable from another rule**, **cross-cutting policy** (security,
      storage, logging … applied alike to many features). Rules that state only a result — permission, target scope,
      whether something can be done at all, that two things do not change each other — are not findings.
+   - Use [notation v1](../update-concepts/references/notation.md) to flag illegal references in prose
+     and formal rules. Propose a split only for a part with its own purpose and independent rules.
+     A non-atomic concept may refer directly to that atomic concept. Suggest `sync` for event links
+     and `actions.interaction` for boundaries. Prose alone is never a finding.
    - Show **one line per concept**: slug · which criterion it misses · where the rule sentence is (field and item,
      e.g. `actions.restrict` item 2). For the four kinds, show **one line per rule** under the concept: the rule
      sentence (field and item) · which kind · the result sentence to keep instead, or "delete" when the result is

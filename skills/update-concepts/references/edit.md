@@ -16,10 +16,13 @@ time (a user who wants each one asked sets the switch to `false`).
    change, get approval, then (auto-approve switch on: do not ask — write rule content nobody has given from its
    grounds and mark it "new rule written", asking only when there is no ground at all, as "Settlement paths" of
    `SKILL.md` says; the approver's pass there replaces the user's approval of the finished sentence):
-   - Build a patch JSON holding only the changed fields (a top-level field is replaced whole — include the entire
-     section you touch). Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
+   - Build a patch JSON holding only changed fields. Replace arrays and top-level sections in full.
+     In v1, `state`, `actions` and `principle` merge by field.
+     Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
      term / role concept, one owner per rule (point to it by name in `actions.interaction`), no history inside a rule
-     sentence, and nothing beyond allowed, not allowed, a brief function and why it is needed.
+     sentence. Follow [notation v1](notation.md). Preserve untouched signatures and rules within a
+     replaced section and all entries in a changed `sync` array. When enabling v1 escape literal
+     prefixes across all five fields. Recheck incoming references when changing `atomic`.
    - **Results-only check**: if a new or changed rule carries an implementation method, an interaction method
      (including the look, placement or wording of the screen), something derivable from another rule, or a
      cross-cutting policy, it does not belong in a concept — apply "Results only" in the quality self-check of

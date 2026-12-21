@@ -1,10 +1,12 @@
 // @concept:settled-status @concept:concept-shape
 // src/concept/compareScope.ts
 // 정합성 검사가 견줄 비교 대상(settled-status) — 고치기 전이나 후의 어느 판에서든
-//  1) 관련 개념 목록이나 상호작용 설명에서 어느 한쪽이 다른 쪽을 이름표로 가리키는 개념,
+//  1) 관련 목록·상호작용, 규칙에서 허용된 참조 또는 sync의 명시 참조로 어느 한쪽이 가리키는 개념,
 //  2) 코드 연결 목록이나 코드 첫머리 표식으로 같은 코드 파일에 함께 연결된 개념,
 //  3) 묶음이 똑같은 개념.
 // 비교 대상이 하나도 없거나 개념 문서의 중복 정리를 실행할 때는 다른 모든 개념과 견준다(requiresAll).
+import { mentions, ruleReferences } from './conceptReference.js';
+import { syncEntries } from './notation.js';
 import { listConceptEntries } from '../store/conceptStore.js';
 import { readApprovedSnapshot } from '../store/approvedSnapshot.js';
 import { readConceptsAtRef } from '../store/conceptAtRef.js';
@@ -31,22 +33,17 @@ export interface CompareScope {
 /** 개념 하나의 여러 판(지금·승인본·마지막 커밋) */
 export type ConceptVersions = ReadonlyMap<string, readonly Concept[]>;
 
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// 이름표 경계 — 앞뒤가 영문·숫자·붙임표면 더 긴 이름의 일부다.
-function mentions(text: string, slug: string): boolean {
-  return new RegExp(`(?<![A-Za-z0-9-])${escapeRegExp(slug)}(?![A-Za-z0-9-])`).test(text);
-}
-
-function names(version: Concept, slug: string): boolean {
+function names(version: Concept, slug: string, targets: readonly Concept[]): boolean {
   const r = version.relations;
   return (
     r.related.includes(slug) ||
     r.prev === slug ||
     r.next === slug ||
-    mentions(version.actions.interaction, slug)
+    mentions(version.actions.interaction, slug) ||
+    (!version.atomic &&
+      targets.some((t) => t.atomic) &&
+      ruleReferences(version, [slug]).length > 0) ||
+    syncEntries(version).some((e) => e.parsed?.references.some((r) => r.slug === slug))
   );
 }
 
@@ -88,8 +85,8 @@ export function computeCompareScopeFrom(
   const reasons = new Map<string, ScopeReason[]>();
   for (const [other, theirs] of versions) {
     if (other === slug) continue;
-    if (mine.some((v) => names(v, other))) addReason(reasons, other, 'names');
-    if (theirs.some((v) => names(v, slug))) addReason(reasons, other, 'named-by');
+    if (mine.some((v) => names(v, other, theirs))) addReason(reasons, other, 'names');
+    if (theirs.some((v) => names(v, slug, mine))) addReason(reasons, other, 'named-by');
     const theirFiles = codeFilesOf(theirs, other, tags);
     if ([...theirFiles].some((f) => myFiles.has(f))) addReason(reasons, other, 'shared-code');
     if ([...groupsOf(theirs)].some((g) => myGroups.has(g))) addReason(reasons, other, 'same-group');

@@ -1,4 +1,4 @@
-// @concept:governance-mode @concept:settled-status
+// @concept:output-locale @concept:governance-mode @concept:settled-status
 // src/hooks/gates/evidenceGate.ts
 // 고쳐진 개념과 맞물린 커밋에 판정 근거 기록(검사 증빙·검토 기록·코드무관 기록·정착 기록)의 지금 내용이 함께 들어오는지 본다.
 // 문지기와 결산은 기록을 디스크에서 읽는다 — 디스크의 기록이 커밋될 내용과 같아야 그 판정이 저장소에 남는다.
@@ -36,13 +36,11 @@ const KIND_KEY = {
   gone: 'evidenceGone',
 } as const;
 
-async function assertRepository(root: string): Promise<void> {
+async function assertRepository(root: string, t: GateText): Promise<void> {
   try {
     await git(root, ['rev-parse', '--git-dir']);
   } catch (error) {
-    throw new Error(
-      `Could not read the state of the evidence record files — ${(error as Error).message}`
-    );
+    throw new Error(t.evidenceFailure, { cause: error });
   }
 }
 
@@ -53,7 +51,7 @@ async function engaged(input: GateInput): Promise<boolean> {
 
 async function evidenceProblems(input: GateInput): Promise<EvidenceProblem[]> {
   const { root } = input;
-  await assertRepository(root);
+  await assertRepository(root, gateText[input.locale]);
   const committed = input.commit ?? injectedContent(root, input.files);
   const disk = diskContent(root);
   const problems: EvidenceProblem[] = [];

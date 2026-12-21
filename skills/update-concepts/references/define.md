@@ -5,7 +5,7 @@ when a redefinition turns into restructuring the whole concept). It is not a ski
 
 When no concept exists for a new feature/behavior/role/permission/term, define the concept first (rules 2/6).
 
-Write the concept content in the project's output language (the `locale` from `init.json`).
+Write the concept content in the project's output language (`locale` in `init.json`, defaulting to `ko`).
 
 ## Mode selection (ask first)
 
@@ -54,7 +54,8 @@ concept — this is not discarding it but **moving it to a different place**.
    (`term` exempt)
 4. **Promise / technique** — is it a **promise** to the user, or a **method** of keeping that promise (storage
    scheme, checking procedure, computation technique)? A method is not a concept.
-5. **Independence** — is the rule sentence decidable as is, without borrowing another concept's name?
+5. **References** — do the rules stand alone or, for a non-atomic concept, refer only to atomic peers?
+   Check both owner and target under [notation v1](notation.md).
 6. **Notation** — with code notation (paths, function names, how to call things) erased from the body, is the rule
    still decidable as is?
 
@@ -70,22 +71,24 @@ Also check **every time**:
   are in "Results only" of the quality self-check (step 4). The look, placement or wording of the screen is
   interaction method: only when the concept itself is about a specific form of UI element (a modal, a carousel) may a
   rule name that form — and even then only the form, never layout, wording or table format.
-- **No partial split**: do not split off part of one concept's behavior into a separate concept.
+- **Split only by the atomic criterion**: split off part of one concept's behavior into a separate concept only when
+  that part has a purpose of its own and its purpose and rules can be explained without any other concept, the
+  original included (an atomic concept — concept `concept-scope`). A part that does not meet it is not split off.
 
 **Where a failed candidate goes** — decide the destination together with the user (auto-approve switch on: the writer
 decides it by this table without asking, saves the moved line without asking, and marks it "line moved" — "Settlement
 paths" of `SKILL.md`):
 
-| Where it failed                                      | Where it goes                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| Q4 (method) · Q6 (notation)                          | One line in a top-level baseline document (`architecture.md` / `infra.md`) |
-| A rule carries implementation method                 | Deleted — the developer decides it in code (not moved)                     |
-| A rule carries interaction method / screen detail    | A feature spec, or a top-level baseline document for a project-wide rule   |
-| A rule is derivable from another rule                | Deleted                                                                    |
-| A rule carries a cross-cutting policy                | The one concept or top-level baseline document that owns that policy       |
-| Q1 (purpose) — it is merely a user surface           | A feature spec (the "Recording a feature spec" of `conceptpowers:scan`)    |
-| Duplicate — a concept with the same purpose exists   | An edit widening that concept (`references/edit.md`)                       |
-| Q5 (independence) — holds only by leaning on another | That concept's `actions.interaction`, as an interlock                      |
+| Where it failed                                    | Where it goes                                                              |
+| -------------------------------------------------- | -------------------------------------------------------------------------- |
+| Q4 (method) · Q6 (notation)                        | One line in a top-level baseline document (`architecture.md` / `infra.md`) |
+| A rule carries implementation method               | Code, or a top-level baseline document for a shared technical decision     |
+| A rule carries interaction method / screen detail  | A feature spec or screen design                                            |
+| A rule is derivable from another rule              | Deleted                                                                    |
+| A rule carries a cross-cutting policy              | The single document or concept that owns that policy                       |
+| Q1 (purpose) — it is merely a user surface         | A feature spec (the "Recording a feature spec" of `conceptpowers:scan`)    |
+| Duplicate — a concept with the same purpose exists | An edit widening that concept (`references/edit.md`)                       |
+| Q5 — disallowed dependency                         | `actions.interaction` for boundaries, `sync` for event links               |
 
 **Report** the gate result to the user — whether to set up or move down a concept is the human's call each time a
 case is borderline (concept `human-owns-contract`). With the switch on, the writer calls a borderline case by the six
@@ -115,7 +118,7 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    - **Description** (`description`): core definition, analogy, components, example
    - **Purpose** (`purpose`): reason for existence, benefits, vision, pain points
    - **Managed state** (`state.managed`): what this concept owns and its actions change
-   - **Core actions** (`actions`): allow / restrict / interaction — **only for behavior / feature / permission
+   - **Core actions** (`actions`): signatures with outcomes, allow / restrict — **only for behavior / feature / permission
      concepts.** A concept that is only a `term` or `role` has no allow / restrict fields (concept `concept-shape`):
      a short definition, a component list and immutable rules carry it. Rules state results, not how they are built
      or operated ("Results only" in step 4).
@@ -161,8 +164,7 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
        concept. A reference locator's `path` is also the key reference-change tracking (`reference-diff`) uses to
        find affected concepts — write the document name, or the relative path under a registered path, matching
        the actual file name.
-4. **Shape self-check (concept `concept-shape`):** follow the "Concept shape" section of `SKILL.md` — keep only
-   what is allowed, what is not allowed, a brief description of the function and why it is needed; fill only the
+4. **Shape self-check (concept `concept-shape`):** follow the "Concept shape" section of `SKILL.md` — fill only the
    fields that fit the category; one rule has one owning concept, so a rule another concept already owns is pointed
    to by name in `actions.interaction`, never written again; no history in a rule sentence. If the same rule already
    lives in another concept, that is the duplicate check above — widen the owner instead.
@@ -183,10 +185,9 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      1. **implementation method** (timing, intervals, time values, request values, cache, how something is stored,
         internal code values) — test: "If the same result is produced another way, is this rule still kept?" If the
         rule would be broken by another way that gives the same result, it is method. → Delete it; the code decides
-        it (a project-wide technical decision is one line in a top-level baseline document).
+        it (a technical decision shared across multiple places is one line in a top-level baseline document).
      2. **interaction method (UX)** (which button, which order, which screen flow; the look, placement or wording of
-        the screen) — test: "Does it decide which button, order or screen flow is used?" → A feature spec, or a
-        top-level baseline document for a project-wide screen rule. A concept about a specific form of UI element
+        the screen) — test: "Does it decide which button, order or screen flow is used?" → A feature spec or screen design. A concept about a specific form of UI element
         (a modal, a carousel) may still name that form — only the form.
      3. **derivable from another rule** — test: "With this sentence deleted, do the remaining rules still give the
         same result?" → Delete it.
@@ -223,7 +224,7 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      | "A cancellation leaves a new record without erasing the run history" | Function signature, arguments → `codeLinks`                    |
      | "A failed external call is propagated to the caller"                 | File path, implementation location → the feature's `codePaths` |
 
-     The test is **name or constraint**. Names, signatures and call procedures change when the code changes, so
+     The test is **name or constraint**. Implementation names, function signatures and calling conventions change when the code changes, so
      they are not the concept; only "what must always be true" is. This is not throwing information away but
      moving it — pointing at code is the job of `codeLinks`, the feature's `codePaths`, and the `@concept` tag at
      the top of the code. Parenthetical reference notation is not forbidden — but **the sentence must still hold
@@ -231,28 +232,12 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      Machine check: the `warnings` of `node "<cli>" quality <slug> --root .` (omit the slug to check every concept).
      Warnings never block a commit — they only gather candidates for a human to judge.
 
-   - **Concept independence (concept `concept-scope`):** in the rule fields (`state.managed` / `actions.allow` /
-     `actions.restrict` / `principle.immutableRules` / `principle.operationalPrinciple`), **do not write another
-     concept's name label**. If a rule can only be decided by calling on another concept, the concept cannot stand
-     alone, and editing one side shakes the other. The place to write interlocks between concepts is
-     `actions.interaction`; that field is excluded from the contract fingerprint, so a change in the other concept
-     does not drag this concept into misalignment.
-
-     | Write in a rule field (a sentence that stands alone)     | Move to interaction (the interlock)                               |
-     | -------------------------------------------------------- | ----------------------------------------------------------------- |
-     | "Without check evidence, do not promote to green"        | "Differs in check timing from the traffic light (settled-status)" |
-     | "A settled status is not reverted through a system path" | "Works regardless of gate strength (governance-mode)"             |
-
-     Machine check: the `deficiencies` of `node "<cli>" quality <slug> --root .` — these are not warnings but
-     **disqualifications**, so they block green promotion and the commit gate.
-
-   - The engine enforces a deterministic floor at green promotion (≥1 item in `state.managed`,
-     ≥1 rule overall, a `principle.operationalPrinciple` of ≥10 chars, no other concept's slug
-     inside a rule field — or, for a term-only concept, just a non-empty `description.example`
-     — and ≥10 chars per rule);
-     check it anytime with `node "<cli>" quality <slug> --root .` (omit the slug to scan every
-     concept). The same command's `warnings` list flags implementation notation left in the body —
-     warnings never block a commit.
+   - **Reference and quality check.** Follow [notation v1](notation.md). In the five rule fields, check
+     both prose and formal references. Only a non-atomic owner may use a different atomic concept.
+     Put role boundaries in `actions.interaction` and event links in `sync`.
+     Require owned state, a rule and one typical scene (a term alone needs a definition and example).
+     Run `node "<cli>" quality <slug> --root .` after saving. Fix `deficiencies` before promotion
+     and review `warnings` for shape, length and implementation details.
 5. Decide the slug (kebab-case, globally unique) and group (domain).
 6. **Approval to save**: show the whole draft with its slug and group, and ask whether to save it **as under review
    (`pending`)**. Say that saving does not settle it: it governs no code until a separate confirmation in step 9.

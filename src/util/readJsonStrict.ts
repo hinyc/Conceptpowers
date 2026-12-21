@@ -1,8 +1,9 @@
-// @concept:none
+// @concept:output-locale
 // src/util/readJsonStrict.ts
 // 기록 파일(증빙·충돌 사유 등)을 쓰기 전에 읽는 엄격 판독 — 파일이 없을 때만 빈 기록({})이다.
 // 깨진 파일(파싱·검증 실패)은 던져서, 다른 항목을 빈 값으로 덮어쓰지 않게 한다.
 import { readFile } from 'node:fs/promises';
+import { readProjectLocale } from '../init/readConfig.js';
 import type { z } from 'zod';
 
 /**
@@ -12,7 +13,8 @@ import type { z } from 'zod';
 export async function readJsonRecordStrict<T extends Record<string, unknown>>(
   file: string,
   schema: z.ZodType<T>,
-  label: string
+  root: string,
+  labels: { ko: string; en: string }
 ): Promise<T> {
   let raw: string;
   try {
@@ -24,6 +26,11 @@ export async function readJsonRecordStrict<T extends Record<string, unknown>>(
   try {
     return schema.parse(JSON.parse(raw));
   } catch (error) {
-    throw new Error(`${label}이 깨져 있어 쓰지 않았습니다 (${file}): ${(error as Error).message}`);
+    const locale = await readProjectLocale(root);
+    const message =
+      locale === 'ko'
+        ? `${labels.ko}이 깨져 있어 쓰지 않았습니다`
+        : `The ${labels.en} is invalid and was left unchanged`;
+    throw new Error(`${message} (${file}): ${(error as Error).message}`, { cause: error });
   }
 }

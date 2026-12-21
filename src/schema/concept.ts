@@ -1,5 +1,7 @@
-// @concept:globally-unique-slug @concept:viewer-readability @concept:concept-scope @concept:concept-provenance
+// @concept:concept-shape @concept:globally-unique-slug @concept:viewer-readability @concept:concept-scope @concept:concept-provenance
 import { z } from 'zod';
+import { describeNotationIssue, notationIssues } from '../concept/notation.js';
+import type { Locale } from './initConfig.js';
 
 export const ConceptCategory = z.enum(['feature', 'behavior', 'role', 'permission', 'term']);
 export type ConceptCategory = z.infer<typeof ConceptCategory>;
@@ -40,7 +42,20 @@ export const ConceptSource = z
   });
 export type ConceptSource = z.infer<typeof ConceptSource>;
 
-export const ConceptSchema = z.object({
+const StoredConcept = z.object({
+  atomic: z.boolean().optional(),
+  notationVersion: z.literal(1).optional(),
+  typeParameters: z.array(z.string()).optional(),
+  sync: z
+    .array(
+      z.object({
+        name: z.string(),
+        when: z.string(),
+        where: z.string().optional(),
+        then: z.array(z.string()),
+      })
+    )
+    .optional(),
   slug,
   group: z
     .string()
@@ -74,6 +89,7 @@ export const ConceptSchema = z.object({
     painPoints: z.array(z.string()).default([]),
   }),
   actions: z.object({
+    signatures: z.array(z.string()).optional(),
     allow: z.array(z.string()).default([]),
     restrict: z.array(z.string()).default([]),
     interaction: z.string().default(''),
@@ -97,7 +113,31 @@ export const ConceptSchema = z.object({
   sources: z.array(ConceptSource).default([]),
 });
 
-export type Concept = z.infer<typeof ConceptSchema>;
+export type Concept = z.infer<typeof StoredConcept>;
+
+// 손으로 고친 문법 오류는 원문을 읽고 위치를 알릴 수 있어야 한다. 필드 타입과 지원 판은 읽을 때도 검증한다.
+export function parseStoredConcept(input: unknown): Concept {
+  return StoredConcept.parse(input);
+}
+
+export function conceptSchemaForWrite(knownSlugs?: readonly string[], locale: Locale = 'ko') {
+  return StoredConcept.superRefine((c, ctx) => {
+    for (const issue of notationIssues(c, knownSlugs, locale)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [issue.field],
+        message: describeNotationIssue(issue),
+      });
+    }
+  }).transform((c) => {
+    if (!c.typeParameters?.length) delete c.typeParameters;
+    if (!c.actions.signatures?.length) delete c.actions.signatures;
+    if (!c.sync?.length) delete c.sync;
+    return c;
+  });
+}
+
+export const ConceptSchema = conceptSchemaForWrite();
 
 export function parseConcept(input: unknown): Concept {
   return ConceptSchema.parse(input);

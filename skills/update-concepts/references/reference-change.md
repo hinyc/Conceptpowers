@@ -10,19 +10,16 @@ prohibitions stay in the skill's `SKILL.md`.
    Show file names to the user only, and never excerpt contents.
    If `unlocked: true`, there is no comparison snapshot — explain that `added` / `newMaterial` are not changed
    material but all material no concept cites, and ask whether to narrow it to the material the user mentioned.
-2. **For each affected concept**, follow `references/upgrade.md` — re-read the reference locators written in that
-   concept's sources (`sources`) and decide with the user whether the changed material and the current rules
-   disagree.
-   - No disagreement → leave it as is (if only the source locator is stale, fix just `sources`).
-   - Disagreement → propose the sentence to change to the user and, **after approval**, apply it with the
-     `edit-concept` procedure of `references/edit.md`. Re-settling it then follows common wrap-up 2 of `SKILL.md`
-     ("Settlement paths": the user confirms with the viewer link when the auto-approve switch is off; the approver
-     agent settles it when it is on — editing a concept because reference changed is covered by that approval).
-     Carry over only the result the changed material promises — not its request fields, values, timings or screen
-     flows ("Results only" in the quality self-check of `references/define.md`).
-   - If the material was deleted, propose removing that source or turning it into a `decision`.
-   - If reference material **disagrees with a green concept, the concept wins** — report which part of which
-     document differs from which rule, and do not edit the concept until the human decides.
+2. **For each affected concept**, read the cited locators per `references/upgrade.md`. Compare only
+   promised results, leaving out implementation steps and screen flows.
+   - **A disagreement with green stays with the human even when `autoApprove` is on.** Report the
+     document, location and conflicting rule. Keep the green concept and hold the edit until the user decides.
+   - Leave unaffected content alone. If only the locator is stale, update only `sources`. Remove deleted
+     sources or cite an actual decision. Never invent a decision.
+   - For necessary edits use `references/edit.md`. With the switch off, propose the exact change and
+     wait for approval. With it on, apply grounded edits without asking and mark new rules. Ask if no
+     grounds remain. Follow "Settlement paths" in `SKILL.md` for fresh checks and confirmation by the
+     user or, with the switch on, a separate approver for concepts changed this task.
 3. If there is `newMaterial`, draw concept candidates from that material with the candidate-extraction rules of
    `references/batch.md` and propose them. Define only what the user picks, through `references/new-concept.md`.
    Never skip silently.

@@ -1,10 +1,11 @@
-// @concept:plugin-version-sync @concept:human-owns-contract
+// @concept:output-locale @concept:plugin-version-sync @concept:human-owns-contract
 // src/init/ensureConfigDefaults.ts
 // 새 플러그인 버전에서 생긴 설정 항목을 init.json에 기본값으로 보충한다.
 // 사람이 적어둔 값과 도구가 모르는 항목은 그대로 두고 빠진 항목만 덧붙인다.
 import { readFile } from 'node:fs/promises';
 import { cpPaths } from '../paths.js';
 import { parseInitConfig } from '../schema/initConfig.js';
+import { readProjectLocale } from './readConfig.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 
 // 사람만 켜고 끄는 스위치는 보충하지 않는다 — 없으면 기본값(켜짐)으로 읽히므로 써 넣을 이유가 없고,
@@ -42,7 +43,11 @@ export async function ensureInitConfigDefaults(root: string): Promise<string[]> 
   try {
     await writeFileAtomic(target, JSON.stringify(next, null, 2) + '\n');
   } catch (error) {
-    throw new Error(`init.json 설정 보충에 실패했습니다: ${(error as Error).message}`);
+    const message =
+      (await readProjectLocale(root)) === 'en'
+        ? 'Could not add missing defaults to init.json'
+        : 'init.json 설정 보충에 실패했습니다';
+    throw new Error(`${message}: ${(error as Error).message}`, { cause: error });
   }
   return missing;
 }

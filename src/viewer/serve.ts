@@ -10,6 +10,7 @@ import { realpathSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { extname, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ZodError } from 'zod';
 import { ALLOWED_STATUS_TRANSITIONS, editConceptContent } from '../store/conceptStore.js';
 import { refreshManifestData } from './render.js';
 import { SLUG_RE } from '../schema/concept.js';
@@ -230,7 +231,11 @@ export async function handleApi(projectRoot: string, req: ApiRequest): Promise<A
       await refreshManifestData(projectRoot);
       return { status: 200, json: { ok: true, concept, downgradedToPending } };
     } catch (error) {
-      return { status: engineErrorStatus(error), json: { error: (error as Error).message } };
+      const message =
+        error instanceof ZodError
+          ? error.issues.map((issue) => issue.message).join('\n')
+          : (error as Error).message;
+      return { status: engineErrorStatus(error), json: { error: message } };
     }
   }
 

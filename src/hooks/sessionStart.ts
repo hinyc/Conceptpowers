@@ -1,4 +1,4 @@
-// @concept:plugin-version-sync @concept:concept-driven-tests @concept:governance-mode @concept:reference-sync @concept:settled-status @concept:concept-scope @concept:drift-reconcile @concept:human-owns-contract
+// @concept:concept-code-mapping @concept:concept-shape @concept:plugin-version-sync @concept:concept-driven-tests @concept:governance-mode @concept:reference-sync @concept:settled-status @concept:concept-scope @concept:drift-reconcile @concept:human-owns-contract
 // src/hooks/sessionStart.ts
 import { hookRootOf } from './hookRoot.js';
 import { join, dirname } from 'node:path';
@@ -107,7 +107,7 @@ export async function buildSessionStartOutput(
       : '';
   const untaggedLine = config?.allowUntagged
     ? [
-        `- init.json allowUntagged is on: a hand-written code file with no @concept marker counts as "none", so the commit gate and audit do not ask for one. A file that implements a concept's rules should still carry @concept:<slug> — that tag is what links it to the concept for review and drift checks.${untaggedTestNote} Never turn this setting on or off yourself; only the user edits it.`,
+        `- init.json allowUntagged is on: a hand-written non-test code file with no @concept marker counts as "none". The gate and audit still check test files for missing tags even with conceptDrivenTests off. A file that implements a concept's rules should still carry @concept:<slug> — that tag is what links it to the concept for review and drift checks.${untaggedTestNote} Never turn this setting on or off yourself; only the user edits it.`,
       ]
     : [];
   // 커밋 게이트 강도(governance-mode): strict/light일 때만 행동 지침 한 줄을 주입한다.
@@ -116,7 +116,11 @@ export async function buildSessionStartOutput(
     enforcement === 'strict'
       ? [
           '- Commit gate enforcement: strict — governance violations DENY the commit. Never bypass or weaken a denial (no --no-verify, no hook/config edits); resolve each violation (define/update concepts with user approval via conceptpowers:update-concepts, stage related code together, run its consistency check + attest) or report to the user. Only the user may change the enforcement level.',
-          '- Under strict, the two test rules above are DENY-level: a concept change with no test follow-up and no test-review record is blocked, and so is a staged test file with no real @concept tag. Resolve them by reviewing the tests (or recording the reason with attest-test-review) — never by loosening testGlobs, turning conceptDrivenTests off, or dropping the tests.',
+          ...(config?.conceptDrivenTests === false
+            ? []
+            : [
+                '- Under strict, the two test rules above are DENY-level: a concept change with no test follow-up and no test-review record is blocked, and so is a staged test file with no real @concept tag. Resolve them by reviewing the tests (or recording the reason with attest-test-review) — never by loosening testGlobs, turning conceptDrivenTests off, or dropping the tests.',
+              ]),
         ]
       : enforcement === 'light'
         ? [
@@ -151,6 +155,7 @@ export async function buildSessionStartOutput(
     'Rules:',
     '- Before adding a feature or changing behavior, verify related concepts with the conceptpowers:review skill (pre-change mode).',
     '- If no related concept exists, define it first with conceptpowers:update-concepts.',
+    '- With notationVersion: 1, read formal: entries as contracts. Only non-atomic concepts may reference other atomic concepts in rules (state, allow, restrict, immutable, operationalPrinciple). Use sync for event links and actions.interaction for boundaries.',
     '- On a violation, do not modify code on your own; ask the user to update the concept or split the feature.',
     '- Concept rules are requirements, not observations: a green concept states what MUST hold, and the current code may not comply yet. Before telling the user how the system behaves, confirm it in the code; when code and a concept disagree, report it as a possible violation (conceptpowers:review) instead of presenting the rule as current fact.',
     '- Where to look first: start from concepts for intent, rules spread across files, and "is X allowed / why is it like this" questions (viewer manifest index, then 1-3 concept files); go straight to the code for a single value, one file\'s implementation detail, UI specifics, or "where/how is X implemented" — concepts do not say where or how something is implemented, and anything outside every concept\'s scope is answered from the code.',

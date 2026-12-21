@@ -5,11 +5,12 @@
 // 품질 최소치를 채울 것, 남은 충돌 사유가 없을 것. 하나라도 빠지면 이유를 모두 알리고 아무것도 바꾸지 않는다.
 // 누가 확정했는지(사람·자동 승인)는 정착 기록에 남긴다. 빨강→초록은 approve가 맡는다.
 import { readConcept, listConcepts, setConceptStatus } from '../store/conceptStore.js';
+import { readProjectLocale } from '../init/readConfig.js';
 import { checkConceptQuality } from './quality.js';
 import { freshPassAttest, readAttestLog } from './attest.js';
 import { uncoveredScope } from './compareScope.js';
 import { readPendingConflictsStrict } from './pendingConflicts.js';
-import { contractHash } from '../drift/hash.js';
+import { contractHash, sameContractHash } from '../drift/hash.js';
 import { readSettleLogStrict, recordSettle } from './settleLog.js';
 import { assertApproverAllowed, assertTouchedForApprover, type Approver } from './approver.js';
 import { approveConcept } from './approve.js';
@@ -52,7 +53,7 @@ function attestRefusal(
       message: 'the latest consistency attestation is a conflict, not a pass',
     };
   }
-  if (entry.hash !== contractHash(concept)) {
+  if (!sameContractHash(entry.hash, contractHash(concept))) {
     return {
       code: 'attest-stale',
       message:
@@ -96,8 +97,11 @@ async function settleRefusals(
   if (attest) reasons.push(attest);
   const scope = await scopeRefusal(root, concept);
   if (scope) reasons.push(scope);
-  const knownSlugs = (await listConcepts(root)).map((c) => c.slug);
-  const quality = checkConceptQuality(concept, knownSlugs);
+  const quality = checkConceptQuality(
+    concept,
+    await listConcepts(root),
+    await readProjectLocale(root)
+  );
   if (!quality.ok) {
     reasons.push({ code: 'quality', message: quality.deficiencies.join('; ') });
   }

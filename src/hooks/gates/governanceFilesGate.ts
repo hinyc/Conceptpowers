@@ -25,7 +25,7 @@ import type { GateFinding } from './types.js';
 const INIT_REL = `${CP_REL}/init.json`;
 // 사람만 정하는 init.json 설정 안내 — 판정에는 쓰이지 않는 안내 문구다. 표식 생략 길(noConceptGlobs·allowUntagged)도 포함한다.
 const USER_OWNED_SETTINGS =
-  'enforcement level, ignoreGlobs, noConceptGlobs, testGlobs, allowUntagged (lets code files without a marker count as marked none; test files (testGlobs) are excluded — they are handled as if the option were off), the concept-driven-tests switch and the auto-approval switch (autoApprove)';
+  'enforcement level, ignoreGlobs, noConceptGlobs, testGlobs, allowUntagged (lets code files without a marker count as marked none; test files (testGlobs) are excluded — they are handled as if the option were off), the concept-driven-tests switch (conceptDrivenTests) and the auto-approval switch (autoApprove)';
 const DATA_PREFIX = `${CP_REL}/concepts/data/`;
 const ALIGN_PREFIX = `${CP_REL}/concepts/.alignment/`;
 export const HUMAN_RECORD_FILES = [
@@ -400,7 +400,7 @@ export function governedEditFinding(
       context:
         'The agent is about to edit init.json directly. ' +
         USER_OWNED_SETTINGS +
-        ' are user-owned settings (conceptDrivenTests is the concept-driven-tests switch); the agent must not change them on its own. Proceed only if the user explicitly asked for this exact change.',
+        ' are user-owned settings. The agent must not change them on its own. Proceed only if the user explicitly asked for this exact change.',
     };
   }
   if (rel.startsWith(fold(ALIGN_PREFIX))) {
