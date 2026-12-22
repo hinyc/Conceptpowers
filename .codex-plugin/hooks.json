@@ -1,0 +1,55 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Conceptpowers: session briefing",
+            "command": "node \"${PLUGIN_ROOT}/dist/hooks/sessionStart.js\" --codex",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Conceptpowers: edit/commit gate",
+            "command": "node \"${PLUGIN_ROOT}/dist/hooks/preToolUse.js\" --codex",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Conceptpowers: end-of-turn record report",
+            "command": "node \"${PLUGIN_ROOT}/dist/hooks/stop.js\"",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Conceptpowers: post-commit reconcile",
+            "command": "node \"${PLUGIN_ROOT}/dist/hooks/postToolUse.js\"",
+            "async": false
+          }
+        ]
+      }
+    ]
+  }
+}

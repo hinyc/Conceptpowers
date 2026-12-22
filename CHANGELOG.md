@@ -7,6 +7,17 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 ## [Unreleased]
 
+## [1.27.1] - 2026-12-22
+
+### 수정
+
+- Codex에서 확인이 필요한 작업은 사유와 함께 차단한다. 원인을 해결하거나 사용자가 직접 검토하고 수행해야 한다. 업데이트 후 `/hooks`에서 변경된 훅을 다시 신뢰한다. Claude Code에서는 기존 확인 창을 사용한다.
+- Codex의 `apply_patch`에서 추가·수정·삭제한 파일과 이동 전후 경로를 검사한다.
+- 세션 안내와 승인 지침에 자동 승인 설정에 따른 별도 승인 에이전트의 역할을 명시했다.
+- 전체 `audit`에서 개념 표식 누락이나 깨진 코드 연결로 실패하면 JSON에도 `ok: false`를 반환한다.
+
+## [1.27.0] - 2026-12-21
+
 ### 추가
 
 - 개념별 형식 표기 1판을 도입했다. 기존 평문과 함께 상태, 행동 시그니처, 허용·제한·불변 규칙, 작동 원리, 개념 간 `sync`를 쓸 수 있다.
@@ -243,7 +254,9 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 - Skills were consolidated from 11 to 5 (`init`, `auto`, `scan`, `review`, `update-concepts`).
 
-[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.26.0...HEAD
+[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.27.1...HEAD
+[1.27.1]: https://github.com/hinyc/Conceptpowers/compare/v1.27.0...v1.27.1
+[1.27.0]: https://github.com/hinyc/Conceptpowers/compare/v1.26.0...v1.27.0
 [1.18.0]: https://github.com/hinyc/Conceptpowers/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/hinyc/Conceptpowers/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/hinyc/Conceptpowers/compare/v1.16.0...v1.16.1

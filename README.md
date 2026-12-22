@@ -52,7 +52,7 @@ None of the usual tools fix this, because none of them _enforce intent_:
 Conceptpowers treats a **concept as a first-class, versioned contract** that sits _above_ the code. Three principles:
 
 1. **Concept before code.** Define purpose, allowed/restricted actions, and immutable rules as structured data _first_; code is downstream and must conform.
-2. **The human owns the contract by authoring it.** The agent may _draft_ concepts — a user-authored draft starts 🟡 pending and settles to 🟢 green after a passing consistency check and your confirmation; a concept the agent _infers_ without a human starts 🔴 red, and only a person promotes it. The agent never blesses a concept no human authored.
+2. **The human owns the contract.** Concepts written with you start 🟡 pending. Concepts inferred during a full scan start 🔴 red. Either can become 🟢 green after a passing consistency check and your confirmation. When `autoApprove` is on, a separate approver agent can confirm concepts written or edited in the current task.
 3. **Guardrails whose strength you choose.** Gates surface undefined concepts, unapproved concepts, and concept↔code drift at commit time (edits get a review reminder; governance files ask before they are written). The commit gate's `enforcement` setting decides what happens next — `standard` (default) asks on the first violation, `strict` collects every violation and blocks the commit, `light` lets the commit through with every violation reported as a warning — but the set of things the gates check never changes, and a drift override is recorded in the history.
 
 ### A concept is not a spec
@@ -150,7 +150,7 @@ Claude Code then refreshes the plugin at startup and prompts `/reload-plugins` w
 
 ### Codex (OpenAI) — developer marketplace
 
-The same repository also ships a Codex plugin (`.codex-plugin/plugin.json`, marketplace at `.agents/plugins/marketplace.json`). Skills and hooks are shared with the Claude Code build. From your shell:
+The same repository also ships a Codex plugin (`.codex-plugin/plugin.json`, marketplace at `.agents/plugins/marketplace.json`). Both hosts share the skills and gate checks. Codex loads its own hook definitions from `.codex-plugin/hooks.json`. From your shell:
 
 ```bash
 codex plugin marketplace add hinyc/Conceptpowers   # register the conceptpowers-dev marketplace
@@ -163,9 +163,8 @@ A trusted **Stop** hook shows new judgment records in a [system message](https:/
 
 **Differences from the Claude Code build** (developer marketplace — expect rough edges):
 
-- **Hooks run unchanged.** Codex passes `CLAUDE_PLUGIN_ROOT` (alongside `PLUGIN_ROOT`) and accepts the same `Bash` / `Edit|Write` matchers, so the engine needs no Codex-specific code.
-- **The commit gate works the same.** It fires on `Bash` commands containing `git commit`.
-- **Edit-time hints are less precise.** Codex reports file edits as `apply_patch` with a patch body instead of a `file_path`, so the pre-edit reminder cannot always tell which file is being changed.
+- **Confirmation requests block the action in Codex.** [Codex PreToolUse](https://learn.chatgpt.com/docs/hooks#pretooluse) does not support `ask`. Every `ask` in the tables below becomes a denial with the reason, including standard-mode findings and protected actions in all modes. Resolve the finding before retrying. If an exception is necessary, the user must review and perform the action themselves. Chat confirmation alone cannot release the block.
+- **Patch edits.** The hook checks all added, edited, deleted and moved paths in `apply_patch`. For partial concept changes whose final status is unknown, use `edit-concept`. Review updated hooks in `/hooks` after upgrading.
 - **Skill text still uses Claude Code notation** such as `/conceptpowers:init`. In Codex, invoke the skill by name (e.g. `init`) or describe the task in plain words.
 - **Hooks show a display name.** Each hook carries a status message — "Conceptpowers: session briefing", "Conceptpowers: edit/commit gate", "Conceptpowers: end-of-turn record report", "Conceptpowers: post-commit reconcile" — so `/hooks` lists them by these names instead of "Unnamed hook". After updating to the version that added the names, the hooks show as "modified" and you must trust them again in `/hooks`. In Claude Code the same text appears briefly as a status line while the hook runs.
 
@@ -221,15 +220,15 @@ Write the state, action signatures and outcomes, permissions, restrictions, inva
 
 ### Concept status & approval
 
-Every concept carries a **status** so you always know what the human has actually confirmed:
+Every concept carries a **status** that shows where it stands in the approval process:
 
 - 🟢 **green** — settled contract (consistency-checked and confirmed by you or the separate approver). A green rule says what **must** hold; it is not a claim that the current code already complies.
-- 🟡 **pending** — written or edited via `update-concepts`, not yet settled. Settles to green (`settle`) after a passing consistency check and your confirmation — or an approver agent's, while `autoApprove` is on — or stays pending while a conflict remains.
-- 🔴 **red** — auto-inferred (no human author) or rejected. `approve` accepts only red concepts.
+- 🟡 **pending** — a draft or revision awaiting settlement with `settle`. It stays pending while a conflict remains.
+- 🔴 **red** — an auto-inferred or rejected concept awaiting approval with `approve`.
 
 The viewer shows a badge for each concept, and the commit gate surfaces an **emphasized warning** when staged changes touch a red concept. Under the default `standard` enforcement it asks "commit anyway?"; under `strict` it denies the commit alongside every other collected violation; under `light` it's folded into the reported warnings and the commit proceeds.
 
-Editing green content through `update-concepts` returns it to pending. Use `settle` for pending and `approve` for red. Both require a passing quality check, fresh `attest-consistency` evidence for the contract and no unresolved conflict. You confirm the change, or a separate approver confirms concepts written or edited in this task when `autoApprove` is on. An attestation records the reviewer's judgment. Its presence alone cannot establish how thorough the review was.
+Editing green content through `update-concepts` returns it to pending. Use `settle` for pending and `approve` for red. Both require a passing quality check, fresh `attest-consistency` evidence for the contract and no unresolved conflict. With `autoApprove` on, a separate approver can confirm either transition for a concept written or edited in this task. All other promotions require your confirmation. An attestation records the reviewer's judgment. Its presence alone cannot establish how thorough the review was.
 
 **Auto-approve (`autoApprove`, on by default).** Waiting for your confirmation on every concept edit can stall a task, so the switch is on unless you turn it off: `init` writes `"autoApprove": true` into a new project's `init.json`, and a project whose `init.json` has no `autoApprove` key counts as on too. To have every settlement confirmed by you instead, write `"autoApprove": false` and commit it. While it is on, a separate approver agent — never the one that wrote the concept, running at the deepest-reasoning tier — compares the concept with its `compare-scope` set, attests the check, and settles it with `--by auto-approver`, for concepts written or edited in that task only. The engine cannot tell whether the approving agent differs from the one that wrote the concept; the skill procedure upholds that. The approver signs each record with `--by auto-approver`; a judgment-record command (`settle`, `approve`, `attest-no-code`, `attest-test-review`) run without the signature is stored as yours (`human`) and, with the switch on, is not asked about either — before it runs or at commit — so you answer for it, and the end-of-task record list shows signed and unsigned records apart. With the switch off they are asked as before. The switch reads on only when both the working tree and the committed `init.json` say on — an uncommitted change can turn it off but never on, so an agent cannot turn it on by editing the file, and shell commands that appear to write `init.json` are asked before they run. It also counts as off when the value is not a boolean, when `init.json` cannot be read, and when there is no git repository, no commit yet, or no `init.json` in `HEAD`. When the task ends you get the list of changed concepts (`node <cli> changed --since <commit at task start>`, with `⚠R` for rules that shrank and `⚠C` for linked code that changed too) and flag only what looks wrong. With it on, three things that otherwise stop to ask are done first and marked in that closing report so you can pick any and undo it: rule content nobody gave (written from its grounds in the code, reference material, other concepts and your request — asked only when nothing grounds it at all), a screen detail or method taken out of a concept and written into a feature spec or top-level baseline document, and a borderline boundary call. They show up as "new rule written", "line moved" (file and section) and "boundary decided". Only you turn the switch on or off, and even when it is on these stay yours: resolving a conflict between two green concepts, changing `init.json`, moving the reference snapshot, reference confidentiality questions, deleting a concept, and hand-editing governance records. Concepts are kept short on purpose — state, actions, outcomes, rules, event links and purpose; term and role concepts carry no allow/restrict fields, and each rule lives in one owning concept.
 
@@ -502,7 +501,7 @@ Conceptpowers is local-first. Full policy: [PRIVACY.md](PRIVACY.md).
 
 **What runs on your machine**
 
-- **Hooks** (`hooks/hooks.json`): `PreToolUse` (Edit / Write / MultiEdit / NotebookEdit / Bash), `PostToolUse` (Bash) and `SessionStart`. Each runs `node dist/hooks/*.js` from the plugin directory.
+- **Hooks** (`hooks/hooks.json`, `.codex-plugin/hooks.json`): `PreToolUse` (Edit / Write / MultiEdit / NotebookEdit / Bash), `PostToolUse` (Bash) and `SessionStart`. Each runs `node dist/hooks/*.js` from the plugin directory.
 - **git**: the commit gate runs local `git` commands to see what a commit would contain. They do not change your branches, index, or working tree, but working out the tree a commit would produce can write ordinary git objects into `.git`.
 - **Viewer**: the concept viewer is a local HTTP server bound to `127.0.0.1` only. It starts when you run `concepts:view`, which also asks your OS to open it in the default browser, or when the agent runs `viewer-link` to give you a link, which opens no browser. It keeps running until you stop it (`viewer-stop`).
 - No LLM is called by the plugin itself; judgment happens in your agent.

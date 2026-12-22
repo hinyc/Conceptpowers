@@ -52,7 +52,7 @@ _다른 언어로 보기: [English](README.md)._
 Conceptpowers는 **개념을 코드 위에 있는 1급의, 버전 관리되는 계약**으로 다룬다. 세 가지 원칙:
 
 1. **코드보다 개념 먼저.** 목적, 허용/제한 동작, 불변 규칙을 구조화된 데이터로 _먼저_ 정의한다. 코드는 그 하위이며 개념을 따라야 한다.
-2. **계약의 주인은 사람 — 사람이 직접 작성함으로써.** 에이전트는 개념을 *초안*으로 남길 수 있다 — 사용자가 작성한 초안은 🟡 pending으로 시작하고, 일관성 검사를 통과한 뒤 사용자가 확인하면 🟢 green으로 정착한다. 사람 없이 에이전트가 *유추*한 개념은 🔴 red로 시작하며, 오직 사람만 승급시킬 수 있다. 에이전트는 사람이 작성하지 않은 개념을 결코 확정하지 않는다.
+2. **계약의 주인은 사람.** 사용자와 함께 작성한 개념은 🟡 pending, 전수 스캔에서 자동으로 추론한 개념은 🔴 red로 시작한다. 두 상태 모두 일관성 검사를 통과하고 사용자가 확인하면 🟢 green이 된다. `autoApprove`가 켜져 있으면 별도의 승인 에이전트가 이번 작업에서 쓰거나 고친 개념을 대신 확인할 수 있다.
 3. **강도를 직접 고르는 가드레일.** 게이트는 미정의 개념·미승인 개념·개념↔코드 드리프트를 커밋 시점에 드러낸다(편집 때는 검토 안내만 붙고, 거버넌스 파일은 쓰기 전에 묻는다). 그다음 무엇을 할지는 커밋 게이트의 `enforcement` 설정이 정한다 — `standard`(기본)는 첫 위반에서 묻고, `strict`는 모든 위반을 모아 커밋을 차단하며, `light`는 전부 경고로 보고하고 통과시킨다. 게이트가 *검사하는 대상*은 어느 모드에서든 같고, 드리프트를 강행하면 조용히 사라지지 않고 이력에 남는다.
 
 ### 개념은 스펙이 아니다
@@ -150,7 +150,7 @@ Conceptpowers는 서드파티 마켓플레이스에서 배포되며, **자동 �
 
 ### Codex (OpenAI) — 개발자 마켓플레이스
 
-같은 저장소가 Codex 플러그인도 함께 배포한다(`.codex-plugin/plugin.json`, 마켓플레이스는 `.agents/plugins/marketplace.json`). 스킬과 훅은 Claude Code판과 같은 것을 쓴다. 셸에서:
+같은 저장소가 Codex 플러그인도 함께 배포한다(`.codex-plugin/plugin.json`, 마켓플레이스는 `.agents/plugins/marketplace.json`). 스킬과 검사 로직은 두 환경이 공유하고 Codex는 `.codex-plugin/hooks.json`에서 훅을 읽는다. 셸에서:
 
 ```bash
 codex plugin marketplace add hinyc/Conceptpowers   # conceptpowers-dev 마켓플레이스 등록
@@ -163,9 +163,8 @@ Codex는 플러그인 훅을 신뢰하기 전까지 실행하지 않는다 — C
 
 **Claude Code판과 다른 점** (개발자 마켓플레이스라 다듬어지지 않은 부분이 있다):
 
-- **훅은 그대로 동작한다.** Codex가 `PLUGIN_ROOT`와 함께 `CLAUDE_PLUGIN_ROOT`도 넘겨 주고 같은 `Bash` / `Edit|Write` matcher를 받아 주므로, 엔진에 Codex 전용 코드가 필요 없다.
-- **커밋 게이트는 똑같이 동작한다.** `git commit`이 들어간 `Bash` 명령에서 걸린다.
-- **파일 수정 시점의 안내는 덜 정확하다.** Codex는 파일 수정을 `file_path` 대신 패치 본문을 담은 `apply_patch`로 알리므로, 수정 전 안내가 어느 파일을 바꾸는지 항상 알아내지는 못한다.
+- **Codex는 확인이 필요한 작업을 차단한다.** [Codex PreToolUse](https://learn.chatgpt.com/docs/hooks#pretooluse)는 `ask`를 지원하지 않는다. 아래 표의 모든 `ask`는 Codex에서 사유를 표시하고 차단한다. 기본 모드의 위반과 모든 모드의 보호 대상이 여기에 해당한다. 원인을 해결한 뒤 다시 실행한다. 예외가 필요하면 사용자가 직접 검토하고 수행해야 한다. 채팅에서 동의해도 차단은 유지된다.
+- **파일 편집 검사.** `apply_patch`에서 추가·수정·삭제 경로와 이동 전후 경로를 검사한다. 일부만 고쳐서 최종 승인 상태를 판단하기 어려운 개념 문서는 `edit-concept`를 사용한다. 업데이트 후 `/hooks`에서 변경된 훅을 검토하고 다시 신뢰한다.
 - **스킬 문서에는 `/conceptpowers:init` 같은 Claude Code식 표기가 남아 있다.** Codex에서는 스킬 이름(예: `init`)으로 부르거나 하려는 일을 말로 설명하면 된다.
 - **훅에 표시 이름이 붙는다.** 훅마다 상태 문구 — "Conceptpowers: session briefing", "Conceptpowers: edit/commit gate", "Conceptpowers: end-of-turn record report", "Conceptpowers: post-commit reconcile" — 가 있어서 `/hooks`에 "Unnamed hook" 대신 이 이름으로 보인다. 이름이 들어간 버전으로 업데이트하면 훅이 "modified"로 보이므로 `/hooks`에서 다시 신뢰해야 한다. Claude Code에서는 훅이 도는 동안 같은 문구가 상태 표시로 잠깐 보인다.
 
@@ -221,15 +220,15 @@ flowchart LR
 
 ### 개념 상태(status)와 승인
 
-모든 개념은 **상태(status)**를 가져, 사람이 실제로 확정한 것이 무엇인지 항상 드러난다:
+모든 개념의 **상태(status)**는 승인 절차가 어디까지 진행됐는지 보여 준다.
 
 - 🟢 **green** — 확정된 계약 (일관성 검증 후 사용자 또는 별도 승인 에이전트가 확인). green 규칙은 **지켜야 할 것**을 말할 뿐, 지금 코드가 이미 지킨다는 뜻이 아니다.
-- 🟡 **pending** — `update-concepts`로 작성·수정, 정착 전. 일관성 검사를 통과하고 사용자가 확인하면(`autoApprove`가 켜져 있으면 승인 에이전트가 확인하면) `settle`로 green에 정착, 충돌이 남으면 pending 유지.
-- 🔴 **red** — 자동 추론(작성자 없음) 또는 거부. `approve`는 red 개념에만 쓸 수 있다.
+- 🟡 **pending** — `settle`로 정착할 초안 또는 수정본. 충돌이 남으면 pending을 유지한다.
+- 🔴 **red** — 자동으로 추론했거나 거부된 개념. `approve`로 승인한다.
 
 뷰어는 개념마다 배지를 표시하고, 스테이징된 변경이 red 개념을 건드리면 커밋 게이트가 **강조된 경고**를 띄운다 — 기본 `standard` 강도에서는 "그래도 커밋할까요?"를 묻고, `strict`에서는 수집된 다른 위반들과 함께 커밋을 차단하며, `light`에서는 경고 보고에 담긴 채 커밋이 진행된다.
 
-`update-concepts`로 green 개념의 본문을 고치면 pending으로 내려간다. pending에는 `settle`, red에는 `approve`를 쓴다. 두 명령 모두 품질 검사 통과, 현재 계약에 대한 새 `attest-consistency` 통과 증빙, 미해결 충돌 없음이 필요하다. 사용자가 확인하거나, `autoApprove`가 켜져 있으면 별도 승인 에이전트가 이번 작업에서 쓰거나 고친 개념을 확인한다. 증빙은 검토자의 판단을 기록한다. 증빙만으로 검사에 얼마나 충실했는지는 알 수 없다.
+`update-concepts`로 green 개념의 본문을 고치면 pending으로 내려간다. pending에는 `settle`, red에는 `approve`를 쓴다. 두 명령 모두 품질 검사 통과, 현재 계약에 대한 새 `attest-consistency` 통과 증빙, 미해결 충돌 없음이 필요하다. `autoApprove`가 켜져 있으면 별도 승인 에이전트가 이번 작업에서 쓰거나 고친 개념의 두 전환을 모두 확인할 수 있다. 그 외에는 사용자가 확인해야 한다. 증빙은 검토자의 판단을 기록한다. 증빙만으로 검사에 얼마나 충실했는지는 알 수 없다.
 
 **자동 승인(`autoApprove`, 기본 켜짐).** 개념을 고칠 때마다 확인을 기다리면 작업이 멈출 수 있으므로, 끄지 않는 한 스위치는 켜져 있다: `init`은 새 프로젝트의 `init.json`에 `"autoApprove": true`를 적고, `init.json`에 `autoApprove` 키가 없는 프로젝트도 켜짐으로 본다. 정착마다 직접 확인하려면 `"autoApprove": false`를 적어 커밋한다. 켜져 있으면 개념을 쓴 에이전트와는 다른 별도의 승인 에이전트(가장 깊게 추론하는 수준)가 그 개념을 `compare-scope` 범위와 견주어 검사하고 증빙을 남긴 뒤 `--by auto-approver`로 정착시킨다. 대상은 이번 작업에서 쓰거나 고친 개념뿐이다. 개념을 쓴 에이전트와 승인한 에이전트가 다른지는 엔진이 구별하지 못하고, 스킬 절차가 지킨다. 승인 에이전트는 기록마다 `--by auto-approver`로 서명한다. 서명 없이 실행한 판단 기록 명령(`settle`, `approve`, `attest-no-code`, `attest-test-review`)은 사람(`human`)이 남긴 기록으로 적히며, 켜져 있으면 실행 전에도 커밋 때도 묻지 않으므로 사람이 책임지고, 작업 끝 기록 목록이 서명한 기록과 서명 없는 기록을 나눠 보인다. 꺼져 있으면 예전처럼 묻는다. 스위치는 작업 트리와 커밋된 `init.json`이 둘 다 켜짐이어야 켜짐이다 — 커밋하지 않은 변경은 스위치를 끌 수는 있어도 켤 수는 없으므로 에이전트가 파일을 고쳐 켤 수 없고, `init.json`을 쓰는 것으로 보이는 셸 명령은 실행 전에 묻는다. 값이 불리언이 아닐 때, `init.json`을 읽을 수 없을 때, git 저장소가 없거나 첫 커밋 전이거나 `HEAD`에 `init.json`이 없을 때도 꺼짐이다. 작업이 끝나면 바뀐 개념 목록(`node <cli> changed --since <작업 시작 시점의 커밋>`, 규칙이 줄었으면 `⚠R`, 연결된 코드도 바뀌었으면 `⚠C`)을 받아 이상한 것만 짚으면 된다. 켜져 있으면 원래 묻고 멈추던 세 가지를 먼저 해 두고 그 끝 보고에 표시해, 골라서 되돌릴 수 있다: 아무도 준 적 없는 규칙 내용(코드, 참고자료, 다른 개념, 요청에서 근거를 찾아 쓰고, 근거가 전혀 없을 때만 묻는다), 개념에서 뺀 화면 세부·방법을 기능 명세나 상위 기준 문서에 적는 줄, 애매한 경계 판정. 각각 "새로 지은 규칙", "옮겨 적은 줄"(파일과 절), "정한 경계"로 나온다. 켜고 끄는 것은 사람만 하며, 켜져 있어도 green끼리의 충돌 해소, `init.json` 변경, 참고자료 기준점 이동, 참고자료 기밀 문제, 개념 삭제, 거버넌스 기록 손편집은 계속 사람의 몫이다. 개념은 일부러 짧게 둔다 — 상태·행동·결과·규칙·사건 연결과 목적을 담고, 용어·역할 개념에는 허용·제한 칸이 없으며, 규칙마다 주인 개념이 하나다.
 
@@ -494,7 +493,7 @@ Conceptpowers는 로컬 우선이다. 전체 정책: [PRIVACY.md](PRIVACY.md) (�
 
 **내 컴퓨터에서 실행되는 것**
 
-- **훅** (`hooks/hooks.json`): `PreToolUse`(Edit / Write / MultiEdit / NotebookEdit / Bash), `PostToolUse`(Bash), `SessionStart`. 각각 플러그인 디렉터리의 `node dist/hooks/*.js`를 실행한다.
+- **훅** (`hooks/hooks.json`, `.codex-plugin/hooks.json`): `PreToolUse`(Edit / Write / MultiEdit / NotebookEdit / Bash), `PostToolUse`(Bash), `SessionStart`. 각각 플러그인 디렉터리의 `node dist/hooks/*.js`를 실행한다.
 - **git**: 커밋 게이트가 커밋에 담길 내용을 보려고 로컬 `git` 명령을 실행한다. 브랜치·인덱스·작업 트리는 바꾸지 않지만, 커밋이 만들 트리를 계산하는 과정에서 일반 git 객체가 `.git`에 쓰일 수 있다.
 - **뷰어**: 개념 뷰어는 `127.0.0.1`에만 바인드된 로컬 HTTP 서버다. `concepts:view`를 실행할 때(이때는 OS에 기본 브라우저로 열어 달라고도 요청한다), 또는 에이전트가 링크를 주려고 `viewer-link`를 실행할 때(브라우저는 열지 않는다) 시작한다. 시작하면 끌 때까지(`viewer-stop`) 계속 돈다.
 - 플러그인 자체는 LLM을 호출하지 않는다. 판단은 에이전트 안에서 일어난다.

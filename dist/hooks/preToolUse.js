@@ -9027,10 +9027,48 @@ async function recordHeadBefore(root, toolUseId) {
   }
 }
 
+// src/hooks/codex.ts
+import { resolve as resolve11 } from "node:path";
+function patchEdits(command, cwd) {
+  if (typeof command !== "string") return [];
+  const lines = command.split(/\r?\n/);
+  const edits = [];
+  for (let i = 0; i < lines.length; i++) {
+    const header = /^\*\*\* (Add File|Update File|Delete File|Move to): (.+)$/.exec(
+      lines[i].trimEnd()
+    );
+    if (!header) continue;
+    const edit = { file_path: resolve11(cwd, header[2]) };
+    if (header[1] === "Add File") {
+      const content = [];
+      while (lines[i + 1]?.startsWith("+")) content.push(lines[++i].slice(1));
+      edit.content = content.join("\n") + "\n";
+    }
+    edits.push(edit);
+  }
+  return edits;
+}
+function codexOutput(decision, locale) {
+  const output = decision.hookSpecificOutput;
+  const t = gateText[locale];
+  let reason = output.permissionDecisionReason ?? "";
+  for (const suffix of [t.askSuffix, t.editAskSuffix]) {
+    if (reason.endsWith(suffix)) reason = reason.slice(0, -suffix.length);
+  }
+  const notice = locale === "ko" ? "Codex\uC5D0\uC11C \uD655\uC778\uC774 \uD544\uC694\uD55C \uC791\uC5C5\uC744 \uCC28\uB2E8\uD588\uC2B5\uB2C8\uB2E4. \uC0AC\uC720\uB97C \uD574\uACB0\uD558\uAC70\uB098 \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uAC80\uD1A0\uD558\uACE0 \uC218\uD589\uD574\uC57C \uD569\uB2C8\uB2E4." : "Blocked because this action requires confirmation in Codex. Resolve the finding or leave the action for the user to review and perform.";
+  return {
+    hookSpecificOutput: {
+      ...output,
+      permissionDecision: "deny",
+      permissionDecisionReason: [reason, notice].join(" ")
+    }
+  };
+}
+
 // src/hooks/hookRoot.ts
-import { dirname as dirname3, resolve as resolve11 } from "node:path";
+import { dirname as dirname3, resolve as resolve12 } from "node:path";
 async function initializedAncestor(start) {
-  let current = resolve11(start);
+  let current = resolve12(start);
   for (; ; ) {
     if (await isInitialized(current)) return current;
     const parent = dirname3(current);
@@ -9188,13 +9226,20 @@ async function decidePreToolUse(root, ev) {
     }
     return decideCommit(root, ev, target, { cfg, autoApprove }, locale, recordAsk);
   }
-  if (EDIT_TOOLS.has(ev.tool)) {
+  if (EDIT_TOOLS.has(ev.tool) || ev.tool === "apply_patch") {
+    const edits = ev.tool === "apply_patch" ? patchEdits(ev.input.command, ev.cwd ?? root) : [ev.input];
     const locale = await readProjectLocale(root);
     const t = gateText[locale];
     const autoApprove = await readAutoApprove(root);
-    const governed = governedEditFinding(root, ev.input.file_path ?? ev.input.notebook_path, locale, {
-      autoApprove
-    }) ?? (autoApprove ? await greenConceptEditFinding(root, ev.input, locale) : null);
+    const findings = [];
+    let hasConceptEdit = false;
+    for (const edit of edits) {
+      const path = edit.file_path ?? edit.notebook_path;
+      const finding = governedEditFinding(root, path, locale, { autoApprove }) ?? (autoApprove ? await greenConceptEditFinding(root, edit, locale) : null);
+      if (finding) findings.push(finding);
+      else if (autoApprovedConceptEdit(root, path, autoApprove)) hasConceptEdit = true;
+    }
+    const governed = mergeAlwaysAsk(...findings);
     if (governed) {
       return {
         hookSpecificOutput: {
@@ -9205,11 +9250,7 @@ async function decidePreToolUse(root, ev) {
         }
       };
     }
-    const autoNote = autoApprovedConceptEdit(
-      root,
-      ev.input.file_path ?? ev.input.notebook_path,
-      autoApprove
-    ) ? " Auto-approval is on (init.json autoApprove \u2014 on by default; only the user turns it off): this concept-document write is not asked. The content must still come from the user's request or the reference material \u2014 never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass." : "";
+    const autoNote = hasConceptEdit ? " Auto-approval is on (init.json autoApprove \u2014 on by default; only the user turns it off): this concept-document write is not asked. The content must still come from the user's request or the reference material \u2014 never invent rules. A changed green concept must go back through pending, and only a separate auto-approver agent (not the agent that wrote it) may settle it (settle <slug> --by auto-approver) after the consistency check, quality floor and attestation pass." : "";
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -9453,7 +9494,8 @@ if (isMain) {
         cwd: typeof payload.cwd === "string" && payload.cwd ? payload.cwd : null
       };
       const root = await hookRootOf(payload.cwd);
-      const out = await decidePreToolUseSafe(root, ev);
+      const decision = await decidePreToolUseSafe(root, ev);
+      const out = process.argv[2] === "--codex" && decision?.hookSpecificOutput.permissionDecision === "ask" ? codexOutput(decision, await readProjectLocale(root)) : decision;
       if (out) text = JSON.stringify(out);
       await recordBeforeBash(root, ev.tool, payload.tool_use_id, out).catch(() => void 0);
     } catch {
