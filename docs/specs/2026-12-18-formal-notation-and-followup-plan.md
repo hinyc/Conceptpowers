@@ -1,314 +1,518 @@
-# Conceptpowers 전체 수정 계획 및 후속 작업 통합 정리
+# Conceptpowers 형식 표기 2판 계획 — 독립 개념과 기능의 맞물림
 
-- 작성일: 2026-12-18
-- 상태: Phase 0~5 반영. 2026-12-21 기준 전체 개념 29개에 형식 표기 1판 적용 및 정착 완료.
-- 기준 문서 및 근거:
-  - 형식 표기 시범: `docs/specs/2026-12-18-formal-notation-trial.md`
-  - 현재 할 일 원본: `war-room/STATUS.md`
-  - 남은 일 보드(질문 보드 FS-2~5 연계): `~/Downloads/conceptpowers-remaining-work-2026-12-18.html`
-  - 결정 로그: `war-room/DECISIONS.md`
+- 처음 쓴 날: 2026-12-18 · 다시 쓴 날: 2026-12-24
+- 상태: **계획(구현 전)**. 출발점은 형식 표기 1판이 들어간 v1.27.0(기능 커밋 `ffcf200`)과 v1.27.1이다. 두 판 모두 원격 `main`에 배포됐다.
+- 근거:
+  - 질문 보드 답 FS-1~5 (2026-12-18)와 2026-12-24 사용자 대화 — 이 문서 1절이 원본을 옮긴 것이다
+  - 형식 표기 시범: [`2026-12-18-formal-notation-trial.md`](2026-12-18-formal-notation-trial.md)
+  - 현재 할 일: [`war-room/STATUS.md`](../../war-room/STATUS.md) · 결정 로그: [`war-room/DECISIONS.md`](../../war-room/DECISIONS.md)
+- 이 문서의 이전 판(1판 계획과 2026-12-21 전환 기록)은 커밋 `85a91a1`의 같은 파일에서 볼 수 있다.
 
-12월 18일 통합 검증에서 빌드와 커버리지 검사를 통과했다. 12월 21일에는 남은 21개 전환과 참고자료 7개 기준점 기록을 마쳤다. 전체 테스트 164개 파일 2,455건, 타입·포맷 검사, 개념 품질 검사와 감사를 통과했다. Windows CI 첫 실행과 포털 제출은 [STATUS.md](../../war-room/STATUS.md)에서 추적한다.
-
----
-
-## 1. 확정된 방향 요약 (2026-12-18 질문 보드 결정)
-
-사용자가 2026-12-18에 확정해 준 8가지 결정이다.
-
-| 항목 | 확정 내용 | 비고 |
-| --- | --- | --- |
-| **FS-1 (시범 채택)** | 형식 표기가 읽기 좋고 도입할 만함 | `docs/specs/2026-12-18-formal-notation-trial.md` 방향 수용 |
-| **FS-2 (형식 범위)** | `state` · `actions` · 규칙(`allow` · `restrict` · `immutableRules`) · `sync` · `operationalPrinciple` 모두 형식 표기 | 시범 6절 원칙 유지 — 행동 내부 구현 절차는 적지 않고 시그니처와 결과(성공/실패)까지만 적음. 존재 이유(`purpose.reason`)·경계 설명·판단어 기준은 평문 병행 |
-| **FS-3 (표기 언어)** | **영어 예약어 + 한국어 이름** (`concept` · `state` · `actions` · `allow` · `restrict` · `sync` 등) | 본문·이름·사유 문구는 프로젝트 언어 설정(`locale`)을 따름 |
-| **FS-4 (적용 범위)** | **플러그인 기능**으로 제공 (모든 사용자 프로젝트 대상) | 이 저장소 자체 개념 포함 |
-| **FS-5 (개념 내부 참조)** | **원자 개념**만 "다른 개념 참조 없음"을 지키고, **비원자(일반/복합) 개념**은 설명뿐 아니라 규칙(`allow` 등) 안에서도 원자 개념을 직접 참조해 설명·사용하는 것을 허용 | 예: `휴지통` 개념의 `allow`에서 원자 개념 `삭제`(메모리 제거)를 직접 참조 |
-| **FS-5 연계 1 (원자 기준 범위)** | 규칙 문장(`state.managed` · `actions.allow` · `actions.restrict` · `principle.immutableRules` · `principle.operationalPrinciple`)만 참조 제한 대상, `actions.interaction` 및 설명/목적 칸은 예외 | 규칙의 소유자가 비원자 개념이면 원자 개념을 직접 참조할 수 있다. 개념 간 사건 연결은 `sync`에 둔다. |
-| **FS-5 연계 2 (용어 충돌)** | `drift-reconcile`의 기존 `"맞물림"`(어긋난 개념 문서/연결 코드가 커밋에 걸린 경우)은 그대로 유지하고, 개념 간 동작 연결(논문 synchronization)은 한국어 호칭도 **`sync`**로 통일 | FS-3에서 영어 예약어(`sync`)를 골랐으므로 키워드·호칭 일치 |
-| **후속 개념 정리** | `settled-status` 규칙 구멍 3개는 **FS-2~5 방향을 정한 뒤 함께 반영** | 아래 2부 Phase 5에 통합 |
+**왜 다시 쓰나.** 이전 판 1절은 질문 보드 답과 다르게 옮겨졌다. 보드 답은 "한국어 예약어", "맞물림 묶음 — 모든 개념이 독립"이었는데,
+이전 판은 다른 표기 언어와 "비원자 개념이 원자 개념을 규칙에서 직접 참조"를 적었고, 그 계획이 v1.27.0으로 구현됐다.
+이 문서는 사용자 결정을 다시 적고, 지금 구현에서 출발해 무엇을 바꾸는지를 정한다. 이번 판은 문서만 고쳤다. 코드·개념·스킬은 아직 그대로다.
 
 ---
 
-## 2. 전체 수정 계획 (형식 표기 + 원자 참조 + `settled-status`)
+## 1. 확정된 방향
 
-> **진행 원칙 (`war-room/roles/manager.md` · `CLAUDE.md`)**
-> - `docs/conceptpowers/**`(기준 개념)는 반드시 `concept-steward` 롤이 `update-concepts` 흐름으로만 수정한다(`edit-concept` → pending → 정합성 검사 + `attest-consistency` → `settle --by auto-approver` → `changed --since` 보고).
-> - `dist/**`와 `assets/serve.mjs` 직접 수정은 금지하며 `src/` 수정 후 `pnpm build`로 생성한다.
-> - 커밋은 사용자가 요청할 때만 수행한다.
+### 1-1. 사용자 결정
 
-### Phase 0. 결정 기록 및 표기 문법 명세 확정
-
-#### JSON 저장 모델
-
-기존 칸에 평문과 형식 문자열을 함께 저장하고, 타입 매개변수·행동 시그니처·`sync`만 별도 필드를 둔다. 한 규칙의 원본은 한 항목에 저장한다. 예를 들어 `actions.allow`의 평문을 형식화할 때 같은 배열 항목을 교체한다.
-
-| JSON 경로 | 저장 규칙 | 생략 시 |
+| 항목 | 결정 | 출처 |
 | --- | --- | --- |
-| `atomic` | 선택 불리언. `true`는 원자 개념으로 명시한 경우 | 비원자(`false`) |
-| `notationVersion` | 선택 정수. `1`은 이 절의 문법을 활성화한다. 명시한 미지원 버전은 오류로 알린다. | 평문 |
-| `typeParameters` | 중복 없는 이름 배열. 문서 머리의 `concept 이름 [타입, …]`에 표시 | `[]` |
-| `state.managed`, `actions.allow`, `actions.restrict`, `principle.immutableRules`, `principle.operationalPrinciple` | 기존 타입 유지. `notationVersion: 1`에서 `formal: `로 시작하는 항목만 해당 칸의 문법으로 해석 | 기존 기본값 |
-| `actions.signatures` | 행동 선언 문자열 배열. 각 문자열은 시그니처 한 건 | `[]` |
-| `sync` | `{ name, when, where?, then }[]`. 개념 안에서 `name`은 고유하고, `when`과 `where`는 문자열, `then`은 한 개 이상의 행동 호출 문자열 배열 | `[]`. `where` 생략 시 조건 없이 연결 |
-| `purpose.reason`, `actions.interaction` 등 | 기존 타입 유지. `purpose:`에는 존재 이유, `boundary:`에는 `actions.interaction`의 역할 경계를 표시 | 기존 기본값 |
+| **FS-1 시범** | 개념 2~3개에 먼저 써 보고 정한다 → 시범 문서로 수행(개념 3개) | 보드 답 |
+| **FS-2 형식 범위** | 상태·행동·규칙(허용/제한/불변)·맞물림·작동 원리를 **모두 형식 표기**로 쓴다. 까닭: 말로 쓰면 중복을 기계로 가려낼 수 없다 | 보드 답 |
+| **FS-3 표기 언어** | **한국어 예약어와 한국어 이름**. 예: `개념 비밀번호`, `목적:`, `상태:`, `행동:`, `작동 원리:`, `맞물림 이름` + `언제:`/`조건:`/`그러면:`, 호출 `확인(사용자, 비밀번호) → 맞음 \| 틀림` | 보드 답, 2026-12-24 |
+| **FS-4 적용 범위** | 플러그인 기능으로 모든 사용자 프로젝트에 준다. 이 저장소의 개념도 포함 | 보드 답 |
+| **FS-5 엮는 자리** | **모든 개념은 독립이다.** 개념은 다른 개념을 참조하지 않는다. 개념끼리는 **맞물림**으로만 엮이고, 맞물림으로 엮인 덩어리는 개념이 아니라 **기능**이라 부르며 하나의 단위로 다룬다 | 보드 답, 2026-12-24 |
+| **이름** | 개념 사이 연결(논문의 synchronization)은 **맞물림**. `drift-reconcile`이 쓰던 "맞물림"(어긋난 개념의 문서나 연결 코드가 이번 커밋에 들어온 상태)은 **걸림**으로 바꾼다 | 2026-12-24 (매니저 권고로 정함 — 되돌리는 법은 1-5 아래) |
+| **기존 개념 이전** | 이 저장소의 기존 개념을 모두 새 형식으로 옮긴다 | 2026-12-24 |
+| **다시 검토할 것** | 개념이 존재하는 이유와 판단이 들어가는 규칙("같은 규칙인지" 같은 것)을 평문으로 남길지 형식으로 쓸지 — **정하지 않음**(6절 Q2) | 2026-12-24 |
 
-`typeParameters`, `actions.signatures`, `sync`의 내용이 있으면 `notationVersion: 1`을 요구한다. 새 배열은 읽을 때 빈 배열로 취급하고 비었으면 저장에서 생략한다. 엔진과 뷰어의 편집은 바꾼 칸 이외의 형식 데이터를 보존한다. 형식 표기를 켤 때 `formal: ` 또는 `plain: `으로 시작하는 기존 평문에는 `plain: `을 한 번 덧붙인다. 읽을 때는 맨 앞의 `plain: `만 떼고 나머지를 평문으로 다룬다.
+### 1-2. 사용자가 보인 목표 모습
 
-#### 형식 표기 1판
+사용자가 "최초에 원하던 모습"이라고 한 예다. 2판 문법은 이 모습을 그대로 받아들여야 한다.
 
-머리의 이름은 `title`에서 가져오고 원자 개념에는 `atomic`을 표시한다. 표의 `formal: `은 JSON 안에서 평문을 구별하는 접두어다. `actions.signatures`와 `sync` 내부는 형식 전용이므로 저장값에 접두어를 붙이지 않는다.
+```
+개념 비밀번호
+  목적: 사용자를 비밀번호로 확인한다
+  상태:
+    비밀번호: 사용자 → 문자열
+  행동:
+    설정(사용자, 비밀번호) → 완료 | 실패 "이미 있음"
+    확인(사용자, 비밀번호) → 맞음 | 틀림
+  작동 원리:
+    설정(u, p) 뒤 확인(u, p) → 맞음
+    확인(u, 다른 값) → 틀림
 
-| 자리 | 문법과 예 |
+맞물림 글 지우면 댓글도 지움
+  언제: 글.삭제(글)
+  조건: 댓글.대상(댓글) = 글
+  그러면: 댓글.삭제(댓글)
+```
+
+### 1-3. 말 정리
+
+- **개념**: 자기 상태와 행동을 가진 독립된 단위. 다른 개념을 모른다. 남의 것을 가리켜야 하면 타입 매개변수(`개념 비밀번호 [사용자]`)처럼 모른 채 받는다.
+- **맞물림**: "한 개념에서 이 사건이 일어나고 이 조건이 맞으면, 다른 개념의 이 행동을 한다"는 규칙. `언제:` 사건 하나, 선택 `조건:`, `그러면:` 행동 하나 이상.
+- **기능**: 맞물림으로 엮인 덩어리. 사용자가 "A가 c를 이용해 d, e를 한다"고 말하는 그 단위다.
+  기능 = **이름·목적(사용자가 보는 결과) + 쓰는 개념 목록 + 맞물림 규칙 + 기능 단위 작동 원리**. 기능은 자기 상태가 없다.
+  **다른 개념을 가리킬 수 있는 자리는 기능(의 맞물림)뿐이다.**
+  기존 기능 명세(`docs/conceptpowers/features`, 개념 `feature-spec-bridge`)를 넓혀서 만든다 — 지금 기능 기록의 이름·제목·설명·따르는 개념·코드 경로는 그대로 두고 칸을 더한다.
+- **걸림**: (`drift-reconcile`) 어긋난 개념의 문서나 연결된 코드 가운데 하나라도 이번 커밋에 들어온 상태. 이전 이름 "맞물림".
+
+### 1-4. 결정에서 따라 나오는 것
+
+아래는 1-1 결정을 계획에 옮기며 읽어 낸 것이다. 사용자 확인이 필요한 것은 6절 질문 번호를 달았다.
+
+1. 개념 안의 `sync` 칸은 없앤다. 개념 사이 연결은 기능의 맞물림에만 둔다.
+2. 모든 개념이 독립이면 원자/비원자 구분이 할 일이 없다 → `atomic` 칸을 없애기를 권한다(Q3).
+3. "다른 개념을 가리키는 것은 기능뿐"이면 규칙 칸뿐 아니라 **관계를 적는 칸**(`actions.interaction`, `relations.related`)에서도 다른 개념 이름표를 쓰지 않는다고 읽힌다.
+   STATUS가 "FS-5와 함께 정해야 한다"고 적어 둔 물음이다 — 이 계획은 "포함"으로 짜고 확인을 받는다(Q4).
+4. 맞물림은 코드가 지켜야 할 약속이다. 그러므로 기능도 개념처럼 승인 상태·정합성 검사·어긋남 관리를 받게 하기를 권한다(Q5).
+5. 맞물림에서는 개념을 한국어 이름(`글`, `댓글`)으로 부른다. 개념을 가리키는 열쇠는 계속 이름표다 — 기능이 "이 기능 안에서 `글`은 이름표 `post`"처럼 이름을 묶어 선언한다(Q6).
+6. 사용자 예시의 작동 원리는 두 줄이다. 지금 개념 규칙은 "전형적인 한 장면 한 문장"이므로 여러 줄을 허용하도록 고친다(Q8).
+
+### 1-5. 번복된 이전 결정
+
+이전 판 1절(2026-12-18)에 적혀 v1.27.0에 구현된 결정이다. 본문에서는 현재 결정으로 쓰지 않는다.
+
+| 이전 결정 (이전 판 1절, v1.27.0) | 지금 결정 | 바꾸는 곳 |
+| --- | --- | --- |
+| FS-3: 영어 예약어 + 한국어 이름 (`concept`·`state`·`allow`·`sync` 등) | 한국어 예약어 + 한국어 이름 | 표기 파서, 뷰어 표시, 스킬 안내 (4절 Phase 1·4·5) |
+| FS-5: 원자 개념만 참조 금지, 비원자 개념은 규칙에서 원자 개념을 직접 참조 허용 | 모든 개념 독립, 다른 개념 참조는 기능의 맞물림만 | 참조 검사·품질·비교 범위 (Phase 1) |
+| 개념 JSON 최상위 `sync` 칸에 개념 사이 사건 연결 | 기능 기록의 맞물림 | 스키마·지문·뷰어 (Phase 1~4) |
+| 개념 사이 연결의 한국어 호칭도 `sync`로 통일, `drift-reconcile`의 "맞물림"은 유지 | 연결 = 맞물림, `drift-reconcile`의 것 = 걸림 | `drift-reconcile` 개념, 코드 주석·문지기 문구 (Phase 3) |
+| 상호작용 칸은 참조 제한의 예외 | 관계 칸도 참조하지 않음 (Q4 확인) | `concept-scope`·`concept-shape` (Phase 1) |
+| 존재 이유·경계 설명·판단 기준은 평문 병행 (확정처럼 적힘) | 다시 검토 (Q2) | — |
+
+- `war-room/DECISIONS.md`의 "2026-12-18 · 형식 표기 채택 및 원자 참조" 항목도 같은 이유로 고쳐 적어야 한다(Phase 0).
+- **"걸림" 되돌리는 법**: `drift-reconcile` 개념의 "걸림"을 "맞물림"으로 되돌리고, 개념 사이 연결의 이름을 새로 정한 뒤 Phase 3의 이름 바꾸기를 거꾸로 한다.
+
+---
+
+## 2. 출발점 — v1.27.0에 들어가 있는 것
+
+### 2-1. 코드
+
+| 영역 | 자리 | 지금 동작 |
+| --- | --- | --- |
+| 개념 스키마 | `src/schema/concept.ts` 46~58줄 | 선택 칸 `atomic`, `notationVersion: 1`, `typeParameters`, 최상위 `sync: {name, when, where?, then[]}[]` |
+| | 같은 파일 92줄, 101줄 | `actions.signatures`(선택 배열), `principle.operationalPrinciple`(문자열 하나) |
+| | 같은 파일 123~138줄 `conceptSchemaForWrite` | 쓸 때 형식 문법·미등록 참조를 검사하고 빈 형식 배열은 지운다 |
+| 표기 파서 | `src/concept/notationParser.ts` 18~22줄 `KEYWORDS` | 예약어가 영어 낱말이다(`concept`, `state`, `allow`, `if`, `after`, `success`, `failure`, `sync`, `when` …) |
+| | 같은 파일 41줄(토큰), 183~248줄(칸별 문법) | `->`만 화살표로 받는다. 행동 결과는 `success` 한 갈래로 고정(197~208줄), 작동 원리는 `after 사건: 사건` 한 장면(233~238줄) |
+| 표기 읽기 | `src/concept/notation.ts` 11~22줄 `ruleValue` | 1판 문서에서 `formal: `로 시작하는 항목만 형식, 나머지는 평문 |
+| | 같은 파일 88~112줄 `syncEntries`·`explicitReferences`, 130~204줄 `notationIssues` | `sync` 칸 읽기, `@이름표` 명시 참조 모으기, 이름 중복·판 표시·미등록 참조 검사 |
+| 참조 검사 | `src/concept/conceptReference.ts` 36~44줄 `findConceptReferences` | 규칙 다섯 칸만 본다. 비원자 → 원자 참조는 통과, 나머지는 결격 |
+| | 같은 파일 46~53줄 | 안내문: "역할 경계는 `actions.interaction`, 사건 연결은 `sync`에" |
+| 품질 | `src/concept/quality.ts` 80줄, 85줄 | 형식 오류와 결격 참조를 승격 결격으로 센다 |
+| 비교 범위 | `src/concept/compareScope.ts` 36~48줄 `names()` | 관련 목록·상호작용·비원자→원자 참조·`sync` 참조로 서로 가리키면 비교 대상 |
+| 문서 모양 | `src/concept/shape.ts` 41~66줄 `FIELD_RULES`(47줄 `sync`), 88~93줄 `ruleSentences` | `sync`는 행동 틀에서만 허용, 형식 항목은 길이·중복 검사에 포함 |
+| 구현 누출·중복 | `src/concept/implementationLeak.ts` 84~87줄, `src/concept/dedupe.ts` 126~139줄 | `sync` 이름도 검사, 행동 선언은 이름으로 견줌 |
+| 개념 저장 | `src/store/conceptStore.ts` 131~145줄 `validateWrite`, 263~279줄 `EDITABLE_FIELDS`, 297줄~ `editConceptContent` | `atomic`·`sync`를 편집 가능한 칸으로 받고, 1판 전환 때 옛 접두어를 보호(`escapeLegacyMarkers`) |
+| 계약 지문 | `src/drift/hash.ts` 8줄(4판), 15~48줄 `contractHash`, 50~55줄 `sameContractHash` | 4판에 `atomic`(33줄)·`sync`(38~44줄)가 들어간다. 3판 기준선은 평문이 같으면 그대로 인정 |
+| 어긋남 | `src/drift/detect.ts` 28~39줄 `collectRelatedPaths`, 87줄(판 거르기) | 개념의 연결 코드 = 표식 ∪ 그 개념을 따르는 기능의 `codePaths` |
+| | `src/drift/reconcile.ts` 57~76줄 `pruneStaleRecords` | 사라진 이름표의 기록을 지운다 — 기록의 열쇠는 개념 이름표뿐 |
+| 기능 기록 | `src/schema/feature.ts` 15~22줄 `FeatureSchema` | `slug, group, title, description, concepts[], codePaths[]`뿐. 승인 상태·지문·검사 없음 |
+| | `src/store/featureStore.ts` 15~39줄, `src/cli.ts` 350~361줄 `feature --file` | 기능 이름표는 기능끼리만 유일(개념과 같은 이름표 가능 — 지금도 `redteam-review`, `viewer-navigation`이 둘 다에 있다) |
+| 뷰어 | `assets/viewer.js` 15~26줄·148~160줄(표시 낱말), 411~414줄 `atomicBadge`, 1249줄 | 원자 딱지, `sync` 표시 낱말 |
+| | 같은 파일 1484~1492줄, 1576~1599줄 `syncSection`, 1689줄 `syncEditor`, 1745줄 `collectEditPatch` | 머리 `concept 제목 [타입]`, `sync`/`when:`/`where:`/`then:` 블록과 편집 |
+| | 같은 파일 566줄 `relatedFeatures`, 936줄 `featureTable`, 5줄 주석 | 기능은 색인 줄로만 보이고 `#/feature/<이름표>`는 색인 줄로 돌려보낸다 |
+| | `assets/conceptDiff.js` 15·31·36·42·93·160·263줄 | 승인본 비교에 `atomic`·`typeParameters`·행동 선언·`sync` 칸 |
+| | `src/viewer/manifest.ts` 18·74줄, `src/viewer/graph.ts` 17·34·79줄 | 목록·그래프에 원자 여부, 기능 점 주소 `#/feature/…` |
+| 세션 안내 | `src/hooks/sessionStart.ts` 164줄 | "비원자 개념만 원자 개념을 참조, 사건 연결은 sync" 안내 |
+| 문지기 문구 | `src/i18n/gateMessages.ts` 66줄 | 사람이 보는 문구에 "맞물린 커밋" |
+| 언어 설정 | `src/schema/initConfig.ts` 11~12줄 | 키 없는 옛 프로젝트는 `ko`, **새 프로젝트 기본값은 `en`** |
+| 스킬 | `skills/update-concepts/references/notation.{md,ko.md}` 외 `define`·`edit`·`batch`·`consistency`·`upgrade`, `skills/{scan,review,dedupe,init,auto}` | 1판 문법, 원자 참조, `sync` 작성 안내 (예: `update-concepts/SKILL.ko.md` 101~103줄, `scan/SKILL.ko.md` 88~90줄, `review/SKILL.ko.md` 64~67줄) |
+
+### 2-2. 데이터
+
+- 개념 29개(거버넌스 16 · 플랫폼 6 · 뷰어 7), 모두 초록, 모두 `notationVersion: 1`.
+- 규칙 항목(상태·허용·제한·불변) 391개 가운데 **형식 101 · 평문 290**. 작동 원리 29개 가운데 형식 4 · 평문 25. 행동 선언 37개.
+- `atomic`을 쓴 개념 0개. `sync`를 쓴 개념 1개(`concept-inline-edit` — 자기 행동끼리 이은 것이지만 조건이 개념 상태 쪽 사실이다).
+- 규칙 칸에서 다른 개념을 가리킨 곳 0. **상호작용 칸에서 다른 개념 이름표 89회(29개 전부)**, `relations.related` 88개.
+- 기능 기록 20개, 모두 이름·제목·설명·따르는 개념·코드 경로만 있다. `skill-surface`는 어느 기능에도 들어 있지 않다.
+- v1.27.x가 배포됐으므로 **다른 사용자 프로젝트에도 1판 데이터(`notationVersion: 1`, `atomic`, `sync`)가 있을 수 있다.**
+
+### 2-3. 그대로 쓰는 것 · 바꾸는 것 · 버리는 것
+
+| 구분 | 내용 |
 | --- | --- |
-| `state:` | `이름: 타입`으로 소유 상태를 선언한다. 예: `항목: 항목식별자 -> 상태`. `computed 이름: 타입 = 식`은 파생값, `external 이름: 타입`은 입력이다. 두 종류는 상태 섹션에 표시하되 소유 상태의 수에서 뺀다. |
-| `actions:` | `행동(매개변수: 타입, ...) -> success \| failure "사유"`. 선언마다 성공 갈래가 하나 있고 실패 갈래는 0개 이상이다. `success(타입)`으로 결과 타입을 적을 수 있다. 호출 순서나 내부 절차는 적지 않는다. |
-| `allow:` | `호출` 또는 `호출 if 조건`. 여러 허용 조건과 제한이 적용되는 관계는 계약에서 명시한다. |
-| `restrict:` | `호출 if 조건 -> failure "사유"` 또는 `forbid 호출` (`if 조건` 생략 가능). |
-| `immutable:` | `always: 조건` 또는 `after 사건: 조건`. |
-| `operationalPrinciple:` | `after 사건: 사건`으로 목적을 이루는 장면을 적는다. 후행 사건에 관찰 가능한 결과를 적고, 선행 사건과 후행 사건은 각각 한 건이다. |
-| `sync 이름` | `when: 사건`, 선택 `where: 조건`, `then: 호출` 한 개 이상. `then`은 문서에서 배열 순서로 표시한다. 순서가 계약인 경우 후행 사건 사이의 순서를 해당 계약에 명시한다. |
+| **그대로** | 규칙을 기존 칸(문자열 배열)에 두는 저장 방식, 항목마다 형식/평문을 가르는 방식, 문법 오류의 칸·위치 안내, 손대지 않은 형식 항목 보존(편집 병합), 타입 매개변수·행동 선언 칸, 계약 지문의 "판만 바뀌면 재기준" 장치, 1판·평문 문서 읽기 |
+| **바꿈** | 예약어 표(한국어), 행동 결과 문법(결과 이름 자유), 작동 원리(여러 줄·`뒤`), 참조 검사(모든 개념 독립), 비교 범위(같은 기능), 지문(5판), 기능 스키마·저장·검사·승인·어긋남, 뷰어 표시와 기능 화면, 스킬 안내, "걸림" 이름 |
+| **버림(2판에서)** | `atomic` 칸(Q3), 개념 안 `sync` 칸, `@이름표` 명시 참조, 비원자→원자 참조 허용, 상호작용 칸의 다른 개념 이름표(Q4). 1판 문서는 계속 읽되 새로 쓰지 않는다 |
 
-- 식별자는 유니코드 문자 또는 밑줄로 시작하고 유니코드 문자·결합 문자·숫자·밑줄로 이어진다. 이름은 NFC로 비교하고 대소문자를 구별한다. 이름과 사유에는 프로젝트 언어를 쓰고, 예약어는 영어 소문자로 고정한다(`operationalPrinciple`은 표의 철자를 따른다). 공백이나 문장이 필요한 사유에는 JSON 문자열 리터럴을 쓴다.
-- 타입은 선언한 타입 매개변수 또는 도메인 이름이다. 유한한 값의 집합은 `{이름, ...}`, 목록은 `타입[]`, 빈값 허용은 `타입?`, 대응은 `타입 -> 타입`으로 적는다. 목록·빈값 표기가 대응보다 먼저 묶이며, 괄호로 묶음을 지정할 수 있다.
-- 호출은 `이름(인자, ...)` 또는 `@slug.이름(인자, ...)`다. 괄호 안 인자는 0개 이상이고, JSON 문자열·수·`true`·`false`·`null`, 이름, 호출을 식에 쓸 수 있다. 사건은 위 호출 하나에 `-> success`, `-> success(식)` 또는 `-> failure "사유"`를 선택해 붙인다. `sync`의 `when`에서 들어온 변수를 `where`와 `then`에 쓸 수 있다.
-- 조건은 `=`, `!=`, `<`, `<=`, `>`, `>=`, `in`으로 값을 견주거나 판정 이름·호출을 쓴다. 비교 → `not` → `and` → `or` 순으로 먼저 묶고, 같은 수준의 `and`와 `or`는 왼쪽부터 읽는다. 괄호로 범위를 명시할 수 있다. `forall 이름 in 식: 조건`은 범위 내 모든 항목을 검사한다. 사람의 판단이 필요한 경우 판단 기준을 `description.components` 또는 해당 칸의 평문 항목에 적는다.
-- 형식 참조는 `@slug` 또는 `@slug.이름`으로 표시한다. `@slug`는 저장소의 개념 이름표를 가리킨다. 타입 매개변수는 이 문서 안의 이름이며, 다른 개념으로 해석하려면 별도의 `@slug` 참조가 필요하다. 문자열 리터럴에 든 단어는 형식 참조로 세지 않는다.
+---
 
-다음은 관계를 드러내기 위한 휴지통 개념의 JSON 일부다. `@delete`는 원자 개념 ‘삭제’의 이름표라고 가정한다.
+## 3. 2판 설계
+
+### 3-1. 예약어 표 (1판 → 2판, 한국어)
+
+"근거"가 사용자 예시면 그대로 쓴다. "권고"는 Phase 0에서 확정한다.
+
+| 자리 | 1판 | 2판 | 근거 |
+| --- | --- | --- | --- |
+| 개념 머리 | `concept 제목 [타입]` | `개념 제목 [타입]` | 사용자 예시 |
+| 목적 | `purpose:` | `목적:` | 사용자 예시 |
+| 상태 | `state:` | `상태:` | 사용자 예시 |
+| 행동 | `actions:` | `행동:` | 사용자 예시 |
+| 작동 원리 | `operationalPrinciple:` | `작동 원리:` | 사용자 예시 |
+| 허용 · 제한 · 불변 | `allow:` · `restrict:` · `immutable:` | `허용:` · `제한:` · `불변:` | 시범 5절 |
+| 개념 사이 연결 | `sync 이름` + `when:`/`where:`/`then:` | `맞물림 이름` + `언제:`/`조건:`/`그러면:` (기능 안에서만) | 사용자 예시 |
+| 실패 갈래 | `failure "사유"` | `실패 "사유"` | 사용자 예시 |
+| 성공 갈래 | `success`, `success(타입)` | 고정 낱말 없음 — 결과 이름(`완료`, `맞음`, `틀림` …), 값이 있으면 `이름(타입)` | 사용자 예시 |
+| 사건 뒤 | `after 사건: …` | 불변 `사건 뒤: 조건`, 작동 원리 `사건 뒤 사건 → 결과` | 사용자 예시·시범 |
+| 규칙의 조건 | `호출 if 조건` | `호출 조건: 식` (맞물림과 같은 낱말) | 권고 |
+| 금지 | `forbid 호출` | `금지 호출` | 권고 (시범은 `✗`) |
+| 항상 | `always:` | `항상:` | 시범 |
+| 계산값 · 입력값 | `computed` · `external` | `계산` · `입력` | 권고 (시범 "계산값") |
+| 논리 | `not` · `and` · `or` | `아님` · `그리고` · `또는` | 시범 |
+| 모두 · 속함 | `forall x in 식:` · `in` | `모든 x ∈ 식:` · `∈` | 권고 |
+| 값 | `true` · `false` · `null` | `참` · `거짓` · `없음` | 권고 |
+| 기호 | `->` `!=` `<=` `>=` | `→` `≠` `≤` `≥` (입력은 둘 다 받아 같은 것으로 본다) | 사용자 예시·시범 |
+| 경계 · 원자 | `boundary:` · `atomic` | 없앰 (Q4 · Q3) | — |
+
+### 3-2. 문법에서 달라지는 점
+
+1. **행동 결과**: `행동(매개변수, …) → 결과 | 결과 | 실패 "사유"`. 실패가 아닌 갈래가 하나 이상 있어야 한다. 매개변수는 `이름: 타입`과 `타입`만 쓰는 꼴을 모두 받는다(예시의 `설정(사용자, 비밀번호)`).
+2. **작동 원리**: 한 줄에 `사건 뒤 사건 → 결과` 또는 `사건 → 결과`. 여러 줄을 쓸 수 있고 첫 줄이 목적을 이루는 장면이다(Q8). 예시의 `다른 값`처럼 띄어 쓴 자리 표시는 `다른값`으로 쓰거나 Phase 0에서 자리 표시 낱말을 정한다.
+3. **맞물림**: 기능 안에서만 쓴다. `언제:` 사건 하나(결과를 생략하면 실패가 아닌 결과로 본다 — 권고), `조건:`에 처음 나온 이름은 조건을 만족하는 값마다 `그러면:`을 한다는 뜻이다(예시의 `댓글`).
+   `그러면:` 호출이 여럿이면 적힌 순서를 보여 주되, 순서가 약속이면 기능의 작동 원리에 밝힌다.
+4. **개념 부르기**: `이름.행동(…)`, `이름.상태(…)`는 기능 안에서만 쓴다. 이름은 그 기능이 선언한 이름이어야 한다. 개념 문서에 점 붙은 이름이 나오면 결격이다. 2판에는 `@이름표` 표기가 없다.
+5. **식별자**: 지금처럼 유니코드 글자로 시작하는 띄어쓰기 없는 이름. 예약어는 이름으로 쓸 수 없다. 이름은 NFC로 견준다.
+6. **예약어 표의 언어**: ko 프로젝트는 3-1 표를 쓴다. en 프로젝트는 6절 Q1에서 정한다.
+
+### 3-3. 개념 문서 (2판 JSON)
+
+| 칸 | 2판 | 1판과 다른 점 |
+| --- | --- | --- |
+| `notationVersion` | `2` | 1 → 2. 1판 문서는 그대로 읽는다 |
+| 규칙 다섯 칸 (`state.managed`, `actions.allow`, `actions.restrict`, `principle.immutableRules`, `principle.operationalPrinciple`) | 접두어 없는 항목이 **형식**. `plain: `으로 시작하는 항목만 평문 — Q2가 허용하는 자리에서만 | 1판은 `formal: `이 붙은 것만 형식이었다. 모두 형식이 기본이므로 표시를 뒤집는다 |
+| `principle.operationalPrinciple` | 문자열 또는 문자열 배열 (Q8) | 1판은 문자열 하나 |
+| `actions.signatures`, `typeParameters` | 그대로 (문법만 2판) | — |
+| `atomic` | 쓰지 않는다(Q3). 1판 값은 읽을 때 무시하고 안내 | — |
+| `sync` | 쓰지 않는다. 맞물림은 기능으로 | — |
+| `actions.interaction` | 다른 개념 이름표를 쓰지 않는다. "이 개념이 다루지 않는 것"만 이름 없이 적는다(Q4) | 1판은 다른 개념 이름표 허용 |
+| `relations.related` | 비운다. 관련 개념은 같은 기능에서 끌어낸다(Q4) | — |
+| `notationLanguage` | Q1을 (b)로 정하면 `"ko"` \| `"en"` — 쓸 때의 프로젝트 언어로 정한다 | 새 칸 |
+
+### 3-4. 기능 문서 (2판)
+
+보이는 모습:
+
+```
+기능 글 지우기
+  목적: 글을 지우면 그 글에 달린 댓글도 함께 사라진다
+  쓰는 개념: 글 = post, 댓글 = comment
+  맞물림 글 지우면 댓글도 지움
+    언제: 글.삭제(글)
+    조건: 댓글.대상(댓글) = 글
+    그러면: 댓글.삭제(댓글)
+  작동 원리:
+    댓글.달기(c, g) 뒤 글.삭제(g) 뒤 댓글.보기(c) → 실패 "없는 댓글"
+```
+
+JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 때만 쓴다):
 
 ```json
 {
-  "slug": "trash",
-  "title": "휴지통",
-  "atomic": false,
-  "notationVersion": 1,
-  "typeParameters": ["항목"],
-  "state": { "managed": ["formal: 보관: 항목 -> 상태"] },
-  "actions": {
-    "signatures": [
-      "넣기(대상: 항목) -> success",
-      "비우기(대상: 항목) -> success | failure \"이미 비어 있음\""
-    ],
-    "allow": ["formal: @delete.삭제(대상) if 보관(대상) = 들어있음"],
-    "restrict": ["formal: 비우기(대상) if 보관(대상) = 비어있음 -> failure \"이미 비어 있음\""]
-  },
-  "principle": {
-    "immutableRules": ["formal: after 비우기(대상) -> success: 보관(대상) = 비어있음"],
-    "operationalPrinciple": "formal: after 넣기(대상) -> success: 비우기(대상) -> success"
-  },
-  "sync": [
+  "slug": "post-delete",
+  "group": "board",
+  "title": "글 지우기",
+  "description": "",
+  "concepts": ["post", "comment"],
+  "codePaths": ["src/board/deletePost.ts"],
+  "notationVersion": 2,
+  "status": "red",
+  "purpose": "글을 지우면 그 글에 달린 댓글도 함께 사라진다",
+  "conceptNames": { "글": "post", "댓글": "comment" },
+  "syncs": [
     {
-      "name": "비운 항목 알림",
-      "when": "비우기(대상) -> success",
-      "then": ["@notification.알리기(대상)"]
+      "name": "글 지우면 댓글도 지움",
+      "when": "글.삭제(글)",
+      "where": "댓글.대상(댓글) = 글",
+      "then": ["댓글.삭제(댓글)"]
     }
-  ]
+  ],
+  "operationalPrinciple": ["댓글.달기(c, g) 뒤 글.삭제(g) 뒤 댓글.보기(c) → 실패 \"없는 댓글\""],
+  "sources": []
 }
 ```
 
-#### 호환·검증 기준
+- `concepts`는 이름표 배열 그대로 둔다 — 읽는 곳(`src/drift/detect.ts` 28줄, `src/viewer/graph.ts`, `assets/viewer.js` 566줄)이 바뀌지 않는다.
+- `conceptNames`는 맞물림에서 부르는 이름 → 이름표. 값은 `concepts` 안에 있어야 한다(Q6).
+- `syncs`는 코드 이름이다. 화면과 문서에는 "맞물림"으로 보인다. 이름은 기능 안에서 유일하고 띄어쓰기를 허용한다(예시의 머리 줄).
+- 맞물림이 0개인 기능도 허용한다 — 개념 여럿을 나란히 쓰기만 하는 기능(지금 20개 대부분)이 있다.
+- 기능은 자기 상태 칸이 없다. 맞물림과 작동 원리는 쓰는 개념의 행동·상태만 부른다.
+- 승인 상태 `status`와 근거 `sources`는 Q5를 "예"로 정할 때 쓴다.
 
-- 기존 29개 개념과 외부 프로젝트의 평문 JSON은 파일 변환 없이 읽고 편집한다. `notationVersion`이 빠졌으면 `formal: `로 시작하는 기존 문장도 평문으로 읽는다. 형식 기능을 제공하는 플러그인에서 프로젝트별 설정 없이 개념 단위로 채택한다. 형식 데이터를 편집하는 프로젝트는 지원 버전으로 도구와 플러그인을 함께 올려야 한다. 구버전의 편집기는 새 필드를 보존하지 못할 수 있다.
-- 형식은 검토와 표시를 위한 표기다. 실행 시 조건을 계산하거나 `sync`를 실행하는 기능은 이 계획의 범위 밖이다. 명시적으로 선택한 문법에 오류가 있으면 필드와 위치를 안내하고 저장·정착을 막는다. 평문 항목에는 기존 검사를 유지한다. 뷰어는 이미 저장된 오류 항목의 원문과 위치를 보여준다.
-- 아래 표는 규칙 칸에서 다른 개념을 참조할 때 적용한다. 자기 참조는 허용한다. 미등록 `@slug`는 명시 참조 오류이며, 기존 평문은 등록된 slug 탐지 방식을 유지한다. 상호작용과 `sync`에는 원자 제약을 적용하지 않는다. 비교 범위에는 평문이나 형식 규칙에서 허용된 참조와 `sync`의 명시 참조를 양방향·구판/신판 기준으로 포함한다.
-- 계약 지문 4판에는 기존 계약 칸, `atomic: true`, 비어 있지 않은 `typeParameters`·`actions.signatures`, `sync`의 발동 사건·조건·후속 행동을 넣는다. `sync.name`, `notationVersion`, `actions.interaction`은 지문에서 제외한다. 각 규칙의 평문·형식 구분은 보존하고, 형식 항목의 토큰 사이 공백만 정규화한다. 문자열 리터럴의 값과 동작 순서는 보존한다. 지문 3판 기준선을 발견하면 기존 알고리즘으로 현재 계약을 대조해 열린 어긋남을 보존한다. 3판에 없던 계약이 추가됐거나 평문이 형식 규칙으로 바뀌면 새 계약을 점검하고, 내용 변화 없이 계산 판만 바뀌면 재기준한다.
+### 3-5. 검사 (기계가 가리는 것)
 
-| 규칙을 소유한 개념 | 다른 원자 개념 참조 | 다른 비원자 개념 참조 |
-| --- | --- | --- |
-| 원자 | 결격 | 결격 |
-| 비원자 | 허용 | 결격 |
+| 검사 | 1판 문서 | 2판 개념 | 2판 기능 |
+| --- | --- | --- | --- |
+| 문법 | 1판 문법 (지금 그대로) | 2판 문법 | 2판 문법 |
+| 다른 개념 참조 | 지금 결격 규칙 유지 + **경고** "2판으로 옮길 때 기능의 맞물림으로 뺀다"(상호작용 이름표 포함) | 어느 칸이든 다른 개념 이름표·점 붙은 이름 → **결격** (관계 칸은 Q4에 따름) | — |
+| 맞물림 대조 | — | — | 부른 이름이 `conceptNames`에 있음 · 그 이름표가 `concepts`에 있음 · 부른 행동·상태가 그 개념의 행동 선언·상태에 있음 · 호출 인자 개수가 맞음 → 어기면 **결격** |
+| 맞물림 모양 | `sync` 이름 중복·빈 `then` (지금 그대로) | 개념에 맞물림 칸이 있으면 결격 | 이름 중복·`그러면` 없음 → 결격. 같은 맞물림이 여러 기능에 → 경고(중복 정리 대상) |
+| 승격 전제 | 지금 그대로 | 지금 그대로 + 평문 항목이 Q2 허용 자리 밖이면 결격 | 쓰는 개념이 모두 초록일 때만 정착 (Q5) |
 
-#### 구현 착수 순서
+1판 문서를 결격이 아니라 **경고**로 다루는 까닭: 배포된 다른 프로젝트의 커밋이 플러그인 업데이트만으로 갑자기 막히지 않게 하려는 것이다(2026-12-11 결정과 같은 이유).
 
-현행 `concept-scope`는 규칙 문장이 다른 개념에 기대는 것을 금지하고, `concept-shape`는 분류별로 허용할 칸을 정한다. `drift-reconcile`은 지문 대상의 증감을 사람의 승인 없이 할 수 없게 하고, `settled-status`는 정합성 비교 범위를 정한다. Phase 1~3의 동작 변경 가운데 이 규칙에 걸리는 부분은 Phase 5의 해당 문구 개정 및 정합성 확인과 함께 진행한다. Phase 5의 개념 변환은 이를 지원하는 스키마·엔진·뷰어 검증 뒤에 진행한다.
+### 3-6. 계약 지문 5판
 
-### Phase 1. 스키마 (`src/schema/`)
+- 개념 지문: 정의, 구성, 상태, 허용, 제한, 불변, 작동 원리(목록), 생명주기, 존재 이유, 타입 매개변수, 행동 선언. **`atomic`과 `sync`는 뺀다.**
+- 형식 항목은 **예약어를 언어와 무관한 내부 표시로 바꿔** 정규화한다(`after`·`뒤`가 같고, `->`·`→`가 같다). 그래서 뜻이 같은 1판 형식 항목을 2판으로 옮기기만 하면 지문이 바뀌지 않는다. 평문을 형식으로 바꾸면 지문이 바뀐다(지금 규칙 그대로).
+- 기능 지문(새로): 목적, 쓰는 개념과 부르는 이름, 맞물림(언제·조건·그러면), 작동 원리. 맞물림 이름·제목·설명·코드 경로는 뺀다.
+- 4판 → 5판: 기준선이 4판이고 지금 문서의 4판 지문이 기준선과 같으면 맞춰진 것으로 보고 결산 때 5판으로 다시 적는다(3→4 때와 같은 방식, `src/drift/hash.ts` 50~55줄을 넓힘). 다르면 열린 어긋남을 그대로 둔다.
+- 지문에 넣는 항목이 바뀌므로 `drift-reconcile` 제한 1("사람 승인 없이 늘리거나 줄이지 않는다")에 따라 Phase 0에서 사용자 승인을 기록한다.
 
-- **대상 파일**: `src/schema/concept.ts`, `tests/schema/concept.test.ts`
-- **변경 내용**:
-  1. **원자 구분**: 선택 `atomic`을 추가하고 생략 시 비원자로 읽는다.
-  2. **형식 표기 구조**: 선택 `notationVersion: 1`, `typeParameters`, `actions.signatures`, 최상위 `sync`를 추가한다. 기존 규칙 배열과 작동 원리 문자열의 타입을 보존한다. CLI·뷰어 편집과 승인본 읽기에서 새 필드가 유지되는지 확인한다.
-  3. **참고**: `src/schema/concept.ts` 18줄 주석에 이미 적힌 `red = 미승인(자동추론 기본/거부)`와 `settled-status` 규칙을 Phase 5에서 맞춘다.
+### 3-7. 다른 사용자 프로젝트 호환과 이전 경로
 
-### Phase 2. 엔진 · 검증 · 지문 · CLI (`src/concept/`, `src/drift/`, `src/audit/`)
-
-| 영역 | 대상 파일 | 변경 내용 |
-| --- | --- | --- |
-| **원자 참조 판정 (FS-5 + 연계 1)** | `src/concept/conceptReference.ts`, `src/concept/quality.ts` | 현재 품질 검사는 규칙 5개 칸에서 찾아낸 다른 개념의 slug를 결격 처리한다.<br>형식 참조는 문법에서 추출하고, 평문 참조는 기존 방식으로 찾는다. 출발·대상 개념의 `atomic`을 확인해 Phase 0의 허용표를 적용한다. ko/en 안내는 규칙 참조와 `sync`·경계 설명의 적절한 자리를 알려 준다. |
-| **구현 누출 오탐 방지** | `src/concept/implementationLeak.ts` | 파서가 식별한 도메인 행동과 참조 표기를 코드 호출 오탐 대상에서 제외한다. 평문과 형식에 병기된 설명·사유의 파일 경로·내부 구현 식별자 검출을 유지한다. |
-| **문서 모양 · 길이 · 중복** | `src/concept/shape.ts`, `src/concept/shapeLimits.ts`, `src/concept/dedupe.ts` | - `FIELD_RULES`, `ruleSentences()`, `conceptBodyChars()`에 새 형식/sync 필드 반영.<br>- 형식 표기를 쓰면 본문 JSON 크기가 늘어날 수 있으므로 `CONCEPT_MAX_CHARS`(현 `10_000`) / `RULE_MAX_CHARS`(현 `200`) 적정성 점검.<br>- `dedupe.ts`가 형식 표기·`sync`와 일반 규칙 문장을 올바르게 비교하도록 정규화 확인. |
-| **비교 범위** | `src/concept/compareScope.ts` | 규칙의 허용 참조와 `sync`의 명시 참조를 `names` / `named-by`에 포함한다. 편집 전·후 판을 모두 검토한다. |
-| **계약 지문(해시)** | `src/drift/hash.ts`, `src/drift/detect.ts`, `src/drift/reconcile.ts` | Phase 0의 4판 지문과 3판 재기준을 구현한다. 판 변경만 있는 경우와 이전부터 열려 있던 어긋남을 구별한다. |
-| **테스트** | `tests/concept/*`, `tests/drift/*`, `tests/cli/*` | 원자/비원자 참조 허용·차단, 구현 누출 비오탐, `compare-scope`, `contractHash` v4, `settle` 품질 검사 단위/통합 테스트 추가 및 갱신. |
-
-### Phase 3. 뷰어 · 국제화 (`src/viewer/`, `assets/`, `src/i18n/`)
-
-- **대상 파일**:
-  - `src/viewer/manifest.ts`, `src/viewer/graph.ts`, `src/viewer/render.ts`, `src/viewer/i18n.ts`
-  - `src/i18n/conceptTools.ts`
-  - `assets/viewer.js`, `assets/conceptDiff.js`, `assets/concept.css`
-- **변경 내용**:
-  1. `manifest.ts` · `graph.ts`: 개념 메타에 `atomic` 여부 전달, 필요 시 지식 그래프에서 `비원자 개념 → 원자 개념` / `sync` 연결 시각화 검토.
-  2. `assets/viewer.js` · `assets/concept.css`: 형식 표기(`state`, `actions` 시그니처·결과, `sync` 블록, `atomic` 배지)의 읽기 좋은 렌더링과 인라인 편집 UI 지원(기존 평문 개념도 깨지지 않게 렌더링).
-  3. `assets/conceptDiff.js`: 신규 필드 diff 비교 키 등록.
-  4. `src/i18n/conceptTools.ts` · `assets/viewer.js`: `sync` 용어를 ko/en 모두 `sync`로 표기하고 `drift-reconcile`의 `맞물림`과 구분.
-
-### Phase 4. 플러그인 훅 · 스킬 (FS-4: 모든 프로젝트 적용)
-
-- **대상 파일**:
-  - `skills/update-concepts/SKILL.md`, `skills/update-concepts/SKILL.ko.md`
-  - `skills/update-concepts/references/{define,edit,upgrade,batch,consistency}.{md,ko.md}`
-  - `skills/review/{SKILL,references/whole}.{md,ko.md}`
-  - `skills/scan/SKILL.{md,ko.md}`
-  - `skills/dedupe/SKILL.{md,ko.md}`
-  - `skills/init/SKILL.{md,ko.md}`, `skills/auto/SKILL.{md,ko.md}`
-  - `src/hooks/sessionStart.ts`
-- **변경 내용**:
-  1. `update-concepts`:
-     - 자격 기준 관문·작성 절차에 **영어 예약어 + 한국어 이름** 형식 표기법, 행동은 시그니처+성공/실패 결과까지만 적는 선(생성 계약 팽창 방지), `sync` 작성 규칙 반영.
-     - **원자 개념 판별 및 참조 규칙**: 원자 개념(`atomic`)은 다른 개념 참조 금지, 비원자 개념은 규칙 문장에서 원자 개념 직접 참조 허용(비원자 개념 간 연결은 `actions.interaction` / `sync`로 분리).
-     - `define` 표와 `concept-scope` 사이 덜어낸 것 이동처 표현 일관화(STATUS 25줄 연계).
-  2. `scan` · `dedupe` · `review`:
-     - `scan`: 원자 분리 후보 도출 및 비원자 개념의 원자 참조 안내.
-     - `dedupe`: `sync`와 원자 개념 참조를 고려한 중복 정리 안내.
-     - `review`: 형식 표기(`state`, `actions` 결과, `immutableRules`, `sync`, `operationalPrinciple`) 기반 위반 판정 안내.
-  3. `src/hooks/sessionStart.ts`: 필요 시 새 세션 컨텍스트 안내에 `sync`/원자 참조 요지 반영 (간결성 유지).
-  4. 스킬 호환성 검증: `pnpm vitest run tests/compat`.
-
-### Phase 5. 기준 개념 반영 (`docs/conceptpowers/`) 및 `settled-status` 구멍 3개 해결 (A8)
-
-> **실행 방식**: `concept-steward` 롤이 `update-concepts`(`edit-concept` → 정합성 검사 + `attest-consistency` → `settle --by auto-approver`)로 실행.
-
-1. **`settled-status` (`docs/conceptpowers/concepts/data/governance/settled-status.json`) — 규칙 구멍 3개 + 형식 표기 적용**
-   - **구멍 1 (거부 행동)**: 빨강(`red`)으로 내리는 행동(거부)을 개념에 추가 (`src/schema/concept.ts` 주석과 정합).
-   - **구멍 2 (`approve` 실패 조건)**: `approve` 시 `"빨강이 아니면 실패"` 조건을 개념 규칙에 명시 (`src/concept/approve.ts` 가드 반영).
-   - **구멍 3 ("확정된 빨강" 정의)**: 불변 규칙 3번 `"한 번 확정된 초록·빨강은 시스템 경로로는 되돌리지 않는다"`와 구성요소 `"빨강: AI 추측 또는 미승인"`의 모순 정리 — 빨강이 어떤 의미에서 잠금/유지되는지, 빨강 문서를 고쳤을 때 노랑으로 내려가는지 빨강에 남는지 명확히 정의.
-   - 시범 4-1절의 부가 모호함(충돌 외 품질 미달/증빙 없음 막힘 시 사유 기록 여부, `정착` 확인자 인자 명시)도 함께 점검.
-   - 정합성 비교 범위에 규칙에서 허용하는 개념 참조와 `sync`의 명시 참조를 반영.
-   - 확정된 영어 예약어 + 한국어 이름 형식 표기로 변환.
-
-2. **`concept-scope` (`docs/conceptpowers/concepts/data/governance/concept-scope.json`)**
-   - 원자 개념(`atomic`) 기준 적용 범위(규칙 문장만, `actions.interaction` 예외) 및 **비원자 개념의 규칙 문장 내 원자 개념 참조 허용** 반영.
-   - 형식 표기 적용.
-
-3. **`concept-shape` (`docs/conceptpowers/concepts/data/governance/concept-shape.json`)**
-   - 형식 표기 칸·언어(`영어 예약어 + 한국어 이름`), `sync` 자리 규칙 추가.
-   - 시범 4-1·4-2절에 드러난 세부 정리: `허2`의 `"불가"`와 다른 곳의 `"제한"` 명칭 통일, `발견` 목록 비움 시점, 사실상 불변인 `제5`·`제2`의 불변 규칙 칸 배치 여부 검토.
-   - 형식 표기 적용.
-
-4. **`drift-reconcile` (`docs/conceptpowers/concepts/data/governance/drift-reconcile.json`)**
-   - `"맞물림"`(커밋에 걸린 개념) 용어를 그대로 유지하고 개념 간 연결은 `sync`로 표기. 계약 지문 대상과 재기준 조건은 Phase 0의 설계에 맞춰 사용자 승인 후 개정.
-   - 시범 4-2절에서 드러난 누락(문서만 커밋하고 코드가 안 따라올 때 막는 명시 규칙, 결산 `"미룸"` 이력 기록 여부) 검토 및 형식 표기 적용.
-
-5. **나머지 기준 개념(25개) 전환 및 문서·빌드 마감**
-   - 1차 전환에서 핵심 4개와 직접 연계된 `concept-inline-edit`, `governance-mode`, `concept-code-mapping`, `concept-driven-tests`까지 8개를 적용했다. 나머지 21개는 거버넌스·플랫폼·뷰어 순으로 전환하고, 바뀐 지문에 맞춰 정합성·코드무관·테스트 검토 기록을 다시 남겼다.
-   - `docs/concepts-vs-specs.md`, `README.md`, `README.ko.md` 갱신.
-   - 최종 검증: `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm vitest run tests/compat`, `pnpm exec prettier --check`, `node dist/cli.js audit --root .`, `changed --since` 보고.
-
-#### 2026-12-21 개념 전환 기록
-
-거버넌스 9개, 플랫폼 6개, 뷰어 6개에 형식 표기 1판을 적용했다. 전환은 기존 계약을 기준으로 했으며, 역할이나 예외를 판별하는 데 평문이 필요한 항목은 그 문장을 유지했다. `R`은 기존 제한·불변 문장을 형식으로 옮긴 곳이다. `C`는 시작 커밋 이후 연결 코드도 바뀐 개념이며, 이전 구현에서 남은 작업 트리 변경이다.
-
-| 개념 | 표시 | 형식으로 옮긴 내용 |
-| --- | --- | --- |
-| `concept-code-binding` | C | 사람이 결론을 정하는 분리 검토 |
-| `concept-provenance` | C | 근거 목록과 코드 자리 실재 여부 확인 |
-| `feature-spec-bridge` | C | 기능 기록, 따르는 개념, 구현 코드의 대응 |
-| `globally-unique-slug` | C | 종류별 이름표와 개념 별칭으로 찾기 |
-| `human-owns-contract` | C | 자동 승인 상태와 초안·사후 확인 목록 표시 |
-| `output-locale` | C | 프로젝트 언어와 사람이 읽는 새 산출물 작성 |
-| `redteam-review` | | 사람이 확인한 점검 범위와 선택한 지적 처리 |
-| `reference-first-duty` | C | 단계별 참고자료 읽기와 모호한 규칙의 개정 제안 |
-| `reference-sync` | C | 자료별 기준점, 영향 개념, 변경 비교와 알림 |
-| `generated-not-hand-edited` | C | 원본·생성물과 재생성 결과 비교 |
-| `init-gate` | RC | 초기화 표시와 표시가 없을 때 정상 보고 금지 |
-| `plugin-version-sync` | RC | 버전 도장, 기존 설정값, 기준 문서 보존 |
-| `reference-privacy` | C | 참고자료 추적 제외, 바깥 경로, 자료 반영 허용 |
-| `skill-surface` | RC | 스킬의 설명과 연결 대상, 폴더 이름 일치 |
-| `untrusted-text-sanitization` | R | 제거 대상 문자, 비신뢰 표시, 겉모양만 바꾼 글의 취급 |
-| `home-search` | RC | 검색 상태, 다음 방문까지 저장 금지, 전체 목록 복원 |
-| `knowledge-graph-view` | RC | 그래프와 초점, 화면 내 편집 금지, 전체 보기 복원 |
-| `list-filter` | RC | 좁히기 입력, 다음 방문까지 저장 금지, 숨긴 목록 복원 |
-| `pending-diff` | RC | 승인본, 비교 중 변경 금지, 검토 중에만 표시 |
-| `viewer-navigation` | C | 기록한 선택과 기본값 적용 조건 |
-| `viewer-readability` | RC | 항목·텍스트 표시 상태와 좁은 화면의 목록 접근 |
+1. **읽기**: 평문 문서·1판 문서는 지금처럼 읽고 보여 준다. `atomic`·`sync`가 든 1판 문서도 읽는다.
+2. **쓰기**: 새 개념과 새 기능은 2판으로 쓴다. 1판 문서를 고칠 때는 1판을 유지할 수 있고, 2판으로 올리는 것은 문서마다 고른다.
+3. **검사**: 3-5 표대로 1판 문서는 경고만 늘어난다.
+4. **지문**: 첫 커밋 결산 때 4판 기준선이 5판으로 다시 적힌다. 열린 어긋남은 보존된다.
+5. **옮기기 도움**: 새 명령 `notation-draft <이름표>`가 2판 초안을 **출력만** 한다(쓰지 않는다 — 개념은 `update-concepts` 흐름으로만 바뀐다). 형식 항목은 예약어를 기계로 옮기고, `sync`는 기능 맞물림 초안으로 바꾸고, 평문 항목과 다른 개념 이름표가 나온 문장은 목록으로 돌려준다.
+6. **안내**: 세션 시작 안내와 `auto`·`scan` 스킬이 "1판 문서 n개 — 2판으로 옮길 수 있음"을 알린다. 강요하지 않는다.
+7. **기록 열쇠**: 기능 이름표는 개념 이름표와 겹칠 수 있으므로, 기능의 기준선·증빙·정착·코드무관 기록은 `feature:<이름표>` 열쇠로 적는다. 이름표 모양(`src/schema/concept.ts` 11줄)에 `:`가 없어 개념 열쇠와 겹치지 않는다. 기존 기록 파일은 그대로 읽힌다.
 
 ---
 
-## 3. 전체 후속 작업 통합 대장 (`war-room/STATUS.md` 기준)
+## 4. 단계별 계획
 
-`war-room/STATUS.md`의 「다음 할 일」(2026-12-17~18 기준) 전체를 누락 없이 분류·통합한 목록이다.
+> **진행 원칙** (`war-room/roles/manager.md` · `CLAUDE.md`)
+> - `docs/conceptpowers/**`는 `concept-steward`만 `update-concepts` 흐름으로 고친다 (`edit-concept` → 노랑 → 정합성 검사 + `attest-consistency` → `settle --by auto-approver` → `changed --since` 보고).
+> - 개념이 먼저 바뀌고 코드가 따라온다. 각 Phase의 코드 변경은 "함께 고칠 개념"의 개정과 같은 커밋에 담는다(어긋난 개념의 연결 코드만 커밋하면 문지기가 붙잡는다).
+>   이 Phase들에서는 개념의 **내용**만 고치고(1판 표기 그대로), 표기를 2판으로 옮기는 일은 Phase 7에서 한꺼번에 한다.
+> - `dist/**`와 `assets/serve.mjs`는 직접 고치지 않는다. `src/` 수정 뒤 `pnpm build`.
+> - 커밋은 사용자가 요청할 때만 한다.
 
-### 3-1. 사용자 직접 실행 · 판단 대기 항목
+### Phase 0. 결정 마감과 2판 문법 확정 (문서만)
 
-| 구분 | 항목 | 상태 / 비고 | `STATUS.md` 출처 |
-| --- | --- | --- | --- |
-| **완료** | `reference-snapshot --reviewed`로 참고자료 기준점 기록 | 2026-12-21 기록 7개, 누락 0개, 후속 비교에서 변경 0개 | L13 |
-| **직접 확인** | `plugin update`로 v1.25.0 새 훅(무질문 · Stop 끝 목록 `[확인 필요]`) 동작 확인 | 배포판 캐시 반영 확인 | L16 |
-| **포털/보안** | `claude.ai/directory/manage` 포털에 플러그인 제출 (최신 v1.25.0) | | L43 |
-| **포털/보안** | GitHub 저장소 설정에서 Private vulnerability reporting 켜기 | `SECURITY.md`가 이 설정에 의존 | L44 |
-| **판단 (해소됨)** | 형식 표기 시범 검토(FS-1) + 질문 보드 FS-2~5 + 원자 범위 + 맞물림 충돌 | **2026-12-18 결정 기록 및 Phase 0 설계 완료 → 2부 구현 계획으로 전환** | L14 |
-| **판단 필요** | 참고자료와 green 개념이 어긋날 때 `autoApprove` 켜짐이어도 사람 몫으로 둘지 | 답 전까지 현재처럼 사람 몫 유지 | L29 |
-| **판단 필요** | CI matrix에 Node 20 추가 여부 (`engines >=20`이나 Node 20 실행 검증 없음) | | L45 |
-| **판단 (선택)** | 색으로 하는 구분 전반(지식 그래프 점 종류 등)에 읽어줄 수 있는 이름(접근성 라벨)을 요구할지 | 현재 `pending-diff` i2만 같은 약속 보유 | L19 |
-| **사후 확인 (선택)** | 개념 29개 일괄 정비·자동 승인 기본 켜짐으로 바뀐 개념 확인 (`node dist/cli.js changed --since a967af1`) | 지적이 있으면 `update-concepts`로 수정 | L34 |
-| **후보 선별** | 새 참고 논문에서 나온 개선점 10개 후보(맞물림 규칙 계약화·작동 원리 테스트 원천 등) 중 새 일로 삼을 항목 선택 | 사용자가 고른 것만 새 일로 착수 | L13 |
+- 6절 Q1·Q3~Q8에 답을 받는다(Q2는 열린 채로 둘 수 있다 — 기본값은 6절에 적음).
+- 3-1 예약어 표의 "권고" 줄을 확정하고, 3-2 문법을 별도 명세 `docs/specs/<날짜>-formal-notation-v2-grammar.md`로 굳힌다(모든 토큰·칸별 문법·오류 위치 규칙). 스킬 안내서로 옮기는 일은 Phase 5에서 한다 — 배포되는 스킬을 구현보다 먼저 바꾸지 않는다.
+- `war-room/DECISIONS.md`의 2026-12-18 항목을 고치고 2026-12-24 결정(이 문서 1절, "걸림" 되돌리는 법, 지문 항목 변경 승인)을 적는다.
+- **완료 기준**
+  - `grep -n "2026-12-24" war-room/DECISIONS.md` → 2판 결정 항목이 나온다
+  - `grep -c "| 열림 |$" docs/specs/2026-12-18-formal-notation-and-followup-plan.md` → 1 이하(Q2만 남을 수 있음. 지금 8)
 
-### 3-2. `concept-steward` 롤 후속
+### Phase 1. 개념 2판: 스키마 · 파서 · 개념 검사
 
-| 우선순위 | 항목 | 2부 계획과 관계 | `STATUS.md` 출처 |
-| --- | --- | --- | --- |
-| **필수** | `settled-status` 규칙 구멍 3개 채우기 (거부 행동 · `approve` 조건 · "확정된 빨강" 정의) | **2부 Phase 5에 통합** | L15 |
-| **필수** | `dedupe` 후보 해소: 자동 승인 갈음 단서(`concept-driven-tests` r3 · `drift-reconcile` i17 · `settled-status` r1·i2), 강도가 대응을 정함(`concept-code-mapping` a6 · `concept-driven-tests` a2 · `drift-reconcile` i7), `settled-status` r1·r2 ↔ `human-owns-contract` r2·i4 등 | 2부 Phase 5에서 핵심 개념 손볼 때 함께 정리 가능 | L20 |
-| **필수** | `dedupe` 첫 실행 — 여러 개념에 반복된 `"자동 승인"` 단서 정리(`concept-shape` 규칙 반복 금지), `'주인'` 두 뜻 정리 | 위 `dedupe` 후보 작업과 묶어 일괄 처리 권장 | L38 |
-| **필수** | `governance-mode`의 `'함께 들어와야 할 기록'`에 정착 기록을 적을지 정리 (구현은 이미 봄) | Phase 5 개념 정비 시 동시 확인 가능 | L36 |
-| **확인 필요** | `concept-code-mapping`의 `allowUntagged` 스위치가 작업 트리 값만으로 켜짐 — `autoApprove`(커밋 기준)와 맞출지 | 사용자 확인 후 엔진/개념 동시 반영 | L35 |
-| **선택** | `concept-shape` 상호작용 요약 `"규칙 문장에 코드 표기를 쓰지 않는다"`를 `concept-scope`의 `"주어나 서술어로"`에 맞추기 | Phase 5 `concept-shape` 수정 시 함께 반영 가능 | L31 |
+- **함께 고칠 개념**: `concept-scope`, `concept-shape`, `settled-status`(불변 1), `concept-inline-edit`(허용 1) — 5절 참고
+- **스키마** `src/schema/concept.ts`: `notationVersion`을 `1 | 2`로. 2판이면 `atomic`·`sync`를 쓰지 못하게(1판은 읽기 허용), `operationalPrinciple`이 배열도 받게, `notationLanguage`(Q1) 추가. 쓰기 후처리(132~137줄)에 2판 규칙 반영.
+- **파서** `src/concept/notationParser.ts`: 예약어 표를 언어별로 둔다(`KEYWORDS` 18~22줄을 표 둘로). 토큰에 `→` `≠` `≤` `≥` `∈` 추가(41줄). 행동 결과 이름 자유화(197~208줄), 작동 원리 `뒤`·여러 줄(233~238줄), 허용·제한 `조건:`·`금지`, 맞물림 문법(`이름.행동`, 조건에서 이름 묶기). 정규화 결과는 언어와 무관한 내부 표시로 낸다(3-6).
+- **표기 읽기** `src/concept/notation.ts`: `ruleValue`(16~22줄)에 2판 기본 형식·`plain:` 규칙. `syncEntries`·`explicitReferences`(88~112줄)는 1판 전용으로 남기고, 2판 개념에서 점 붙은 이름이 나오면 `notationIssues`가 결격을 낸다.
+- **참조 검사** `src/concept/conceptReference.ts`: 2판은 원자 예외(40~42줄)를 없애고, Q4에 따라 상호작용·관련 목록까지 본다. 1판은 결격 규칙을 그대로 두고 경고를 더한다. 안내문(46~53줄)을 "개념 사이 연결은 기능의 맞물림에"로.
+- **품질·모양·중복·누출**: `quality.ts` 85줄(2판 결격/1판 경고), `shape.ts` `FIELD_RULES` 47줄(2판에서 `sync` 칸 자체가 결격), `ruleSentences`가 작동 원리 여러 줄을 센다, `dedupe.ts` 134줄(결과 이름 자유화 뒤 행동 이름 뽑기), `implementationLeak.ts` 87줄(1판 전용).
+- **저장** `src/store/conceptStore.ts`: `EDITABLE_FIELDS`(263~279줄)에서 2판 문서의 `atomic`·`sync`를 거부, 1판 → 2판 전환 때 접두어 뒤집기(지금 `escapeLegacyMarkers`의 2판짝).
+- **옮기기 도움**: `notation-draft` 명령(`src/concept/commands.ts`에 추가, 출력만).
+- **비교 범위** `src/concept/compareScope.ts` `names()`(36~48줄): 2판끼리는 "같은 기능에 함께 쓰임"(새 이유 `same-feature`)으로 바꾸고, 1판 문서에는 지금 규칙을 남긴다. 기능 쪽은 Phase 2에서 잇는다.
+- **테스트**: `tests/concept/notation.test.ts`, `tests/cli/notation.test.ts`, `tests/concept/conceptReference.test.ts`, `tests/concept/quality.test.ts`, `tests/concept/shape.test.ts`, `tests/concept/dedupe.test.ts`, `tests/concept/compareScope.test.ts`, `tests/schema/concept.test.ts`, `tests/store/conceptStore.test.ts`·`conceptEdit.test.ts` 갱신, 2판 문법 새 테스트(사용자 예시 1-2를 그대로 통과시키는 시험 포함).
+- **완료 기준**
+  - `pnpm vitest run tests/concept tests/schema tests/store tests/cli` → 모두 통과
+  - 사용자 예시 `개념 비밀번호`를 2판 JSON으로 쓴 시험 → 결격 없음, 같은 문서에 `글.삭제(글)`을 넣은 시험 → "개념 사이 연결은 기능의 맞물림에" 결격
+  - `node dist/cli.js quality --root .` (빌드 뒤) → `"failed":0` — 기존 1판 개념 29개는 경고만 늘어난다
 
-### 3-3. `engine` 롤 후속
+### Phase 2. 기능 2판: 스키마 · 저장 · 검사 · 승인
 
-| 우선순위 | 항목 | 2부 계획과 관계 | `STATUS.md` 출처 |
-| --- | --- | --- | --- |
-| **필수** | `init.json` 쓰기 셸 게이트가 스킬 문서를 고치는 python 인라인 명령(본문에 `init.json` 글자 포함)을 `init.json` 쓰기로 오인해 막는 오탐 줄이기 | 독립 엔진 버그 수정 | L27 |
-| **필수** | 사람이 보는 CLI·오류 문구 en/ko 점검 (`src/cli.ts`, `src/concept/*`, `src/util/readJsonStrict.ts:27`, `src/init/ensureConfigDefaults.ts:39`, `src/init/packageScript.ts:56`), ko 프로젝트 `GATE FAILURE`에 섞이는 영어 오류 2건(`commitTree.ts:148`, `evidenceGate.ts:40`), viewer render/manifest `'ko'` 폴백 점검 | Phase 2·3 코드 수정 시 신규 문구부터 규격 맞춤 권장 | L48 |
-| **선택** | `src/hooks/preToolUse.ts` `recordCommandFinding` 안내문(`--by auto-approver면 묻지 않는다` → 켜짐이면 서명 무관 무질문), `gateMessages` `recordUnresolved` 안내 문구 정확도 보완 | 독립 문구 정리 | L21 |
-| **선택** | Stop 목록의 `workChangedCode`가 세션 전부터 있던 미커밋 변경도 `"같은 작업"`으로 세는 문제 개선 | 독립 훅 개선 | L23 |
-| **선택** | `settle` · `approve` · `attest-*`가 남는 인자를 조용히 무시함 — `allowExcessArguments(false)`로 CLI에서도 거부해 훅 판단과 일치시키기 | 독립 CLI 개선 | L28 |
-| **선택** | `normalizeRel` 3개 검사가 개념·기준 문서에 근거 없음 — 검사 위치 정리(`src` 변경 필요) | 독립 정리 | L33 |
-| **선택** | CLI 하위 명령 `--help`가 exit 1과 `{"error":"(outputHelp)"}`를 내는 문제 개선 | 독립 CLI 개선 | L37 |
-| **선택** | `src/hooks/gates/governanceFilesGate.ts` 편집 안내 괄호(`conceptDrivenTests...`)가 `USER_OWNED_SETTINGS` 목록과 겹치는 문구 정리 | 독립 문구 정리 | L41 |
-| **선택** | `src/hooks/sessionStart.ts:104-107` 검사 파일 표식 안내가 `conceptDrivenTests` 켜짐일 때만 붙는 조건과 게이트·감사 동작(스위치 무관) 일치 여부 검토 | Phase 4 `sessionStart.ts` 수정 시 함께 검토 가능 | L42 |
+- **함께 고칠 개념**: `feature-spec-bridge`, `settled-status`(불변 9·기능의 색), `human-owns-contract`, `globally-unique-slug`, `concept-provenance`, `pending-diff`
+- **스키마** `src/schema/feature.ts`(15~22줄): 3-4의 새 칸(`notationVersion`, `purpose`, `conceptNames`, `syncs`, `operationalPrinciple`, `status`, `sources`)을 선택으로 더한다. 기존 기능 JSON 20개는 바꾸지 않아도 읽힌다.
+- **검사**(새 `src/feature/check.ts` 정도): 3-5 "맞물림 대조"를 결정론적으로 한다 — 쓰는 개념의 2판 행동 선언·상태를 읽어 이름·인자 개수를 맞춰 본다. 사용자가 형식을 원한 이유(기계로 가려내기)가 여기서 처음 실현된다.
+- **저장** `src/store/featureStore.ts` `writeFeature`(15~26줄): 검사를 거쳐 쓰고, 초록 기능을 고치면 노랑으로 내린다(Q5).
+- **승인·정합성**(Q5 "예"일 때): `settle`·`approve`·`attest-consistency`·`compare-scope`에 `--feature` 갈래. 기능의 비교 대상 = 쓰는 개념 + 개념을 함께 쓰는 다른 기능. 기록 열쇠 `feature:<이름표>`(3-7). `src/drift/reconcile.ts` `pruneStaleRecords`(57~76줄)가 `feature:` 열쇠를 사라진 개념으로 오인해 지우지 않게 한다.
+- **CLI** `src/cli.ts` 350~361줄 `feature --file`: 2판 검사 결과를 칸·위치와 함께 알린다.
+- **테스트**: `tests/schema/feature.test.ts`, `tests/store/featureStore.test.ts`, 새 `tests/feature/*`(맞물림 대조, 승인·노랑 내리기), `tests/concept/compareScope.test.ts`(같은 기능), `tests/drift/reconcile.test.ts`(기록 열쇠).
+- **완료 기준**
+  - `pnpm vitest run tests/schema tests/store tests/feature tests/concept tests/drift` → 모두 통과
+  - 3-4 예시를 임시 프로젝트에 `node dist/cli.js feature --file <예시> --root <임시>` → `{"ok":true…}`; `conceptNames`에서 `댓글`을 지우면 → "선언되지 않은 이름 댓글" 결격
+  - `node dist/cli.js compare-scope <이름표> --root .` → 같은 기능을 쓰는 개념에 `same-feature` 이유가 붙는다
 
-### 3-4. `skill-author` · `viewer` · `release` · 테스트/표식 정리 후속
+### Phase 3. 계약 지문 5판 · 기능 어긋남 · "걸림" 이름
 
-| 롤 / 영역 | 우선순위 | 항목 | `STATUS.md` 출처 |
-| --- | --- | --- | --- |
-| **skill-author** | **필수** | `skills/update-concepts/references/reference-change.md` 2단계에 `autoApprove` 켜짐 분기 추가 | L30 (Phase 4와 함께 반영 가능) |
-| **skill-author** | **선택** | CLI는 `node "<경로>/cli.js" <명령>` 그대로 쓰고 변수·함수로 감싸지 말라는 한 줄 추가 (zsh에서 `$C` 실패 → 함수로 감싸 훅 질문 유발) | L24 |
-| **skill-author** | **선택** | `define.md` 8줄 locale 문장에 `"missing → ko"` 추가, 영어 문장 자연스러움 사람 확인 | L47 |
-| **skill-author/참고** | **선택** | 덜어낸 것이 가는 곳 표현을 `concept-scope`와 `update-concepts define` 표 사이에서 맞추기(조작 방식 "화면 설계", 공통 정책 "문서", 구현 방식 "여러 곳/프로젝트 전체"), `tests/concept/implementationLeak` · `conceptReference` 주석 제한 번호 갱신 | L25 (Phase 2·4·5와 연계 권장) |
-| **viewer** | **선택** | `assets/viewer.js` 주석 `"폭맞춤"`과 실제 동작 불일치 정리 | L32 (Phase 3 시 함께 확인 가능) |
-| **테스트 / scan** | **결정 후** | 개념에서 덜어낸 구현·조작 방식을 검사하는 테스트가 그 개념 표식에 남음(`concept-driven-tests` i5 범위 밖) — 검사는 회귀 방지로 두되 `architecture.md` 절 근거로 주석·표식 정리, `[규칙: …]` 옛 문장 인용 갱신 | L18 |
-| **scan** | **선택** | `src/viewer/projectIdentity.ts` `@concept:human-owns-contract` 낡은 표식, `tests/concept/viewerLink.test.ts` 머리 주석 옛 문장 인용, `tests/viewer/serve.test.ts` `"불변[10]"` → `[18]` 갱신 | L22 |
-| **release** | **필수** | Codex marketplace `authentication ON_INSTALL` 값 확인, Windows 검증 | L46 |
-| **release** | **선택** | Codex가 Stop 훅 · `systemMessage`를 지원하는지 확인, README·스킬에 Stop 훅 안내 | L17 |
-| **release** | **선택** | `.prettierignore`에 `.playwright-mcp` 추가 (남은 Playwright 기록 파일의 `format:check` 실패 방지) | L26 |
-| **release / 비용** | **선택** | 릴리스 스크립트가 `format:check`를 맨 먼저 돌리고 `init.json` 기본값 누락을 시작 전에 알리기 | L39 |
-| **롤 문서 참고** | **선택** | 결함 정의에 `"요구 기준·요청 미충족"` 넣기(권장), `manager.md`에 `init.json` 승인 커밋 예외·직접 실행 예외(push·권한·마이그레이션)·기준선 임시 worktree 위치/의존성 설치 적기 | L40 |
+- **함께 고칠 개념**: `drift-reconcile`, `concept-code-mapping`
+- **지문** `src/drift/hash.ts`: 3-6대로 5판. `atomic`(33줄)·`sync`(38~44줄) 제외, 형식 정규화를 언어 무관 표시로, 4→5 인정(50~55줄 넓힘). 기능 지문 함수 추가.
+- **어긋남** `src/drift/detect.ts`: 판 거르기(87줄)에 5판, 기능의 어긋남(연결 코드 = 기능의 `codePaths`). 문지기(`src/hooks/gates/driftGate.ts`)와 결산(`src/drift/reconcile.ts`)이 기능 어긋남도 같은 잣대로 다룬다.
+- **이름 바꾸기 (맞물림 → 걸림)**: 사람이 보는 문구 `src/i18n/gateMessages.ts` 66줄 "맞물린 커밋" → "걸린 커밋". 주석 `src/drift/detect.ts` 20줄, `src/drift/follow.ts` 85·96~98줄, `src/drift/reconcile.ts` 116줄, `src/hooks/preToolUse.ts` 114~115줄, `src/hooks/gates/driftGate.ts` 21·26·91·149줄, `src/hooks/gates/testFollowGate.ts` 3·30줄, `src/hooks/gates/evidenceGate.ts` 3줄. 코드 안 이름(`engaged` 등)은 영어라 그대로 둔다.
+- **테스트**: `tests/drift/hash.test.ts`(5판, 4→5, 언어만 다른 두 문서의 같은 지문), `tests/drift/detect.test.ts`, `tests/drift/reconcile*.test.ts`, `tests/hooks/gateLocale.test.ts`·`gateFailure.test.ts`(문구).
+- **완료 기준**
+  - `pnpm vitest run tests/drift tests/hooks` → 모두 통과
+  - `grep -rn "맞물" src/drift src/hooks src/i18n/gateMessages.ts | grep -v "기능의 맞물림"` → 0건 (지금은 이 세 곳에 18곳. 기능 어긋남을 말하는 새 문구는 "기능의 맞물림"으로 쓴다)
+  - 빌드 뒤 `node dist/cli.js drift --root .` → 지문 판만 바뀐 개념은 어긋남으로 나오지 않는다
+
+### Phase 4. 뷰어
+
+- **함께 고칠 개념**: `concept-inline-edit`, `knowledge-graph-view`, `pending-diff`, `feature-spec-bridge`(불변 4) / **함께 고칠 기준 문서**: `docs/conceptpowers/architecture/architecture.md` "기능이 나타나는 자리"(74~101줄 — "기능 전용 화면 없음", "옛 기능 주소는 색인 줄로" 줄)
+- **개념 화면** `assets/viewer.js`: 2판 머리 `개념 제목 [타입]`과 `목적:`·`상태:`·`행동:`·`허용:`·`제한:`·`불변:`·`작동 원리:` 표시(1484~1541줄), 표시 낱말 표(15~26줄·148~160줄)를 예약어 표 언어에 맞춤. 2판 문서에서 원자 딱지(411~414줄, 1249줄)·`sync` 블록(1576~1599줄)·`sync` 편집(1689줄~)을 내린다. 1판 문서는 지금처럼 보인다.
+- **기능 화면(새로)**: `#/feature/<이름표>`가 색인 줄로 돌려보내는 대신 목적·쓰는 개념(이름 = 이름표, 개념으로 건너가기)·맞물림 블록(`맞물림 이름` / `언제:` / `조건:` / `그러면:`)·작동 원리·코드 경로를 보여 준다. 개념 화면의 "관련 기능"(566줄)에는 그 개념이 나오는 맞물림 이름을 함께 단다. 이번 계획에서 기능 편집은 뷰어가 아니라 CLI·스킬로만 한다.
+- **그래프·목록** `src/viewer/manifest.ts` 18·74줄, `src/viewer/graph.ts` 17·79줄: 원자 여부 제거. 기능→개념 선에 맞물림 이름을 붙일지는 `knowledge-graph-view` 개정에서 정한다.
+- **승인본 비교** `assets/conceptDiff.js`: 2판에서 `atomic`·`sync` 칸 제거(15·42·93·160·263줄), 기능 승인본 비교 추가(Q5).
+- **테스트**: `tests/viewer/conceptDiff.test.ts`, `manifest.test.ts`, `graph.test.ts`, `serve.test.ts`, `featureRoute.test.ts`(돌려보내기 → 기능 화면), `conceptDetail.test.ts`, `i18n.test.ts`.
+- **완료 기준**
+  - `pnpm vitest run tests/viewer` → 모두 통과, `pnpm build` → 성공(`assets/serve.mjs` 재생성)
+  - `pnpm concepts:view`로 연 화면에서 2판 개념에 `sync`·`atomic` 표시가 없고, 기능 화면에 맞물림 블록이 보인다(사람 확인 또는 Playwright 캡처)
+
+### Phase 5. 스킬 · 세션 안내 (FS-4: 모든 프로젝트)
+
+- **2판 안내서**: `skills/update-concepts/references/notation.{md,ko.md}`를 2판으로 다시 쓴다(한국어 예약어 표, 결과 이름, 작동 원리 여러 줄, 기능의 맞물림, 1판 읽기와 옮기기). en 쪽은 Q1 답대로.
+- **개념 작성**: `define.{md,ko.md}` — 원자 분리 기준(ko 70~71줄)을 "다른 개념이 필요하면 그 개념을 따로 세우고 기능의 맞물림으로 엮는다"로, 덜어낸 것이 가는 곳 표(ko 85줄 "허용되지 않은 의존")를 "기능의 맞물림"으로, 품질 점검(ko 207~209줄). `edit`·`batch`·`consistency`·`upgrade`의 `atomic`·`sync` 문장, `SKILL.{md,ko.md}`(ko 101~103줄).
+- **기능 작성**: `scan/SKILL.{md,ko.md}`의 "기능 명세 기록"(ko 147~164줄)을 목적·쓰는 개념 이름·맞물림·작동 원리까지 넓히고, 원자 분리 후보 안내(ko 88~90줄)를 "다른 개념 참조를 맞물림으로 뺄 후보"로.
+- **판정**: `review/SKILL.{md,ko.md}`(ko 64~67·92줄)와 `review/references/whole`에서 "기능의 맞물림: 언제 사건이 나고 조건이 맞으면 그러면 행동이 일어나는가"를 코드와 대조. `dedupe`(ko 51~52줄)는 여러 기능에 되풀이된 맞물림을 찾는다. `init`(ko 56줄), `auto`(ko 69~70줄)의 원자·`sync` 문장.
+- **세션 안내** `src/hooks/sessionStart.ts` 164줄: "개념은 다른 개념을 가리키지 않는다. 개념 사이 연결은 기능의 맞물림에 있다. 1판 문서는 읽기만 하고 옮길 수 있다."
+- **테스트**: `tests/compat/*`(스킬 머리말·이름), `tests/hooks/sessionStart.test.ts`.
+- **완료 기준**
+  - `pnpm vitest run tests/compat tests/hooks` → 모두 통과
+  - `grep -rnw "atomic" skills` → 1판 읽기를 설명하는 줄 말고 0건
+  - `grep -rn "비원자\|원자 개념" skills src/hooks` → 0건
+
+### Phase 6. 규칙을 정하는 개념과 기준 문서 정리
+
+Phase 1~4에서 각 코드와 함께 내용을 고친 개념들(5절 표)이 모두 정착했는지 확인하고, 남은 기준 문서를 맞춘다.
+
+- `docs/concepts-vs-specs.md` 20~24줄("원자 개념… `sync`로 적는다"), `README.md` 215~219줄, `README.ko.md` 215~219줄, `CHANGELOG.md` 새 항목.
+- `war-room/STATUS.md`의 "새 참고 논문 개선점 10개 후보"에서 "맞물림 규칙 계약화"가 이 계획으로 처리됐음을 적는다.
+- **완료 기준**
+  - `node dist/cli.js changed --since <Phase 1 시작 커밋> --root .` → 5절의 "Phase 1~4" 개념이 모두 정착으로 나온다
+  - `grep -n "원자 개념\|\`sync\`\|atomic" docs/concepts-vs-specs.md README.md README.ko.md` → 0건 (지금 3건)
+
+### Phase 7. 기존 개념 29개와 기능 20개를 2판으로 옮기기
+
+**순서** — 규칙을 정하는 개념부터 옮겨야 나머지를 옮길 때 기준이 2판으로 서 있다.
+
+| 묶음 | 개념 | 함께 다룰 기능 |
+| --- | --- | --- |
+| 1. 규칙을 정하는 개념 (8) | `concept-scope`, `concept-shape`, `feature-spec-bridge`, `settled-status`, `drift-reconcile`, `human-owns-contract`, `globally-unique-slug`, `concept-code-mapping` | `concept-definition`, `concept-status-governance`, `drift-detection`, `feature-registry`, `consistency-check`, `commit-gate` 등 이들을 쓰는 기능 |
+| 2. 나머지 거버넌스 (8) | `concept-code-binding`, `concept-driven-tests`, `concept-provenance`, `governance-mode`, `output-locale`, `redteam-review`, `reference-first-duty`, `reference-sync` | 남은 거버넌스 기능 |
+| 3. 플랫폼 (6) | `generated-not-hand-edited`, `init-gate`, `plugin-version-sync`, `reference-privacy`, `skill-surface`, `untrusted-text-sanitization` | 플랫폼 기능 3개 + `skill-surface`를 담을 기능(지금 없음 — 새로 만들지 결정) |
+| 4. 뷰어 (7) | `concept-inline-edit`, `home-search`, `knowledge-graph-view`, `list-filter`, `pending-diff`, `viewer-navigation`, `viewer-readability` | 뷰어 기능 6개 |
+
+기능은 쓰는 개념이 모두 2판이 된 묶음에서 마무리한다(한 기능이 여러 묶음에 걸치면 마지막 묶음에서).
+
+**개념 하나를 옮기는 방법**
+
+1. 시작 커밋을 적는다: `git rev-parse HEAD`.
+2. `node dist/cli.js notation-draft <이름표> --root .` → 2판 초안(형식 항목 기계 변환), 평문 항목 목록, 다른 개념 이름표가 나온 문장 목록을 받는다.
+3. 평문 항목을 형식으로 쓴다(FS-2). 존재 이유와 판단 규칙은 Q2 답대로 — 답이 오기 전에는 `plain: `으로 남기고 보고에 적는다.
+4. **다른 개념 참조를 뺀다.** 상호작용 문장을 세 갈래로 나눈다.
+   - **동작 연결**("X가 되면 Y가 한다", 예: 뷰어에서 고치면 개념 상태가 노랑으로 내려감) → 둘을 함께 쓰는 기능의 맞물림으로 옮긴다. 그런 기능이 없으면 새 기능 기록 초안을 만든다.
+     `concept-inline-edit`의 `sync`("저장 뒤 노랑으로 바뀌었으면 검토 중 알림")도 조건이 개념 상태 쪽 사실이므로 이 갈래다.
+   - **경계 설명**("무엇은 X가 정한다") → 개념에는 "이 개념은 무엇을 정하지 않는다"만 이름 없이 남기거나 지운다. 누가 정하는지는 그 둘을 쓰는 기능의 목적·설명이나 상위 기준 문서로(Q4). 시범 4-3절에 따르면 상호작용 문장의 절반쯤이 이 갈래다.
+   - **다른 개념의 상태에 기대는 규칙** → 그 값을 행동의 입력(인자)이나 타입 매개변수로 받게 고치고, 실제 값을 넘기는 일은 맞물림의 조건으로 옮긴다.
+   - `relations.related`는 비운다.
+5. 쓰는 기능 기록에 목적·이름·맞물림·작동 원리를 더한다(`node dist/cli.js feature --file …`). 맞물림 대조가 결격 없이 통과해야 한다.
+6. `edit-concept`로 개념을 고친다(초록 → 노랑) → `compare-scope <이름표>`로 비교 대상 확인 → 정합성 검사 → `attest-consistency` → `quality <이름표>` 통과 → 별도 승인 에이전트가 `settle --by auto-approver`. 기능도 같은 절차(Q5).
+7. 커밋은 개념 문서·기능 기록·증빙을 함께 담는다. 평문을 형식으로 바꾼 개념은 지문이 바뀌어 걸림이 생긴다 — 코드가 바뀔 일이 없으면 `attest-no-code <이름표> --note "표기 2판 이전, 약속 내용 같음" --by auto-approver`로 남긴다(자동 승인 켜짐일 때 승인 에이전트가 확인을 대신한다. 꺼져 있으면 사람이 확인). 실제로 코드가 바뀌어야 하는 약속 변화가 드러나면 코드 롤에 넘기고 같은 커밋에 담는다.
+8. `node dist/cli.js changed --since <시작 커밋> --root .`로 바뀐 목록을 보고한다.
+
+**지금 개념별 이전 분량**
+
+| 개념 | 묶음 | 형식 항목 | 평문 항목 | 행동 선언 | 상호작용 속 다른 개념 | 쓰는 기능 수 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `concept-code-binding` | 거버넌스 | 0 | 11 | 1 | 4 | 1 |
+| `concept-code-mapping` | 거버넌스 | 4 | 19 | 2 | 4 | 1 |
+| `concept-driven-tests` | 거버넌스 | 3 | 14 | 2 | 3 | 1 |
+| `concept-provenance` | 거버넌스 | 1 | 8 | 1 | 4 | 1 |
+| `concept-scope` | 거버넌스 | 7 | 27 | 2 | 5 | 1 |
+| `concept-shape` | 거버넌스 | 8 | 17 | 2 | 5 | 1 |
+| `drift-reconcile` | 거버넌스 | 9 | 24 | 3 | 3 | 1 |
+| `feature-spec-bridge` | 거버넌스 | 3 | 5 | 1 | 3 | 2 |
+| `globally-unique-slug` | 거버넌스 | 2 | 14 | 2 | 4 | 3 |
+| `governance-mode` | 거버넌스 | 2 | 18 | 1 | 3 | 2 |
+| `human-owns-contract` | 거버넌스 | 1 | 34 | 2 | 12 | 3 |
+| `output-locale` | 거버넌스 | 1 | 4 | 1 | 1 | 1 |
+| `redteam-review` | 거버넌스 | 1 | 13 | 1 | 1 | 1 |
+| `reference-first-duty` | 거버넌스 | 2 | 5 | 1 | 2 | 2 |
+| `reference-sync` | 거버넌스 | 2 | 11 | 2 | 5 | 1 |
+| `settled-status` | 거버넌스 | 14 | 13 | 4 | 5 | 3 |
+| `generated-not-hand-edited` | 플랫폼 | 2 | 3 | 1 | 1 | 1 |
+| `init-gate` | 플랫폼 | 2 | 2 | 0 | 1 | 1 |
+| `plugin-version-sync` | 플랫폼 | 3 | 10 | 0 | 3 | 1 |
+| `reference-privacy` | 플랫폼 | 4 | 8 | 1 | 1 | 1 |
+| `skill-surface` | 플랫폼 | 6 | 11 | 0 | 2 | 0 |
+| `untrusted-text-sanitization` | 플랫폼 | 3 | 3 | 0 | 1 | 1 |
+| `concept-inline-edit` | 뷰어 | 3 | 11 | 2 | 3 | 1 |
+| `home-search` | 뷰어 | 4 | 4 | 2 | 2 | 1 |
+| `knowledge-graph-view` | 뷰어 | 4 | 6 | 2 | 2 | 1 |
+| `list-filter` | 뷰어 | 4 | 4 | 1 | 3 | 2 |
+| `pending-diff` | 뷰어 | 3 | 7 | 0 | 3 | 1 |
+| `viewer-navigation` | 뷰어 | 3 | 3 | 0 | 1 | 1 |
+| `viewer-readability` | 뷰어 | 4 | 6 | 0 | 2 | 4 |
+
+(형식·평문 항목은 상태·허용·제한·불변·작동 원리를 센 것. 합계 형식 105 · 평문 315.)
+
+**완료 기준**
+
+- `grep -rl '"notationVersion": 1' docs/conceptpowers/concepts/data | wc -l` → 0
+- `grep -rlE '"atomic"|"sync"' docs/conceptpowers/concepts/data | wc -l` → 0
+- `node dist/cli.js quality --root .` → `"failed":0`, `"warned":0`
+- `node dist/cli.js audit --root .` → 깨진 표식·깨진 코드 자리 0
+- 이전을 담은 커밋들 뒤 `node dist/cli.js drift --root .` → 열린 어긋남 0
+- `node dist/cli.js changed --since <Phase 7 시작 커밋> --root .` → 개념 29개와 2판 기능이 정착으로 나온다
+
+### Phase 8. 마감 검증과 배포
+
+- `pnpm typecheck` → 오류 0 · `pnpm build` → 성공 · `pnpm test` → 모두 통과(커버리지 80% 이상) · `pnpm format:check` → 통과 · `pnpm vitest run tests/compat` → 통과
+- 배포 판 번호와 시점은 release 롤이 사용자에게 묻는다(1판 데이터를 가진 외부 프로젝트가 있으므로 바뀐 점을 CHANGELOG에 "읽기 호환, 옮기기는 선택"으로 적는다).
 
 ---
 
-## 4. 권장 실행 순서 (로드맵)
+## 5. 바뀌어야 할 개념 문서와 기준 문서 (이번에는 고치지 않음)
 
-1. **Phase 0 완료 및 참고자료 기준점 확인**
-   - 매니저: 2026-12-18 질문 보드 결정, 형식 표기 1판과 JSON 저장 모델을 기록함.
-   - 사용자 확인 후 `node dist/cli.js reference-snapshot --reviewed`로 참고자료 기준점 기록 완료(2026-12-21).
-2. **1차 마일스톤 — 엔진 · 스키마 · 뷰어 기반 구축 (Phase 1~3)**
-   - `src/schema/concept.ts` → 참조 판정·형식 검증·비교 범위·지문 → 뷰어 및 테스트·빌드 검증. 현재 기준과 충돌하는 변경은 앞당긴 Phase 5의 해당 규칙 개정과 함께 진행한다.
-3. **2차 마일스톤 — 스킬 · 핵심 개념 반영 & 구멍/중복 해소 (Phase 4~5 + `concept-steward` 필수 후속)**
-   - `skills/*`에 형식 표기 · 원자 참조 · `sync` · `reference-change.md` `autoApprove` 분기 반영.
-   - `concept-steward`가 `update-concepts` 흐름으로 `settled-status`(구멍 3개 포함) · `concept-scope` · `concept-shape` · `drift-reconcile` 개정 및 정착 + `dedupe` 중복 해소 실행.
-4. **3차 마일스톤 — 나머지 엔진/스캔/릴리스 후속 및 배포**
-   - `engine` 필수 후속(L27 `init.json` 오탐 수정, L48 en/ko 오류 문구 정비) + 선택 항목 중 취사선택.
-   - 기준 개념 전체의 형식 표기 확대는 2026-12-21에 마침.
-   - 테스트/표식 정리(L18, L22), `.prettierignore` 등 릴리스 보완 후 릴리스·포털 제출.
+Phase 1~4는 **내용**을 고치고, Phase 7에서 모든 개념의 **표기**를 2판으로 옮긴다. 개념 쪽 수정은 모두 `concept-steward`가 `update-concepts`로 한다.
+
+| 개념 | 고칠 곳 | Phase |
+| --- | --- | --- |
+| `concept-scope` | 구성 "독립 테스트"(원자는…, 비원자는…) → "다른 개념 없이 규칙을 판별할 수 있는가, 필요하면 기능의 맞물림으로 뺀다". 구성 "원자 기준"·상태 `원자기준충족`·행동 `분리`의 실패 "원자 기준 미달"·허용 5·제한 6 → "독립 기준"으로. 제한 7(원자/비원자 참조) → "개념 문서에서 다른 개념을 가리키는 것". 불변 4(참조 제한은 규칙 칸만, 상호작용·`sync`는 예외) → Q4 답대로. 불변 3(한 장면 한 문장) → Q8. 상호작용 끝 문장("경계는 상호작용에, 사건 연결은 sync에") 삭제 | 1 |
+| `concept-shape` | 허용 2·제한 1의 "행동 선언과 sync" → `sync` 삭제. 허용 6(참조가 허용되는 규칙 문장에서 담당 개념을 가리킴) → 가리키기는 기능에서. 제한 2의 공통 칸 목록에서 "원자 여부"·"관련 개념 목록"·"상호작용"(Q4) 정리. 불변 3(형식은 개념마다 선택, 이유·경계·판단은 평문) → FS-2 "모두 형식" + Q2. 불변 4(예약어 언어) → 한국어 예약어, en은 Q1. 불변 5(성공 한 갈래) → 실패 아닌 결과 갈래 하나 이상. 불변 6(사건 연결은 sync) → 기능의 맞물림으로, 주인은 `feature-spec-bridge` | 1 |
+| `settled-status` | 불변 1(올바른 표기와 허용된 참조, 명시 참조는 등록된 개념만) → "다른 개념을 가리키지 않음". 불변 9(관련 목록·상호작용·허용된 참조·sync로 가리키는 상대) → "같은 기능에 함께 쓰인 개념과 그 기능, 같은 코드 파일, 같은 묶음". Q5 "예"면 색과 정착·승인·거부가 기능에도 적용됨. 상호작용의 다른 개념 이름표 정리(Q4) | 1·2 |
+| `concept-inline-edit` | 허용 1의 "원자 여부·…·sync를 고치거나" → 2판 칸으로. `sync` "저장후상태안내"는 `settled-status`와의 맞물림으로 기능에 옮긴다(Phase 7). 불변 7(형식 표기 보존)은 그대로 | 1·4·7 |
+| `feature-spec-bridge` | 정의 "기능에 대해 더 읽을 내용은 개념이 맡는다" → 기능은 목적·맞물림·작동 원리를 갖고, 개념의 규칙은 되풀이하지 않는다. 구성·상태·행동 선언에 목적·부르는 이름·맞물림·작동 원리 추가. 새 규칙: 다른 개념을 가리키는 자리는 기능의 맞물림뿐 / 맞물림은 쓰는 개념의 행동·상태만 부른다 / 기능은 자기 상태가 없다 / 맞물림 모양(언제 하나, 그러면 하나 이상). 불변 3 뒷부분, 존재 이유("기능마다 읽는 자리를 두면…") 고침. `concept-shape` 불변 6을 넘겨받는다 | 2·4 |
+| `human-owns-contract` | 허용 4·불변 10·12의 "개념에서 뺀 줄을 기능 명세에 옮겨 적는 일" → 맞물림은 계약이므로 기능 내용 변경도 개념 내용과 같은 확인(자동 승인 켜짐이면 승인 에이전트)으로(Q5). 불변 7의 "승인 에이전트가 대신하는 일"에 기능 정착 추가. 상호작용의 다른 개념 이름표 12회 정리 | 2 |
+| `globally-unique-slug` | 불변 8 "개념을 가리키는 자리(코드 표식·기능 기록·관계 표시)에는 이름표만" → 기능 안에서 부르는 이름은 그 기능의 이름 목록에서 이름표에 묶인 것만(Q6), "관계 표시"는 Q4에 따라 삭제. 기능 기록 열쇠가 종류별임을 기록 자리에도 적용 | 2 |
+| `concept-provenance` | 근거 요구를 맞물림이 있는 기능에도 적용(Q5) | 2 |
+| `pending-diff` | 승인본 비교를 기능에도(Q5) | 2·4 |
+| `drift-reconcile` | "맞물림" → "걸림": 정의("맞물린 커밋"), 구성 4·6·7, 상태의 계산값 `맞물림`, 허용 2, 불변 5·7·12, 상호작용. 구성 "약속"에서 "원자로 명시한 사실", "sync의 발동 사건·조건·후속 행동" 삭제, "약속 밖"에서 "sync 이름" 삭제. 불변 4에 4판→5판, 불변 18에 "예약어 언어만 다르면 같은 약속". 기능 지문·기능 어긋남 규칙 추가(Q5) | 3 |
+| `concept-code-mapping` | 상호작용의 "기능 명세" 연결 설명 확인, 기능의 연결 코드가 기능 어긋남에도 쓰임을 반영. 다른 개념 이름표 정리 | 3 |
+| `knowledge-graph-view` | 상호작용 "기능은 그래프의 점이면서 훑는 자리의 한 줄로도 산다" → 기능 화면이 생김. 맞물림을 선으로 그릴지 결정 | 4 |
+| `concept-driven-tests` | (검토) 테스트 원천에 기능의 맞물림과 작동 원리를 넣을지 — STATUS의 논문 후보 "작동 원리 테스트 원천"과 같은 물음 | 후속 |
+| 나머지 개념 전부 | Phase 7 방법대로 표기 2판, 상호작용·관련 목록의 다른 개념 이름표 정리 | 7 |
+
+| 기준 문서 | 고칠 곳 | Phase |
+| --- | --- | --- |
+| `docs/conceptpowers/architecture/architecture.md` "기능이 나타나는 자리"(74~101줄) | "기능 전용 화면 없음", "옛 기능 주소는 색인 줄로 자리바꿈", "그래프의 기능 점 주소" 줄 → 기능 화면 | 4 |
+| `docs/concepts-vs-specs.md` 20~24줄 | 원자·`sync` 설명 → 독립 개념과 기능의 맞물림 | 6 |
+| `war-room/DECISIONS.md` 2026-12-18 항목 | 번복 표시와 2026-12-24 결정 | 0 |
+
+---
+
+## 6. 열린 질문 (사용자에게 물을 것)
+
+| 번호 | 질문 | 선택지 | 권고 | 막는 Phase | 상태 |
+| --- | --- | --- | --- | --- | --- |
+| **Q1** | locale이 `en`인 프로젝트의 예약어 | (a) 모든 프로젝트가 한국어 예약어 — 문법 하나, 그러나 새 프로젝트 기본값이 `en`이라 대부분의 외부 사용자가 읽기 어렵다 / (b) locale에 따라 예약어 표 두 벌(ko 한국어, en 영어 낱말 — 1판 낱말을 다듬어 재사용). 문서에 쓴 언어를 `notationLanguage`로 남기고 지문은 언어 무관 / (c) 언어 중립 구조로 저장하고 보여 줄 때만 locale로 — 편집 왕복이 어려워 변경이 가장 크다 | **(b)**. 이미 스킬이 ko/en 두 벌이고, 3-6의 언어 무관 지문으로 언어를 바꿔도 어긋남이 생기지 않는다 | 0·1 | 열림 |
+| **Q2** | 존재 이유와 판단이 들어가는 규칙을 평문으로 둘지 형식으로 쓸지 | (a) 모두 형식 — 판단어는 판정 이름(`같은규칙(가, 나)`)으로 두고 기준은 정의 칸에 / (b) 존재 이유는 평문(`목적:` 한 줄만 형식), 판단 규칙은 형식으로 쓰되 판정 이름의 기준을 평문 한 줄로 붙임 / (c) 둘 다 평문 유지 | **(b)**. 시범 6절: 이유 이야기는 형식으로 줄이면 설득력이 사라지고, 판단어는 형식으로 써도 이름 하나로 숨을 뿐이다. 그래도 규칙의 모양이 형식이면 중복 검사(FS-2의 까닭)는 된다. 답 전 기본값: 둘 다 `plain: ` 허용 | 7(세부) | 열림 |
+| **Q3** | `atomic` 칸을 없앨지 | 없앰 / 남김(뜻 없는 표시) | **없앰**. 모든 개념이 독립이면 구분할 것이 없다. 지금 이 저장소에 쓴 개념이 없어 지문도 안 바뀐다. 1판 값은 읽을 때 무시하고 안내 | 1 | 열림 |
+| **Q4** | "다른 개념 참조 없음"이 관계 칸(`actions.interaction`, `relations.related`)까지 포함하는지 | (a) 포함 — 상호작용은 이름 없이 "다루지 않는 것"만, 관련 목록은 기능에서 끌어냄 / (b) 상호작용만 예외로 두고 평문 경계 설명 허용(지문 밖) | **(a)**. 결정 "다른 개념을 가리키는 것은 기능뿐"과 맞고, 논문 방식이다. 비용: 상호작용 89회·관련 목록 88개 정리 | 1·7 | 열림 |
+| **Q5** | 기능도 개념처럼 승인 상태·정합성 검사·지문·어긋남 관리를 받게 할지 | (a) 예 — 맞물림이 바뀌면 노랑으로 내려가고 기능의 코드 경로가 따라와야 한다 / (b) 아니오 — 맞물림 대조(기계 검사)와 `review`만 | **(a)**. 맞물림은 코드가 지켜야 할 약속이라 개념과 같은 보증이 필요하다. 비용: 승인 절차가 기능에도 생긴다 | 2·3 | 열림 |
+| **Q6** | 맞물림에서 개념을 부르는 이름을 어디서 정할지 | (a) 기능이 `conceptNames`로 선언(이름표는 열쇠로 유지) / (b) 개념에 띄어쓰기 없는 형식 이름 칸을 두고 프로젝트 전체에서 유일 / (c) 1판처럼 `@이름표.행동` | **(a)**. 한국어 이름(FS-3)과 "열쇠는 이름표"(`globally-unique-slug`)를 함께 지키고, 기능마다 읽기 좋은 이름을 쓸 수 있다 | 0·2 | 열림 |
+| **Q7** | 개념 분류 `feature`를 어떻게 할지 — 이제 "기능"은 맞물림 묶음을 뜻한다 | (a) 2판 이전 때 `behavior`로 합치고 새로 쓰지 못하게(읽기는 허용) / (b) 그대로 둠 | **(a)**. 같은 낱말 두 뜻을 막는다(이번 "맞물림" 문제와 같은 종류). 분류 `feature`는 뷰어 개념 6개가 쓰고 문서 틀은 이미 `behavior`와 같다(`src/concept/shape.ts` 13줄) | 7 | 열림 |
+| **Q8** | 작동 원리를 여러 줄 쓸 수 있게 할지 — 사용자 예시는 두 줄 | (a) 여러 줄, 첫 줄이 목적 장면 / (b) 한 줄 유지, 나머지는 불변 규칙으로 | **(a)**. 예시 그대로이고 논문도 여러 장면을 쓴다. `concept-scope` 불변 3을 고친다 | 0·1 | 열림 |
+
+Q3·Q6·Q7·Q8은 권고대로 해도 되돌리기 쉽다. Q1·Q4·Q5는 외부 프로젝트와 작업량에 크게 영향을 주므로 꼭 답을 받는다.
+
+---
+
+## 7. 이어지는 일
+
+- **settled-status 규칙 구멍 3개**(거부 행동, 승인의 "빨강 아님" 실패, "확정된 빨강"의 뜻)는 v1.27.0에서 이미 채웠다 — 지금 개념에 `거부` 행동, 제한 1 `승인 … 빨강 아님`, 불변 3("빨강과 노랑은 내용을 고쳐도 각각 남는다")이 있다. 이 계획에서는 표기만 옮긴다.
+- **새 참고 논문 개선점 후보**(STATUS): "맞물림 규칙 계약화"는 이 계획이 맡는다. "작동 원리 테스트 원천"은 5절 `concept-driven-tests` 검토로 이어진다.
+- 그 밖의 후속 일은 [`war-room/STATUS.md`](../../war-room/STATUS.md)에서 추적한다. 이전 판 3절의 통합 대장은 STATUS와 겹치고 줄 번호가 낡아 이 판에서 뺐다(커밋 `85a91a1`에서 볼 수 있음).
+
+## 8. 권장 순서
+
+1. **Phase 0** — 질문 Q1·Q3~Q8 답, 예약어 표 확정, 결정 기록.
+2. **Phase 1 → 2 → 3** — 개념 2판, 기능 2판, 지문·걸림. 각 Phase의 코드와 그 규칙을 정하는 개념 개정을 같은 커밋에.
+3. **Phase 4 · 5** — 뷰어와 스킬은 서로 기다리지 않으므로 나란히 할 수 있다(롤: viewer, skill-author).
+4. **Phase 6** — 기준 문서 정리.
+5. **Phase 7** — 묶음 1 → 4 순서로 개념 29개·기능 20개 이전. 묶음마다 커밋.
+6. **Phase 8** — 마감 검증, 배포 판 결정.
