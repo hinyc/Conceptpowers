@@ -1,7 +1,7 @@
 # Conceptpowers 형식 표기 2판 계획 — 독립 개념과 기능의 맞물림
 
 - 처음 쓴 날: 2026-12-18 · 다시 쓴 날: 2026-12-24 · Phase 0 결정 마감: 2026-12-24
-- 상태: **계획(구현 전) — Phase 0 결정 마감**(6절 Q1~Q8 모두 닫힘, 3-1 예약어 표 확정, 설치판 훅 순서를 4-0과 Phase 6.5로 반영). 출발점은 형식 표기 1판이 들어간 v1.27.0(기능 커밋 `ffcf200`)과 v1.27.1이다. 두 판 모두 원격 `main`에 배포됐다.
+- 상태: **계획(구현 전) — Phase 0 결정 마감**(6절 Q1~Q8 모두 닫힘, 3-1 예약어 표 확정, 설치판 훅 순서를 4-0과 Phase 6.5로 반영, 판 맞추기 스킬 `migrate` 설계를 3-8에 넣고 Phase 7을 그 스킬의 첫 실행으로 바꿈). 출발점은 형식 표기 1판이 들어간 v1.27.0(기능 커밋 `ffcf200`)과 v1.27.1이다. 두 판 모두 원격 `main`에 배포됐다.
 - 근거:
   - 질문 보드 답 FS-1~5 (2026-12-18)와 2026-12-24 사용자 대화 — 이 문서 1절이 원본을 옮긴 것이다
   - 형식 표기 시범: [`2026-12-18-formal-notation-trial.md`](2026-12-18-formal-notation-trial.md)
@@ -29,6 +29,7 @@
 | **이름** | 개념 사이 연결(논문의 synchronization)은 **맞물림**. `drift-reconcile`이 쓰던 "맞물림"(어긋난 개념의 문서나 연결 코드가 이번 커밋에 들어온 상태)은 **걸림**으로 바꾼다 | 2026-12-24 (매니저 권고로 정함 — 되돌리는 법은 1-5 아래) |
 | **기존 개념 이전** | 이 저장소의 기존 개념을 모두 새 형식으로 옮긴다 | 2026-12-24 |
 | **존재 이유 · 판단 규칙** | 존재 이유는 **평문**으로 둔다(규칙이 아니다). 판단이 들어가는 규칙("같은 규칙인지" 같은 것)은 **형식**으로 쓰고, 판정 이름(`같은규칙(가, 나)`)마다 판단 기준을 평문 한 줄로 붙인다 — 규칙이 모두 형식이므로 FS-2의 중복 검사가 된다 (6절 Q2 (b)) | 매니저(사용자 위임, 2026-12-24) |
+| **판 맞추기 스킬** | 플러그인을 갱신하고 세션을 다시 연 뒤, 프로젝트 문서를 설치판이 지원하는 최신 판으로 맞추는 스킬 `migrate`(호출 `conceptpowers:migrate`)를 Phase 5에서 만든다. 이 저장소의 Phase 7은 그 스킬을 처음 실제로 돌리는 단계다(3-8) | 2026-12-24 사용자 요청, 세부는 매니저(사용자 위임) |
 | **Phase 0 결정** | 6절 Q1~Q8을 모두 닫았다 — en 프로젝트는 영어 예약어 표(Q1), `atomic` 없앰(Q3), 관계 칸도 참조 금지(Q4), 기능도 승인·검사·지문·어긋남 관리(Q5), 기능이 부르는 이름 선언(Q6), 분류 `feature`는 `behavior`로(Q7), 작동 원리 여러 줄(Q8) | 매니저(사용자 위임, 2026-12-24) |
 
 ### 1-2. 사용자가 보인 목표 모습
@@ -295,8 +296,113 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 3. **검사**: 3-5 표대로 1판 문서는 경고만 늘어난다.
 4. **지문**: 첫 커밋 결산 때 4판 기준선이 5판으로 다시 적힌다. 열린 어긋남은 보존된다.
 5. **옮기기 도움**: 새 명령 `notation-draft <이름표>`가 2판 초안을 **출력만** 한다(쓰지 않는다 — 개념은 `update-concepts` 흐름으로만 바뀐다). 형식 항목은 예약어를 프로젝트 언어의 표로 기계로 옮기고, 분류 `feature`는 `behavior`로 바꾸고, `sync`는 기능 맞물림 초안으로 바꾸고, 평문 항목과 다른 개념 이름표가 나온 문장은 목록으로 돌려준다.
-6. **안내**: 세션 시작 안내와 `auto`·`scan` 스킬이 "1판 문서 n개 — 2판으로 옮길 수 있음"을 알린다. 강요하지 않는다.
+   이 초안을 받아 개념·기능을 차례로 옮기는 일은 판 맞추기 스킬 `migrate`(3-8)가 맡는다.
+6. **안내**: 세션 시작 안내와 `auto`·`scan` 스킬이 "옛 판 문서 n개 — `conceptpowers:migrate`로 옮길 수 있음"을 알린다. 강요하지 않는다.
+   `conceptpowers-update`는 갱신을 마칠 때 "세션을 다시 연 뒤 `conceptpowers:migrate`로 문서를 새 판에 맞출 수 있다"를 함께 알린다. 설정 키는 만들지 않는다(2026-12-24 결정 — 다른 프로젝트 호환은 안내 문구로).
 7. **기록 열쇠**: 기능 이름표는 개념 이름표와 겹칠 수 있으므로, 기능의 기준선·증빙·정착·코드무관 기록은 `feature:<이름표>` 열쇠로 적는다. 이름표 모양(`src/schema/concept.ts` 11줄)에 `:`가 없어 개념 열쇠와 겹치지 않는다. 기존 기록 파일은 그대로 읽힌다.
+8. **옮기는 길 요약**: 플러그인 갱신(`conceptpowers-update`) → 세션 다시 열기(열린 모든 세션) → `conceptpowers:migrate`. 앞의 둘을 건너뛰면 `migrate`가 시작하지 않는다(3-8 선행 조건).
+
+### 3-8. 판 맞추기 스킬 (`migrate`)
+
+플러그인을 갱신하고 세션을 다시 연 뒤, 프로젝트의 개념·기능 문서와 기준선을 **설치판이 지원하는 최신 판**으로 맞추는 스킬이다. 호출은 `conceptpowers:migrate`.
+여기서 "문서 판"은 개념·기능 문서의 표기 판(`notationVersion`)과 기준선의 계약 지문 판을 말한다. 플러그인 판(v1.x)과 다르다.
+첫 대상은 이 계획의 2판(개념·기능 표기 2판 + 계약 지문 5판)이다. 스킬 본문에는 판 숫자를 박지 않고, `notation-status`(Phase 3)가 알려 주는 설치판의 최신 판을 대상으로 삼는다 — 다음 판이 나와도 같은 스킬을 쓰고, 판마다 다른 변환 내용은 `notation-draft`와 표기 안내서가 맡는다.
+만드는 때는 Phase 5다(옮길 대상을 찾는 명령과 초안 명령이 Phase 1~3 엔진에서 생긴다). 이 저장소의 Phase 7이 처음 실제로 돌리는 자리이고, 거기서 나온 문제는 스킬에 되먹인다.
+
+**발동 조건**
+
+- `conceptpowers-update`가 갱신을 마치며 권한 뒤 사용자가 부를 때, 세션 시작 안내의 판 맞추기 권유(옛 판 문서 n개)를 사용자가 고를 때, `auto` 진단이 옛 판 문서를 보고 권해 사용자가 고를 때.
+- 사용자 말: "문서를 최신 판으로", "새 판에 맞게 문서 업데이트", "플러그인 업데이트했으니 문서도 맞춰", "표기 2판으로 옮겨", "migrate".
+- 판이나 갱신 이야기가 없는 "개념 업데이트"·"개념 수정"은 `update-concepts`다. 설명문에서 이 둘이 겹치지 않게 "판·갱신 뒤"를 조건에 넣는다.
+- 사람이 부를 때만 돈다. 세션 시작이나 갱신 뒤에 저절로 돌지 않는다 — 옮기기는 강요하지 않고(3-7의 6), 버전 맞춤은 개념 문서를 바꾸지 않는다(`plugin-version-sync` 불변 1).
+
+**다른 스킬과의 경계**
+
+| 스킬 | 그 스킬이 맡는 일 | `migrate`와의 선 |
+| --- | --- | --- |
+| `conceptpowers-update` | 플러그인 자체 갱신(작업 환경 판별, 확인 뒤 실행, 다시 열기 안내) | `migrate`는 플러그인을 올리지 않는다. 설치판이 최신이 아니면 `conceptpowers-update`를 먼저 하고 멈춘다. `conceptpowers-update`는 문서를 건드리지 않고, 끝 안내에서 "세션을 다시 연 뒤 `migrate`"를 권하기만 한다 |
+| `update-concepts` | 개념을 쓰는 유일한 길 | `migrate`는 개념 본문을 직접 쓰지 않는다. 개념마다 계기 C(수정)로 넘기고(대상 이름표 + `notation-draft` 초안), 수정·정합성 검사·증빙·정착은 그 스킬의 절차와 정착 경로대로 한다. `migrate`가 쥐는 것은 선행 조건, 순서와 묶음, 걸림 결산, 커밋, 완료 확인, 끝 보고다 |
+| `scan`의 "개념 재구성" | 개념 기준(개념이 무엇을 담고 무엇을 덜어내는가)이 바뀌어 **모든 개념의 내용**을 지금 기준으로 다시 짓는 일 | `migrate`는 **표기·형식 판**이 바뀌어 같은 약속을 새 판으로 옮기는 일이다. 새 판의 검사가 결격으로 가리는 것(평문 규칙, 다른 개념 이름, 분류 `feature`, 개념 안 `sync`)만 고치고 개념의 범위·내용을 다시 판단하지 않는다. 한 배포에서 판과 기준이 함께 바뀌면 `migrate`를 먼저 하고 그 뒤에 재구성한다 — 재구성이 새 판 문서를 대상으로 하게 |
+| `scan`의 기능 명세 | 기능 기록 쓰기, 코드 태그와 매핑 | `migrate`의 기능 단계는 같은 기록 방법(`feature --file`)으로 새 판 칸(목적·부르는 이름·맞물림·작동 원리)만 채운다. 코드 태그와 매핑은 건드리지 않는다 |
+| `auto` | 단계 안내(기준 문서 → 개념 → 중복 → 구멍 → 판정) | `auto`는 진단에서 옛 판 문서를 보면 `migrate`를 권하고, 사용자가 고르면 넘긴다. 이전 단계를 스스로 돌지 않는다. `migrate`도 `scan`·`review` 단계를 돌지 않고 끝 보고에서 권하기만 한다 |
+| `dedupe`·`review`·`redteam` | 개념 사이 되풀이 정리, 코드 판정, 비판 검토 | `migrate`는 되풀이된 규칙·맞물림을 고치지 않고 후보로 보고한다(`dedupe`). 새로 쓴 맞물림을 코드가 지키는지는 판정하지 않고 `review`를 권한다. 예외는 아래 걸림 결산의 `review` 판정 하나다 |
+
+`migrate`가 하지 않는 일: 개념 삭제, `init.json`·설정 변경, `.alignment` 손편집, 참고자료 기준선·기밀 판단(모두 사람 몫), 코드 수정(코드 담당 몫), 사용자가 옛 판에 두기로 고른 문서 옮기기.
+
+**선행 조건** — 시작할 때 차례로 확인하고, 처음 맞지 않는 곳에서 멈춘다.
+
+| # | 조건 | 확인 방법 | 맞지 않으면 |
+| --- | --- | --- | --- |
+| 1 | 설치판이 최신이다 | `conceptpowers-update` 1단계와 같은 비교 — 설치판 `plugin.json`의 `version`과 공개 최신 `version`. 네트워크가 안 되면 한 줄 알리고 2로 간다 | `conceptpowers-update`를 (그 스킬의 확인을 거쳐) 하고 멈춘다 — "세션을 다시 연 뒤 `migrate`를 다시 부르세요" |
+| 2 | 설치판이 대상 판을 안다 | `node "<cli>" notation-status --root .` → `engine.notation`, `engine.contractHash`. 명령이 없으면(1.27.x 이하) 대상 판을 모르는 설치판이다 | 멈춘다. 대상 판을 모르는 설치판의 훅은 새 판 개념 문서 하나로 모든 커밋을 막는다(4-0) |
+| 3 | 갱신 뒤 세션을 다시 열었다 — 돌고 있는 훅이 설치판과 같다 | 세션 시작 안내의 `Conceptpowers v<판>` 줄(Phase 5에서 넣는다. Claude Code에서는 CLI 경로의 판 폴더로도 보인다)이 설치 기록의 판과 같고, `notation-status`의 `engine.version`도 같다. 설치 기록은 Claude Code면 `~/.claude/plugins/installed_plugins.json`의 `conceptpowers@conceptpowers-dev`. Codex의 설치 기록 자리와 갱신 뒤 훅 다시 신뢰(`/hooks`)는 Phase 5 구현에서 정한다. 안내에 판 줄이 없으면 옛 훅이다 | 멈춘다 — "열린 모든 세션(다른 작업 폴더의 세션 포함)을 다시 열고 `migrate`". 옛 훅의 커밋 뒤 결산은 기준선을 옛 지문 판으로 다시 쓴다(4-0) |
+| 4 | 작업 트리가 깨끗하다 | `git status --porcelain` → 빈 출력 | 멈춘다 — 커밋하거나 정리한 뒤. 예외는 아래 "이어 가기" |
+| 5 | 노랑·빨강 개념과 기능이 없다 | `notation-status`의 `pending`·`red` → 빈 목록 | 멈추고 `update-concepts`(계기 G·D)로 먼저 정착하게 한다. 이번 이전이 고친 것이 아니므로 자동 승인이 켜져 있어도 사람이 확인한다 |
+| 6 | 함께 커밋하는 다른 설치판도 대상 판 이상이다 | 기계로 알 수 없다. 시작할 때 한 번 묻는다(3-7의 2) — 같은 프로젝트를 커밋하는 다른 사람과 다른 작업 환경(Codex 등) | "아니오"면 멈춘다 — 그쪽 커밋이 막히거나(strict) 매번 질문을 받는다(standard) |
+
+열린 어긋남(`notation-status`의 `openDrift`)은 막지 않는다. 시작 때 목록으로 보이고 아래 걸림 결산에서 다룬다.
+
+**절차**
+
+1. **시작**: `git rev-parse HEAD`를 시작 커밋으로 적는다. 선행 조건 1~5를 확인한다.
+2. **옛 판 문서 찾기**: `notation-status` → 옛 판 개념(판 표시 없는 평문 문서 포함)과 기능, 기준선의 지문 판 분포, 열린 어긋남. 묶음 계획(아래 "커밋 묶음")을 보이고 **한 번만 묻는다** — 선행 조건 6, 그리고 커밋을 묶음마다 할지("묶음마다 커밋" / "내가 커밋" — 뒤쪽이면 묶음이 끝날 때마다 멈춘다).
+   사용자가 이름표나 묶음을 말하면 그것만 옮긴다(3-7의 2 "문서마다 고른다"). 기능은 쓰는 개념이 모두 새 판일 때만 옮긴다.
+3. **묶음마다** 아래를 차례로 한다.
+   1. **개념** — 개념마다 `node "<cli>" notation-draft <이름표> --root .`로 초안·평문 항목·다른 개념 이름이 나온 문장을 받아 `update-concepts` 계기 C로 넘긴다. 그 스킬이 한다:
+      평문 규칙을 형식으로(판단이 들어가면 판정 이름 + `plain: 판정이름: 기준 한 문장`), 존재 이유는 평문 그대로, 분류 `feature`는 `behavior`로,
+      관계 칸 정리 — 동작 연결("X가 되면 Y가 한다")은 둘을 쓰는 기능의 맞물림 후보로 넘기고, 경계 설명은 이름 없이 "다루지 않는 것"만 남기고, 다른 개념의 상태에 기대는 규칙은 그 값을 행동의 입력으로 받게 고친다. `relations.related`는 비운다.
+      그다음 `edit-concept`(초록 → 노랑) → `compare-scope` → 정합성 검사 → `attest-consistency` → `quality <이름표>` 통과.
+   2. **기능** — 이 묶음으로 쓰는 개념이 모두 새 판이 된 기능마다 `notation-draft --feature <이름표>`(Phase 2)로 초안을 받아 목적·부르는 이름·맞물림·작동 원리를 채우고 `feature --file`로 쓴다 — 맞물림 대조 결격 0.
+      맞물림 후보를 담을 기능이 없으면 새 기능 기록을 만든다(빨강으로 시작). 이어 기능의 정합성 검사와 `attest-consistency --feature`.
+   3. **정착** — 아래 "정착 경로". 기능은 쓰는 개념이 모두 초록이 된 뒤에 정착한다(Q5 (a)).
+   4. **걸림 결산** — 이 묶음에서 지문이 바뀐 개념마다(평문을 형식으로 바꾸면 지문이 바뀐다 — 3-6):
+      - 연결 코드가 바뀔 일이 없으면 `attest-no-code <이름표> --note "표기 판 이전, 약속 내용 같음"`.
+      - 테스트가 있는 개념은 `attest-test-review <이름표> --result no-impact --tests <경로> --note "…"`도 남긴다 — 개념이 바뀐 커밋은 테스트 검토 기록을 요구한다.
+      - **이전 전부터 열린 어긋남이 있던 개념**은 "약속 내용 같음"으로 적지 않는다. `review`로 연결 코드가 지금 약속을 따르는지 판정하고 그 판정을 근거로 적는다.
+      - 약속 뜻이 바뀌어 코드가 따라야 하면 멈추고 묻는다 — (a) 코드 담당이 고쳐 같은 묶음 커밋에 담기, (b) 그 개념(과 그 개념을 쓰는 기능)을 이번 이전에서 빼기. 코드는 `migrate`가 고치지 않는다.
+      - 기능은 1판에 지문이 없으므로 걸림이 없다. 첫 결산이 기능 기준선을 처음 적는다.
+   5. **묶음 커밋** — 묶음의 개념 문서·기능 기록·증빙·정착 기록. `git add`와 `git commit`은 **따로 명령으로** 한다(문지기는 커밋 명령 직전의 스테이징을 본다). 제목에 `[migrate v<문서 판>]` 표시를 붙인다(이어 가기에 쓴다).
+      문지기가 막으면 메시지대로 고친다. 우회(`--no-verify`, `git -c …`, 설정 변경)하지 않는다.
+   6. **결산 기록 커밋** — 커밋 뒤 결산이 기준선과 이력을 고친다. 새로 적힌 기준선 줄에 설치판보다 낮은 지문 판이 없는지 본다(4-0 규칙 6과 같은 명령). 있으면 멈춘다 — 옛 훅 세션이 결산한 것이다(`git restore` 뒤 선행 조건 3부터).
+      없으면 결산 기록만 따로 커밋해 작업 트리를 깨끗하게 하고 다음 묶음으로 간다.
+4. **완료 확인** — 아래 "완료 기준"을 명령으로 확인한다.
+5. **끝 보고** — `node "<cli>" changed --since <시작 커밋> --root .` 목록과 개념·기능마다 바뀐 까닭 한 줄,
+   `update-concepts` 정착 경로 절의 표시 셋(**새로 지은 규칙**, **옮겨 적은 줄**, **정한 경계**), 새로 만든 기능, 뺀 문서와 그 까닭,
+   이어서 권할 일(새로 쓴 맞물림이 있는 기능은 `review`, 되풀이 후보는 `dedupe`, 개념 기준도 바뀐 배포면 `scan` 재구성).
+
+**정착 경로** (`update-concepts`의 정착 경로를 그대로 따른다)
+
+- **자동 승인 켜짐(`autoApprove`, 기본)** — `migrate`를 도는 에이전트(쓴 쪽)는 정착시키지 않는다. 묶음이 끝나면 그 묶음에서 고친 개념·기능만 별도 승인 에이전트(가장 깊은 추론)에게 넘긴다.
+  승인 에이전트가 정합성 통과·품질 하한·증빙 신선함을 확인하고 `settle <이름표> --by auto-approver`, 기능은 `--feature` 갈래, 새 기능(빨강)은 `approve … --by auto-approver`, 걸림 증빙(`attest-no-code`·`attest-test-review`)도 `--by auto-approver`로 남긴다.
+  묻지 않고 진행하고 끝 보고에 표시 셋을 싣는다. 사람 몫(초록끼리 충돌, 설정, 개념 삭제, `.alignment` 손편집, 근거가 전혀 없는 규칙 내용)에서만 멈춘다.
+- **자동 승인 꺼짐** — 묶음이 끝날 때마다 멈춘다. `update-concepts`의 확정 묻기 절차대로 묶음의 개념·기능을 한 목록으로(개념마다 뷰어 링크) 보이고, 사람이 확인한 것만 `settle <이름표>`(사람 기록). 걸림 증빙도 사람이 확인한다.
+  확인받지 못한 것이 있으면 그 묶음은 커밋하지 않고 멈춘다(노랑으로 남는다) — 사람이 정한 뒤 이어 가기로. CLI `approve`는 빨강 전용이다.
+
+**커밋 묶음** (정한 것)
+
+- 묶음 하나 = 묶음 커밋 하나 + 결산 기록 커밋 하나. 한 묶음은 **개념 8개 이하**와, 쓰는 개념이 이 묶음에서 모두 새 판이 되는 기능이다.
+- 순서는 사용자가 정하지 않으면 개념의 `group`(폴더) 차례, 폴더 안 이름표 차례로 8개씩 끊는다. 프로젝트가 순서를 정해 두면 그것을 따른다(이 저장소는 Phase 7 표).
+- 까닭: 승인 쪽이 한 번에 견줄 범위와 문지기 보고를 읽을 만한 크기로 두고, 중간에 끊겨도 잃는 것이 한 묶음뿐이다. 이 저장소의 묶음은 6~8개다.
+
+**완료 기준** (스킬이 끝에 확인한다)
+
+- `notation-status` → `concepts.outdated`·`features.outdated` 빈 목록(사용자가 뺀 것만 남고, 끝 보고에 그 까닭), `baselines.byVersion`에 설치판 지문 판만(뺀 문서의 열린 어긋남은 예외), `pending`·`red` 빈 목록
+- `node "<cli>" quality --root .` → `"failed":0`
+- `node "<cli>" drift --root .` → 열린 어긋남 0 (뺀 문서는 예외)
+- `git status --porcelain` → 빈 출력 (결산 기록까지 커밋됨)
+
+**중간에 끊겼을 때 이어 가기**
+
+상태 파일을 따로 두지 않는다. 문서의 판·상태와 git 기록이 곧 진행 상태다. `migrate`를 다시 부르면:
+
+- 선행 조건 1~3은 처음과 똑같이 다시 본다(그 사이 세션이 다시 열렸거나 설치판이 바뀌었을 수 있다).
+- 시작 커밋: `git log --reverse --grep '\[migrate v<문서 판>\]' --format=%H | head -1`로 찾은 첫 이전 커밋의 부모. 없으면 이번이 처음이다.
+- 작업 트리가 깨끗하면 남은 옛 판 문서로 묶음을 다시 짜서 이어 간다.
+- 깨끗하지 않으면, 바뀐 파일이 개념 문서·기능 기록·`.alignment` 기록뿐일 때만 이어 간다(그 밖의 파일이 있으면 선행 조건 4로 멈춘다).
+  - 결산 기록만 남아 있으면(절차 3의 6에서 끊김) 지문 판을 확인하고 그것부터 커밋한다.
+  - 새 판이면서 노랑인 문서는 끊긴 묶음의 것이다. 정합성 검사부터 다시 한다. 정착은 **사람이 확인한다** — 앞 세션이 고친 문서는 이 세션 승인 에이전트의 범위("이번 작업에서 쓰거나 고친 것")가 아니다.
+  - 옛 판이면서 노랑·빨강인 문서는 이전과 무관한 미정착이다 — 선행 조건 5로 멈춘다.
+- 문지기에 막혀 끊겼으면 같은 묶음을 메시지대로 고쳐 다시 커밋한다.
 
 ---
 
@@ -334,8 +440,8 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 2. **Phase 1·2는 4판 지문 값을 바꾸지 않는다.** 언어 무관 정규화는 새 출력으로 두고 5판 지문(Phase 3)만 쓴다. 4판 값이 바뀌면 저장소 CLI와 설치판 게이트의 지문이 갈라져 증빙이 모두 무효가 된다.
 3. **Phase 3 커밋부터 중간 배포까지 기록 명령은 설치판 CLI로 한다.** `attest-consistency`·`attest-no-code`·`attest-test-review`·`settle`·`approve`·`note-change`는
    `node ~/.claude/plugins/cache/conceptpowers-dev/conceptpowers/<설치판>/dist/cli.js …`(세션 시작 안내의 CLI 경로)로 실행한다. 저장소 `node dist/cli.js`는 5판 지문을 남겨 설치판 게이트가 막는다.
-   읽기 명령(`quality`·`drift`·`compare-scope`·`changed`·`notation-draft`)은 저장소 CLI를 써도 된다(Phase 3이 4판 기록을 읽게 한다).
-4. **중간 배포는 한 번, Phase 6 뒤(Phase 6.5)에 한다.** Phase 1~6이 엔진·뷰어·스킬·안내를 모두 갖춘 뒤 배포하고, 설치·재시작한 다음 Phase 7(이 저장소 이전)을 시작한다. Phase 7에서 코드·스킬이 바뀌면 Phase 8에서 한 번 더 배포한다.
+   읽기 명령(`quality`·`drift`·`compare-scope`·`changed`·`notation-draft`·`notation-status`)은 저장소 CLI를 써도 된다(Phase 3이 4판 기록을 읽게 한다).
+4. **중간 배포는 한 번, Phase 6 뒤(Phase 6.5)에 한다.** Phase 1~6이 엔진·뷰어·스킬·안내를 모두 갖춘 뒤 배포하고, 설치·재시작한 다음 Phase 7(이 저장소 이전 — `migrate` 스킬로, 3-8)을 시작한다. Phase 7에서 코드·스킬이 바뀌면 Phase 8에서 한 번 더 배포한다.
 5. **설치판이 바뀔 때마다 열린 모든 세션을 재시작**한다(다른 worktree의 롤 세션 포함). 재시작하지 않은 세션에서는 커밋하지 않는다. Codex에서 이 저장소를 커밋한다면 Codex 쪽 설치판도 같은 판이어야 한다.
 6. **지문 판이 내려가면 커밋하지 않는다.** 결산이 새로 적는 기준선 줄은 언제나 설치판의 지문 판이다. 결산 뒤 기준선 변경을 커밋하기 전에 본다.
    - 중간 배포 전(설치판 4판): `git diff -U0 -- docs/conceptpowers/concepts/.alignment/alignment.lock.json | grep -cE '^\+.*"hash": "[0-3]:'` → 0
@@ -370,7 +476,7 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 - **참조 검사** `src/concept/conceptReference.ts`: 2판은 원자 예외(40~42줄)를 없애고, 상호작용·관련 목록까지 본다(Q4 (a)). 1판은 결격 규칙을 그대로 두고 경고를 더한다. 안내문(46~53줄)을 "개념 사이 연결은 기능의 맞물림에"로.
 - **품질·모양·중복·누출**: `quality.ts` 85줄(2판 결격/1판 경고), `shape.ts` `FIELD_RULES` 47줄(2판에서 `sync` 칸 자체가 결격), `ruleSentences`가 작동 원리 여러 줄을 센다, `dedupe.ts` 134줄(결과 이름 자유화 뒤 행동 이름 뽑기), `implementationLeak.ts` 87줄(1판 전용).
 - **저장** `src/store/conceptStore.ts`: `EDITABLE_FIELDS`(263~279줄)에서 2판 문서의 `atomic`·`sync`를 거부, 1판 → 2판 전환 때 접두어 뒤집기(지금 `escapeLegacyMarkers`의 2판짝).
-- **옮기기 도움**: `notation-draft` 명령(`src/concept/commands.ts`에 추가, 출력만).
+- **옮기기 도움**: `notation-draft` 명령(`src/concept/commands.ts`에 추가, 출력만). `migrate`가 개념마다 부른다(3-8).
 - **비교 범위** `src/concept/compareScope.ts` `names()`(36~48줄): 2판끼리는 "같은 기능에 함께 쓰임"(새 이유 `same-feature`)으로 바꾸고, 1판 문서에는 지금 규칙을 남긴다. 기능 쪽은 Phase 2에서 잇는다.
 - **테스트**: `tests/concept/notation.test.ts`, `tests/cli/notation.test.ts`, `tests/concept/conceptReference.test.ts`, `tests/concept/quality.test.ts`, `tests/concept/shape.test.ts`, `tests/concept/dedupe.test.ts`, `tests/concept/compareScope.test.ts`, `tests/schema/concept.test.ts`, `tests/store/conceptStore.test.ts`·`conceptEdit.test.ts` 갱신, 2판 문법 새 테스트(사용자 예시 1-2를 그대로 통과시키는 시험 — `다른 값`은 `다른값`으로 — 과 같은 문서를 en 표로 쓴 시험 포함), 4판 지문 고정값 시험(1판 형식 항목이 든 견본의 4판 지문이 1.27.1 값과 같음).
 - **완료 기준**
@@ -389,10 +495,12 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 - **승인·정합성**(Q5 (a)): `settle`·`approve`·`attest-consistency`·`compare-scope`에 `--feature` 갈래. 기능의 비교 대상 = 쓰는 개념 + 개념을 함께 쓰는 다른 기능. 기록 열쇠 `feature:<이름표>`(3-7). `src/drift/reconcile.ts`의 기록 정리 `pruneStaleRecords`(57~76줄)와 기준선 정리(156~160줄)가 `feature:` 열쇠를 사라진 개념으로 오인해 지우지 않게 한다 — 1.27.1은 지운다(4-0).
 - **저장소 데이터는 그대로**: 이 저장소의 기능 기록 20개에는 2판 칸·`feature:` 기록을 아직 쓰지 않는다(4-0 규칙 1). 검사·승인 시험은 임시 프로젝트에서 한다.
 - **CLI** `src/cli.ts` 350~361줄 `feature --file`: 2판 검사 결과를 칸·위치와 함께 알린다.
-- **테스트**: `tests/schema/feature.test.ts`, `tests/store/featureStore.test.ts`, 새 `tests/feature/*`(맞물림 대조, 승인·노랑 내리기), `tests/concept/compareScope.test.ts`(같은 기능), `tests/drift/reconcile.test.ts`(기록 열쇠).
+- **옮기기 도움(기능, `migrate`가 쓴다 — 3-8)**: `notation-draft --feature <이름표>` — 기능 2판 초안을 **출력만** 한다. 목적 ← 설명, 쓰는 개념의 부르는 이름 뼈대(`이름 = 이름표`, 이름은 개념 제목에서 띄어쓰기를 뺀 것), 맞물림 후보(쓰는 개념의 1판 `sync`, 같은 기능의 다른 개념 이름표가 나온 상호작용 문장).
+- **테스트**: `tests/schema/feature.test.ts`, `tests/store/featureStore.test.ts`, 새 `tests/feature/*`(맞물림 대조, 승인·노랑 내리기), `tests/concept/compareScope.test.ts`(같은 기능), `tests/drift/reconcile.test.ts`(기록 열쇠), `tests/cli/notation.test.ts`(`notation-draft --feature`가 파일을 쓰지 않고 초안만 낸다).
 - **완료 기준**
-  - `pnpm vitest run tests/schema tests/store tests/feature tests/concept tests/drift` → 모두 통과
+  - `pnpm vitest run tests/schema tests/store tests/feature tests/concept tests/drift tests/cli` → 모두 통과
   - 3-4 예시를 임시 프로젝트에 `node dist/cli.js feature --file <예시> --root <임시>` → `{"ok":true…}`; `conceptNames`에서 `댓글`을 지우면 → "선언되지 않은 이름 댓글" 결격
+  - `node dist/cli.js notation-draft --feature feature-registry --root . && git status --porcelain` → 초안이 나오고 작업 트리는 그대로 빈 출력
   - `node dist/cli.js compare-scope <이름표> --root .` → 같은 기능을 쓰는 개념에 `same-feature` 이유가 붙는다
 
 ### Phase 3. 계약 지문 5판 · 기능 어긋남 · "걸림" 이름
@@ -401,10 +509,15 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 - **지문** `src/drift/hash.ts`: 3-6대로 5판. `atomic`(33줄)·`sync`(38~44줄) 제외, 형식 정규화를 언어 무관 표시로, 4→5 인정(50~55줄 넓힘 — 4판 지문 함수를 남겨 기준선과 증빙 기록 모두에 쓴다). 기능 지문 함수 추가.
 - **어긋남** `src/drift/detect.ts`: 판 거르기(88줄)를 3·4·5판 모두로(3-6 — 판 숫자만 올리면 4판 열린 어긋남이 조용히 재기준된다), 기능의 어긋남(연결 코드 = 기능의 `codePaths`). 문지기(`src/hooks/gates/driftGate.ts`)와 결산(`src/drift/reconcile.ts`)이 기능 어긋남도 같은 잣대로 다룬다.
 - **이 Phase 커밋부터 중간 배포까지**: 저장소 `dist/`는 5판, 설치판은 4판이다. 기록 명령은 설치판 CLI로 한다(4-0 규칙 3).
+- **판 점검 명령(`migrate`의 선행 조건·대상 찾기·완료 확인 — 3-8)**: 새 읽기 명령 `notation-status --root .`(`src/concept/commands.ts`). 문서를 쓰지 않는다. 내는 것:
+  `engine`(`version` 이 CLI의 플러그인 판 · `notation` 쓸 수 있는 최신 표기 판 · `contractHash` 지문 판), `concepts`·`features`(`total`, `outdated` — 최신 표기 판이 아닌 문서의 이름표와 판, 판 표시 없는 평문 문서 포함),
+  `baselines.byVersion`(기준선 지문 판별 개수), `openDrift`(열린 어긋남 이름표), `pending`·`red`(개념과 기능), `upToDate`(옛 판 문서 0 그리고 기준선이 모두 지금 지문 판).
+  세션 시작 안내의 옛 판 문서 수(Phase 5)도 같은 함수를 쓴다.
 - **이름 바꾸기 (맞물림 → 걸림)**: 사람이 보는 문구 `src/i18n/gateMessages.ts` 66줄 "맞물린 커밋" → "걸린 커밋". 주석 `src/drift/detect.ts` 20줄, `src/drift/follow.ts` 85·96~98줄, `src/drift/reconcile.ts` 116줄, `src/hooks/preToolUse.ts` 114~115줄, `src/hooks/gates/driftGate.ts` 21·26·91·149줄, `src/hooks/gates/testFollowGate.ts` 3·30줄, `src/hooks/gates/evidenceGate.ts` 3줄. 코드 안 이름(`engaged` 등)은 영어라 그대로 둔다.
-- **테스트**: `tests/drift/hash.test.ts`(5판, 4→5, 언어만 다른 두 문서의 같은 지문), `tests/drift/detect.test.ts`(3·4판 열린 어긋남 보존), `tests/drift/reconcile*.test.ts`(맞춰진 3·4판만 5판으로, 열린 것은 그대로), `tests/concept/attest.test.ts` 등(4판 증빙을 5판 엔진이 신선하게 인정), `tests/hooks/gateLocale.test.ts`·`gateFailure.test.ts`(문구).
+- **테스트**: `tests/drift/hash.test.ts`(5판, 4→5, 언어만 다른 두 문서의 같은 지문), `tests/drift/detect.test.ts`(3·4판 열린 어긋남 보존), `tests/drift/reconcile*.test.ts`(맞춰진 3·4판만 5판으로, 열린 것은 그대로), `tests/concept/attest.test.ts` 등(4판 증빙을 5판 엔진이 신선하게 인정), `tests/hooks/gateLocale.test.ts`·`gateFailure.test.ts`(문구), 새 `tests/cli/notationStatus.test.ts`(1판·2판·평문 문서가 섞인 임시 프로젝트의 `outdated`·`byVersion`·`upToDate`, 파일을 쓰지 않음).
 - **완료 기준**
-  - `pnpm vitest run tests/drift tests/hooks` → 모두 통과
+  - `pnpm vitest run tests/drift tests/hooks tests/cli` → 모두 통과
+  - 빌드 뒤 `node dist/cli.js notation-status --root .` → `engine.notation` 2, `engine.contractHash` 5, `concepts.outdated` 29개, `features.outdated` 20개, `upToDate` false
   - `grep -rn "맞물" src/drift src/hooks src/i18n/gateMessages.ts | grep -v "기능의 맞물림"` → 0건 (지금은 이 세 곳에 18곳. 기능 어긋남을 말하는 새 문구는 "기능의 맞물림"으로 쓴다)
   - 빌드 뒤 `node dist/cli.js drift --root .` → 지문 판만 바뀐 개념은 어긋남으로 나오지 않는다
   - `diff <(node dist/cli.js drift --root . | grep -o '"slug":"[^"]*"') <(node ~/.claude/plugins/cache/conceptpowers-dev/conceptpowers/1.27.1/dist/cli.js drift --root . | grep -o '"slug":"[^"]*"')` → 차이 없음 (5판 엔진이 4판·3판 기준선의 열린 어긋남을 그대로 본다)
@@ -423,25 +536,44 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 
 ### Phase 5. 스킬 · 세션 안내 (FS-4: 모든 프로젝트)
 
+- **함께 고칠 개념·기능**: `plugin-version-sync`, `skill-surface`(5절), 새 기능 기록 `notation-migration`(1판 칸만 — 4-0 규칙 1. 2판 칸은 Phase 7) — `concept-steward`
+- **판 맞추기 스킬 `migrate`(새로, 3-8)**: `skills/migrate/SKILL.md`(영어 원본)와 `SKILL.ko.md`(번역본). 새 스킬이므로 skill-author가 `superpowers:writing-skills` 절차로 만든다.
+  - 설명문: 3-8의 발동 조건과 경계(판·갱신 뒤에만, `update-concepts`·`scan` 재구성·`conceptpowers-update`와 다름). 한 줄, 쌍점 뒤 공백 없이, 1024자 이하(`skill-surface`).
+  - 본문: 3-8의 선행 조건·절차·정착 경로·커밋 묶음·완료 기준·이어 가기. 판 숫자는 본문에 박지 않는다.
+  - 가리키는 명령(`notation-status`·`notation-draft`·`edit-concept`·`compare-scope`·`attest-consistency`·`quality`·`settle`·`approve`·`attest-no-code`·`attest-test-review`·`feature`·`changed`·`drift`)이 모두 실제로 있어야 한다(`skill-surface` 불변 3).
+  - 작업 환경별 세부를 여기서 정한다: 설치 기록을 읽는 자리(Claude Code `~/.claude/plugins/installed_plugins.json`, Codex는 이때 확인), Codex에서 갱신 뒤 훅을 다시 신뢰했는지(`/hooks`). 갱신·다시 열기 명령 자체는 `conceptpowers-update`에 두고 `migrate`는 그 스킬을 가리킨다.
+  - 이름은 접두사 없이 `migrate`다 — `skill-surface`의 일반 낱말 목록(`update`)에 들지 않는다(`init`·`review`·`scan`과 같은 처리).
+- **`conceptpowers-update` 끝 안내**: 5단계(갱신 뒤)에 한 줄 — "거버넌스가 켜진 프로젝트면, 세션을 다시 연 뒤 `conceptpowers:migrate`로 문서를 새 판에 맞출 수 있다(옛 판 문서가 없으면 할 일 없음)". 설명문에도 "문서를 새 판에 맞추는 일은 `migrate`"를 경계로 더한다. 문서를 건드리지 않는 규칙은 그대로다.
+- **넘겨받기와 권유**: `update-concepts` Step 0 "넘겨받은 계기"의 부른 쪽에 `migrate`를 더하고, `references/edit.md`에 `notation-draft` 초안을 고칠 내용으로 받는 법을 적는다(`scan` 재구성이 넘기는 꼴과 같다).
+  `auto` Stage 0 진단에 옛 판 문서 수 → `migrate` 권유(사용자가 고르면 넘김). `scan` 보고에 옛 판 문서 수와 `migrate` 권유, 재구성 모드 안내에 "표기 판 맞추기는 `migrate`" 한 줄.
+  `scan`·`update-concepts` 설명문은 이미 길어 경계 문구는 본문에 둔다.
 - **2판 안내서**: `skills/update-concepts/references/notation.{md,ko.md}`를 2판으로 다시 쓴다(예약어 표, 결과 이름, 작동 원리 여러 줄, 판정 이름의 기준 줄, 기능의 맞물림, 1판 읽기와 옮기기). ko 쪽은 3-1 "2판 ko", en 쪽은 "2판 en" 낱말로(Q1 (b)).
 - **개념 작성**: `define.{md,ko.md}` — 원자 분리 기준(ko 70~71줄)을 "다른 개념이 필요하면 그 개념을 따로 세우고 기능의 맞물림으로 엮는다"로, 덜어낸 것이 가는 곳 표(ko 85줄 "허용되지 않은 의존")를 "기능의 맞물림"으로, 품질 점검(ko 207~209줄). `edit`·`batch`·`consistency`·`upgrade`의 `atomic`·`sync` 문장, `SKILL.{md,ko.md}`(ko 101~103줄).
 - **기능 작성**: `scan/SKILL.{md,ko.md}`의 "기능 명세 기록"(ko 147~164줄)을 목적·쓰는 개념 이름·맞물림·작동 원리까지 넓히고, 원자 분리 후보 안내(ko 88~90줄)를 "다른 개념 참조를 맞물림으로 뺄 후보"로.
 - **판정**: `review/SKILL.{md,ko.md}`(ko 64~67·92줄)와 `review/references/whole`에서 "기능의 맞물림: 언제 사건이 나고 조건이 맞으면 그러면 행동이 일어나는가"를 코드와 대조. `dedupe`(ko 51~52줄)는 여러 기능에 되풀이된 맞물림을 찾는다. `init`(ko 56줄), `auto`(ko 69~70줄)의 원자·`sync` 문장.
 - **세션 안내** `src/hooks/sessionStart.ts` 164줄: "개념은 다른 개념을 가리키지 않는다. 개념 사이 연결은 기능의 맞물림에 있다. 1판 문서는 읽기만 하고 옮길 수 있다. 2판 문서를 커밋하기 전에 함께 일하는 사람의 플러그인을 이 판 이상으로(3-7)."
-- **테스트**: `tests/compat/*`(스킬 머리말·이름), `tests/hooks/sessionStart.test.ts`.
+  - 거버넌스 안내 머리에 `Conceptpowers v<판>` 줄 — 이 세션 훅의 판이다(3-8 선행 조건 3).
+  - 옛 판 문서가 있으면 새 블록 `<CONCEPTPOWERS-MIGRATE>`: "옛 판 문서 — 개념 a개·기능 b개. `conceptpowers:migrate`로 옮길 수 있다. 강요하지 않는다. 2판 문서를 커밋하기 전에 함께 일하는 사람의 플러그인을 이 판 이상으로." 수는 Phase 3 `notation-status`와 같은 함수로 센다. 옛 판 문서가 없으면 블록을 내지 않는다.
+  - `<CONCEPTPOWERS-UPDATE>` 블록 333줄 "After updating, restart the session…" 뒤에 "다시 연 뒤 `conceptpowers:migrate`로 문서를 새 판에 맞춘다"를 더한다.
+- **README**: `README.md`·`README.ko.md`의 "스킬" 표에 `migrate` 줄, "최신 버전 유지" 절에 "갱신 → 세션 다시 열기 → `migrate`", "업그레이드 노트"에 2판 이전 안내(CHANGELOG는 Phase 6).
+- **테스트**: `tests/compat/skillNames.test.ts`(`migrate`가 스킬 목록에 있고 접두사 없이 허용됨 — `prefixAllowed('migrate')`), `tests/compat/skillFrontmatter.test.ts`(새 스킬도 머리말·번역본 짝·가리키는 명령의 실재를 그대로 검사 — 시험 추가 없이 통과해야 한다), `tests/compat/*`(스킬 머리말·이름), `tests/hooks/sessionStart.test.ts`(판 줄, 옛 판 문서가 있을 때만 `migrate` 권유).
 - **완료 기준**
   - `pnpm vitest run tests/compat tests/hooks` → 모두 통과
   - `grep -rnw "atomic" skills` → 1판 읽기를 설명하는 줄 말고 0건
   - `grep -rn "비원자\|원자 개념" skills src/hooks` → 0건
+  - `ls skills/migrate/SKILL.md skills/migrate/SKILL.ko.md` → 두 파일
+  - `grep -c "conceptpowers:migrate" skills/conceptpowers-update/SKILL.md` → 1 이상
+  - `grep -l "migrate" README.md README.ko.md` → 두 파일
+  - 빌드 뒤 1판 개념이 든 임시 프로젝트에서 `(cd <임시> && env -u CLAUDE_PROJECT_DIR CONCEPTPOWERS_NO_VERSION_CHECK=1 node <저장소>/dist/hooks/sessionStart.js) | grep -c "conceptpowers:migrate"` → 1, 개념이 모두 2판인 임시 프로젝트에서는 0
 
 ### Phase 6. 규칙을 정하는 개념과 기준 문서 정리
 
-Phase 1~4에서 각 코드와 함께 내용을 고친 개념들(5절 표)이 모두 정착했는지 확인하고, 남은 기준 문서를 맞춘다.
+Phase 1~5에서 각 코드·스킬과 함께 내용을 고친 개념들(5절 표)이 모두 정착했는지 확인하고, 남은 기준 문서를 맞춘다.
 
 - `docs/concepts-vs-specs.md` 20~24줄("원자 개념… `sync`로 적는다"), `README.md` 215~219줄, `README.ko.md` 215~219줄, `CHANGELOG.md` 새 항목(읽기 호환, 옮기기는 선택, 2판 문서는 옛 설치판의 게이트를 막으므로 함께 일하는 사람의 플러그인부터 갱신 — 3-7).
 - `war-room/STATUS.md`의 "새 참고 논문 개선점 10개 후보"에서 "맞물림 규칙 계약화"가 이 계획으로 처리됐음을 적는다.
 - **완료 기준**
-  - `node dist/cli.js changed --since <Phase 1 시작 커밋> --root .` → 5절의 "Phase 1~4" 개념이 모두 정착으로 나온다
+  - `node dist/cli.js changed --since <Phase 1 시작 커밋> --root .` → 5절의 "Phase 1~5" 개념이 모두 정착으로 나온다
   - `grep -n "원자 개념\|\`sync\`\|atomic" docs/concepts-vs-specs.md README.md README.ko.md` → 0건 (지금 3건)
 
 ### Phase 6.5. 중간 배포 · 설치판 갱신 · 재시작 (Phase 7의 선행)
@@ -455,6 +587,9 @@ Phase 1~6으로 엔진(2판 읽기·쓰기·검사, 기능 2판, 5판 지문)·�
 4. **설치판 갱신**: `claude plugin marketplace update conceptpowers-dev` → `claude plugin update conceptpowers@conceptpowers-dev`.
 5. **재시작**: Claude Code를 재시작한다 — 열린 모든 세션(다른 worktree의 롤 세션 포함). 재시작 전 세션에서는 커밋하지 않는다(4-0 규칙 5).
 6. **첫 커밋 뒤 확인**: 새 설치판이 결산하면 맞춰진 4판·3판 기준선이 5판으로 다시 적힌다. 이 기준선 변경은 다음 커밋에 담는다.
+   `migrate`를 바로 시작하면 이 단계는 그 스킬의 첫 묶음 커밋과 결산 기록 커밋(3-8 절차 3의 5·6)이 대신한다.
+7. **재시작한 세션에서 `migrate`**: 세션 시작 안내에 `Conceptpowers v<판>` 줄과 판 맞추기 권유(옛 판 문서 — 개념 29개·기능 21개)가 보이는지 확인한 뒤 `conceptpowers:migrate`를 부른다 → **Phase 7**.
+   스킬이 선행 조건(설치판 최신, 대상 판을 앎, 다시 연 세션, 깨끗한 트리, 노랑·빨강 없음)을 다시 확인하고, 하나라도 맞지 않으면 시작하지 않는다(3-8).
 
 - **완료 기준**
   - `git ls-remote origin refs/tags/v<판>` → 태그 해시가 나온다
@@ -463,38 +598,44 @@ Phase 1~6으로 엔진(2판 읽기·쓰기·검사, 기능 2판, 5판 지문)·�
   - 저장소 밖 임시 git 프로젝트(이 저장소 `docs/` 사본, 개념 하나를 `notationVersion: 2`로)에서 `echo '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"cwd":"<임시>"}' | node ~/.claude/plugins/cache/conceptpowers-dev/conceptpowers/<판>/dist/hooks/preToolUse.js` → `[GATE FAILURE]`·`Failed to parse concept file`이 없다 (1.27.1에서는 나온다 — 4-0)
   - 재시작한 세션의 첫 커밋 결산 뒤 `git diff -U0 -- docs/conceptpowers/concepts/.alignment/alignment.lock.json | grep -cE '^\+.*"hash": "[0-4]:'` → 0 (4-0 규칙 6)
   - 재시작 직후(첫 커밋 전) `node ~/.claude/plugins/cache/conceptpowers-dev/conceptpowers/<판>/dist/cli.js drift --root . | grep -o '"slug"' | wc -l` → 배포 전 설치판(1.27.1) `drift`와 같은 수 (지문 판 때문에 생기거나 사라진 어긋남 없음)
+  - 재시작 직후 `node ~/.claude/plugins/cache/conceptpowers-dev/conceptpowers/<판>/dist/cli.js notation-status --root .` → `engine.version` `<판>`, `engine.notation` 2, `concepts.outdated` 29개, `features.outdated` 21개(Phase 5의 `notation-migration` 포함), `pending`·`red` 빈 목록 (`migrate` 선행 조건 2·5)
+  - 재시작한 세션의 세션 시작 안내에 `Conceptpowers v<판>`과 `conceptpowers:migrate` 권유가 보인다 (사람 확인, 또는 Phase 5 완료 기준의 세션 시작 명령을 설치판 훅으로)
 
-### Phase 7. 기존 개념 29개와 기능 20개를 2판으로 옮기기
+### Phase 7. 기존 개념 29개와 기능 21개를 2판으로 옮기기 — `migrate` 첫 실행
 
 **선행** — Phase 6.5 완료: 설치판이 2판·5판 지문을 아는 판이고 모든 세션을 재시작했다. 그 전에 이 Phase를 시작하면 첫 2판 문서가 작업 트리에 생기는 순간 이 저장소의 모든 커밋이 막힌다(4-0).
+이 선행은 `migrate`의 선행 조건 1~5가 다시 확인한다. 기능 21개는 지금의 20개와 Phase 5에서 1판 칸으로 만든 `notation-migration`이다.
+
+**진행 방법** — 이 Phase는 판 맞추기 스킬 `conceptpowers:migrate`(3-8)를 이 저장소에 처음 실제로 돌리는 일이다. 재시작한 세션에서 스킬을 부르고, 스킬의 절차를 따른다.
+
+- 선행 조건, 개념 하나를 옮기는 방법(`notation-draft` → `update-concepts` 계기 C → 정합성 검사·증빙 → 정착), 기능 채우기, 걸림 결산, 묶음 커밋과 결산 기록 커밋, 완료 확인, 끝 보고, 이어 가기는 모두 3-8을 따른다. 여기에 다시 적지 않는다.
+- 아래는 이 저장소에만 해당하는 것이다 — 묶음 순서, 열린 걸림 의무, 롤 분담, 스킬에 되먹이기.
+- 스킬 절차와 다르게 해야 하는 곳이 나오면 이 저장소 일은 고쳐서 진행하되, 그 차이를 "스킬에 되먹이기"에 적는다. 스킬을 건너뛰고 손으로 옮기지 않는다 — 이 Phase가 스킬의 첫 시험이다.
+
 이전 중에 엔진 버그를 고쳐 저장소 `dist/`가 설치판보다 앞서게 되면, 고친 것이 배포·설치될 때까지 기록 명령은 다시 설치판 CLI로 한다(4-0 규칙 3).
 
-**순서** — 규칙을 정하는 개념부터 옮겨야 나머지를 옮길 때 기준이 2판으로 서 있다.
+**이 저장소의 묶음 순서** (스킬의 기본 순서 대신 이 표를 쓴다) — 규칙을 정하는 개념부터 옮겨야 나머지를 옮길 때 기준이 2판으로 서 있다. 묶음 크기는 스킬의 상한(8개)에 맞는다.
 
 | 묶음 | 개념 | 함께 다룰 기능 |
 | --- | --- | --- |
 | 1. 규칙을 정하는 개념 (8) | `concept-scope`, `concept-shape`, `feature-spec-bridge`, `settled-status`, `drift-reconcile`, `human-owns-contract`, `globally-unique-slug`, `concept-code-mapping` | `concept-definition`, `concept-status-governance`, `drift-detection`, `feature-registry`, `consistency-check`, `commit-gate` 등 이들을 쓰는 기능 |
 | 2. 나머지 거버넌스 (8) | `concept-code-binding`, `concept-driven-tests`, `concept-provenance`, `governance-mode`, `output-locale`, `redteam-review`, `reference-first-duty`, `reference-sync` | 남은 거버넌스 기능 |
-| 3. 플랫폼 (6) | `generated-not-hand-edited`, `init-gate`, `plugin-version-sync`, `reference-privacy`, `skill-surface`, `untrusted-text-sanitization` | 플랫폼 기능 3개 + `skill-surface`를 담을 기능(지금 없음 — 새로 만들지 결정) |
+| 3. 플랫폼 (6) | `generated-not-hand-edited`, `init-gate`, `plugin-version-sync`, `reference-privacy`, `skill-surface`, `untrusted-text-sanitization` | 플랫폼 기능 3개 + `notation-migration`(Phase 5에서 만든 기능, 쓰는 개념이 묶음 1·3에 걸쳐 여기서 마무리) + `skill-surface`를 담을 기능(지금 없음 — 새로 만들지 결정) |
 | 4. 뷰어 (7) | `concept-inline-edit`, `home-search`, `knowledge-graph-view`, `list-filter`, `pending-diff`, `viewer-navigation`, `viewer-readability` | 뷰어 기능 6개 |
 
-기능은 쓰는 개념이 모두 2판이 된 묶음에서 마무리한다(한 기능이 여러 묶음에 걸치면 마지막 묶음에서).
+기능은 쓰는 개념이 모두 2판이 된 묶음에서 마무리한다(한 기능이 여러 묶음에 걸치면 마지막 묶음에서 — 스킬의 규칙과 같다).
 
-**개념 하나를 옮기는 방법**
+**이 저장소에만 해당하는 것**
 
-1. 시작 커밋을 적는다: `git rev-parse HEAD`.
-2. `node dist/cli.js notation-draft <이름표> --root .` → 2판 초안(형식 항목 기계 변환), 평문 항목 목록, 다른 개념 이름표가 나온 문장 목록을 받는다.
-3. 평문 항목을 형식으로 쓴다(FS-2). 존재 이유는 `purpose` 칸에 평문 그대로 둔다. 판단이 들어가는 규칙은 판정 이름을 부르는 형식으로 쓰고, 판정 이름마다 `plain: 판정이름: 기준 한 문장`을 붙인다(Q2 (b)). 분류 `feature`는 `behavior`로 바꾼다(Q7 (a) — 뷰어 개념 5개: `concept-inline-edit`(`feature`+`permission`), `home-search`, `knowledge-graph-view`, `list-filter`, `pending-diff`).
-4. **다른 개념 참조를 뺀다.** 상호작용 문장을 세 갈래로 나눈다.
-   - **동작 연결**("X가 되면 Y가 한다", 예: 뷰어에서 고치면 개념 상태가 노랑으로 내려감) → 둘을 함께 쓰는 기능의 맞물림으로 옮긴다. 그런 기능이 없으면 새 기능 기록 초안을 만든다.
-     `concept-inline-edit`의 `sync`("저장 뒤 노랑으로 바뀌었으면 검토 중 알림")도 조건이 개념 상태 쪽 사실이므로 이 갈래다.
-   - **경계 설명**("무엇은 X가 정한다") → 개념에는 "이 개념은 무엇을 정하지 않는다"만 이름 없이 남기거나 지운다. 누가 정하는지는 그 둘을 쓰는 기능의 목적·설명이나 상위 기준 문서로(Q4 (a)). 시범 4-3절에 따르면 상호작용 문장의 절반쯤이 이 갈래다.
-   - **다른 개념의 상태에 기대는 규칙** → 그 값을 행동의 입력(인자)이나 타입 매개변수로 받게 고치고, 실제 값을 넘기는 일은 맞물림의 조건으로 옮긴다.
-   - `relations.related`는 비운다.
-5. 쓰는 기능 기록에 목적·이름·맞물림·작동 원리를 더한다(`node dist/cli.js feature --file …`). 맞물림 대조가 결격 없이 통과해야 한다.
-6. `edit-concept`로 개념을 고친다(초록 → 노랑) → `compare-scope <이름표>`로 비교 대상 확인 → 정합성 검사 → `attest-consistency` → `quality <이름표>` 통과 → 별도 승인 에이전트가 `settle --by auto-approver`. 기능도 같은 절차(Q5 (a)).
-7. 커밋은 개념 문서·기능 기록·증빙을 함께 담는다. 평문을 형식으로 바꾼 개념은 지문이 바뀌어 걸림이 생긴다 — 코드가 바뀔 일이 없으면 `attest-no-code <이름표> --note "표기 2판 이전, 약속 내용 같음" --by auto-approver`로 남긴다(자동 승인 켜짐일 때 승인 에이전트가 확인을 대신한다. 꺼져 있으면 사람이 확인). 실제로 코드가 바뀌어야 하는 약속 변화가 드러나면 코드 롤에 넘기고 같은 커밋에 담는다.
-8. `node dist/cli.js changed --since <시작 커밋> --root .`로 바뀐 목록을 보고한다.
+1. **열린 걸림 의무 12개** — 1판 작업에서 남은 열린 어긋남이다(2026-12-24 `drift` 기준, 모두 3판 기준선 → 4판 문서):
+   `globally-unique-slug`(묶음 1), `concept-code-binding`, `redteam-review`(묶음 2), `skill-surface`, `untrusted-text-sanitization`(묶음 3), `concept-inline-edit`, `home-search`, `knowledge-graph-view`, `list-filter`, `pending-diff`, `viewer-navigation`, `viewer-readability`(묶음 4).
+   각 개념의 묶음에서 스킬의 걸림 결산 규칙대로 다룬다 — "약속 내용 같음"으로 적지 않고, `review`로 연결 코드가 지금 약속을 따르는지 판정한 결과를 근거로 증빙한다.
+   코드가 따라야 하면 이 저장소는 그 개념을 이번 이전에서 빼지 않는다. 코드 롤에 넘기고 같은 묶음 커밋에 담는다(스킬이 묻는 갈래 중 (a)).
+2. **분류 `feature` → `behavior`** — 이 저장소에서는 뷰어 개념 5개다: `concept-inline-edit`(`feature`+`permission`), `home-search`, `knowledge-graph-view`, `list-filter`, `pending-diff`(Q7 (a)).
+3. **`concept-inline-edit`의 `sync`**("저장 뒤 노랑으로 바뀌었으면 검토 중 알림") — 조건이 개념 상태 쪽 사실이므로 관계 칸 정리의 "동작 연결" 갈래다. `settled-status`와의 맞물림으로 기능에 옮긴다. 시범 4-3절에 따르면 이 저장소의 상호작용 문장은 절반쯤이 "경계 설명" 갈래다.
+4. **롤 분담** — 개념·기능 문서는 `concept-steward`가 스킬이 부르는 `update-concepts` 흐름으로 쓴다(4절 진행 원칙). 이 저장소는 자동 승인 켜짐이라 승인은 별도 승인 에이전트(opus)가 `--by auto-approver`로 한다. 코드가 따라야 할 때만 코드 롤이 들어온다.
+5. **커밋** — 커밋은 사용자가 요청할 때만 한다(4절 진행 원칙). 스킬이 시작 때 묻는 "묶음마다 커밋"에 사용자가 답한 대로 한다. 커밋 전후 계정 전환은 `CLAUDE.md`의 git 항목대로.
+6. **스킬에 되먹이기** — 묶음마다 스킬 절차와 다르게 한 것, 막힌 곳, 문지기에 걸린 것, 선행 조건이 잘못 판단한 것을 보고에 적는다. Phase 7이 끝나면 skill-author가 그것으로 `skills/migrate`를 고치고, 엔진 쪽 문제는 engine 롤이 고친다. 이 수정은 Phase 8 배포에 든다.
 
 **지금 개념별 이전 분량**
 
@@ -532,8 +673,11 @@ Phase 1~6으로 엔진(2판 읽기·쓰기·검사, 기능 2판, 5판 지문)·�
 
 (형식·평문 항목은 상태·허용·제한·불변·작동 원리를 센 것. 합계 형식 105 · 평문 315.)
 
-**완료 기준**
+**완료 기준** (스킬의 완료 기준 3-8에 이 저장소의 기준을 더한 것)
 
+- `node dist/cli.js notation-status --root .` → `upToDate` true, `concepts.outdated`·`features.outdated`·`pending`·`red`·`openDrift` 빈 목록 (이 저장소는 뺀 문서가 없다)
+- `git log --oneline --grep '\[migrate v2\]' | wc -l` → 4 이상 (묶음마다 스킬로 커밋했다)
+- 스킬에 되먹일 목록이 Phase 7 보고에 있다 (없으면 "없음"이라고 적혀 있다)
 - `grep -rl '"notationVersion": 1' docs/conceptpowers/concepts/data | wc -l` → 0
 - `grep -rlE '"atomic"|"sync"' docs/conceptpowers/concepts/data | wc -l` → 0
 - `node dist/cli.js quality --root .` → `"failed":0`, `"warned":0`
@@ -547,14 +691,14 @@ Phase 1~6으로 엔진(2판 읽기·쓰기·검사, 기능 2판, 5판 지문)·�
 ### Phase 8. 마감 검증과 배포
 
 - `pnpm typecheck` → 오류 0 · `pnpm build` → 성공 · `pnpm test` → 모두 통과(커버리지 80% 이상) · `pnpm format:check` → 통과 · `pnpm vitest run tests/compat` → 통과
-- 2판 기능은 Phase 6.5에서 이미 배포됐다. Phase 7에서 코드·스킬·뷰어가 바뀌었으면 patch 배포를 한다 — 판 번호와 시점은 release 롤이 사용자에게 묻고, 절차는 Phase 6.5의 1~6단계(push는 사용자 승인, `claude plugin marketplace update conceptpowers-dev` → `claude plugin update conceptpowers@conceptpowers-dev` → 재시작)를 그대로 따른다. 바뀐 것이 개념·기능 데이터와 문서뿐이면 배포하지 않는다.
+- 2판 기능은 Phase 6.5에서 이미 배포됐다. Phase 7에서 코드·스킬·뷰어가 바뀌었으면(Phase 7의 "스킬에 되먹이기"로 고친 `skills/migrate` 포함) patch 배포를 한다 — 판 번호와 시점은 release 롤이 사용자에게 묻고, 절차는 Phase 6.5의 1~6단계(push는 사용자 승인, `claude plugin marketplace update conceptpowers-dev` → `claude plugin update conceptpowers@conceptpowers-dev` → 재시작)를 그대로 따른다. 바뀐 것이 개념·기능 데이터와 문서뿐이면 배포하지 않는다.
 - CHANGELOG에는 1판 데이터를 가진 외부 프로젝트를 위해 "읽기 호환, 옮기기는 선택, 2판 문서 전에 함께 일하는 사람의 플러그인 갱신"이 적혀 있는지 확인한다(Phase 6).
 
 ---
 
 ## 5. 바뀌어야 할 개념 문서와 기준 문서 (이번에는 고치지 않음)
 
-Phase 1~4는 **내용**을 1판 표기로 고치고, Phase 7(중간 배포 Phase 6.5 뒤)에서 모든 개념의 **표기**를 2판으로 옮긴다(4-0). 개념 쪽 수정은 모두 `concept-steward`가 `update-concepts`로 한다.
+Phase 1~5는 **내용**을 1판 표기로 고치고, Phase 7(중간 배포 Phase 6.5 뒤, `migrate` 스킬로)에서 모든 개념의 **표기**를 2판으로 옮긴다(4-0). 개념 쪽 수정은 모두 `concept-steward`가 `update-concepts`로 한다.
 
 | 개념 | 고칠 곳 | Phase |
 | --- | --- | --- |
@@ -570,8 +714,13 @@ Phase 1~4는 **내용**을 1판 표기로 고치고, Phase 7(중간 배포 Phase
 | `drift-reconcile` | "맞물림" → "걸림": 정의("맞물린 커밋"), 구성 4·6·7, 상태의 계산값 `맞물림`, 허용 2, 불변 5·7·12, 상호작용. 구성 "약속"에서 "원자로 명시한 사실", "sync의 발동 사건·조건·후속 행동" 삭제, "약속 밖"에서 "sync 이름" 삭제. 불변 4에 4판→5판(3·4판 열린 어긋남 보존, 4판 증빙 인정 — 3-6), 불변 18에 "예약어 언어만 다르면 같은 약속". 기능 지문·기능 어긋남 규칙 추가(Q5 (a)) | 3 |
 | `concept-code-mapping` | 상호작용의 "기능 명세" 연결 설명 확인, 기능의 연결 코드가 기능 어긋남에도 쓰임을 반영. 다른 개념 이름표 정리 | 3 |
 | `knowledge-graph-view` | 상호작용 "기능은 그래프의 점이면서 훑는 자리의 한 줄로도 산다" → 기능 화면이 생김. 맞물림을 선으로 그릴지 결정 | 4 |
-| `concept-driven-tests` | (검토) 테스트 원천에 기능의 맞물림과 작동 원리를 넣을지 — STATUS의 논문 후보 "작동 원리 테스트 원천"과 같은 물음 | 후속 |
-| 나머지 개념 전부 | Phase 7 방법대로 표기 2판, 상호작용·관련 목록의 다른 개념 이름표 정리 | 7 |
+| `plugin-version-sync` | 허용 더하기: 도구를 올리고 작업 창을 다시 연 뒤 옛 판 문서가 있으면 판 맞추기(`migrate`)를 **권하는** 것 — 권하기만 하고 문서는 고치지 않는다(불변 1 "버전 맞춤으로 개념 문서가 바뀌지 않는다"는 그대로). 허용 5의 "다시 열어야 새 버전이 쓰인다"에 "그 뒤 문서를 새 판에 맞출 수 있다"를 잇는다. 제한 더하기: 설치판이 대상 판을 모르거나, 다시 열지 않아 돌고 있는 훅이 설치판과 다를 때 문서 판을 올리는 것(4-0). 상호작용: 문서를 옮기는 일은 판 맞추기 스킬이 개념 쓰기 흐름으로 한다. 연결 코드에 `skills/migrate/SKILL.md`, `skills/conceptpowers-update/SKILL.md` | 5 |
+| `skill-surface` | 새 스킬 `migrate`가 껍데기 규칙(이름 = 폴더, 한 줄 설명문, 영어 원본과 번역본, 가리키는 문서·명령의 실재)을 지키는지 확인 — **규칙은 그대로**. 이름은 일반 낱말 허용 목록(`update`)에 없으므로 접두사를 붙이지 않는다(허용 4·제한 1, `init`·`review`·`scan`과 같은 처리) — 이 판단을 개정 근거에 남긴다. 연결 코드(지문 밖)에 `skills/migrate/SKILL.md`. 상호작용의 다른 개념 이름표 정리는 Phase 7 | 5·7 |
+| 나머지 개념 전부 | Phase 7 방법(`migrate` 절차, 3-8)대로 표기 2판, 상호작용·관련 목록의 다른 개념 이름표 정리 | 7 |
+
+| 기능 기록 | 고칠 곳 | Phase |
+| --- | --- | --- |
+| `notation-migration` (새로) | 제목 "문서 판 맞추기", 묶음 `platform`, 쓰는 개념 `plugin-version-sync`·`settled-status`·`human-owns-contract`·`drift-reconcile`, 코드 경로 `skills/migrate/SKILL.md`. Phase 5에서는 1판 칸만 쓴다(4-0 규칙 1). Phase 7 묶음 3에서 2판 칸(목적, 부르는 이름, 맞물림 "다시 연 세션에서 옛 판 문서를 개념 쓰기 흐름으로 옮기고 정착", 작동 원리)을 채운다 | 5·7 |
 
 | 기준 문서 | 고칠 곳 | Phase |
 | --- | --- | --- |
@@ -615,11 +764,11 @@ Phase 1~4는 **내용**을 1판 표기로 고치고, Phase 7(중간 배포 Phase
 ## 8. 권장 순서
 
 1. **Phase 0** — 결정 마감은 끝났다(2026-12-24, Q1~Q8 닫힘, 예약어 표 확정, 설치판 순서 4-0). 남은 것: 문법 명세 파일, `war-room/DECISIONS.md` 기록(매니저).
-2. **Phase 1 → 2 → 3** — 개념 2판, 기능 2판, 지문·걸림. 각 Phase의 코드와 그 규칙을 정하는 개념 개정을 같은 커밋에. 설치판은 1.27.1 그대로 — 저장소 문서는 1판, 4판 지문 값 불변, Phase 3 커밋부터 기록 명령은 설치판 CLI(4-0 규칙 1~3).
-3. **Phase 4 · 5** — 뷰어와 스킬은 서로 기다리지 않으므로 나란히 할 수 있다(롤: viewer, skill-author). 2판 견본은 저장소 밖에서만.
+2. **Phase 1 → 2 → 3** — 개념 2판, 기능 2판, 지문·걸림. 각 Phase의 코드와 그 규칙을 정하는 개념 개정을 같은 커밋에. 설치판은 1.27.1 그대로 — 저장소 문서는 1판, 4판 지문 값 불변, Phase 3 커밋부터 기록 명령은 설치판 CLI(4-0 규칙 1~3). `migrate`가 쓸 엔진 명령(`notation-draft`, `notation-draft --feature`, `notation-status`)도 여기서 생긴다.
+3. **Phase 4 · 5** — 뷰어와 스킬은 서로 기다리지 않으므로 나란히 할 수 있다(롤: viewer, skill-author). 2판 견본은 저장소 밖에서만. Phase 5에서 판 맞추기 스킬 `migrate`를 만들고, `conceptpowers-update` 끝 안내와 세션 시작 안내가 그 스킬을 권하게 한다(3-8).
 4. **Phase 6** — 기준 문서 정리, CHANGELOG.
-5. **Phase 6.5 — 중간 배포 → 설치판 갱신 → 재시작** — `pnpm release <판>`(판 번호·push·태그는 사용자 승인) → `git push --atomic …` → `claude plugin marketplace update conceptpowers-dev` → `claude plugin update conceptpowers@conceptpowers-dev` → Claude Code 재시작(모든 세션). 완료 기준을 확인한 뒤에만 다음으로.
-6. **Phase 7** — 묶음 1 → 4 순서로 개념 29개·기능 20개 이전. 묶음마다 커밋. 이 Phase에서 처음으로 저장소 문서가 2판이 된다.
-7. **Phase 8** — 마감 검증. Phase 7에서 코드·스킬이 바뀌었으면 patch 배포와 Phase 6.5의 설치판 갱신·재시작을 한 번 더.
+5. **Phase 6.5 — 중간 배포 → 설치판 갱신 → 재시작 → `migrate`** — `pnpm release <판>`(판 번호·push·태그는 사용자 승인) → `git push --atomic …` → `claude plugin marketplace update conceptpowers-dev` → `claude plugin update conceptpowers@conceptpowers-dev` → Claude Code 재시작(모든 세션) → 다시 연 세션에서 `conceptpowers:migrate`. 완료 기준을 확인한 뒤에만 다음으로.
+6. **Phase 7 — `migrate` 첫 실행** — 스킬이 이 저장소의 묶음 1 → 4 순서로 개념 29개·기능 21개를 옮긴다. 묶음마다 묶음 커밋과 결산 기록 커밋. 이 Phase에서 처음으로 저장소 문서가 2판이 된다. 스킬대로 되지 않은 곳은 기록해 스킬에 되먹인다.
+7. **Phase 8** — 마감 검증. Phase 7에서 코드·스킬(되먹인 `migrate` 포함)이 바뀌었으면 patch 배포와 Phase 6.5의 설치판 갱신·재시작을 한 번 더.
 
 중간 배포는 **한 번**(Phase 6.5)이다. Phase 7에서 엔진을 고치면 Phase 8에서 한 번 더 배포한다.
