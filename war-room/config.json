@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "templateVersion": 17,
+  "templateVersion": 19,
   "maxAttempts": 2,
   "suggestRoles": true,
   "roles": {
