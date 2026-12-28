@@ -53,6 +53,8 @@ import { writeConcept, readConcept } from '../../src/store/conceptStore.js';
 import { writeFeature } from '../../src/store/featureStore.js';
 import { writeLock } from '../../src/drift/lock.js';
 import { contractHash } from '../../src/drift/hash.js';
+import { postKo } from '../concept/v2Samples.js';
+import { readInstalledVersion } from '../../src/version/checkUpdate.js';
 
 let root: string;
 beforeEach(() => {
@@ -71,6 +73,45 @@ describe('buildSessionStartOutput', () => {
     expect(ctx).toContain('Conceptpowers');
     expect(ctx).toContain('/plugin/dist/cli.js');
     expect(ctx).toContain('conceptpowers:review');
+    expect(ctx).not.toMatch(/^Conceptpowers v/m);
+  });
+  it('세션 훅의 판을 알리고 옛 문서가 있을 때만 이전을 권한다 [규칙: 버전 동기화와 문서 이전 분리]', async () => {
+    await scaffoldInit(root, { locale: 'ko' });
+    const context = async () =>
+      (await buildSessionStartOutput(root, process.cwd(), {
+        checkForUpdate: async () => null,
+      }))!.hookSpecificOutput.additionalContext;
+    const empty = await context();
+    expect(empty.split('\n')[1]).toBe(
+      'Conceptpowers v' + (await readInstalledVersion(process.cwd()))
+    );
+    expect(empty).not.toContain('conceptpowers:migrate');
+    await writeConcept(root, postKo);
+    await writeFeature(root, {
+      slug: 'new-feature',
+      title: '새 기능',
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      concepts: ['post'],
+    });
+    expect(await context()).not.toContain('<CONCEPTPOWERS-MIGRATE>');
+    await writeFeature(root, { slug: 'old-feature', title: '옛 기능' });
+    expect(await context()).toContain('0 concepts, 1 feature');
+    const c = {
+      category: ['behavior'],
+      title: '옛 개념',
+      description: { definition: '내용' },
+      purpose: { reason: '이유' },
+      actions: {},
+      principle: {},
+    };
+    await writeConcept(root, { ...c, slug: 'legacy', notationVersion: 1 });
+    await writeConcept(root, { ...c, slug: 'plain' });
+    const mixed = await context();
+    expect(mixed).toContain('<CONCEPTPOWERS-MIGRATE>');
+    expect(mixed).toContain('2 concepts, 1 feature');
+    expect(mixed.match(/conceptpowers:migrate/g)).toHaveLength(1);
+    expect((await readConcept(root, 'legacy'))?.notationVersion).toBe(1);
   });
   it('활성화 컨텍스트에 커밋 패키징 규칙(스테이징 단위 게이트)을 담는다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
@@ -372,6 +413,7 @@ describe('플러그인 업데이트 알림', () => {
     });
     const ctx = o!.hookSpecificOutput.additionalContext;
     expect(ctx).toContain('<CONCEPTPOWERS-UPDATE>');
+    expect(ctx).toContain('After restarting, offer conceptpowers:migrate');
     expect(ctx).toContain('0.2.0');
     expect(ctx).toContain('/plugin marketplace update conceptpowers-dev');
     expect(ctx).toContain('/plugin update conceptpowers@conceptpowers-dev');
@@ -611,11 +653,12 @@ describe('표시 생략 허용 안내 [규칙: 사람이 켠 프로젝트만, �
     expect(ctx).toContain('allowUntagged is on');
     expect(ctx).not.toContain('Test files still need');
   });
-  it('형식 규칙의 원자 참조와 sync 자리를 알린다 [규칙: 비원자에서 원자로만 참조]', async () => {
+  it('개념 사이의 연결은 기능에서 작성한다 [규칙: 개념 독립과 기능의 맞물림]', async () => {
     const ctx = await contextWith({});
-    expect(ctx).toContain('notationVersion: 1');
-    expect(ctx).toContain('Only non-atomic concepts');
-    expect(ctx).toContain('sync for event links');
+    expect(ctx).toContain('feature syncs');
+    expect(ctx).toContain('settle --feature');
+    expect(ctx).toContain('read-only');
+    expect(ctx).not.toContain('non-atomic');
   });
   it('꺼져 있으면(기본) 안내가 없다', async () => {
     const ctx = await contextWith({});

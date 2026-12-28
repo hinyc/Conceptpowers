@@ -14,7 +14,6 @@ export interface GraphNode {
   type: NodeType;
   href: string;
   title: string;
-  atomic?: boolean;
 }
 
 export interface GraphEdge {
@@ -28,7 +27,7 @@ export interface GraphData {
   edges: GraphEdge[];
 }
 
-// 노드 클릭 시 이동할 SPA 해시 라우트. 기능 주소는 색인 줄로 돌려보내진다(feature-spec-bridge).
+// 노드 클릭 시 개념·기능 상세 화면으로 이동할 SPA 해시 라우트.
 // 파일 노드는 이동 대상이 없다.
 const conceptHref = (c: Concept) => `#/concept/${c.slug}`;
 const featureHref = (f: Feature) => `#/feature/${f.slug}`;
@@ -76,7 +75,6 @@ export function buildGraphData(
       type: 'concept',
       href: conceptHref(c),
       title: c.slug,
-      atomic: c.atomic === true,
     });
     const links = [...new Set([...(c.codeLinks ?? []), ...own(codeLinksBySlug, c.slug)])];
     for (const path of links) {

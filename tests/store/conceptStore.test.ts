@@ -67,6 +67,7 @@ import {
 import { recordAttest } from '../../src/concept/attest.js';
 import { parseConcept } from '../../src/schema/concept.js';
 import { passwordKo } from '../concept/v2Samples.js';
+import { readApprovedSnapshot } from '../../src/store/approvedSnapshot.js';
 
 const base = {
   slug: 'admin-role',
@@ -328,6 +329,13 @@ describe('표기 2판 쓰기', () => {
       operationalPrinciple: ['설정(u, p) 뒤 설정(u, p) → 실패 "이미 있음"'],
     },
   };
+
+  it('초록 1판을 2판으로 고치면 검토 중이며 바로 전 1판 승인본을 보관한다', async () => {
+    const before = await writeConcept(root, { ...passwordV1, status: 'green' });
+    const { concept } = await editConceptContent(root, 'password', upgrade as never);
+    expect(concept).toMatchObject({ notationVersion: 2, status: 'pending' });
+    expect((await readApprovedSnapshot(root, 'password'))?.concept).toEqual(before);
+  });
 
   it('2판으로 올릴 때 손대지 않은 규칙 항목만 접두어를 뒤집는다 (validateWrite)', async () => {
     await writeConcept(root, passwordV1);

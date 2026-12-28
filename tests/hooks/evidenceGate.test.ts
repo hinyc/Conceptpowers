@@ -26,6 +26,7 @@ import { scaffoldInit } from '../../src/init/scaffold.js';
 import { writeConcept, readConcept } from '../../src/store/conceptStore.js';
 import { recordAttest } from '../../src/concept/attest.js';
 import { recordNoCode } from '../../src/drift/noCode.js';
+import { writeFeature } from '../../src/store/featureStore.js';
 import { recordTestReview } from '../../src/concept/testReview.js';
 import { writeLock } from '../../src/drift/lock.js';
 import { writeMappingCache } from '../../src/mapping/scan.js';
@@ -80,6 +81,19 @@ beforeEach(async () => {
 });
 
 describe('evidence-staged 문지기', () => {
+  it('새 2판 기능도 정착 증빙을 요구하되 기존 판의 기능은 그대로 둔다', async () => {
+    const input = { slug: 'board', title: '게시판' };
+    const file = 'docs/conceptpowers/features/board.json';
+    await writeFeature(root, input);
+    await attest();
+    git('add', file);
+    expect(await checkEvidenceStaged(await inputFor('index'))).toBeNull();
+    await writeFeature(root, { ...input, notationVersion: 2 });
+    git('add', file);
+    const result = await checkEvidenceStaged(await inputFor('index'));
+    expect(result?.reason).toContain('걸린 커밋');
+    expect(result?.reason).toContain('attest.json');
+  });
   it('개념 문서만 들어오고 달라진 증빙 파일이 빠지면 잡는다 [규칙: 기록이 저장소에 남지 않으면 증빙이 아니다]', async () => {
     await stageDoc('v2');
     await attest();

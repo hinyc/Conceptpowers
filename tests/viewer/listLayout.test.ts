@@ -26,9 +26,8 @@
 //    않는다" → 상태 칸은 글자 없이 색 동그라미만 둔다(textContent가 빈 문자열)
 //  - 상위 기준 문서(기능이 나타나는 자리) "색인 줄: 이름표와 제목(설명이 있으면 제목 아래), 그리고 이 기능이 따르는
 //    개념 딱지들 — 이름표·제목·딱지는 각각 다른 칸에 놓인다" → 기능 색인 줄도 코드 열과 제목 열이 분리된 표다
-//  - 상위 기준 문서(기능이 나타나는 자리) "나가는 길은 둘뿐: 이름표를 누르면 그 기능에 초점을 맞춘 지식 그래프로,
-//    개념 딱지를 누르면 그 개념 화면으로 간다" → 코드 칸의 이름표가 #/graph/<slug> 링크이고 그 밖의 링크는 없다
-//  - 상위 기준 문서(기능이 나타나는 자리) "줄로 돌아오기: 개념 화면에서 그 개념이 속한 기능을 누르면 기능 색인의 그 줄
+//  - 기능 이름표는 그래프, 제목은 기능 상세, 딱지는 개념 상세로 간다.
+//  - 상위 기준 문서(기능이 나타나는 자리) "줄로 돌아오기: 기능 화면에서 기능 목록을 누르면 기능 색인의 그 줄
 //    (`#/group/__features/<이름표>`)로 돌아와 눈에 띄게 표시된다 — 색만이 아니라 읽어줄 수 있는 현재 표시와 키보드
 //    초점 자리도 함께 붙는다"
 //    → 초점 대상 줄에 id와 강조 표시가 붙고, aria-current와 tabindex도 함께 붙는다
@@ -175,7 +174,7 @@ describe('목록 페이지 — 코드 열과 제목 열이 분리된 표', () =>
     expect(byClass(findAll(row, 'td'), 'ctable__title')[0].textContent).toContain('뷰어 검색');
   });
 
-  it('기능 색인 줄에는 따르는 개념이 모두 딱지로 붙는다 [규칙: 기능을 보여주는 자리에는 따르는 개념이 빠짐없이 드러나고 바로 건너갈 수 있다] [기준 문서: 기능이 나타나는 자리 — 나가는 길은 둘뿐]', () => {
+  it('기능 색인 줄에는 따르는 개념이 모두 딱지로 붙는다 [규칙: 기능을 보여주는 자리에는 따르는 개념이 빠짐없이 드러나고 바로 건너갈 수 있다] [기준 문서: 기능이 나타나는 자리 — 색인 줄]', () => {
     const ctx = load();
     const section = ctx.featureListSection(null) as unknown as StubNode;
     const row = findAll(section, 'tbody')[0].children[0];
@@ -184,11 +183,13 @@ describe('목록 페이지 — 코드 열과 제목 열이 분리된 표', () =>
       '#/concept/rezero-procedure',
       '#/concept/plain-slug',
     ]);
-    // 나가는 길은 딱지(개념)와 이름표(그래프)뿐 — 그 밖의 링크는 없다
-    expect(findAll(row, 'a')).toHaveLength(chips.length + 1);
+    expect(byClass(findAll(row, 'a'), 'frow__title')[0].getAttribute('href')).toBe(
+      '#/feature/viewer-search'
+    );
+    expect(findAll(row, 'a')).toHaveLength(chips.length + 2);
   });
 
-  it('기능 줄의 이름표를 누르면 그 기능에 초점을 맞춘 지식 그래프로 간다 [기준 문서: 기능이 나타나는 자리 — 나가는 길은 둘뿐]', () => {
+  it('기능 줄의 이름표를 누르면 그 기능에 초점을 맞춘 지식 그래프로 간다 [기준 문서: 기능이 나타나는 자리 — 색인 줄]', () => {
     const ctx = load();
     const section = ctx.featureListSection(null) as unknown as StubNode;
     const row = findAll(section, 'tbody')[0].children[0];
@@ -196,7 +197,7 @@ describe('목록 페이지 — 코드 열과 제목 열이 분리된 표', () =>
     expect(findAll(codeCell, 'a')[0].getAttribute('href')).toBe('#/graph/viewer-search');
   });
 
-  it('개념 화면에서 넘어온 기능 줄은 눈에 띄게 표시된다 [기준 문서: 기능이 나타나는 자리 — 줄로 돌아오기]', () => {
+  it('기능 화면에서 넘어온 기능 줄은 눈에 띄게 표시된다 [기준 문서: 기능이 나타나는 자리 — 줄로 돌아오기]', () => {
     const ctx = load();
     const section = ctx.featureListSection('viewer-search') as unknown as StubNode;
     const row = findAll(section, 'tbody')[0].children[0];

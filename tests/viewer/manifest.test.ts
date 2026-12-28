@@ -4,7 +4,7 @@
 // 검증 대상 규칙 ↔ 시나리오 (개념 문장):
 //  - generated-not-hand-edited 정의 "원본(사람이 고치는 곳)에서 자동으로 만들어지는 생성물 — 뷰어 화면 파일, 배포용
 //    실행 파일 같은 것 — 은 손으로 고치지 않는다"
-//    → manifest는 원본 data/*.json에서 만들어진 색인이다: 원본을 가리키는 상대 URL만 담고 본문을 복제하지 않는다
+//    → 개념은 원본 JSON의 상대 주소를 담고 기능은 상세 화면에 쓸 본문을 담는다
 //  - globally-unique-slug 허용 "묶음 구조와 무관하게 이름표만으로 개념이나 기능을 찾아가는 것"
 //    → 그룹 없는 개념 URL은 ../data/<slug>.json
 //  - concept-code-mapping 정의 "그 표식을 거꾸로 모으면 개념 하나가 어느 파일들에 구현돼 있는지가 드러나고"
@@ -15,11 +15,6 @@
 //    → (불변에서 따라 나오는 경계) 건너갈 곳이 없는(정의되지 않은) 개념 참조는 담지 않는다
 //  - output-locale 불변[0] "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다 — … 사용자에게 보이는 안내가 여기에
 //    들고" → manifest가 locale을 담아 화면 언어의 근거가 된다
-// 상위 기준 문서 세부 (개념이 말하지 않는 배치 — 개념의 규칙이 아니라 기준 문서가 정한 방법):
-//  - 상위 기준 문서(기능이 나타나는 자리) "기능 줄에 코드 경로는 늘어놓지 않는다 — 코드 경로는 개념 화면이 보여준다"
-//    → 기능 엔트리는 코드 경로를 담지 않는다
-// ※ 테스트 이름의 [기준 문서: …] 표시는 개념이 말하지 않고 상위 기준 문서가 정한 세부를 지키는 회귀 검사라는
-//   뜻이다 — 개념의 규칙으로 못박은 것이 아니다.
 import { describe, it, expect } from 'vitest';
 import { buildManifest } from '../../src/viewer/manifest.js';
 import { parseStoredConcept, type Concept } from '../../src/schema/concept.js';
@@ -79,7 +74,7 @@ describe('buildManifest', () => {
     const m = buildManifest([concept('solo')], [], 'ko');
     expect(m.concepts[0].url).toBe('../data/solo.json');
   });
-  it('원자 여부와 현지화한 오류 위치를 싣고 원문은 JSON에 둔다 [규칙: 생성물은 원본에서 만들어진다]', () => {
+  it('1판의 원자 표시는 빼고 현지화한 오류 위치를 싣는다', () => {
     const c = parseStoredConcept({
       ...concept('atomic'),
       atomic: true,
@@ -88,7 +83,6 @@ describe('buildManifest', () => {
     });
     const m = buildManifest([c, concept('ordinary')], [], 'en');
     expect(m.concepts[0]).toMatchObject({
-      atomic: true,
       notationIssues: [
         {
           field: 'state.managed[0]',
@@ -97,14 +91,22 @@ describe('buildManifest', () => {
         },
       ],
     });
-    expect(m.concepts[1]).toMatchObject({ atomic: false });
-    expect(m.graph.nodes).toEqual([
-      expect.objectContaining({ id: 'c:atomic', atomic: true }),
-      expect.objectContaining({ id: 'c:ordinary', atomic: false }),
-    ]);
+    for (const entry of m.concepts) expect(entry).not.toHaveProperty('atomic');
     expect(JSON.stringify(m)).not.toContain('formal: invalid declaration');
   });
-  it('기능 엔트리는 색인 줄에 필요한 것만 담는다 — 따르는 개념 전부, 코드 경로는 없이 [규칙: 기능을 보여주는 자리에는 따르는 개념이 빠짐없이 드러난다] [기준 문서: 기능이 나타나는 자리 — 기능 줄에 코드 경로는 늘어놓지 않는다]', () => {
+  it('2판 문서의 오류 코드와 항목 위치를 담는다', () => {
+    const c = parseStoredConcept({
+      ...concept('sample'),
+      category: ['behavior'],
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      state: { managed: ['invalid declaration'] },
+    });
+    expect(buildManifest([c], [], 'ko').concepts[0].notationIssues).toContainEqual(
+      expect.objectContaining({ field: 'state.managed[0]', code: expect.stringMatching(/^E_/) })
+    );
+  });
+  it('기능의 개념 목록과 코드 경로를 담는다', () => {
     const m = buildManifest(
       [concept('auth'), concept('session')],
       [feature('login', ['auth', 'session'], ['a.ts', 'b.ts'], 'flows')],
@@ -116,7 +118,22 @@ describe('buildManifest', () => {
       title: 'login',
       description: 'login 설명',
       concepts: ['auth', 'session'],
+      codePaths: ['a.ts', 'b.ts'],
     });
+  });
+  it('2판 기능 상세와 비교에 쓸 본문 전체를 담는다', () => {
+    const f: Feature = {
+      ...feature('login', ['auth'], ['a.ts']),
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      status: 'pending',
+      purpose: '사용자를 확인한다',
+      conceptNames: { 인증: 'auth' },
+      syncs: [{ name: '확인', when: '인증.요청(u) → 완료', then: ['인증.확인(u)'] }],
+      operationalPrinciple: ['요청 뒤 확인'],
+      sources: [{ kind: 'decision', supports: '인증 원칙' }],
+    };
+    expect(buildManifest([concept('auth')], [f], 'ko').features).toEqual([f]);
   });
   it('정의되지 않은 개념을 가리키는 참조는 딱지로 담지 않는다 [규칙: 따르는 개념으로 바로 건너갈 수 있다]', () => {
     const m = buildManifest([concept('auth')], [feature('login', ['auth', 'ghost'])], 'ko');

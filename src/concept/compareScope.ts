@@ -18,11 +18,13 @@ import type { Mapping } from '../mapping/scan.js';
 import { normalizeRel } from '../drift/safe.js';
 import type { Concept } from '../schema/concept.js';
 
-export type ScopeReason = 'names' | 'named-by' | 'shared-code' | 'same-group' | 'same-feature';
+export type ScopeReason =
+  'names' | 'named-by' | 'shared-code' | 'same-group' | 'same-feature' | 'used-by-feature';
 
 /** 기능이 쓰는 개념 묶음 — 같은 기능에 함께 쓰인 2판 개념끼리 견준다 */
 export interface FeatureUse {
   slug: string;
+  notationVersion?: number;
   concepts: readonly string[];
 }
 
@@ -124,8 +126,14 @@ export function computeCompareScopeFrom(
     if (sameFeature(slug, mine, other, theirs, opts.features ?? []))
       addReason(reasons, other, 'same-feature');
   }
+  const features = isV2(mine)
+    ? (opts.features ?? []).filter((f) => f.notationVersion === 2 && f.concepts.includes(slug))
+    : [];
+  for (const f of features) addReason(reasons, `feature:${f.slug}`, 'used-by-feature');
   const related = [...reasons.keys()].sort();
-  const all = [...versions.keys()].filter((s) => s !== slug).sort();
+  const all = [...versions.keys(), ...features.map((f) => `feature:${f.slug}`)]
+    .filter((s) => s !== slug)
+    .sort();
   return {
     slug,
     related,

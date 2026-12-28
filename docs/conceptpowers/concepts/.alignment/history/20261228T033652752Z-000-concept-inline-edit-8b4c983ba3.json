@@ -1,0 +1,11 @@
+{
+  "slug": "concept-inline-edit",
+  "hash": "4:211e47d370c3",
+  "prevHash": "4:9aa668aca262",
+  "reason": "개념 편집은 문서의 판에 맞는 항목만 다루고 기능 명세의 편집과 구별한다.",
+  "at": "2026-12-28T03:36:52.752Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -1,8 +1,6 @@
-// @concept:generated-not-hand-edited @concept:globally-unique-slug
+// @concept:generated-not-hand-edited @concept:globally-unique-slug @concept:feature-spec-bridge
 // src/viewer/manifest.ts
-// 뷰어가 부팅 시 읽는 매니페스트를 만든다. 개념/기능의 "원본 JSON 위치(URL)"와
-// 목록 렌더에 필요한 최소 메타, 그리고 지식 그래프 데이터를 담는다.
-// 본문(설명/허용·제한 등)은 뷰어가 개별 data/*.json을 fetch해서 가져온다.
+// 개념은 data/*.json에서 읽고, 기능은 상세 화면과 개념별 맞물림 목록에 쓸 본문을 함께 싣는다.
 import type { Concept, ConceptStatus, ConceptCategory } from '../schema/concept.js';
 import type { Feature } from '../schema/feature.js';
 import { type Locale } from '../schema/initConfig.js';
@@ -15,7 +13,6 @@ export interface ConceptEntry {
   title: string;
   status: ConceptStatus;
   category: ConceptCategory[];
-  atomic: boolean;
   // 찾아오는 길을 넓히는 다른 이름들(globally-unique-slug). 가리키는 열쇠는 언제나 slug다.
   aliases: string[];
   url: string;
@@ -23,15 +20,7 @@ export interface ConceptEntry {
   notationIssues?: NotationIssue[];
 }
 
-// 기능은 목록의 색인 줄로만 나타난다(feature-spec-bridge) — 줄에 필요한 것만 담고,
-// 코드 경로는 담지 않는다(경로는 개념 화면이 보여준다).
-export interface FeatureEntry {
-  slug: string;
-  group: string;
-  title: string;
-  description: string;
-  concepts: string[];
-}
+export type FeatureEntry = Feature;
 
 export interface Manifest {
   version: 1;
@@ -71,7 +60,6 @@ export function buildManifest(
         title: c.title,
         status: c.status,
         category: c.category,
-        atomic: c.atomic === true,
         aliases: c.aliases,
         url: conceptUrl(c),
         codeLinks: mergeLinks(c, codeLinksBySlug),
@@ -79,10 +67,8 @@ export function buildManifest(
       };
     }),
     features: features.map((f) => ({
-      slug: f.slug,
+      ...f,
       group: f.group ?? '',
-      title: f.title,
-      description: f.description,
       // 갈 곳이 없는 참조는 딱지로 그릴 수 없으므로 정의된 개념만 남긴다.
       concepts: f.concepts.filter((slug) => defined.has(slug)),
     })),

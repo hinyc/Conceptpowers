@@ -27,13 +27,13 @@ interface Change {
 }
 type Diff = (a: unknown, b: unknown) => Change[];
 
-function load(): Diff {
+function load() {
   const ctx: Record<string, unknown> = {};
   vm.createContext(ctx);
   vm.runInContext(src, ctx);
-  return (ctx.CPConceptDiff as { diffConcepts: Diff }).diffConcepts;
+  return ctx.CPConceptDiff as { diffConcepts: Diff; diffFeatures: Diff };
 }
-const diff = load();
+const { diffConcepts: diff, diffFeatures } = load();
 
 const base = () => ({
   slug: 'x',
@@ -50,7 +50,79 @@ const base = () => ({
   sources: [{ kind: 'code', path: 'a.ts', locator: 'f()', supports: 's' }],
 });
 
+describe('diffFeatures', () => {
+  const f = {
+    notationVersion: 2,
+    notationLanguage: 'ko',
+    status: 'green',
+    purpose: '목적',
+    concepts: ['auth', 'session'],
+    conceptNames: { 인증: 'auth', 세션: 'session' },
+    syncs: [{ name: '로그인', when: '인증.확인(u) → 완료', then: ['세션.시작(u)'] }],
+    operationalPrinciple: ['첫 장면'],
+    codePaths: ['a.ts'],
+    sources: [],
+  };
+  it('상태와 이름 사전의 순서를 비교하지 않는다', () => {
+    expect(
+      diffFeatures(f, { ...f, status: 'pending', conceptNames: { 세션: 'session', 인증: 'auth' } })
+    ).toEqual([]);
+  });
+  it('기능의 목적·이름·맞물림·장면·경로·출처를 바뀐 항목별로 비교한다', () => {
+    const before = JSON.stringify(f);
+    const changes = diffFeatures(f, {
+      ...f,
+      purpose: '새 목적',
+      conceptNames: { ...f.conceptNames, 인증: 'account' },
+      concepts: [...f.concepts, 'account'],
+      syncs: [{ ...f.syncs[0], where: '조건' }],
+      operationalPrinciple: [...f.operationalPrinciple, '다음 장면'],
+      codePaths: [],
+      sources: [{ kind: 'decision', supports: '원칙' }],
+    });
+    expect(changes).toMatchObject([
+      { field: 'purpose', kind: 'changed' },
+      { field: 'conceptNames', kind: 'changed', before: '인증 = auth', after: '인증 = account' },
+      { field: 'concepts', kind: 'added' },
+      { field: 'syncs', kind: 'changed', after: expect.stringContaining('조건: 조건') },
+      { field: 'operationalPrinciple', kind: 'added', after: '다음 장면' },
+      { field: 'codePaths', kind: 'removed' },
+      { field: 'sources', kind: 'added' },
+    ]);
+    expect(JSON.stringify(f)).toBe(before);
+  });
+});
+
 describe('diffConcepts', () => {
+  it('2판 전환 시 원자·맞물림은 제외하고 같은 장면은 유지한다', () => {
+    const changes = diff(
+      { ...base(), atomic: true, sync: [{ name: 'old' }], notationVersion: 1 },
+      {
+        ...base(),
+        notationVersion: 2,
+        notationLanguage: 'ko',
+        principle: { ...base().principle, operationalPrinciple: ['원리', '다음 장면'] },
+      }
+    );
+    expect(changes).toMatchObject([
+      { field: 'notationVersion', kind: 'changed' },
+      { field: 'notationLanguage', kind: 'added' },
+      { field: 'principle.operationalPrinciple', kind: 'added', after: '다음 장면' },
+    ]);
+  });
+  it('2판 장면의 순서와 언어 변경을 따로 표시한다', () => {
+    const doc = {
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      principle: { operationalPrinciple: ['a', 'b'] },
+    };
+    expect(
+      diff(doc, { ...doc, notationLanguage: 'en', principle: { operationalPrinciple: ['b', 'a'] } })
+    ).toMatchObject([
+      { field: 'notationLanguage', kind: 'changed' },
+      { field: 'principle.operationalPrinciple', reordered: true },
+    ]);
+  });
   it('같으면 빈 목록이다', () => {
     expect(diff(base(), base())).toEqual([]);
   });

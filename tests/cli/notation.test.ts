@@ -1,4 +1,5 @@
 // @concept:concept-shape @concept:concept-scope @concept:settled-status @concept:pending-diff @concept:drift-reconcile
+// @concept:feature-spec-bridge @concept:human-owns-contract
 // 규칙 → 형식과 평문을 보존하며 편집하고 문법·등록 오류면 저장하지 않는다.
 // 확정본은 검토 직전의 판을 유지한다. 승격과 문지기가 원자 참조의 같은 품질 기준을 따른다.
 // notation-draft — human-owns-contract "개념은 개념 쓰기 흐름으로만 바뀐다"에 따라 2판 초안을 출력만 하고 파일을 쓰지
@@ -20,6 +21,7 @@ import { readSettleLog } from '../../src/concept/settleLog.js';
 import { readHistory } from '../../src/drift/history.js';
 import { auditIntegrity } from '../../src/audit/audit.js';
 import { parseNotation } from '../../src/concept/notationParser.js';
+import { writeFeature } from '../../src/store/featureStore.js';
 
 const base = {
   slug: 'trash',
@@ -181,6 +183,58 @@ describe('notation-draft — 1판 개념의 2판 초안 (출력만)', () => {
     sources: [{ kind: 'decision', supports: '시범' }],
   };
   const file = 'docs/conceptpowers/concepts/data/trash.json';
+
+  it.each(['ko', 'en'] as const)(
+    '기능 초안은 부르는 이름으로 맞물림을 옮기고 낡은 산출물도 쓰지 않는다 (%s)',
+    async (locale) => {
+      const root = await mkdtemp(join(tmpdir(), 'cp-feature-draft-'));
+      await scaffoldInit(root, { locale });
+      await writeConcept(root, { ...base, slug: 'delete', title: '항목 삭제', atomic: true });
+      await writeConcept(root, legacy);
+      const feature = await writeFeature(root, {
+        slug: 'clean',
+        title: '비우기',
+        description: '항목 제거',
+        concepts: ['trash', 'delete'],
+      });
+      const manifest = join(root, 'docs/conceptpowers/concepts/viewer/manifest.json');
+      const stale = JSON.stringify({ generatorVersion: '0.0.1' });
+      await writeFile(manifest, stale);
+      const files = await readdir(root, { recursive: true });
+      let output = '';
+      expect(
+        await runCli(['notation-draft', '--feature', 'clean', '--root', root], (s) => {
+          output += s;
+        })
+      ).toBe(0);
+      const out = JSON.parse(output);
+      expect(out).toMatchObject({
+        untranslated: [],
+        missing: [],
+        interactions: [{ slug: 'trash', text: legacy.actions.interaction }],
+        draft: {
+          ...feature,
+          notationVersion: 2,
+          notationLanguage: locale,
+          status: 'red',
+          purpose: '항목 제거',
+          conceptNames: { 휴지통: 'trash', 항목삭제: 'delete' },
+          syncs: [
+            {
+              // 1판의 값 없는 success는 2판에서 결과를 생략한 사건과 같다.
+              when: '휴지통.비우기(대상)',
+              then: ['항목삭제.삭제(대상)'],
+            },
+          ],
+        },
+      });
+      expect(
+        JSON.parse(await readFile(join(root, 'docs/conceptpowers/features/clean.json'), 'utf8'))
+      ).toEqual(feature);
+      expect(await readFile(manifest, 'utf8')).toBe(stale);
+      expect(await readdir(root, { recursive: true })).toEqual(files);
+    }
+  );
 
   async function draft(locale: 'ko' | 'en', slug = 'trash') {
     const root = await mkdtemp(join(tmpdir(), 'cp-draft-'));

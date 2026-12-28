@@ -17,6 +17,7 @@ import {
   pruneAttestLog,
 } from '../../src/concept/attest.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { contractHashV4 } from '../../src/drift/hash.js';
 
 function makeConcept(rules: string[]) {
   return parseConcept({
@@ -46,6 +47,13 @@ describe('attest', () => {
     expect(entry.result).toBe('pass');
     const log = await readAttestLog(root);
     expect(freshPassAttest(log, c)).toBe(true);
+  });
+
+  it('4판 검사 기록은 같은 약속에서만 유효하다', () => {
+    const c = makeConcept(['가격은 고정된다']);
+    const log = { [c.slug]: { hash: contractHashV4(c), result: 'pass' as const, at: 't' } };
+    expect(freshPassAttest(log, c)).toBe(true);
+    expect(freshPassAttest(log, makeConcept(['가격은 바뀐다']))).toBe(false);
   });
 
   it('개념 계약이 바뀌면 증빙이 실효(해시 불일치)', async () => {

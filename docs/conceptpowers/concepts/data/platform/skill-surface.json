@@ -67,7 +67,8 @@
     "skills/init/SKILL.md",
     "skills/scan/SKILL.md",
     "skills/review/SKILL.md",
-    "skills/update-concepts/SKILL.md"
+    "skills/update-concepts/SKILL.md",
+    "skills/migrate/SKILL.md"
   ],
   "sources": [
     {
@@ -87,6 +88,12 @@
       "path": "",
       "locator": "2026-12-18 사용자 결정 — 업데이트 스킬 이름을 conceptpowers-update로",
       "supports": "도구 이름이 저절로 붙지 않는 작업 환경(Codex)에서 일반 낱말 이름은 다른 확장·기본 명령과 겹치므로, 그런 이름에 한해 제품 이름을 앞에 붙인다"
+    },
+    {
+      "kind": "decision",
+      "path": "docs/specs/2026-12-18-formal-notation-and-followup-plan.md",
+      "locator": "Phase 5 (2026-12-24 사용자 위임 결정)",
+      "supports": "문서 판 맞추기 스킬을 연결한다. migrate는 제품 이름을 붙이는 허용 목록에 없으므로 init·review·scan처럼 접두사 없이 쓴다."
     }
   ]
 }

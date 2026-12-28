@@ -93,10 +93,11 @@ export function pickReason(
   history: readonly HistoryEntry[],
   slug: string,
   hash: string,
-  exactOnly: boolean
+  exactOnly: boolean,
+  concept?: Concept
 ): string {
   const changes = history.filter((e) => e.slug === slug && !e.aligned && !e.ignored && e.reason);
-  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash));
+  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash, concept));
   return (exact ?? (exactOnly ? undefined : changes[changes.length - 1]))?.reason ?? '';
 }
 
@@ -173,8 +174,8 @@ export async function listChangedConcepts(
       status: concept.status,
       baseStatus: base?.concept.status ?? null,
       base: base?.kind ?? 'none',
-      reason: pickReason(history, concept.slug, hash, kind === 'status'),
-      settledBy: settle && sameContractHash(settle.hash, hash) ? settle.by : null,
+      reason: pickReason(history, concept.slug, hash, kind === 'status', concept),
+      settledBy: settle && sameContractHash(settle.hash, hash, concept) ? settle.by : null,
       flags: { rulesLoosened: rules.loosened, codeChanged: changedCode.length > 0 },
       removedRules: rules.removed,
       changedCode,

@@ -1,4 +1,4 @@
-// @concept:drift-reconcile
+// @concept:drift-reconcile @concept:feature-spec-bridge
 // 계약 지문(contractHash)이 무엇에 반응하고 무엇에 반응하지 않는지 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
 //  - drift-reconcile 구성요소 "지문: 약속 부분만 모아 만든 짧은 표식" → 동일 계약이면 동일 해시(결정론적)
@@ -16,7 +16,16 @@
 //    판(version)이 함께 적혀, 판이 다른 지문끼리는 견주지 않는다"
 //    → 지문이 현재 판 접두로 시작한다 / 접두 없는 옛 지문은 1판으로 읽는다
 import { describe, it, expect } from 'vitest';
-import { contractHash, hashVersion, CONTRACT_HASH_VERSION } from '../../src/drift/hash.js';
+import {
+  contractHash,
+  contractHashV4,
+  featureHash,
+  hashVersion,
+  CONTRACT_HASH_VERSION,
+  sameContractHash,
+} from '../../src/drift/hash.js';
+import { parseFeature } from '../../src/schema/feature.js';
+import { passwordKo, passwordEn, readDoc } from '../concept/v2Samples.js';
 import { parseConcept } from '../../src/schema/concept.js';
 
 const base = {
@@ -104,7 +113,7 @@ describe('4판 지문 [규칙: 약속이 달라질 때만 지문이 달라진다
     sync: [sync],
   };
   const hash = (extra: Record<string, unknown> = {}) =>
-    contractHash(parseConcept({ ...base, ...fields, ...extra }));
+    contractHashV4(parseConcept({ ...base, ...fields, ...extra }));
   it('문서 판·sync 이름·토큰 사이 공백은 계약에서 제외한다', () => {
     expect(hash()).toMatch(/^4:/);
     expect(hash({ sync: [{ ...sync, name: '이름 변경', when: 'A ( x )  ->success' }] })).toBe(
@@ -137,4 +146,98 @@ describe('4판 지문 [규칙: 약속이 달라질 때만 지문이 달라진다
   ])('계약 값·리터럴 공백·순서 변화가 지문을 바꾼다 %o', (over) =>
     expect(hash(over)).not.toBe(hash())
   );
+});
+
+describe('5판 지문', () => {
+  it('1판과 2판에서 같은 상태 선언은 같지만 평문과 이름이 붙은 결과는 구분한다', () => {
+    const v1 = readDoc({
+      ...base,
+      notationVersion: 1,
+      state: { managed: ['formal: 내용: 글 -> 문자열'] },
+      actions: {},
+      principle: { operationalPrinciple: 'formal: after 삭제(g): 삭제(g) -> failure "없는 글"' },
+    });
+    const v2 = readDoc({
+      ...base,
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      state: { managed: ['내용: 글 → 문자열'] },
+      actions: {},
+      principle: { operationalPrinciple: ['삭제(g) 뒤 삭제(g) → 실패 "없는 글"'] },
+    });
+    expect(contractHash(v1)).toBe(contractHash(v2));
+    expect(contractHash({ ...v1, state: { managed: ['내용: 글 -> 문자열'] } })).not.toBe(
+      contractHash(v1)
+    );
+    expect(
+      contractHash({
+        ...v1,
+        actions: { ...v1.actions, signatures: ['삭제(g: 글) -> success | failure "없는 글"'] },
+      })
+    ).not.toBe(
+      contractHash({
+        ...v2,
+        actions: { ...v2.actions, signatures: ['삭제(g: 글) → 완료 | 실패 "없는 글"'] },
+      })
+    );
+  });
+
+  it('예약어와 기호만 다르면 같은 약속이다. 4판 기록은 원래 표기와 대조한다', () => {
+    const ko = readDoc(passwordKo);
+    const en = readDoc(passwordEn);
+    expect(contractHash(ko)).toMatch(/^5:/);
+    expect(contractHash(ko)).toBe(contractHash(en));
+    expect(contractHashV4(ko)).not.toBe(contractHashV4(en));
+    expect(sameContractHash(contractHashV4(ko), contractHash(ko), ko)).toBe(true);
+    expect(sameContractHash(contractHashV4(ko), contractHash(en), en)).toBe(false);
+    expect(sameContractHash(contractHashV4(ko), contractHash(ko))).toBe(false);
+  });
+
+  it('1판의 atomic과 sync는 빼고 타입 매개변수와 행동 선언은 구분한다', () => {
+    const v1 = { ...base, notationVersion: 1 };
+    const hash = (extra: Record<string, unknown>) =>
+      contractHash(parseConcept({ ...v1, ...extra }));
+    expect(hash({ atomic: true, sync: [{ name: '연결', when: 'A(x)', then: ['B(x)'] }] })).toBe(
+      hash({})
+    );
+    expect(hash({ typeParameters: ['T'] })).not.toBe(hash({}));
+    expect(hash({ actions: { ...base.actions, signatures: ['A(x: T) -> success'] } })).not.toBe(
+      hash({})
+    );
+  });
+
+  it('기능은 목적·부르는 이름·호출·장면을 구분하고 제목·경로·맞물림 이름은 무시한다', () => {
+    const sync = { name: '삭제', when: '글.삭제(g)', then: ['댓글.지우기(g)'] };
+    const feature = parseFeature({
+      slug: 'post-delete',
+      title: '글 삭제',
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      purpose: '함께 지운다',
+      concepts: ['post', 'comment'],
+      conceptNames: { 글: 'post', 댓글: 'comment' },
+      syncs: [sync],
+      operationalPrinciple: ['글.삭제(g) 뒤 댓글.지우기(g) → 완료'],
+    });
+    const hash = featureHash(feature);
+    expect(hash).toMatch(/^5:/);
+    expect(
+      featureHash({
+        ...feature,
+        title: '다른 제목',
+        codePaths: ['other.ts'],
+        syncs: [{ ...sync, name: '다른 이름' }],
+        notationLanguage: 'en',
+        operationalPrinciple: ['after 글.삭제(g), 댓글.지우기(g) -> 완료'],
+      })
+    ).toBe(hash);
+    expect(featureHash({ ...feature, purpose: '다른 목적' })).not.toBe(hash);
+    expect(featureHash({ ...feature, conceptNames: { 글: 'comment', 댓글: 'post' } })).not.toBe(
+      hash
+    );
+    expect(featureHash({ ...feature, syncs: [{ ...sync, then: ['댓글.보관(g)'] }] })).not.toBe(
+      hash
+    );
+    expect(featureHash({ ...feature, operationalPrinciple: ['글.삭제(g) → 완료'] })).not.toBe(hash);
+  });
 });

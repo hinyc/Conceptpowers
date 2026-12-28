@@ -7,6 +7,7 @@ scope:
   - src/audit/**
   - src/concept/**
   - src/drift/**
+  - src/feature/**
   - src/hooks/**
   - src/i18n/**
   - src/init/**
@@ -22,6 +23,7 @@ scope:
   - tests/compat/**
   - tests/concept/**
   - tests/drift/**
+  - tests/feature/**
   - tests/hooks/**
   - tests/i18n/**
   - tests/init/**

@@ -1,14 +1,16 @@
 # Review — ② One concept · ③ Whole project (references/whole.md)
 
 This file is loaded by `conceptpowers:review` for modes ② and ③ only. Mode ① (pre-change check) never
-reads it. The judgment rules, the concepts-only basis and the prohibitions stay in the skill's `SKILL.md`.
+reads it. The judgment rules, the approved contracts and the prohibitions stay in the skill's `SKILL.md`.
 
 ## ② Concept → files
 
 - `slug → files` in `docs/conceptpowers/.cache/mapping.json` + the `codePaths` of features that point to that concept
   (`docs/conceptpowers/features/**`). Skip paths that are not on disk.
 - For [formal entries](../../update-concepts/references/notation.md), trace event producers and
-  consumers across files. Cite the field or `sync` name and report any unverified outcome.
+  consumers across files. For each green v2 feature using the concept, follow the relevant `syncs` from
+  `when` through any `where` to every `then` call. Cite the feature slug and sync name. Report unverified
+  outcomes, including missing implementation paths.
 - If there are many files, look first at the files that touch the rules (files handling the managed state that the
   allowed/restricted actions change), and tell the user the rest are sample-checked.
 
@@ -18,7 +20,8 @@ reads it. The judgment rules, the concepts-only basis and the prohibitions stay 
   concept files with the same slug), then run ② for every green concept. If there are `duplicateSlugs`, it cannot be
   decided which file is authoritative for that concept: postpone its judgment and report it, so the user can confirm
   merging it into a single file via `update-concepts`.
-  Red/pending concepts do not govern code, so they are not judged (list them only).
+  Check each green v2 feature's syncs once across the project, including features missed by the concept pass.
+  List red and pending concepts and features separately without judging their code.
 
 ## Report (②/③)
 

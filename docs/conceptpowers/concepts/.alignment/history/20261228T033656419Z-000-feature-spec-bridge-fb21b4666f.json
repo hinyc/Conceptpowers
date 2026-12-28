@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "4:8f3bd2991d4c",
+  "prevHash": "4:a229d089827b",
+  "reason": "기능과 개념의 상세 내용을 양쪽에서 오갈 수 있고 개념이 참여한 맞물림을 구별할 수 있게 한다.",
+  "at": "2026-12-28T03:36:56.419Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

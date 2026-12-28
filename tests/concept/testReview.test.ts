@@ -21,6 +21,7 @@ import {
   freshTestReview,
 } from '../../src/concept/testReview.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { contractHashV4 } from '../../src/drift/hash.js';
 
 function makeConcept(rules: string[], slug = 'review-target') {
   return parseConcept({
@@ -38,6 +39,20 @@ describe('testReview', () => {
   let root: string;
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'cp-treview-'));
+  });
+
+  it('4판 테스트 검토 기록은 같은 약속에서만 유효하다', () => {
+    const c = makeConcept(['가격은 고정된다']);
+    const log = {
+      [c.slug]: {
+        hash: contractHashV4(c),
+        result: 'no-impact' as const,
+        at: 't',
+        note: '기존 검사로 충분함',
+      },
+    };
+    expect(freshTestReview(log, c)).toBe(true);
+    expect(freshTestReview(log, makeConcept(['가격은 바뀐다']))).toBe(false);
   });
 
   it('기록 없는 root에서 readTestReviewLog는 빈 객체', async () => {

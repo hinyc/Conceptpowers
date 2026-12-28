@@ -29,8 +29,9 @@ or top-level baseline document `edit.md` · D approving a red concept `settle.md
 
 Identify it in three steps, in order.
 
-1. **Handed-over trigger**: if the caller (`scan`, `review`, `auto`, a hook message) stated "trigger X, target
-   `<slug>`", start with that trigger. If the user states a different intent, go to 2.
+1. **Handed-over trigger**: if the caller (`scan`, `review`, `auto`, `migrate`, a hook message) stated "trigger X, target
+   `<slug>`", start with that trigger. A migration draft goes to C (`references/edit.md`). If the user states
+   a different intent, go to 2.
 2. **What the user said + target status**: if a target concept is evident, read
    `docs/conceptpowers/concepts/viewer/manifest.json` once and check its `status` (it also has titles and aliases, so
    you do not need the path). If it is pending, also check whether `concepts/.alignment/pending-conflicts.json` holds
@@ -118,23 +119,21 @@ judgment records as a system message. Still give the full closing report above.
 Keep a concept short — concept `concept-shape`. Whoever writes or edits a concept body (B, C, F, and `dedupe`) follows
 it; the concept text itself is read-only here.
 
-- Preserve the current [notation](references/notation.md). Adopt v2 only when explicitly requested.
-  Set `notationLanguage` to `ko` or `en` and use its keywords. Exclude the `feature` category.
-  New v2 concepts omit `atomic` and `sync`. To remove existing fields during conversion, explicitly set
-  each of those fields to `null` in the patch.
-  Keep v2 concepts independent. Do not name other slugs even in `actions.interaction` or `relations.related`.
-  Check v2 with the CLI. The viewer in 1.28.0 lacks v2 support.
-- Use v1 to express state, action signatures and outcomes,
-  rules, one operational scene and event links (`sync`). Keep prose for purpose and boundaries.
-  A non-atomic concept may use an atomic concept in a rule. Atomic concepts stand alone.
-  Existing prose remains valid. Never add implementation steps.
+- Use [notation v2](references/notation.md) for new concepts. Keep existing documents on their current
+  version during routine edits. For a notation upgrade after a plugin update, use `conceptpowers:migrate`.
+  Before committing v2 documents, check that everyone working on the project has a compatible plugin.
+- Set `notationLanguage` to `ko` or `en` and use that document's keywords. Write local state, action
+  signatures with named outcomes, rules, criteria for judgments and one operational scene per line.
+  Keep purpose and boundaries in prose. Exclude the `feature` category and implementation steps.
+- Each concept stands alone. Keep other slugs out of `actions.interaction` too and leave `relations.related`
+  empty. Put links between concepts in the feature's `syncs`. In the viewer, check the document's rules
+  and scenes, then open related features to compare triggering events, conditions and calls.
 - A **term or role** concept (category `term` / `role` only) has **no allow / restrict fields** — a short definition,
-  a component list and immutable rules are enough. A behavior / feature / permission concept fills one-line function,
+  a component list and immutable rules are enough. A behavior / permission concept fills one-line function,
   reason, allow and restrict (immutable rules are allowed there too). A concept with several categories may use both
   sets of fields.
-- **One rule, one owning concept.** Never repeat a rule another concept already owns. Only in v1 or unversioned
-  prose, name the owner in `actions.interaction`. Repetition across concepts is waste: every copy must be edited and re-checked
-  together.
+- **One rule, one owning concept.** Keep a shared rule with its owner. Repeating it forces every copy
+  to be edited and checked together.
 - No history in a rule sentence (when, why it was decided, issue numbers) — that belongs in the change record.
 - **Results only** (concept `concept-scope`): a rule says the purpose, who can and cannot do what, and what must or
   must not happen — never an implementation method, an interaction method (UX), something derivable from another

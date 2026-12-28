@@ -59,9 +59,9 @@ below are templates to render in the user's language.
 
 ## Full-scan procedure (strict)
 
-Use [notation v1](../update-concepts/references/notation.md) for new drafts when useful, including
-atomic references and `sync`. No project setting or conversion of existing prose is required.
-Use v2 only when explicitly selected for a concept. Keep its rules independent and set `notationLanguage`.
+Use [v2 notation](../update-concepts/references/notation.md) for new concepts and features. Set `notationLanguage`
+to the project language. Keep concepts independent and express their interactions in feature syncs.
+Leave older documents in place. Offer `conceptpowers:migrate` separately for conversion.
 
 Run only after warning the user about time/token cost. Goal: build the full **concept · feature · code**
 knowledge graph — enumerate features, infer concepts, and wire all three links so the `#/graph` view is connected.
@@ -70,8 +70,8 @@ knowledge graph — enumerate features, infer concepts, and wire all three links
    form submits, menu actions, route handlers, commands — and describe the simple function of each.
 2. **Enumerate features by screen**: analyze what each screen/view renders and list the features it
    exposes to the user. Merge with step 1 into a deduplicated feature list.
-3. **Record each feature and wire it to code**: for each feature, write a feature spec with its
-   implementing `codePaths` filled in (the _feature → code_ link) via the "Recording a feature spec" procedure of `conceptpowers:scan`.
+3. **Identify the code for each feature**. Collect its implementing `codePaths` (the _feature → code_ link).
+   Complete the feature spec via `conceptpowers:scan` after step 4 identifies the concepts and their actions.
 4. **Infer concepts and wire features to them**: run the **auto-inference mode** of `conceptpowers:update-concepts`
    (its batch procedure) — it reads the reference material too, applies the "Qualification gate", and saves every
    new concept as `status: red` — an unapproved proposal, not a rule: per concept `human-owns-contract` it becomes

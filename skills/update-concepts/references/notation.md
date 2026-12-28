@@ -1,122 +1,115 @@
-# Concept notation
+# Concept and feature notation
 
-Use this guide for writing and reviewing a concept. The notation describes observable behavior.
-The engine checks syntax. It does not evaluate conditions, run `sync` or generate an implementation.
+Write observable promises. The engine checks declarations and syntax. It does not execute the rules.
+Set `notationVersion` to `2` and `notationLanguage` to `en` or `ko` per document. Use that language's
+keywords, even if the viewer uses another language. Use the project language for names and reasons.
 
-## Write an independent concept in v2
+## English keywords
 
-Choose the notation per concept. In v2 set `notationLanguage` to `en` or `ko` and use that
-language's keywords throughout. The five rule fields below default to formal notation. Omit
-`formal: `. This fragment shows a second cancellation failing after the first one succeeds.
+| Use                            | Spelling                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------- |
+| Concept headings in the viewer | `concept`, `purpose`, `state`, `actions`, `allow`, `restrict`, `immutable`, `principle` |
+| Feature headings               | `feature`, `purpose`, `uses`, `sync`, `when`, `where`, `then`, `principle`              |
+| Derived and supplied state     | `computed`, `external`                                                                  |
+| Rules and events               | `where:`, `forbid`, `always:`, `after`, `failure`                                       |
+| Conditions and values          | `not`, `and`, `or`, `forall`, `in` (or `∈`), `true`, `false`, `none`                    |
+
+Keep the JSON keys below in both languages. Headings are for display. Use identifiers without spaces.
+Keep reserved words out of identifiers. Both `→` and `->` work.
+
+## One independent concept
+
+```json
+{
+  "slug": "order",
+  "title": "Order",
+  "category": ["behavior"],
+  "notationVersion": 2,
+  "notationLanguage": "en",
+  "description": { "definition": "An order can be cancelled before it closes." },
+  "purpose": { "reason": "Buyers need to withdraw a recent order." },
+  "state": { "managed": ["status: Order → {open, cancelled}"] },
+  "actions": {
+    "signatures": ["cancel(order: Order) → done | failure \"Already cancelled\""],
+    "allow": [
+      "cancel(o) where: status(o) = open and eligible(o)",
+      "plain: eligible: The buyer requested cancellation within 24 hours of purchase."
+    ],
+    "restrict": ["cancel(o) where: status(o) = cancelled → failure \"Already cancelled\""]
+  },
+  "principle": {
+    "immutableRules": ["after cancel(o) → done: status(o) = cancelled"],
+    "operationalPrinciple": [
+      "cancel(o) → done",
+      "after cancel(o) → done, cancel(o) → failure \"Already cancelled\""
+    ]
+  },
+  "sources": [{ "kind": "decision", "supports": "Example cancellation policy" }]
+}
+```
+
+- Give each state and action a distinct local name. Only owned state counts towards the quality minimum.
+  List unique type parameters in `typeParameters` if needed. In `actions.signatures` give at least one named
+  non-failure result per action. Separate alternatives with `|`. Use `found(Item)` for a typed result,
+  `found(x)` for its actual value and `failure "reason"` for a failure. Never repeat a result or reason.
+- Write formal entries directly in `state.managed`, `actions.allow`, `actions.restrict`,
+  `principle.immutableRules` and `principle.operationalPrinciple`. A restriction may also read
+  `forbid cancel(o) where: status(o) = cancelled`. Use `always: condition` for an unconditional invariant.
+  For a quantified condition use `forall x in items: condition`.
+- A call with no local declaration or a free name used as a condition is a judgment. Supply exactly
+  one `plain: name: criterion sentence` in any of the five fields, preferably after the first use.
+  Criteria are the only prose in those fields. An unused or repeated criterion fails validation.
+  A criterion counts as neither a rule nor a scene. Fix syntax first, then recheck criteria.
+- Put one scene per string, the purpose scene first. A single string is accepted too. Write earlier
+  events in order as `after event,`. Omitting their outcomes matches any non-failure. Give the last
+  event a result. Check argument counts even when `W_ARITY` only warns.
+- Keep purpose, descriptions and boundaries in prose. Omit the `feature` category, leave `relations.related`
+  empty and exclude other slugs even in `actions.interaction` and criterion text. Avoid `@slug` and dotted
+  calls in concepts. When a rule needs an outside value, take it as an input.
+- Check ordinary words in prose too. If another concept has the slug `user`, “The user can cancel”
+  triggers `E_CONCEPT_REFERENCE` even without an explicit link. Name the actual actor where known,
+  for example “The buyer can cancel”. Move a genuine dependency into a feature.
+
+## Link concepts in a feature
+
+Suppose `order` declares `cancel` above and `receipt` declares `voidReceipt(Order) → done`.
+This feature fragment records what follows cancellation.
 
 ```json
 {
   "notationVersion": 2,
   "notationLanguage": "en",
-  "category": ["behavior"],
-  "typeParameters": ["Order"],
-  "state": { "managed": ["status: Order → {open, cancelled}"] },
-  "actions": {
-    "signatures": ["cancel(order: Order) → done | failure \"Already cancelled\""],
-    "allow": ["cancel(order) where: status(order) = open"],
-    "restrict": ["cancel(order) where: status(order) = cancelled → failure \"Already cancelled\""]
-  },
-  "principle": {
-    "immutableRules": ["after cancel(order) → done: status(order) = cancelled"],
-    "operationalPrinciple": [
-      "after cancel(order) → done, cancel(order) → failure \"Already cancelled\""
-    ]
-  }
-}
-```
-
-- Give states and actions distinct names. Declare at least one named non-failure result per
-  signature. Use `where:`, a result name such as `done`, and `none` in place of v1's `if`,
-  `success` and `null`. Both `→` and `->` work. Check argument counts even when `W_ARITY` only warns.
-- Write one scene per string in `principle.operationalPrinciple`. A single string also works.
-  An event without an outcome matches any non-failure result. Always give the last event a result.
-- For a judgment such as `eligible(order)` in a condition, supply exactly one matching line in
-  a rule field, e.g. `plain: eligible: The request arrived within 24 hours of purchase.`
-  Use these lines only for judgments used in the rules. Declare local states and actions explicitly.
-- Omit `atomic` and `sync`, exclude `feature` from `category` and keep `relations.related` empty.
-  Formal entries reject `@slug` and dotted names. Keep other concepts' slugs out of descriptions,
-  purpose, criterion text and `actions.interaction` too.
-
-## Preview a move to v2
-
-Run `notation-draft <slug> [--root <dir>]` on a v1 or unversioned concept. It prints JSON in
-the project language without writing files. Review `draft` alongside `removed` and `syncs`.
-The draft drops `atomic` and `sync`, maps `feature` to `behavior` and clears `relations.related`.
-Preserve the meaning of cross-concept interactions separately before migrating. Rewrite `plain`
-and `untranslated` entries, resolve `references` and check `issues`. Use the normal
-`edit-concept` flow with the reviewed fields. To remove existing `atomic` and `sync` fields
-in the patch, set them to `null`.
-
-## Keep v1 or unversioned prose
-
-Existing documents can stay on their current version. Omit `notationLanguage` and keep
-`principle.operationalPrinciple` a string. `W_V1_REFERENCE` flags otherwise permitted references
-that would fail v2 checks. The warning does not block promotion.
-
-### Choose the scope first
-
-- Set `atomic: true` only for a concept with its own purpose and rules that stand alone, even without
-  the concept it was split from. Omitted or false means non-atomic.
-- Check **five fields** in prose and formal entries alike — `state.managed`, `actions.allow`,
-  `actions.restrict`, `principle.immutableRules` and `principle.operationalPrinciple`.
-  An atomic owner cannot reference another concept here. A non-atomic owner may reference only
-  **atomic** peers here, e.g. `@delete.erase(item)` if `delete` is atomic. Self-reference is fine.
-- Use registered slugs in `@slug` or `@slug.name`. Quoted literals and local type parameters are
-  not references. Prose can also name a registered slug. Keep purpose, descriptions, judgment
-  criteria and role boundaries (`actions.interaction`) in prose. Put event links in top-level
-  `sync`. Boundaries and event links can point to either kind of concept.
-
-### Write one entry per promise
-
-Use English keywords and the project's `locale` for names and reasons (default `ko`, Korean).
-Use Unicode identifiers without spaces. Keep the original arrays of strings and the single
-operational principle string. With `notationVersion: 1`, prefix formal entries in the five fields
-with `formal: `. Ordinary text stays prose. Without the version, even those prefixes are literal.
-When enabling v1, prepend `plain: ` once to existing prose starting with `formal: ` or `plain: `.
-Remove only that first escape when reading. Replace the original entry when converting it.
-
-The optional arrays `typeParameters` (unique names), `actions.signatures` and `sync` require v1
-when populated. Omit empty arrays. Their strings take **no prefix**. Example fragment for
-`locale: en`, assuming an atomic notification concept:
-
-```json
-{
-  "notationVersion": 1,
-  "typeParameters": ["Order"],
-  "state": { "managed": ["formal: status: Order -> {open, shipped, cancelled}"] },
-  "actions": {
-    "signatures": ["cancel(order: Order) -> success | failure \"Already shipped\""],
-    "allow": ["formal: cancel(order) if status(order) = open"],
-    "restrict": ["formal: cancel(order) if status(order) = shipped -> failure \"Already shipped\""]
-  },
-  "principle": {
-    "immutableRules": ["formal: after cancel(order) -> success: status(order) = cancelled"],
-    "operationalPrinciple": "formal: after cancel(order) -> success: @notification.notify(order)"
-  },
-  "sync": [
+  "purpose": "A cancelled order has no valid receipt.",
+  "concepts": ["order", "receipt"],
+  "conceptNames": { "Order": "order", "Receipt": "receipt" },
+  "syncs": [
     {
-      "name": "notifyCancellation",
-      "when": "cancel(order) -> success",
-      "then": ["@notification.notify(order)"]
+      "name": "Void receipt on cancellation",
+      "when": "Order.cancel(o) → done",
+      "then": ["Receipt.voidReceipt(o)"]
     }
-  ]
+  ],
+  "operationalPrinciple": ["after Order.cancel(o), Receipt.voidReceipt(o) → done"]
 }
 ```
 
-- State uses `name: Type`. A `computed name: Type = expression` or `external name: Type` does
-  not count as owned state. Types also include `T[]`, `T?` and parenthesized types.
-- Declare one success (optionally `success(Type)`) and zero or more failures per domain action.
-  Leave out internal steps, code symbols and calling conventions. Events are calls with an optional
-  outcome. An event's `success(value)` describes the actual result.
-- Allow a call unconditionally or with `if`. Restrictions can also use `forbid call` with an optional
-  condition. State how overlapping rules combine. Conditions support comparisons, `in`, `not`,
-  `and`, `or`, parentheses and `forall x in items: condition`.
-- Use `always: condition` or `after event: condition` for invariants. Show one typical outcome with
-  `after event: event` in the operational principle.
-- Give each `sync` a unique name, one `when` event, an optional `where` condition and one or more
-  `then` calls. Bind variables in `when`. State any required ordering explicitly.
+Map every alias to a slug in `concepts`. Qualify each call with an alias and match the declared arity.
+Give each synchronization a unique name, one `when` action event, an optional `where` condition on
+state and at least one `then` action call. Bind inputs in `when` or `where`. Each matching assignment
+triggers the calls once. Record promised order in the scenes. Features have no criterion lines.
+Include real `sources` for synchronizations and follow `conceptpowers:scan` for writing and approval.
+
+## Read v1 and migrate
+
+Unversioned documents treat all five fields as prose. In v1, `formal: ` starts a formal entry and
+`plain: ` escapes prose. Read a single scene string, the old `atomic` flag and event links in `sync`.
+Quality warnings identify references to review. Rewrite descriptions in local terms, clear related
+links when migrating and move event connections into features. For explicit v1 documents, also
+review prose rules, the original independence flag, event links and the legacy feature category.
+These migration warnings do not block approval. Keep existing versions during routine edits.
+
+After updating the plugin and reopening the session, use `conceptpowers:migrate` for a version change.
+`node "<cli>" notation-draft <slug> --root .` previews JSON without writing. Inspect `draft`, `removed`,
+`plain`, `untranslated`, `references`, `syncs` and `issues` together. Replace legacy `if` with `where:`,
+`null` with `none` and `success` with a result name. Drop `formal: `. Preserve links for the feature
+before removing them. Apply the reviewed changes through [trigger C](edit.md).

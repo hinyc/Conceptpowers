@@ -1,7 +1,7 @@
 // @concept:pending-diff
 // src/store/approvedSnapshot.ts — 확정(green) 개념이 검토 중(pending)으로 내려가기 직전의 전체 내용(승인본) 보관소.
 // 파일: docs/conceptpowers/concepts/.approved/<slug>.json. 개념 목록(concepts/data)과 섞이지 않는 따로 둔 폴더다.
-import { readFile, readdir, rm } from 'node:fs/promises';
+import { lstat, readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cpPaths } from '../paths.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
@@ -85,7 +85,7 @@ export async function restoreApprovedRaw(
   else await writeFileAtomic(fileOf(root, slug), previous);
 }
 
-// 승인본 폴더 정리 — 사라진 개념이거나 지금 green인 개념의 승인본을 지운다(pending/red는 둔다).
+// 사라지거나 다시 green이 된 개념·기능의 승인본을 정리한다. pending/red는 둔다.
 // 하나가 지워지지 않아도 나머지는 계속 지우고, 끝에 실패를 모아 던진다(결산은 실패를 따로 알린다).
 export async function pruneApprovedSnapshots(
   root: string,
@@ -93,24 +93,31 @@ export async function pruneApprovedSnapshots(
   greenSlugs: ReadonlySet<string>
 ): Promise<string[]> {
   const dir = cpPaths(root).approvedDir;
-  let names: string[];
-  try {
-    names = await readdir(dir);
-  } catch (error) {
-    if (isMissing(error)) return [];
-    throw error;
-  }
   const removed: string[] = [];
   const failures: string[] = [];
-  for (const name of names) {
-    if (!name.endsWith('.json')) continue;
-    const slug = name.slice(0, -'.json'.length);
-    if (liveSlugs.has(slug) && !greenSlugs.has(slug)) continue;
+  for (const [folder, prefix] of [
+    [dir, ''],
+    [join(dir, 'features'), 'feature:'],
+  ]) {
+    let names: string[];
     try {
-      await rm(join(dir, name));
-      removed.push(slug);
+      // 저장소 밖의 JSON을 승인본으로 오인해 지우지 않도록 링크를 따라가지 않는다.
+      if ((await lstat(folder)).isSymbolicLink()) throw new Error('Unexpected snapshot symlink');
+      names = await readdir(folder);
     } catch (error) {
-      failures.push(`${name}: ${(error as Error).message}`);
+      if (isMissing(error)) continue;
+      throw error;
+    }
+    for (const name of names) {
+      if (!name.endsWith('.json')) continue;
+      const slug = prefix + name.slice(0, -'.json'.length);
+      if (liveSlugs.has(slug) && !greenSlugs.has(slug)) continue;
+      try {
+        await rm(join(folder, name));
+        removed.push(slug);
+      } catch (error) {
+        failures.push(`${name}: ${(error as Error).message}`);
+      }
     }
   }
   if (failures.length > 0)

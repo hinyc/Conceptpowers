@@ -1,5 +1,12 @@
 // @concept:init-gate @concept:plugin-version-sync @concept:governance-mode @concept:human-owns-contract @concept:settled-status
-// @concept:output-locale
+// @concept:output-locale @concept:feature-spec-bridge
+import {
+  attestFeature,
+  approveFeature,
+  requireFeature,
+  featureTouchError,
+} from './feature/approval.js';
+import type { FeatureIssue } from './feature/check.js';
 import { Command, CommanderError } from 'commander';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -41,7 +48,7 @@ import { checkConceptQuality } from './concept/quality.js';
 import { recordAttest } from './concept/attest.js';
 import { resolveComparedScope } from './concept/attestScope.js';
 import { recordTestReview } from './concept/testReview.js';
-import { recordNoCode } from './drift/noCode.js';
+import { recordNoCode, recordFeatureNoCode } from './drift/noCode.js';
 import { listReferenceFiles } from './init/reference.js';
 import { checkReferencePaths } from './init/referencePaths.js';
 import { addReferencePath } from './init/addReferencePath.js';
@@ -128,7 +135,9 @@ export async function runCli(
     // 플러그인 업데이트 후 version sync가 아직 안 됐으면 여기서 자동으로 맞추고 계속 진행한다.
     // version-sync 명령 자신은 제외(같은 패치 루틴을 스스로 실행) — alias `sync`도 name()은 정식 이름.
     // stdout은 각 명령의 JSON 전용이므로 안내는 stderr 한 줄. 어떤 실패도 명령을 막지 않는다.
-    if (actionCommand.name() === 'version-sync') return;
+    // 초안과 판 조회는 버전 도장이 낡았어도 프로젝트 파일을 쓰지 않는다.
+    if (['version-sync', 'notation-draft', 'notation-status'].includes(actionCommand.name()))
+      return;
     try {
       const pluginRoot =
         process.env.CLAUDE_PLUGIN_ROOT ?? findPluginRoot(dirname(fileURLToPath(import.meta.url)));
@@ -270,6 +279,7 @@ export async function runCli(
 
   program
     .command('approve')
+    .option('--feature', t('2판 기능 승인', 'Approve a version 2 feature.'))
     .allowExcessArguments(false)
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
     .option(
@@ -282,7 +292,10 @@ export async function runCli(
     )
     .argument('<slug>')
     .action(async (slug, o) => {
-      const { record } = await approveWithRecord(o.root, slug, parseApprover(o.by));
+      const by = parseApprover(o.by);
+      const { record } = o.feature
+        ? await approveFeature(o.root, slug, by)
+        : await approveWithRecord(o.root, slug, by);
       await renderViewerToDisk(o.root);
       out(JSON.stringify({ ok: true, slug, by: record.by, ...viewerHint() }));
     });
@@ -357,8 +370,20 @@ export async function runCli(
     .requiredOption('--file <path>', t('feature JSON 파일 경로', 'Path to the feature JSON file.'))
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
     .action(async (o) => {
-      const feature = await writeFeature(o.root, JSON.parse(await readFile(o.file, 'utf8')));
-      out(JSON.stringify({ ok: true, slug: feature.slug, group: feature.group }));
+      const warnings: FeatureIssue[] = [];
+      const feature = await writeFeature(
+        o.root,
+        JSON.parse(await readFile(o.file, 'utf8')),
+        (issue) => warnings.push(issue)
+      );
+      out(
+        JSON.stringify({
+          ok: true,
+          slug: feature.slug,
+          group: feature.group,
+          ...(warnings.length ? { warnings } : {}),
+        })
+      );
     });
 
   program
@@ -445,11 +470,12 @@ export async function runCli(
 
   program
     .command('note-change')
+    .option('--feature', t('2판 기능 변경 사유', 'Record the reason for a v2 feature change.'))
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
     .requiredOption('--reason <reason>', t('변경 사유', 'why the concept changed'))
     .argument('<slug>')
     .action(async (slug, o) => {
-      await noteChange(o.root, slug, o.reason);
+      await noteChange(o.root, o.feature ? 'feature:' + slug : slug, o.reason);
     });
 
   program
@@ -612,6 +638,10 @@ export async function runCli(
 
   program
     .command('attest-consistency')
+    .option(
+      '--feature',
+      t('2판 기능의 정합성 검사 증빙', 'Record consistency evidence for a version 2 feature.')
+    )
     .allowExcessArguments(false)
     .description(
       t(
@@ -641,8 +671,6 @@ export async function runCli(
       if (o.result !== 'pass' && o.result !== 'conflict') {
         throw new Error(`--result must be pass|conflict, got: ${o.result}`);
       }
-      const concept = await readConcept(o.root, slug);
-      if (!concept) throw new Error(`Concept not found: ${slug}`);
       const requested = (o.compared as string)
         .split(',')
         .map((s) => s.trim())
@@ -650,12 +678,28 @@ export async function runCli(
       if (requested.length === 0) {
         throw new Error('--compared must list at least one concept slug (or "all")');
       }
+      if (o.feature) {
+        const entry = await attestFeature(
+          o.root,
+          slug,
+          o.result,
+          requested,
+          o.note,
+          locale,
+          o.forDedupe
+        );
+        out(JSON.stringify({ ok: true, slug, ...entry }));
+        return;
+      }
+      const concept = await readConcept(o.root, slug);
+      if (!concept) throw new Error(`Concept not found: ${slug}`);
       // 증빙은 비교 대상(서로 가리킴·같은 코드·같은 묶음) 전부와 견준 기록이어야 한다 — 비교 대상이 없거나
       // 중복 정리 실행이면 다른 모든 개념(settled-status).
-      const knownSlugs = (await listConcepts(o.root)).map((c) => c.slug);
-      const scope = requested.includes('all')
-        ? undefined
-        : await computeCompareScope(o.root, slug, { forDedupe: o.forDedupe === true });
+      const scope =
+        requested.includes('all') && concept.notationVersion !== 2
+          ? undefined
+          : await computeCompareScope(o.root, slug, { forDedupe: o.forDedupe === true });
+      const knownSlugs = scope ? scope.all : (await listConcepts(o.root)).map((c) => c.slug);
       const compared = resolveComparedScope(slug, requested, knownSlugs, scope, locale);
       const entry = await recordAttest(o.root, concept, o.result, {
         compared,
@@ -744,6 +788,10 @@ export async function runCli(
 
   program
     .command('attest-no-code')
+    .option(
+      '--feature',
+      t('2판 기능의 코드무관 기록', 'Record a no-code decision for a v2 feature.')
+    )
     .allowExcessArguments(false)
     .description(
       t(
@@ -768,6 +816,14 @@ export async function runCli(
     .action(async (slug, o) => {
       const by = parseApprover(o.by);
       await assertApproverAllowed(o.root, by);
+      if (o.feature) {
+        const feature = await requireFeature(o.root, slug, await listFeatures(o.root));
+        const untouched = await featureTouchError(o.root, feature, by, locale);
+        if (untouched) throw new Error(untouched);
+        const entry = await recordFeatureNoCode(o.root, feature, o.note, by);
+        out(JSON.stringify({ ok: true, slug: 'feature:' + slug, ...entry }));
+        return;
+      }
       const concept = await readConcept(o.root, slug);
       if (!concept) throw new Error(`Concept not found: ${slug}`);
       const untouched = await assertTouchedForApprover(o.root, slug, by);

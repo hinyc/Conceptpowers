@@ -48,13 +48,23 @@ export async function recordSettle(
   from: SettleEntry['from'],
   by: Approver
 ): Promise<SettleEntry> {
+  return recordSettleFor(root, concept.slug, contractHash(concept), from, by);
+}
+
+export async function recordSettleFor(
+  root: string,
+  key: string,
+  hash: string,
+  from: SettleEntry['from'],
+  by: Approver
+): Promise<SettleEntry> {
   const entry = SettleEntry.parse({
-    hash: contractHash(concept),
+    hash,
     by,
     from,
     at: new Date().toISOString(),
   });
-  const next: SettleLog = { ...(await readSettleLogStrict(root)), [concept.slug]: entry };
+  const next: SettleLog = { ...(await readSettleLogStrict(root)), [key]: entry };
   await writeFileAtomic(cpPaths(root).settledFile, JSON.stringify(next, null, 2) + '\n');
   return entry;
 }

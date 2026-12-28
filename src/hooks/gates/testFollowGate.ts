@@ -1,6 +1,6 @@
 // @concept:concept-driven-tests
 // src/hooks/gates/testFollowGate.ts
-// 바뀐 개념에 딸린 검사가 이번 커밋에 따라왔는지 본다. 이번 커밋에 맞물린 개념
+// 바뀐 개념에 딸린 검사가 이번 커밋에 따라왔는지 본다. 이번 커밋에 걸린 개념
 // (문서나 연결 코드가 스테이징된 개념)만 본다 — 무관한 커밋은 붙잡지 않는다.
 // 통과 조건은 셋 중 하나: (1) 그 개념에 연결된 검사 파일이 스테이징됐다,
 // (2) 스테이징된 검사 파일의 이름표가 그 개념을 가리킨다(지도에 아직 없는 새 검사 — 이름표만 있는 빈 파일은 제외),
@@ -27,7 +27,7 @@ export const checkTestFollow: GateCheck = async (input) => {
   if (cfg?.conceptDrivenTests === false) return null; // 스위치로 끌 수 있다
   const testGlobs = cfg?.testGlobs?.length ? cfg.testGlobs : defaultTestGlobs();
 
-  // 맞물린 개념만 본다(drift-reconcile의 맞물림 재료 재사용, 계산은 driftGate와 메모 공유) —
+  // 걸린 개념만 본다(drift-reconcile의 걸림 재료 재사용, 계산은 driftGate와 메모 공유) —
   // 바뀐 개념의 문서나 연결 코드가 이번 커밋에 하나도 안 들어왔으면, 무관한 커밋을 붙잡지 않는다.
   // 어긋남 계산이 실패하면 던진다 — 이 게이트도 실행 실패로 잡혀 강도에 맞춰 대응된다(조용히 열리지 않는다).
   const engaged = await engagedDrift(input);

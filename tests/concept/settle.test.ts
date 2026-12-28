@@ -21,12 +21,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 import { readConcept, writeConcept } from '../../src/store/conceptStore.js';
-import { recordAttest } from '../../src/concept/attest.js';
+import { recordAttest, recordAttestFor } from '../../src/concept/attest.js';
 import { setPendingConflict } from '../../src/concept/pendingConflicts.js';
 import { approveWithRecord, inspectSettle, settleConcept } from '../../src/concept/settle.js';
 import { readSettleLog } from '../../src/concept/settleLog.js';
 import { parseConcept } from '../../src/schema/concept.js';
-import { contractHash } from '../../src/drift/hash.js';
+import { contractHash, contractHashV4 } from '../../src/drift/hash.js';
 import { commitAutoApprove } from '../helpers/autoApproveSwitch.js';
 
 const pending = {
@@ -64,6 +64,13 @@ describe('settleConcept', () => {
   it('증빙이 없으면 거부하고 바꾸지 않는다 [규칙: 검사 증빙이 있을 것]', async () => {
     expect(await codes()).toEqual(['no-attest']);
     expect((await readConcept(root, 'pay-rule'))?.status).toBe('pending');
+  });
+
+  it('4판에서 통과한 증빙으로 같은 계약을 정착하면 5판 기록을 남긴다', async () => {
+    const concept = parseConcept(pending);
+    await recordAttestFor(root, concept.slug, contractHashV4(concept), 'pass', {});
+    expect(await codes()).toEqual([]);
+    expect((await readSettleLog(root))[concept.slug].hash).toBe(contractHash(concept));
   });
 
   it('충돌 결과의 증빙이면 거부한다 [규칙: 검사 증빙 — 통과한 기록]', async () => {

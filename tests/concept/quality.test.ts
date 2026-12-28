@@ -20,7 +20,7 @@
 //    → 표기 경고(인자 개수)는 quality 경고로 싣고 통과 여부를 바꾸지 않는다
 import { describe, it, expect } from 'vitest';
 import { checkConceptQuality } from '../../src/concept/quality.js';
-import { parseConcept } from '../../src/schema/concept.js';
+import { parseConcept, parseStoredConcept } from '../../src/schema/concept.js';
 import { passwordKo, readDoc, withSection } from './v2Samples.js';
 
 // 기본 픽스처에 근거 하나를 둔다 — 근거 규칙은 아래 전용 시나리오에서만 검증하고,
@@ -43,6 +43,60 @@ function makeConcept(over: Record<string, unknown> = {}) {
 }
 
 describe('checkConceptQuality', () => {
+  it.each([true, false])(
+    '1판의 평문 규칙과 atomic=%s·기능 분류는 이전 안내만 한다 [규칙: 옛 판 기준으로 승격]',
+    (atomic) => {
+      const c = makeConcept({
+        notationVersion: 1,
+        atomic,
+        category: ['behavior', 'feature'],
+        actions: {
+          allow: ['plain: 검사 대상이 있으면 확인할 수 있다', 'formal: 확인(대상)'],
+          restrict: ['결과가 나온 뒤에는 바꾸지 못한다'],
+        },
+        principle: {
+          immutableRules: ['검사 결과는 항상 같은 대상에 속한다'],
+          operationalPrinciple: '대상을 확인하면 결과가 나온다',
+        },
+      });
+      for (const locale of ['ko', 'en'] as const) {
+        const r = checkConceptQuality(c, [], locale);
+        expect(r.ok).toBe(true);
+        const migration = r.warnings.filter((w) =>
+          w.includes(locale === 'ko' ? '2판' : 'version 2')
+        );
+        expect(migration.map((w) => w.split(' — ')[0]).sort()).toEqual(
+          [
+            'atomic:1',
+            'category[1]:1',
+            'state.managed[0]:1',
+            'actions.allow[0]:8',
+            'actions.restrict[0]:1',
+            'principle.immutableRules[0]:1',
+            'principle.operationalPrinciple:1',
+          ].sort()
+        );
+        expect(migration.join(' ')).toContain('behavior');
+      }
+    }
+  );
+
+  it('1판 용어의 빈 작동 원리와 설명은 이전할 평문 규칙이 아니다', () => {
+    const c = makeConcept({
+      notationVersion: 1,
+      category: ['term'],
+      state: {},
+      principle: {},
+      description: { definition: '뜻', example: '예시' },
+    });
+    expect(checkConceptQuality(c).warnings).toEqual([]);
+    const stored = parseStoredConcept({ ...c, sync: [] });
+    expect(checkConceptQuality(stored, [], 'en')).toMatchObject({
+      ok: true,
+      warnings: [expect.stringContaining('sync:1 — Remove the sync field')],
+    });
+  });
+
   it('규칙 0개(allow/restrict/immutableRules 모두 빈)면 결격', () => {
     const r = checkConceptQuality(makeConcept());
     expect(r.ok).toBe(false);

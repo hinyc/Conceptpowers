@@ -21,6 +21,9 @@ import { writeConcept } from '../../src/store/conceptStore.js';
 import { listChangedConcepts, loosenedRules } from '../../src/concept/changed.js';
 import { recordAttest } from '../../src/concept/attest.js';
 import { settleConcept } from '../../src/concept/settle.js';
+import { recordSettleFor } from '../../src/concept/settleLog.js';
+import { contractHashV4 } from '../../src/drift/hash.js';
+import { appendHistory } from '../../src/drift/history.js';
 import { readConcept } from '../../src/store/conceptStore.js';
 import { parseConcept } from '../../src/schema/concept.js';
 import { runCli } from '../../src/cli.js';
@@ -86,6 +89,16 @@ describe('loosenedRules', () => {
 });
 
 describe('listChangedConcepts (기본 기준: 승인본, 없으면 마지막 커밋)', () => {
+  it('4판 정착 기록과 지금 계약이 같으면 정착 주체와 그때의 사유를 보인다', async () => {
+    const slug = 'pay-rule';
+    const hash = contractHashV4(parseConcept(make(slug)));
+    await recordSettleFor(root, slug, hash, 'pending', 'auto-approver');
+    await appendHistory(root, { slug, hash, reason: '같은 계약 재검토' });
+    expect((await listChangedConcepts(root)).concepts).toMatchObject([
+      { slug, kind: 'status', settledBy: 'auto-approver', reason: '같은 계약 재검토' },
+    ]);
+  });
+
   it('계약이 바뀐 개념만 싣고 바뀐 이유·차이 볼 자리를 싣는다 [규칙: 바뀐 이유 한 줄과 차이를 볼 자리]', async () => {
     await editConceptWithNote(
       root,

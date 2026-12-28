@@ -85,6 +85,8 @@ import { recordAttest } from '../../src/concept/attest.js';
 import { parseConcept } from '../../src/schema/concept.js';
 import { saveApprovedSnapshot } from '../../src/store/approvedSnapshot.js';
 import { cpPaths } from '../../src/paths.js';
+import { readFeature, writeFeature } from '../../src/store/featureStore.js';
+import { postKo } from '../concept/v2Samples.js';
 
 describe('contentType', () => {
   it('확장자별 MIME을 반환한다', () => {
@@ -554,6 +556,67 @@ describe('handleApi', () => {
     expect((r.json as { downgradedToPending: boolean }).downgradedToPending).toBe(true);
     expect((await readConcept(root, 'admin-role'))?.status).toBe('pending');
     expect((await readConcept(root, 'admin-role'))?.title).toBe('New');
+  });
+
+  it('2판 개념을 고쳐도 문서 언어와 동작 선언·장면 목록은 유지된다', async () => {
+    const before = await writeConcept(root, postKo);
+    const save = (patch: unknown) =>
+      handleApi(
+        root,
+        req({ method: 'PUT', url: '/api/concept/post', body: JSON.stringify({ patch }) })
+      );
+    expect((await save({ title: '새 글' })).status).toBe(200);
+    expect((await save({ sync: [] })).status).toBe(400);
+    expect(await readConcept(root, 'post')).toMatchObject({
+      title: '새 글',
+      notationLanguage: 'ko',
+      actions: before.actions,
+      principle: before.principle,
+    });
+  });
+
+  describe('GET /api/feature/:slug/approved', () => {
+    const get = (over: Partial<ApiRequest> = {}) =>
+      handleApi(root, req({ url: '/api/feature/admin-role/approved', ...over }));
+    const store = (data: string) => {
+      const dir = join(cpPaths(root).approvedDir, 'features');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'admin-role.json'), data);
+    };
+    const create = () =>
+      writeFeature(root, {
+        slug: 'admin-role',
+        title: '관리자',
+        notationVersion: 2,
+        notationLanguage: 'ko',
+        purpose: '관리자를 정한다',
+        concepts: [],
+        codePaths: [],
+      });
+    it('같은 이름의 개념과 기능을 구분하고 현재 기능을 바꾸지 않는다', async () => {
+      await writeConcept(root, base);
+      expect((await get()).status).toBe(404);
+      const current = await create();
+      expect(await get()).toEqual({ status: 200, json: { approved: null } });
+      const feature = { ...current, status: 'green', title: '승인된 관리자' };
+      store(JSON.stringify(feature));
+      expect(await get()).toEqual({ status: 200, json: { approved: { feature } } });
+      expect(await readFeature(root, 'admin-role')).toEqual(current);
+      expect(await get({ url: '/api/concept/admin-role/approved' })).toEqual({
+        status: 200,
+        json: { approved: null },
+      });
+    });
+    it('읽기 이외의 요청과 잘못된 이름표를 거부하고 승인본 오류를 가린다', async () => {
+      expect((await get({ method: 'POST' })).status).toBe(405);
+      expect((await get({ url: '/api/feature/a%2Fb/approved' })).status).toBe(400);
+      await create();
+      store('{');
+      expect(await get()).toEqual({
+        status: 500,
+        json: { error: 'approved snapshot is unreadable' },
+      });
+    });
   });
 
   describe('GET /api/concept/:slug/approved [규칙: 비교하면서 개념 내용이나 상태를 바꾸지 않는다]', () => {

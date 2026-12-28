@@ -9,7 +9,7 @@
 //  - drift-reconcile 불변 "약속에 해당하는 항목 중 하나라도 값이 바뀌면 반드시 다른 지문이 나온다"
 //    → 2판 작동 원리는 여러 줄 전체가 지문에 든다
 import { describe, it, expect } from 'vitest';
-import { contractHash } from '../../src/drift/hash.js';
+import { contractHash, contractHashV4, sameContractHash } from '../../src/drift/hash.js';
 import { parseStoredConcept } from '../../src/schema/concept.js';
 
 const v1Rich = {
@@ -88,26 +88,47 @@ describe('4판 계약 지문 고정값 (설치판 1.27.1과 같은 값)', () => 
     ['1판 형식 항목이 든 견본', v1Rich, '4:62bb389327b2'],
     ['판 표시 없는 평문 견본', plain, '4:51bf9e4face2'],
   ])('%s', (_name, doc, expected) => {
-    expect(contractHash(parseStoredConcept(doc))).toBe(expected);
+    const concept = parseStoredConcept(doc);
+    expect(contractHashV4(concept)).toBe(expected);
+    expect(sameContractHash(expected, contractHash(concept), concept)).toBe(true);
+    const changed = parseStoredConcept({ ...doc, purpose: { reason: '달라진 목적' } });
+    expect(sameContractHash(expected, contractHash(changed), changed)).toBe(false);
   });
 
-  it('2판 문서도 지문을 내고 작동 원리 여러 줄이 모두 든다', () => {
-    const v2 = {
+  it('3판 평문을 그대로 인정하고 그 평문에 형식 선언을 덧붙이면 변경으로 본다', () => {
+    const concept = parseStoredConcept(plain);
+    const prior = '3:51bf9e4face2';
+    expect(sameContractHash(prior, contractHash(concept), concept)).toBe(true);
+    const changed = parseStoredConcept({
       ...plain,
-      notationVersion: 2,
-      notationLanguage: 'ko',
-      state: { managed: ['보관: 항목 → 수'] },
-      actions: { allow: ['넣기(x)'] },
-      principle: { operationalPrinciple: ['넣기(x) → 완료', '비우기(x) → 완료'] },
-    };
-    const first = contractHash(parseStoredConcept(v2));
-    const changed = contractHash(
-      parseStoredConcept({
-        ...v2,
-        principle: { operationalPrinciple: ['넣기(x) → 완료', '비우기(x) → 비움'] },
-      })
-    );
-    expect(first).toMatch(/^4:/);
-    expect(changed).not.toBe(first);
+      notationVersion: 1,
+      typeParameters: ['T'],
+      state: { managed: ['plain: ' + plain.state.managed[0]] },
+      actions: { ...plain.actions, restrict: ['plain: ' + plain.actions.restrict[0]] },
+    });
+    expect(sameContractHash(prior, contractHash(changed), changed)).toBe(false);
   });
+
+  it.each([contractHashV4, contractHash])(
+    '2판 문서의 작동 원리 여러 줄이 모두 든다 (%s)',
+    (hash) => {
+      const v2 = {
+        ...plain,
+        notationVersion: 2,
+        notationLanguage: 'ko',
+        state: { managed: ['보관: 항목 → 수'] },
+        actions: { allow: ['넣기(x)'] },
+        principle: { operationalPrinciple: ['넣기(x) → 완료', '비우기(x) → 완료'] },
+      };
+      const first = hash(parseStoredConcept(v2));
+      const changed = hash(
+        parseStoredConcept({
+          ...v2,
+          principle: { operationalPrinciple: ['넣기(x) → 완료', '비우기(x) → 비움'] },
+        })
+      );
+      expect(first.startsWith(hash === contractHashV4 ? '4:' : '5:')).toBe(true);
+      expect(changed).not.toBe(first);
+    }
+  );
 });

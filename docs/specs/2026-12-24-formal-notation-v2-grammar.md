@@ -1,8 +1,7 @@
 # Conceptpowers 형식 표기 2판 — 문법 명세
 
 - 쓴 날: 2026-12-24
-- 상태: **명세 (구현 전)**. [계획](2026-12-18-formal-notation-and-followup-plan.md) Phase 0의 남은 일 "3-2 문법을 별도 명세로 굳힌다"를 받는다.
-  Phase 1(개념 2판 파서·표기 읽기)과 Phase 2(기능 2판 검사)는 이 문서만 보고 구현한다. 스킬 안내서로 옮기는 일은 Phase 5다.
+- 상태: **개발판 기준 명세**. [계획](2026-12-18-formal-notation-and-followup-plan.md)의 개념·기능 검사와 작성 안내서에 반영했다. 2026-12-28에 1판 이전 경고와 평문 이름표 판정을 보완했다.
 - 근거: 계획 1-2·1-3·1-4·3-1~3-6·4-0·6절, [시범](2026-12-18-formal-notation-trial.md) 5절, 1판 구현
   `src/concept/notationParser.ts`·`src/concept/notation.ts`·`src/schema/concept.ts`·`src/drift/hash.ts` (커밋 `ee3cfa3`), `concept-scope` 불변 4(2026-12-24 정착)
 - **정한 것 `[Dn]`**: 계획이 정하지 않아 이 명세가 정한 세부다. 계획 1절·6절의 뜻(논문 방식, 한국어 예약어, 모든 개념 독립, 1판 호환)에 맞춰 정했고 14절에 한 줄씩 모았다.
@@ -432,11 +431,18 @@ criterion = "plain: " name ":" TEXT ;
 - **자기 참조는 허용한다** — 자기 이름표는 어느 칸에 나와도 참조로 세지 않는다. 다른 개념의 값은 타입 매개변수처럼 무엇인지 모른 채 받는다.
 - 형식 항목(관리 대상·행동·규칙·작동 원리)에서는 점 붙은 이름(`E_DOTTED_NAME`)과 `@이름표`(`E_AT_REFERENCE`)로 가린다. 다른 개념의 이름표와 같은 낱말(`post`)이 이름으로 나와도 그 문서의 이름이다.
   평문 칸·기준 줄의 글·관련 개념 목록은 1판처럼 이름표 경계로 찾는다 [D47].
+  영문자·숫자·붙임표가 바로 앞뒤에 없으면 독립된 이름표로 본다. 예를 들어 다른 개념의 이름표가 `user`라면
+  `The user can cancel`은 일반 명사로 썼어도 걸리고 `users`나 `user-name`은 이 이름표로 걸리지 않는다.
+  일반 명사는 문맥에 맞게 풀어 쓰고, 실제 사건 연결은 기능의 맞물림으로 옮긴다.
 
 ### 8-3. 1판 문서
 
 - 읽기·문법·검사는 지금 그대로(부록 A). `atomic`·`sync`·분류 `feature`도 읽는다.
-- 다른 개념 참조는 지금 결격 규칙을 그대로 두고, 허용되던 참조(비원자 → 원자, `sync`의 `@이름표`)와 상호작용·관련 목록의 다른 개념 이름표에 **경고** `W_V1_REFERENCE` "2판으로 옮길 때 기능의 맞물림으로 뺀다"를 더한다(계획 3-5). 근거 칸은 1판에서도 보지 않는다.
+- 1판과 판 표시 없는 문서는 기존 참조 결격 규칙을 유지한다. 이미 결격인 참조는 경고로 되풀이하지 않는다.
+  `W_V1_REFERENCE`는 설명·목적·평문 항목·상호작용·관련 목록의 다른 이름표와, 행동 선언·형식 항목·`sync`의 명시 참조를 알린다.
+  설명과 목적은 해당 개념의 말로 풀고, 관련 목록은 비우며, 사건 연결은 기능의 맞물림으로 옮긴다. 근거 칸은 검사하지 않는다.
+- `notationVersion: 1`인 문서의 품질 검사에서는 평문 항목, `atomic`·`sync` 칸, `feature` 분류도 경고한다.
+  판 표시 없는 문서에는 이 네 경고를 추가하지 않는다. 이전 경고는 문서를 바꾸거나 승격을 막지 않는다.
 - 1판·판 표시 없는 문서에 `notationLanguage`나 배열 작동 원리가 있으면 `E_V1_FIELD`(결격) — 1.27.x가 읽지 못하는 모양이라 새 엔진도 쓰지 않는다(계획 4-0 규칙 1). 읽기는 막지 않는다 [D29].
 
 ### 8-4. 판을 올릴 때의 접두어 뒤집기 [D30]
@@ -499,9 +505,17 @@ criterion = "plain: " name ":" TEXT ;
 | `E_ATOMIC_V2` | 결격 | 2 | 2판 개념에는 atomic이 없습니다 — 모든 개념은 독립입니다 | Version 2 concepts have no atomic flag |
 | `E_SYNC_IN_CONCEPT` | 결격 | 2 | 2판 개념에는 맞물림(sync) 칸이 없습니다 — 기능의 맞물림에 적습니다 | Version 2 concepts have no sync — put it in a feature |
 | `E_CATEGORY_FEATURE` | 결격 | 2 | 2판 개념은 분류 feature를 쓰지 않습니다 — behavior로 씁니다 | Version 2 concepts cannot use category feature — use behavior |
-| `E_CONCEPT_REFERENCE` | 결격 | 2 | 다른 개념 `X`를 가리킵니다 — 개념 사이 연결은 기능의 맞물림에 적습니다 | References concept `X` — connections between concepts belong in a feature's sync |
+| `E_CONCEPT_REFERENCE` | 결격 | 2 | 다른 개념 `X`를 가리킵니다 — 개념 사이 연결은 기능의 맞물림에 적습니다. 이름표와 겹친 일반 낱말이면 뜻을 유지해 바꿔 쓰세요 | References concept `X` — connections between concepts belong in a feature's sync. If an ordinary word matches the slug, rephrase it without changing its meaning |
 | (1판 참조 결격 · 이름 중복 · 판 표시 필요 · 미등록 참조) | 결격 | 1 | 지금 그대로 | 지금 그대로 |
-| `W_V1_REFERENCE` | 경고 | 1 | 2판으로 옮길 때 `X` 참조를 기능의 맞물림으로 뺍니다 | Move the reference to `X` into a feature's sync when upgrading to version 2 |
+| `W_V1_REFERENCE` (규칙·사건 연결) | 경고 | 1·판 표시 없음 | 2판으로 옮길 때 `X` 참조를 기능의 맞물림으로 뺍니다 | Move the reference to `X` into a feature's sync when upgrading to version 2 |
+| `W_V1_REFERENCE` (설명·목적) | 경고 | 1·판 표시 없음 | 2판으로 옮길 때 `X` 이름표 없이 뜻을 풀어 씁니다 | Rephrase without the slug `X` when upgrading to version 2 |
+| `W_V1_REFERENCE` (행동 선언) | 경고 | 1 | 2판으로 옮길 때 `X` 참조를 독립된 타입으로 바꿉니다 | Replace the reference to `X` with an independent type when upgrading to version 2 |
+| `W_V1_REFERENCE` (상호작용) | 경고 | 1·판 표시 없음 | 2판으로 옮길 때 `X` 이름표 없이 역할 경계만 적습니다 | Describe the boundary without the slug `X` when upgrading to version 2 |
+| `W_V1_REFERENCE` (관련 목록) | 경고 | 1·판 표시 없음 | 2판으로 옮길 때 `X` 참조를 지우고 관련 개념 목록을 비웁니다 | Remove `X` and clear the related concepts list when upgrading to version 2 |
+| `W_V1_PLAIN` | 경고 | 1 | 2판으로 옮길 때 평문을 형식으로 쓰고 판단 기준만 이름을 붙여 평문으로 남깁니다 | When upgrading to version 2, formalize this entry and keep only named judgment criteria in prose |
+| `W_V1_ATOMIC` | 경고 | 1 | 2판으로 옮길 때 atomic 칸을 지웁니다 | Remove the atomic field when upgrading to version 2 |
+| `W_V1_SYNC` | 경고 | 1 | 2판으로 옮길 때 사건 연결을 기능의 맞물림에 적고 sync 칸을 지웁니다 | Remove the sync field after moving event links to a feature's syncs when upgrading to version 2 |
+| `W_V1_CATEGORY_FEATURE` | 경고 | 1 | 2판으로 옮길 때 feature 분류를 behavior로 바꿉니다 | Replace category feature with behavior when upgrading to version 2 |
 | `W_ARITY` | 경고 | 2 | `X`는 인자 n개를 받습니다 (m개) | `X` takes n arguments (got m) |
 | `E_PLAIN_IN_FEATURE` | 결격 | 기능 | 기능에는 평문 항목을 쓰지 않습니다 | Features have no plain entries |
 | `E_UNDECLARED_NAME` | 결격 | 기능 | 선언되지 않은 이름 `X` | Undeclared name `X` |

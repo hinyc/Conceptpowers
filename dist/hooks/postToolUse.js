@@ -5137,9 +5137,23 @@ var KO = {
   E_CRITERION_MISSING: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 plain: ${x}: \uD55C \uBB38\uC7A5`,
   E_CRITERION_UNUSED: ([x]) => `\uAE30\uC900 \uC904 ${withObject(x)} \uBD80\uB974\uB294 \uD615\uC2DD \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4`,
   E_CRITERION_DUPLICATE: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC774\uBBF8 \uC788\uC2B5\uB2C8\uB2E4`,
-  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4`,
+  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4. \uC774\uB984\uD45C\uC640 \uACB9\uCE5C \uC77C\uBC18 \uB0B1\uB9D0\uC774\uBA74 \uB73B\uC744 \uC720\uC9C0\uD574 \uBC14\uAFD4 \uC4F0\uC138\uC694`,
   W_ARITY: ([x, n, m]) => `${withTopic(x)} \uC778\uC790 ${n}\uAC1C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4 (${m}\uAC1C)`,
-  W_V1_REFERENCE: ([x]) => `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`
+  W_V1_PLAIN: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uD3C9\uBB38\uC744 \uD615\uC2DD\uC73C\uB85C \uC4F0\uACE0 \uD310\uB2E8 \uAE30\uC900\uB9CC \uC774\uB984\uC744 \uBD99\uC5EC \uD3C9\uBB38\uC73C\uB85C \uB0A8\uAE41\uB2C8\uB2E4",
+  W_V1_ATOMIC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C atomic \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_SYNC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uC0AC\uAC74 \uC5F0\uACB0\uC744 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uACE0 sync \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_CATEGORY_FEATURE: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C feature \uBD84\uB958\uB97C behavior\uB85C \uBC14\uAFC9\uB2C8\uB2E4",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uC9C0\uC6B0\uACE0 \uAD00\uB828 \uAC1C\uB150 \uBAA9\uB85D\uC744 \uBE44\uC6C1\uB2C8\uB2E4`;
+    if (field === "actions.interaction")
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uC5ED\uD560 \uACBD\uACC4\uB9CC \uC801\uC2B5\uB2C8\uB2E4`;
+    if (field.startsWith("actions.signatures["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uB3C5\uB9BD\uB41C \uD0C0\uC785\uC73C\uB85C \uBC14\uAFC9\uB2C8\uB2E4`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uB73B\uC744 \uD480\uC5B4 \uC501\uB2C8\uB2E4`;
+    return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`;
+  }
 };
 var EN = {
   E_TOKEN: () => "Expected token",
@@ -5167,9 +5181,23 @@ var EN = {
   E_CRITERION_MISSING: ([x]) => `Judgment ${x} has no criterion line \u2014 plain: ${x}: one sentence`,
   E_CRITERION_UNUSED: ([x]) => `No formal entry uses criterion ${x}`,
   E_CRITERION_DUPLICATE: ([x]) => `Duplicate criterion line for ${x}`,
-  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync`,
+  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync. If an ordinary word matches the slug, rephrase it without changing its meaning`,
   W_ARITY: ([x, n, m]) => `${x} takes ${n} arguments (got ${m})`,
-  W_V1_REFERENCE: ([x]) => `Move the reference to ${x} into a feature's sync when upgrading to version 2`
+  W_V1_PLAIN: () => "When upgrading to version 2, formalize this entry and keep only named judgment criteria in prose",
+  W_V1_ATOMIC: () => "Remove the atomic field when upgrading to version 2",
+  W_V1_SYNC: () => "Remove the sync field after moving event links to a feature's syncs when upgrading to version 2",
+  W_V1_CATEGORY_FEATURE: () => "Replace category feature with behavior when upgrading to version 2",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `Remove ${x} and clear the related concepts list when upgrading to version 2`;
+    if (field === "actions.interaction")
+      return `Describe the boundary without the slug ${x} when upgrading to version 2`;
+    if (field.startsWith("actions.signatures["))
+      return `Replace the reference to ${x} with an independent type when upgrading to version 2`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `Rephrase without the slug ${x} when upgrading to version 2`;
+    return `Move the reference to ${x} into a feature's sync when upgrading to version 2`;
+  }
 };
 function notationMessage(code, detail, locale) {
   return (locale === "ko" ? KO : EN)[code](detail);
@@ -5809,16 +5837,61 @@ var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
 import { createHash } from "node:crypto";
-var CONTRACT_HASH_VERSION = 4;
-function value(entry2) {
-  if (!entry2.formal) return entry2.text;
-  return entry2.parsed ? { formal: entry2.parsed.normalized } : { invalid: entry2.text };
+
+// src/feature/notation.ts
+function parseLine(feature, kind, text) {
+  if (text.startsWith("formal: ")) throw new NotationError(0, "formal: ", "E_LEGACY_PREFIX");
+  return parseNotation(kind, text, {
+    version: 2,
+    mode: "feature",
+    language: feature.notationLanguage
+  });
 }
-function contractHash(c) {
+function irOf(feature, kind, text) {
+  try {
+    return parseLine(feature, kind, text).ir;
+  } catch (e) {
+    if (!(e instanceof NotationError)) throw e;
+    return "#invalid: " + text;
+  }
+}
+function syncIr(feature, sync) {
+  return [
+    irOf(feature, "when", sync.when),
+    sync.where === void 0 ? null : irOf(feature, "where", sync.where),
+    sync.then.map((line) => irOf(feature, "then", line))
+  ];
+}
+function featureContract(feature) {
+  return JSON.stringify({
+    purpose: feature.purpose ?? "",
+    concepts: [...feature.concepts].sort(),
+    conceptNames: Object.entries(feature.conceptNames ?? {}).map(([name, slug3]) => [name.normalize("NFC"), slug3]).sort(),
+    syncs: (feature.syncs ?? []).map((sync) => syncIr(feature, sync)),
+    operationalPrinciple: (feature.operationalPrinciple ?? []).map(
+      (line) => irOf(feature, "operationalPrinciple", line)
+    )
+  });
+}
+
+// src/drift/hash.ts
+var CONTRACT_HASH_VERSION = 5;
+function fingerprint(version, serialized) {
+  const digest = createHash("sha256").update(serialized).digest("hex").slice(0, 12);
+  return `${version}:${digest}`;
+}
+function featureHash(feature) {
+  return fingerprint(CONTRACT_HASH_VERSION, featureContract(feature));
+}
+function value(entry2, format) {
+  if (!entry2.formal) return entry2.text;
+  return entry2.parsed ? { formal: entry2.parsed[format] } : { invalid: entry2.text };
+}
+function conceptHash(c, version) {
   const entries = notationEntries(c);
-  const list = (kind) => entries.filter((e) => e.kind === kind).map(value);
+  const list = (kind) => entries.filter((e) => e.kind === kind).map((e) => value(e, version === 4 ? "normalized" : "ir"));
   const sync = new Map(
-    entries.filter((e) => e.field.startsWith("sync[")).map((e) => [e.field, value(e)])
+    entries.filter((e) => version === 4 && e.field.startsWith("sync[")).map((e) => [e.field, value(e, "normalized")])
   );
   const contract = {
     definition: c.description.definition,
@@ -5827,24 +5900,33 @@ function contractHash(c) {
     allow: list("allow"),
     restrict: list("restrict"),
     immutableRules: list("immutableRules"),
-    // 1판·판 표시 없는 문서는 4판 값 그대로 한 줄, 2판은 여러 줄 전체(호환 약속 없음).
-    operationalPrinciple: c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
+    // 5판은 표기 판에 상관없이 장면 목록을 쓴다.
+    operationalPrinciple: version === 5 || c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
     lifecycle: c.principle.lifecycle,
     reason: c.purpose.reason,
-    atomic: c.atomic || void 0,
+    atomic: version === 4 && c.atomic || void 0,
     typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
     signatures: c.actions.signatures?.length ? list("signatures") : void 0,
-    sync: c.sync?.length ? c.sync.map(({ then }, i) => ({
+    sync: version === 4 && c.sync?.length ? c.sync.map(({ then }, i) => ({
       when: sync.get(`sync[${i}].when`),
       where: sync.get(`sync[${i}].where`),
       then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
     })) : void 0
   };
-  const digest = createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 12);
-  return `${CONTRACT_HASH_VERSION}:${digest}`;
+  return fingerprint(version, JSON.stringify(contract));
 }
-function sameContractHash(recorded, current) {
-  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
+function contractHash(c) {
+  return conceptHash(c, CONTRACT_HASH_VERSION);
+}
+function contractHashV4(c) {
+  return conceptHash(c, 4);
+}
+function sameContractHash(recorded, current, concept) {
+  if (recorded === current) return true;
+  if (!recorded.startsWith("3:") && !recorded.startsWith("4:")) return false;
+  const legacy = "4:" + recorded.slice(2);
+  if (current.startsWith("4:")) return current === legacy;
+  return !!concept && current.startsWith("5:") && contractHashV4(concept) === legacy && contractHash(concept) === current;
 }
 function hashVersion(hash) {
   const m = /^(\d+):/.exec(hash);
@@ -5889,31 +5971,37 @@ async function walkJson(dir) {
 }
 
 // src/store/approvedSnapshot.ts
-import { readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
+import { lstat, readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
 import { join as join3 } from "node:path";
 function isMissing(error) {
   return error?.code === "ENOENT";
 }
 async function pruneApprovedSnapshots(root, liveSlugs, greenSlugs) {
   const dir = cpPaths(root).approvedDir;
-  let names;
-  try {
-    names = await readdir2(dir);
-  } catch (error) {
-    if (isMissing(error)) return [];
-    throw error;
-  }
   const removed = [];
   const failures = [];
-  for (const name of names) {
-    if (!name.endsWith(".json")) continue;
-    const slug3 = name.slice(0, -".json".length);
-    if (liveSlugs.has(slug3) && !greenSlugs.has(slug3)) continue;
+  for (const [folder, prefix] of [
+    [dir, ""],
+    [join3(dir, "features"), "feature:"]
+  ]) {
+    let names;
     try {
-      await rm2(join3(dir, name));
-      removed.push(slug3);
+      if ((await lstat(folder)).isSymbolicLink()) throw new Error("Unexpected snapshot symlink");
+      names = await readdir2(folder);
     } catch (error) {
-      failures.push(`${name}: ${error.message}`);
+      if (isMissing(error)) continue;
+      throw error;
+    }
+    for (const name of names) {
+      if (!name.endsWith(".json")) continue;
+      const slug3 = prefix + name.slice(0, -".json".length);
+      if (liveSlugs.has(slug3) && !greenSlugs.has(slug3)) continue;
+      try {
+        await rm2(join3(folder, name));
+        removed.push(slug3);
+      } catch (error) {
+        failures.push(`${name}: ${error.message}`);
+      }
     }
   }
   if (failures.length > 0)
@@ -5937,35 +6025,67 @@ async function listConceptEntries(root) {
   }
   return entries;
 }
-async function listConcepts(root) {
-  return (await listConceptEntries(root)).map((e) => e.concept);
-}
 
 // src/store/featureStore.ts
-import { readFile as readFile5 } from "node:fs/promises";
+import { readFile as readFile5, rm as rm3 } from "node:fs/promises";
+import { join as join5, relative as relative3 } from "node:path";
 
 // src/schema/feature.ts
 var slug2 = SlugSchema;
 var group = external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default("");
+var FeatureSyncSchema = external_exports.object({
+  name: external_exports.string().default(""),
+  when: external_exports.string(),
+  where: external_exports.string().optional(),
+  then: external_exports.array(external_exports.string()).default([])
+});
+var v2 = {
+  notationLanguage: external_exports.enum(["ko", "en"]).optional(),
+  purpose: external_exports.string().optional(),
+  conceptNames: external_exports.record(slug2).optional(),
+  syncs: external_exports.array(FeatureSyncSchema).optional(),
+  operationalPrinciple: external_exports.array(external_exports.string()).optional(),
+  status: ConceptStatus.optional(),
+  sources: external_exports.array(ConceptSource).optional()
+};
 var FeatureSchema = external_exports.object({
   slug: slug2,
   group,
   title: external_exports.string().min(1),
   description: external_exports.string().default(""),
   concepts: external_exports.array(slug2).default([]),
-  codePaths: external_exports.array(external_exports.string()).default([])
+  codePaths: external_exports.array(external_exports.string()).default([]),
+  notationVersion: external_exports.literal(2).optional(),
+  ...v2
+}).superRefine((value2, ctx) => {
+  if (value2.notationVersion === 2) {
+    if (!value2.notationLanguage)
+      ctx.addIssue({
+        code: "custom",
+        path: ["notationLanguage"],
+        message: "E_LANGUAGE: notationLanguage must be ko or en"
+      });
+    return;
+  }
+  for (const field of Object.keys(v2)) {
+    if (value2[field] !== void 0)
+      ctx.addIssue({ code: "custom", path: [field], message: "Requires notationVersion: 2" });
+  }
 });
 function parseFeature(input) {
   return FeatureSchema.parse(input);
 }
 
 // src/store/featureStore.ts
-async function listFeatures(root) {
+async function listFeatureEntries(root) {
   const files = await walkJson(cpPaths(root).features);
   const features = [];
   for (const file of files) {
     try {
-      features.push(parseFeature(JSON.parse(await readFile5(file, "utf8"))));
+      features.push({
+        feature: parseFeature(JSON.parse(await readFile5(file, "utf8"))),
+        rel: relative3(root, file)
+      });
     } catch (error) {
       throw new Error(`Failed to parse feature file: ${file} \u2014 ${error.message}`);
     }
@@ -5975,7 +6095,7 @@ async function listFeatures(root) {
 
 // src/mapping/scan.ts
 import { readFile as readFile6 } from "node:fs/promises";
-import { join as join5 } from "node:path";
+import { join as join6 } from "node:path";
 
 // src/mapping/leadingComment.ts
 var LEADING_COMMENT_LINE_RE = /^\s*(\/\/|\/\*|#|<!--)/;
@@ -6122,7 +6242,7 @@ async function scanTags(root, files, ignoreGlobs = [], opts = {}) {
     if (matchesAny(rel, ignoreGlobs)) continue;
     let content;
     try {
-      content = await readFile6(join5(root, rel), "utf8");
+      content = await readFile6(join6(root, rel), "utf8");
     } catch {
       continue;
     }
@@ -6191,7 +6311,7 @@ async function writeLock(root, lock) {
 // src/drift/history.ts
 import { createHash as createHash2 } from "node:crypto";
 import { readdir as readdir3, readFile as readFile8 } from "node:fs/promises";
-import { join as join6 } from "node:path";
+import { join as join7 } from "node:path";
 async function readLegacyHistory(root) {
   try {
     return History.parse(JSON.parse(await readFile8(cpPaths(root).alignmentHistory, "utf8")));
@@ -6210,7 +6330,7 @@ async function readRecordFiles(root) {
   const entries = await Promise.all(
     names.map(async (name) => {
       try {
-        return HistoryEntry.parse(JSON.parse(await readFile8(join6(dir, name), "utf8")));
+        return HistoryEntry.parse(JSON.parse(await readFile8(join7(dir, name), "utf8")));
       } catch {
         return null;
       }
@@ -6238,7 +6358,8 @@ function toEntry(input, prevHash) {
 function recordFileName(entry2, order) {
   const stamp = entry2.at.replace(/[^0-9A-Za-z]/g, "") || "unknown";
   const digest = createHash2("sha256").update(JSON.stringify(entry2)).digest("hex").slice(0, 10);
-  return `${stamp}-${String(order).padStart(3, "0")}-${entry2.slug}-${digest}.json`;
+  const name = entry2.slug.replace(/^feature:/, "feature_");
+  return `${stamp}-${String(order).padStart(3, "0")}-${name}-${digest}.json`;
 }
 async function appendHistoryMany(root, inputs) {
   if (inputs.length === 0) return [];
@@ -6250,7 +6371,7 @@ async function appendHistoryMany(root, inputs) {
     const entry2 = toEntry(input, lastHash.get(input.slug) ?? "");
     lastHash.set(entry2.slug, entry2.hash);
     await writeFileAtomic(
-      join6(dir, recordFileName(entry2, order)),
+      join7(dir, recordFileName(entry2, order)),
       JSON.stringify(entry2, null, 2) + "\n"
     );
     added.push(entry2);
@@ -6260,12 +6381,12 @@ async function appendHistoryMany(root, inputs) {
 
 // src/drift/follow.ts
 import { stat } from "node:fs/promises";
-import { isAbsolute as isAbsolute2, join as join8, relative as relative3, resolve as resolve3 } from "node:path";
+import { isAbsolute as isAbsolute2, join as join9, relative as relative4, resolve as resolve3 } from "node:path";
 
 // src/audit/gaps.ts
 import { readFile as readFile9 } from "node:fs/promises";
-import { join as join7, extname } from "node:path";
-var diskReader = (root) => (rel) => readFile9(join7(root, rel), "utf8").catch(() => null);
+import { join as join8, extname } from "node:path";
+var diskReader = (root) => (rel) => readFile9(join8(root, rel), "utf8").catch(() => null);
 var CODE_EXT = /* @__PURE__ */ new Set([
   ".ts",
   ".tsx",
@@ -6326,13 +6447,13 @@ function isEngagedWithTags(d, present, taggedSlugs, codePresent = present) {
   return present.has(normalizeRel(d.docPath)) || hasFollowedCode(d, codePresent, taggedSlugs);
 }
 function isInsideRoot(root, rel) {
-  const r = relative3(resolve3(root), resolve3(root, rel));
+  const r = relative4(resolve3(root), resolve3(root, rel));
   return r !== "" && !r.startsWith("..") && !isAbsolute2(r);
 }
 async function isRelatedFile(root, rel) {
   if (!isInsideRoot(root, rel)) return false;
   try {
-    return (await stat(join8(root, rel))).isFile();
+    return (await stat(join9(root, rel))).isFile();
   } catch (error) {
     const code = error.code;
     return !(code === "ENOENT" || code === "ENOTDIR");
@@ -6355,51 +6476,77 @@ function isAfter(a, b) {
   const [x, y] = [Date.parse(a), Date.parse(b)];
   return Number.isNaN(x) || Number.isNaN(y) ? a > b : x > y;
 }
-function pickReason(history, slug3, currentHash, locked) {
+function pickReason(history, slug3, currentHash, locked, concept) {
   const changes = [...history].reverse().filter((e) => e.slug === slug3 && !e.ignored && !e.aligned && isAfter(e.at, locked.at));
-  const exact = changes.find((e) => sameContractHash(e.hash, currentHash));
+  const exact = changes.find((e) => sameContractHash(e.hash, currentHash, concept));
   const later = changes.find(
     (e) => !sameContractHash(locked.hash, e.hash) && !sameContractHash(e.hash, locked.hash)
   );
   return (exact ?? later)?.reason ?? "";
 }
-async function computeDrift(root) {
-  const [entries, features, mapping, lock, history] = await Promise.all([
+async function readDriftState(root) {
+  const [entries, featureEntries, mapping, lock, history] = await Promise.all([
     listConceptEntries(root),
-    listFeatures(root),
+    listFeatureEntries(root),
     readMappingCache(root),
     readLock(root),
     readHistory(root)
   ]);
-  const drifted = entries.map(({ concept: c, rel }) => ({
-    c,
+  const features = featureEntries.map(({ feature }) => feature);
+  const contracts = entries.map(({ concept, rel }) => ({
+    slug: concept.slug,
     rel,
-    locked: hasOwn(lock, c.slug) ? lock[c.slug] : void 0
-  })).filter(
-    (x) => x.locked !== void 0
-  ).filter((x) => [3, CONTRACT_HASH_VERSION].includes(hashVersion(x.locked.hash))).map((x) => ({ ...x, current: contractHash(x.c) })).filter((x) => !sameContractHash(x.locked.hash, x.current)).map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
-  const unique = [...new Set(drifted.flatMap((x) => x.related))];
-  const alive = new Set(await pruneMissingPaths(root, unique));
-  return drifted.map((x) => ({
-    slug: x.c.slug,
-    currentHash: x.current,
-    lockedHash: x.locked.hash,
-    reason: pickReason(history, x.c.slug, x.current, x.locked),
-    relatedPaths: x.related.filter((p) => alive.has(p)),
-    // 탐색이 찾은 실제 파일 위치 — group 필드로 재구성하지 않아, 손으로 옮겨진 문서도 정확히 가리킨다.
-    docPath: normalizeRel(x.rel)
+    green: concept.status === "green",
+    currentHash: contractHash(concept),
+    concept
   }));
+  for (const { feature, rel } of featureEntries) {
+    if (feature.notationVersion !== 2) continue;
+    contracts.push({
+      slug: `feature:${feature.slug}`,
+      rel,
+      green: feature.status === "green",
+      currentHash: featureHash(feature),
+      codePaths: feature.codePaths
+    });
+  }
+  const drift = [];
+  for (const { slug: slug3, rel, currentHash, concept, codePaths } of contracts) {
+    if (!hasOwn(lock, slug3)) continue;
+    const locked = lock[slug3];
+    const version = hashVersion(locked.hash);
+    if (version !== CONTRACT_HASH_VERSION && !(concept && (version === 3 || version === 4)))
+      continue;
+    if (sameContractHash(locked.hash, currentHash, concept)) continue;
+    drift.push({
+      slug: slug3,
+      currentHash,
+      lockedHash: locked.hash,
+      reason: pickReason(history, slug3, currentHash, locked, concept),
+      relatedPaths: codePaths ? [...new Set(codePaths.map(normalizeRel))] : collectRelatedPaths(slug3, features, mapping),
+      docPath: normalizeRel(rel)
+    });
+  }
+  const unique = [...new Set(drift.flatMap((d) => d.relatedPaths))];
+  const alive = new Set(await pruneMissingPaths(root, unique));
+  for (const d of drift) d.relatedPaths = d.relatedPaths.filter((p) => alive.has(p));
+  return { drift, contracts, lock, features, concepts: entries.map(({ concept }) => concept) };
 }
 
 // src/drift/reconcile.ts
-import { relative as relative6, sep as sep3 } from "node:path";
+import { relative as relative7, sep as sep3 } from "node:path";
 
 // src/drift/pendingDocs.ts
-import { relative as relative4 } from "node:path";
+import { relative as relative5 } from "node:path";
 async function pendingConceptDocs(root) {
-  const dataRel = normalizeRel(relative4(root, cpPaths(root).conceptsData));
+  const paths = cpPaths(root);
+  const docs = [paths.conceptsData, paths.features].map((dir) => normalizeRel(relative5(root, dir)));
   try {
-    const stdout = await git(root, ["diff", "--name-only", "-z", "HEAD", "--", dataRel]);
+    const [changed, added] = await Promise.all([
+      git(root, ["diff", "--name-only", "--relative", "-z", "HEAD", "--", ...docs]),
+      git(root, ["ls-files", "--others", "--exclude-standard", "-z", "--", ...docs])
+    ]);
+    const stdout = changed + "\0" + added;
     return new Set(
       stdout.split("\0").map((s) => s.trim()).filter(Boolean).map(normalizeRel)
     );
@@ -6430,7 +6577,7 @@ async function pruneTestReviewLog(root, liveSlugs) {
 
 // src/drift/noCode.ts
 import { readFile as readFile11 } from "node:fs/promises";
-import { relative as relative5, sep as sep2 } from "node:path";
+import { relative as relative6, sep as sep2 } from "node:path";
 async function readNoCodeLog(root) {
   try {
     return NoCodeLog.parse(JSON.parse(await readFile11(cpPaths(root).noCodeFile, "utf8")));
@@ -6440,7 +6587,7 @@ async function readNoCodeLog(root) {
 }
 async function readCommittedNoCodeLog(root) {
   if (!await isGitRepo(root)) return readNoCodeLog(root);
-  const rel = relative5(root, cpPaths(root).noCodeFile).split(sep2).join("/");
+  const rel = relative6(root, cpPaths(root).noCodeFile).split(sep2).join("/");
   try {
     const stdout = await git(root, ["show", `HEAD:./${rel}`]);
     return NoCodeLog.parse(JSON.parse(stdout));
@@ -6458,9 +6605,9 @@ async function pruneNoCodeLog(root, liveSlugs) {
   await writeFileAtomic(cpPaths(root).noCodeFile, JSON.stringify(next, null, 2) + "\n");
   return dead;
 }
-function freshNoCode(log, slug3, currentHash) {
+function freshNoCode(log, slug3, currentHash, concept) {
   const entry2 = log[slug3];
-  return !!entry2 && sameContractHash(entry2.hash, currentHash);
+  return !!entry2 && sameContractHash(entry2.hash, currentHash, concept);
 }
 
 // src/drift/reconcile.ts
@@ -6482,7 +6629,7 @@ async function pruneStaleRecords(root, slugs, greenSlugs) {
   const failures = settled.flatMap(
     (r, i) => r.status === "rejected" ? [
       {
-        file: relative6(root, targets[i][1]).split(sep3).join("/"),
+        file: relative7(root, targets[i][1]).split(sep3).join("/"),
         error: describeError(r.reason, root)
       }
     ] : []
@@ -6492,27 +6639,25 @@ async function pruneStaleRecords(root, slugs, greenSlugs) {
 async function reconcileAfterCommit(root, committedFiles2, at2) {
   const stamp = at2 ?? (/* @__PURE__ */ new Date()).toISOString();
   const committed = new Set(committedFiles2.map(normalizeRel));
-  const [concepts, lock, drift, cfg] = await Promise.all([
-    listConcepts(root),
-    readLock(root),
-    computeDrift(root),
+  const [{ contracts, lock, drift }, cfg] = await Promise.all([
+    readDriftState(root),
     readInitConfig(root)
   ]);
   const ignoreGlobs = cfg?.ignoreGlobs ?? defaultIgnoreGlobs();
   const tagged = drift.length === 0 ? /* @__PURE__ */ new Set() : await presentTagSlugs(root, committed, ignoreGlobs);
   const committedCode = await relatedPresentWithCode(root, committed, drift);
-  const pendingDocs = drift.length === 0 ? /* @__PURE__ */ new Set() : await pendingConceptDocs(root);
+  const pendingDocs = await pendingConceptDocs(root);
   const noCodeLog = drift.length === 0 ? {} : await readCommittedNoCodeLog(root);
   const driftBySlug = new Map(drift.map((d) => [d.slug, d]));
   const nextLock = { ...lock };
   const aligned = [];
   const ignored = [];
   const entries = [];
-  for (const c of concepts) {
+  for (const c of contracts) {
+    if (pendingDocs?.has(normalizeRel(c.rel))) continue;
     const d = driftBySlug.get(c.slug);
     if (d) {
       if (!isEngagedWithTags(d, committed, tagged, committedCode)) continue;
-      if (pendingDocs !== null && pendingDocs.has(normalizeRel(d.docPath))) continue;
       if (isFollowedWithTags(d, committedCode, tagged)) {
         aligned.push(c.slug);
         entries.push({
@@ -6524,7 +6669,7 @@ async function reconcileAfterCommit(root, committedFiles2, at2) {
         });
       } else {
         ignored.push(c.slug);
-        const noCode = freshNoCode(noCodeLog, c.slug, d.currentHash);
+        const noCode = freshNoCode(noCodeLog, c.slug, d.currentHash, c.concept);
         entries.push({
           slug: c.slug,
           hash: d.currentHash,
@@ -6537,20 +6682,17 @@ async function reconcileAfterCommit(root, committedFiles2, at2) {
       }
       nextLock[c.slug] = { hash: d.currentHash, at: stamp };
     } else if (lock[c.slug] === void 0 || hashVersion(lock[c.slug].hash) !== CONTRACT_HASH_VERSION) {
-      nextLock[c.slug] = { hash: contractHash(c), at: stamp };
+      nextLock[c.slug] = { hash: c.currentHash, at: stamp };
     }
   }
-  const slugs = new Set(concepts.map((c) => c.slug));
+  const slugs = new Set(contracts.map((c) => c.slug));
+  const greenSlugs = new Set(contracts.filter((c) => c.green).map((c) => c.slug));
   const cleaned = Object.fromEntries(
     Object.entries(nextLock).filter(([slug3]) => slugs.has(slug3))
   );
   await appendHistoryMany(root, entries);
   await writeLock(root, cleaned);
-  const { pruned, failures } = await pruneStaleRecords(
-    root,
-    slugs,
-    new Set(concepts.filter((c) => c.status === "green").map((c) => c.slug))
-  );
+  const { pruned, failures } = await pruneStaleRecords(root, slugs, greenSlugs);
   return { aligned, ignored, pruned, pruneFailures: failures };
 }
 
@@ -6590,13 +6732,13 @@ async function findHookRoot(src) {
 var hookRootOf = (payloadCwd) => findHookRoot({ cwd: payloadCwd, env: process.env, processCwd: process.cwd() });
 
 // src/hooks/command/unreconciled.ts
-import { readFile as readFile12, rm as rm3 } from "node:fs/promises";
-import { join as join9 } from "node:path";
-var RECORD = join9("conceptpowers", "unreconciled.json");
+import { readFile as readFile12, rm as rm4 } from "node:fs/promises";
+import { join as join10 } from "node:path";
+var RECORD = join10("conceptpowers", "unreconciled.json");
 var SHA = /^[0-9a-f]{7,64}$/;
 async function recordPath(root) {
   const gitDir = await tryGit(root, ["rev-parse", "--absolute-git-dir"]);
-  return gitDir ? join9(gitDir.trim(), RECORD) : null;
+  return gitDir ? join10(gitDir.trim(), RECORD) : null;
 }
 async function readUnreconciled(root) {
   const path = await recordPath(root);
@@ -6616,7 +6758,7 @@ async function addUnreconciled(root, shas) {
 }
 async function clearUnreconciled(root) {
   const path = await recordPath(root);
-  if (path) await rm3(path, { force: true });
+  if (path) await rm4(path, { force: true });
 }
 
 // src/i18n/commitReasons.ts
@@ -7552,10 +7694,10 @@ function scanList(segs, k) {
 function effectAt(segs, k, inBlock) {
   const seg = segs[k];
   if (seg.connector === "|" || seg.connector === "&") return NONE;
-  const join11 = seg.opened ? "(" : seg.joinedBy;
-  if (join11 === "|") return UNKNOWN;
+  const join12 = seg.opened ? "(" : seg.joinedBy;
+  if (join12 === "|") return UNKNOWN;
   const { andEnd, end } = scanList(segs, k);
-  if (inBlock || AND_OR.has(join11) || end === "&") return { kind: "conditional", until: andEnd };
+  if (inBlock || AND_OR.has(join12) || end === "&") return { kind: "conditional", until: andEnd };
   return APPLY;
 }
 function dirEffects(segs) {
@@ -7860,13 +8002,13 @@ function readGitGlobals(args, dyn, cmd, state, aliases) {
   };
 }
 function gitDirs(state, dirs) {
-  const join11 = (base, list) => list.reduce((b, dir) => joinPath(b, dir), base);
+  const join12 = (base, list) => list.reduce((b, dir) => joinPath(b, dir), base);
   if (!state.atTop || dirs.length === 0) {
-    return { cwd: join11(state.cwd, dirs), atTop: state.atTop, unknownLocation: false };
+    return { cwd: join12(state.cwd, dirs), atTop: state.atTop, unknownLocation: false };
   }
   const lastAbs = dirs.map((d) => d.startsWith("/")).lastIndexOf(true);
   if (lastAbs < 0) return { cwd: state.cwd, atTop: true, unknownLocation: true };
-  return { cwd: join11(void 0, dirs.slice(lastAbs)), atTop: false, unknownLocation: false };
+  return { cwd: join12(void 0, dirs.slice(lastAbs)), atTop: false, unknownLocation: false };
 }
 async function visitGit(args, dyn, cmd, ctx, aliases) {
   const { state } = ctx;
@@ -8007,16 +8149,16 @@ function createAliasResolver(root) {
 }
 
 // src/hooks/command/headWatch.ts
-import { mkdir as mkdir3, readdir as readdir4, readFile as readFile13, rm as rm4, stat as stat2 } from "node:fs/promises";
-import { join as join10 } from "node:path";
-var RECORD_DIR = join10("conceptpowers", "head-before");
+import { mkdir as mkdir3, readdir as readdir4, readFile as readFile13, rm as rm5, stat as stat2 } from "node:fs/promises";
+import { join as join11 } from "node:path";
+var RECORD_DIR = join11("conceptpowers", "head-before");
 var STALE_MS = 24 * 60 * 60 * 1e3;
 var MAX_ENTRIES = 50;
 var SWEEP_EVERY_MS = 60 * 60 * 1e3;
 var COMMIT_ENTRY = /^(commit( \([a-z]+\))?|cherry-pick|revert|am|rebase \(continue\)):/;
 async function recordDir(root) {
   const gitDir = await tryGit(root, ["rev-parse", "--absolute-git-dir"]);
-  return gitDir ? join10(gitDir.trim(), RECORD_DIR) : null;
+  return gitDir ? join11(gitDir.trim(), RECORD_DIR) : null;
 }
 function recordName(toolUseId) {
   const safe = toolUseId.replace(/[^A-Za-z0-9_-]/g, "");
@@ -8036,14 +8178,14 @@ async function takeUngatedCommits(root, toolUseId) {
   const name = recordName(toolUseId);
   const dir = name ? await recordDir(root) : null;
   if (!name || !dir) return [];
-  const path = join10(dir, name);
+  const path = join11(dir, name);
   let before;
   try {
     before = (await readFile13(path, "utf8")).replace(/\n$/, "");
   } catch {
     return [];
   }
-  await rm4(path, { force: true }).catch(() => void 0);
+  await rm5(path, { force: true }).catch(() => void 0);
   const [top] = await reflogLines(root, 1);
   if ((top ?? "") === before) return [];
   const lines = await reflogLines(root, MAX_ENTRIES);

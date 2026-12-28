@@ -1,0 +1,11 @@
+{
+  "slug": "pending-diff",
+  "hash": "4:64ccde044c47",
+  "prevHash": "4:798fbd8ba25c",
+  "reason": "검토 중인 기능을 여러 번 고쳐도 마지막 승인본과 비교할 수 있게 한다.",
+  "at": "2026-12-28T01:03:06.546Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

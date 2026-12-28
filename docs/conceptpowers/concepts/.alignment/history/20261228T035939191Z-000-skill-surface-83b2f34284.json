@@ -1,0 +1,11 @@
+{
+  "slug": "skill-surface",
+  "hash": "4:416e7cf68ef1",
+  "prevHash": "4:416e7cf68ef1",
+  "reason": "문서 판 맞추기 스킬을 연결한다. migrate는 제품 이름을 붙이는 허용 목록에 없으므로 init·review·scan처럼 접두사 없이 쓴다.",
+  "at": "2026-12-28T03:59:39.191Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -44,10 +44,13 @@ export function resolveComparedScope(
   const required = scope.requiresAll ? others : scope.related.filter((s) => s !== slug);
   const missing = required.filter((s) => !requestedSet.has(s));
   if (missing.length > 0) {
+    const target = slug.startsWith('feature:')
+      ? '--feature ' + slug.slice('feature:'.length)
+      : slug;
     if (locale === 'en') {
       const hint = scope.requiresAll
         ? 'Compare against all other concepts.'
-        : `Run compare-scope ${slug} to list the required concepts.`;
+        : `Run compare-scope ${target} to list the required comparisons.`;
       throw new Error(
         `--compared is missing ${missing.join(', ')}. ${hint} Use --compared all to include every other concept.`
       );
@@ -55,7 +58,7 @@ export function resolveComparedScope(
     throw new Error(
       scope.requiresAll
         ? `--compared 범위가 좁습니다 — 견주지 않은 개념: ${missing.join(', ')}. 비교 대상이 없거나 중복 정리 실행이면 다른 모든 개념과 견줍니다(--compared all 로 전부를 지정할 수 있습니다)`
-        : `--compared 범위가 좁습니다 — 견주지 않은 비교 대상: ${missing.join(', ')}. 비교 대상은 compare-scope ${slug} 로 확인합니다(--compared all 로 전부를 지정할 수도 있습니다)`
+        : `--compared 범위가 좁습니다 — 견주지 않은 비교 대상: ${missing.join(', ')}. 비교 대상은 compare-scope ${target} 로 확인합니다(--compared all 로 전부를 지정할 수도 있습니다)`
     );
   }
   return [...new Set(requested)];

@@ -25,6 +25,7 @@ needed, hand off to `conceptpowers:update-concepts`.
 > **Rebuilding every concept to the current criteria** (the user asks to rebuild the concepts, or to tidy every
 > concept to criteria that changed): run only steps 5, 6 and 8, and in step 6 read **every** concept — green,
 > pending and red alike — not just green ones. Gap, tag and feature-spec checks are not part of this mode.
+> For a notation upgrade use `conceptpowers:migrate`. If both are requested, migrate before rebuilding.
 
 ## Steps
 
@@ -67,7 +68,7 @@ needed, hand off to `conceptpowers:update-concepts`.
      marker, so do not declare a folder as an area if it mixes in files that keep some promise.
    - **A screen or modal for one specific feature** (e.g. an admin delete-confirmation dialog) → tag it with that
      feature's concept. Do not carve one modal out as a separate concept (it cannot explain its purpose without
-     that feature's concept, so it fails the atomic criterion of `concept-scope`).
+     that feature's concept).
    - **Only when the behavior of shared UI is itself a promise to the user** (e.g. unsaved input is never discarded
      without confirmation) hand that promise off as a concept candidate — appearance, layout and wording belong to
      the top-level baseline documents, not to concepts.
@@ -105,13 +106,11 @@ needed, hand off to `conceptpowers:update-concepts`.
      screen look, placement or wording), **derivable from another rule**, **cross-cutting policy** (security,
      storage, logging … applied alike to many features). Rules that state only a result — permission, target scope,
      whether something can be done at all, that two things do not change each other — are not findings.
-   - Use [notation v1](../update-concepts/references/notation.md) to flag illegal references in prose
-     and formal rules. Propose a split only for a part with its own purpose and independent rules.
-     A non-atomic concept may refer directly to that atomic concept. Suggest `sync` for event links
-     and `actions.interaction` for boundaries. Prose alone is never a finding in v1.
-     Treat `W_V1_REFERENCE` as a warning. Report any separate errors.
-     In v2 check for other slugs even in descriptions, purposes, criteria, interactions and related concepts.
-     Do not propose `atomic` or `sync` for v2.
+   - Check [notation](../update-concepts/references/notation.md) for dependencies on other concepts.
+     In v2, check descriptions, purposes, criteria, interactions and related concepts as well as rules.
+     Flag references whose event links belong in feature syncs. Name the participating concepts, event,
+     condition and calls. Keep each concept's own promise independent. In v1, prose alone is not a defect.
+     Treat `W_V1_REFERENCE` as a warning and report separate errors. Preserve legacy links until migration.
    - Show **one line per concept**: slug · which criterion it misses · where the rule sentence is (field and item,
      e.g. `actions.restrict` item 2). For the four kinds, show **one line per rule** under the concept: the rule
      sentence (field and item) · which kind · the result sentence to keep instead, or "delete" when the result is
@@ -145,6 +144,8 @@ needed, hand off to `conceptpowers:update-concepts`.
    edited only in `update-concepts` — after the user confirms, or with the switch on through the approver agent
    (step 6; the report then carries the `changed` list and the three marks). Whether code follows its concepts was not judged here —
    for a full judgment continue with `conceptpowers:review` in whole-project mode.
+   Run `node "<cli>" notation-status --root .` and include separate counts for `concepts.outdated` and
+   `features.outdated`. If either is nonempty, offer `conceptpowers:migrate`. Only hand off by user choice.
 
 ## Tag rules and mapping refresh
 
@@ -181,9 +182,9 @@ needed, hand off to `conceptpowers:update-concepts`.
 
 ## Recording a feature spec (feature → concept, feature → code)
 
-> Does not read reference — a feature spec is graph wiring, not contract authoring. Feature specs are the **only
-> source** of feature→concept and feature→code links (the engine only validates and records). Write the content in
-> the `locale` of `init.json` (missing → `ko`).
+> Do not read reference here. Feature specs are the **only source** of feature→concept and feature→code links.
+> Use the project `locale` (default `ko`). For new and v2 records, use the v2 procedure below with steps 1–4
+> and 6–7. Step 5 describes legacy records only. Keep those intact until the user requests migration.
 
 1. **Identify the feature** — one concrete user surface: a button, form submit, menu action, route, command. A short
    `title` and a one-line `description`.
@@ -197,6 +198,41 @@ needed, hand off to `conceptpowers:update-concepts`.
 6. Check that the same files carry `@concept:<slug>` tags and refresh with `map` — concept and feature meet at the
    same file node.
 7. `render`. Slugs in `concepts` must be exact — edges to a concept that does not exist are silently dropped.
+
+### Version 2 features (unreleased development CLI, unavailable in 1.28.0)
+
+Run `node "<cli>" notation-status` to check versions and `features.outdated`. This read-only command skips
+automatic version sync. Check `openDrift`, `pending` and `red` even when versions are current. Feature records
+use `feature:<slug>` as their key. Pass only the bare slug to commands with `--feature`.
+
+1. To preview an existing feature, run `node "<cli>" notation-draft --feature <slug>`. This skips automatic
+   version sync and writes no files. Review `missing` concepts, `interactions` and `untranslated` syncs alongside
+   the proposed `draft.syncs`. For an existing v2 record, `draft` is the saved feature.
+2. Keep the links from steps 1–4. Set `notationVersion` to 2 and `notationLanguage` to `ko` or `en`.
+   Map local names to slugs in `concepts` via `conceptNames`. Describe the outcome in `purpose` and write
+   example event sequences in `operationalPrinciple` (an array). Each entry in `syncs` has a name, a `when`
+   event, an optional `where` condition and a `then` list of calls. Include at least one source in `sources`
+   for a feature with syncs.
+3. Save just the completed feature object with `node "<cli>" feature --file <feature.json>`. The JSON selects
+   the version. A new v2 contract starts red. Changing a green contract makes it pending. Never set the
+   approval status by hand. Refresh links and render as in steps 6–7.
+   After rendering in development, open `#/feature/<slug>` to check the read-only feature details and syncs.
+   Compare pending features with their approved versions when available. Use `#/group/__features/<slug>`
+   for the index row. In 1.28.0 the feature URL also leads to that row.
+4. Run `node "<cli>" compare-scope --feature <slug>`. Check the concepts it uses (`uses`) and other features
+   sharing any of them (`shared-concept`). If `requiresAll`, check every entry in `all`. Compare the calls,
+   results and conditions against the declarations and other syncs. Record the actual outcome with
+   `node "<cli>" attest-consistency --feature <slug> --result pass|conflict --compared <compared>`.
+   Use the returned `compared` unchanged, including any `feature:<slug>` keys.
+5. Only after approval and a current pass covering the full required scope, with all used concepts green
+   and conflicts resolved, use `node "<cli>" approve --feature <slug>` for red or
+   `node "<cli>" settle --feature <slug>` for pending. Follow the existing human or separate approver procedure.
+   Omitting `--feature` on draft, scope, attestation and approval commands targets a concept, even if the slug matches.
+6. For a v2 feature tracked with a v5 hash, record why it changed with
+   `node "<cli>" note-change --feature <slug> --reason "<reason>"`. Open drift applies to a commit that
+   includes the feature document or code in its own `codePaths`. Only after checking the linked code and
+   confirming no code change is needed, follow the approval procedure to record
+   `node "<cli>" attest-no-code --feature <slug> --note "<why>"`. A change reason alone does not attest this.
 
 ## Backfill modes
 

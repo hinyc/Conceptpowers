@@ -17,6 +17,24 @@ import { SLUG_RE, SlugSchema } from '../../src/schema/concept.js';
 const valid = { slug: 'user-login', title: 'User Login' };
 
 describe('FeatureSchema', () => {
+  it('기존 기록에는 2판 칸을 만들지 않고, 2판은 문서 언어와 맞물림이 없는 기능도 보존한다', () => {
+    expect(parseFeature(valid)).not.toHaveProperty('status');
+    const v2 = {
+      ...valid,
+      notationVersion: 2,
+      notationLanguage: 'en',
+      purpose: 'Log in',
+      conceptNames: {},
+      syncs: [],
+      operationalPrinciple: [],
+      status: 'red',
+      sources: [],
+    };
+    expect(parseFeature(v2)).toMatchObject(v2);
+    expect(() => parseFeature({ ...valid, syncs: [] })).toThrow(/notationVersion/);
+    expect(() => parseFeature({ ...v2, notationLanguage: undefined })).toThrow(/E_LANGUAGE/);
+    expect(() => parseFeature({ ...v2, notationLanguage: 'fr' })).toThrow(/notationLanguage/);
+  });
   it('최소 필드(slug, title)로 파싱하고 기본값을 채운다', () => {
     const f = parseFeature(valid);
     expect(f.slug).toBe('user-login');

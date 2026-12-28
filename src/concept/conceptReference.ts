@@ -152,7 +152,7 @@ const toIssue =
     field,
     position,
     code,
-    message: notationMessage(code, [slug], locale),
+    message: notationMessage(code, [slug, field], locale),
   });
 
 /**

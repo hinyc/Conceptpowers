@@ -1,5 +1,9 @@
 # Update Concepts — C. Editing a concept or top-level baseline document at the user's request (references/edit.md)
 
+A `conceptpowers:migrate` handover for an agreed batch is trigger C with the proposed changes attached,
+as in a `scan` restructuring. Keep migration within that scope. Return the checked edits and synchronization
+candidates to `migrate` for batch settlement, evidence and commits. An ordinary edit keeps the current notation.
+
 This file is loaded by `conceptpowers:update-concepts` for trigger C, and by triggers A and F when an approved
 sentence is applied. The common wrap-up and prohibitions stay in the skill's `SKILL.md`.
 
@@ -18,15 +22,18 @@ time (a user who wants each one asked sets the switch to `false`).
    `SKILL.md` says; the approver's pass there replaces the user's approval of the finished sentence):
    - Build a patch JSON holding only changed fields. Replace arrays and top-level sections in full.
      In v1 and v2, `state`, `actions` and `principle` merge by field.
-     Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
-     term / role concept, one owner per rule (only in v1 or unversioned prose, name it in `actions.interaction`), no history inside a rule
-     sentence. Follow [notation v1](notation.md). Preserve untouched signatures and rules within a
-     replaced section and all entries in a changed `sync` array. When enabling v1 escape literal
-     prefixes across all five fields. Recheck incoming references when changing `atomic`.
-   - For an explicit v2 migration, run `node "<cli>" notation-draft <slug> --root .` for a read-only preview.
-     Review omitted items and incoming references. Rework the draft as an independent concept before editing.
-     Set existing `atomic` and `sync` fields to `null` in the conversion patch so `edit-concept` removes them.
-     Omitting an existing field retains its value and fails v2 validation.
+     Preserve untouched rules, signatures and scenes in each replaced array. Apply the "Concept shape"
+     section of `SKILL.md` and the [notation guide](notation.md).
+   - **For a migration handover**, inspect the JSON from `node "<cli>" notation-draft <slug> --root .`.
+     Check the slug and current source against the handover. Refresh a stale preview. Use `draft` as
+     proposed content and pass only reviewed, editable changes to the engine.
+     - Rewrite `plain` and `untranslated` as formal rules with one criterion per judgment. Keep purpose in prose.
+       Review `resultName` against the actual outcomes, `category` (`feature` becomes `behavior`) and `removed`.
+     - Inspect `references` and `syncs` before editing. Retain only unnamed boundaries, take external state
+       as action input and clear `relations.related`. Carry forward events and their owners for a feature
+       that uses both concepts, even if the feature will move in a later batch.
+     - For v1 fields `atomic` and `sync` present in the source, set each to `null` in the patch. Omission
+       retains the old value. Resolve `issues` and check incoming references too.
    - **Results-only check**: if a new or changed rule carries an implementation method, an interaction method
      (including the look, placement or wording of the screen), something derivable from another rule, or a
      cross-cutting policy, it does not belong in a concept — apply "Results only" in the quality self-check of
@@ -40,7 +47,9 @@ time (a user who wants each one asked sets the switch to `false`).
      red and pending keep their status (`"downgradedToPending": false`) — red is still an unapproved proposal after
      the edit, so say so at the end (D runs only if the user asks for approval); pending settles after a consistency
      check, as in G.
-   - **Never hand-edit the JSON to keep it green.** Go through the common wrap-up of `SKILL.md` (`compare-scope` →
+   - **Never hand-edit the JSON to keep it green.** For a migration, run `compare-scope`, check consistency,
+     record `attest-consistency` and pass `quality <slug>` before returning to the batch. Otherwise follow
+     the common wrap-up of `SKILL.md` (`compare-scope` →
      consistency check → `attest-consistency --compared <compared>` → "Settlement paths": the user confirms with the
      viewer link when the switch is off, then `settle <slug>`; the approver agent runs
      `settle <slug> --by auto-approver` when it is on).

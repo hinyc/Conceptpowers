@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "4:2b52dcf4d489",
+  "prevHash": "4:69320dbe5bf4",
+  "reason": "맞물림의 조건과 행동 순서에 관한 문장의 경계를 바로잡는다.",
+  "at": "2026-12-28T04:17:31.466Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

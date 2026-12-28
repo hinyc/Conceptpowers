@@ -133,12 +133,25 @@ describe('2판 개념의 다른 개념 참조 (E_CONCEPT_REFERENCE)', () => {
     const doc = withSection(passwordKo, 'actions', { interaction: '댓글은 comment가 다룬다' });
     const issues = v2Issues(doc);
     expect(where(issues)).toEqual(['E_CONCEPT_REFERENCE actions.interaction:5']);
-    expect(issues[0].message).toBe(
+    expect(issues[0].message).toContain(
       '다른 개념 comment를 가리킵니다 — 개념 사이 연결은 기능의 맞물림에 적습니다'
     );
+    expect(issues[0].message).toContain('일반 낱말');
     const quality = checkConceptQuality(readDoc(doc), KNOWN_V2);
     expect(quality.ok).toBe(false);
     expect(quality.deficiencies).toContain(`actions.interaction:5 — ${issues[0].message}`);
+  });
+
+  it('D47 일반 낱말도 이름표와 같으면 바꿔 쓰도록 알리고 긴 낱말의 일부는 세지 않는다', () => {
+    const c = readDoc({
+      ...passwordKo,
+      notationLanguage: 'en',
+      description: { definition: 'A user signs in.', example: 'Two users sign in.' },
+    });
+    const issues = conceptReferenceIssues(c, ['user'], 'en');
+    expect(where(issues)).toEqual(['E_CONCEPT_REFERENCE description.definition:3']);
+    expect(issues[0].message).toContain('References concept user');
+    expect(issues[0].message).toContain('rephrase');
   });
 
   it('C16-대조 근거 칸에 쓴 다른 개념 이름표는 보지 않는다', () => {
@@ -234,7 +247,7 @@ describe('1판 문서의 2판 이전 경고 (W_V1_REFERENCE)', () => {
 
   it('행동 선언·sync의 @이름표와 설명·목적·상호작용·관련 목록의 이름표도 경고한다', () => {
     const c = formal({
-      description: { definition: '복구 가능한 항목을 관리한다' },
+      description: { definition: 'delete와 구별한다' },
       purpose: { reason: 'settled-status와 무관하게 복원한다' },
       actions: {
         allow: [],
@@ -245,12 +258,22 @@ describe('1판 문서의 2판 이전 경고 (W_V1_REFERENCE)', () => {
       relations: { related: ['governance-mode'] },
     });
     expect(where(v1ReferenceWarnings(c, ATOMIC))).toEqual([
+      'W_V1_REFERENCE description.definition:1',
       'W_V1_REFERENCE purpose.reason:1',
       'W_V1_REFERENCE actions.signatures[0]:9',
       'W_V1_REFERENCE sync[0].then[0]:1',
       'W_V1_REFERENCE actions.interaction:5',
       'W_V1_REFERENCE relations.related[0]:1',
     ]);
+    for (const locale of ['ko', 'en'] as const) {
+      const messages = v1ReferenceWarnings(c, ATOMIC, locale).map((issue) => issue.message);
+      expect(messages[0]).toContain(locale === 'ko' ? '이름표' : 'slug');
+      expect(messages[1]).toContain(locale === 'ko' ? '이름표' : 'slug');
+      expect(messages[2]).toContain(locale === 'ko' ? '타입' : 'type');
+      expect(messages[3]).toContain(locale === 'ko' ? '맞물림' : 'sync');
+      expect(messages[4]).toContain(locale === 'ko' ? '경계' : 'boundary');
+      expect(messages[5]).toContain(locale === 'ko' ? '목록' : 'list');
+    }
   });
 
   it('지금 결격인 참조에는 경고를 겹쳐 내지 않는다', () => {

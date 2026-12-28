@@ -2821,16 +2821,16 @@ Expecting one of '${allowedValues.join("', '")}'`);
        */
       _getHelpContext(contextOptions) {
         contextOptions = contextOptions || {};
-        const context = { error: !!contextOptions.error };
+        const context2 = { error: !!contextOptions.error };
         let write;
-        if (context.error) {
+        if (context2.error) {
           write = (arg) => this._outputConfiguration.writeErr(arg);
         } else {
           write = (arg) => this._outputConfiguration.writeOut(arg);
         }
-        context.write = contextOptions.write || write;
-        context.command = this;
-        return context;
+        context2.write = contextOptions.write || write;
+        context2.command = this;
+        return context2;
       }
       /**
        * Output help information for this command.
@@ -2845,23 +2845,23 @@ Expecting one of '${allowedValues.join("', '")}'`);
           deprecatedCallback = contextOptions;
           contextOptions = void 0;
         }
-        const context = this._getHelpContext(contextOptions);
-        this._getCommandAndAncestors().reverse().forEach((command) => command.emit("beforeAllHelp", context));
-        this.emit("beforeHelp", context);
-        let helpInformation = this.helpInformation(context);
+        const context2 = this._getHelpContext(contextOptions);
+        this._getCommandAndAncestors().reverse().forEach((command) => command.emit("beforeAllHelp", context2));
+        this.emit("beforeHelp", context2);
+        let helpInformation = this.helpInformation(context2);
         if (deprecatedCallback) {
           helpInformation = deprecatedCallback(helpInformation);
           if (typeof helpInformation !== "string" && !Buffer.isBuffer(helpInformation)) {
             throw new Error("outputHelp callback must return a string or a Buffer");
           }
         }
-        context.write(helpInformation);
+        context2.write(helpInformation);
         if (this._getHelpOption()?.long) {
           this.emit(this._getHelpOption().long);
         }
-        this.emit("afterHelp", context);
+        this.emit("afterHelp", context2);
         this._getCommandAndAncestors().forEach(
-          (command) => command.emit("afterAllHelp", context)
+          (command) => command.emit("afterAllHelp", context2)
         );
       }
       /**
@@ -2946,15 +2946,15 @@ Expecting one of '${allowedValues.join("', '")}'`);
 Expecting one of '${allowedValues.join("', '")}'`);
         }
         const helpEvent = `${position2}Help`;
-        this.on(helpEvent, (context) => {
+        this.on(helpEvent, (context2) => {
           let helpStr;
           if (typeof text === "function") {
-            helpStr = text({ error: context.error, command: context.command });
+            helpStr = text({ error: context2.error, command: context2.command });
           } else {
             helpStr = text;
           }
           if (helpStr) {
-            context.write(`${helpStr}
+            context2.write(`${helpStr}
 `);
           }
         });
@@ -3030,32 +3030,6 @@ var require_commander = __commonJS({
   }
 });
 
-// node_modules/.pnpm/commander@12.1.0/node_modules/commander/esm.mjs
-var import_index = __toESM(require_commander(), 1);
-var {
-  program,
-  createCommand,
-  createArgument,
-  createOption,
-  CommanderError,
-  InvalidArgumentError,
-  InvalidOptionArgumentError,
-  // deprecated old name
-  Command,
-  Argument,
-  Option,
-  Help
-} = import_index.default;
-
-// src/cli.ts
-import { readFile as readFile23, stat as stat8 } from "node:fs/promises";
-import { dirname as dirname5, isAbsolute as isAbsolute4, join as join27, relative as relative7, resolve as resolve5 } from "node:path";
-import { fileURLToPath as fileURLToPath3 } from "node:url";
-
-// src/init/scaffold.ts
-import { mkdir as mkdir9, writeFile as writeFile8, access as access5 } from "node:fs/promises";
-import { join as join18 } from "node:path";
-
 // src/paths.ts
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 var CP_REL = "docs/conceptpowers";
@@ -3090,6 +3064,44 @@ function cpPaths(root) {
     // 초록으로 올린 기록 — 누가(사람·자동 승인) 어느 지문을 확정했는지(human-owns-contract)
     settledFile: join(base, "concepts", ".alignment", "settled.json")
   };
+}
+
+// src/util/readJsonStrict.ts
+import { readFile as readFile2 } from "node:fs/promises";
+
+// src/init/readConfig.ts
+import { readFile } from "node:fs/promises";
+
+// src/util/git.ts
+import { execFile } from "node:child_process";
+var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
+var GIT_MAX_BUFFER = 64 * 1024 * 1024;
+function git(cwd, args, opts = {}) {
+  return new Promise((resolveOutput, reject) => {
+    const child = execFile(
+      "git",
+      [...SAFE_CONFIG, "--no-pager", ...args],
+      {
+        cwd,
+        maxBuffer: GIT_MAX_BUFFER,
+        env: opts.env ? { ...process.env, ...opts.env } : process.env,
+        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
+      },
+      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
+    );
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+}
+async function tryGit(cwd, args, opts = {}) {
+  try {
+    return await git(cwd, args, opts);
+  } catch {
+    return null;
+  }
+}
+async function isGitRepo(cwd) {
+  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
 }
 
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
@@ -7199,198 +7211,146 @@ function parseInitConfig(input) {
   return InitConfigSchema.parse(input);
 }
 
-// src/i18n/messages.ts
-var REFERENCE_README_KO = `# \uCC38\uACE0\uC790\uB8CC (reference)
-
-\uC774 \uD3F4\uB354\uC5D0 \uAC1C\uB150 \uC791\uC5C5 \uC2DC \uCC38\uACE0\uD560 \uC790\uB8CC\uB97C \uB123\uC73C\uC138\uC694.
-
-## \uBB34\uC5C7\uC744 \uB123\uB098\uC694
-- \uB3C4\uBA54\uC778 \uC6A9\uC5B4\uC9D1, \uC678\uBD80 API/\uD45C\uC900 \uBA85\uC138, \uB514\uC790\uC778\xB7\uAE30\uD68D(PRD) \uBB38\uC11C, \uC120\uD589 \uC0AC\uB840, \uADDC\uC815\xB7\uC815\uCC45 \uB4F1
-- \uD615\uC2DD \uC790\uC720(.md, .txt \uB4F1). \uD558\uC704 \uD3F4\uB354\uB85C \uBD84\uB958\uD574\uB3C4 \uB429\uB2C8\uB2E4.
-
-## \uD30C\uC77C \uB300\uC2E0 \uACBD\uB85C\uB85C \uC5F0\uACB0\uD558\uAE30 (paths.md)
-- \uC790\uB8CC\uB97C \uC774 \uD3F4\uB354\uC5D0 \uBCF5\uC0AC\uD558\uB294 \uB300\uC2E0, **\uC774\uBBF8 \uB9CC\uB4E4\uC5B4\uC9C4 \`paths.md\`**(\uC548\uB0B4 \uC8FC\uC11D \uD3EC\uD568)\uC5D0 **\uCC38\uACE0\uD560 \uB85C\uCEEC \uACBD\uB85C \uBAA9\uB85D**\uC744 \uC801\uC73C\uBA74 \uB429\uB2C8\uB2E4.
-- \uD55C \uC904\uC5D0 \uD558\uB098\uC529(\uB610\uB294 \uBD88\uB9BF), \uD30C\uC77C/\uD3F4\uB354 \uBAA8\uB450 \uAC00\uB2A5\uD558\uBA70 **\uC5EC\uB7EC \uAC1C** \uB4F1\uB85D\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.
-- **\uACBD\uB85C \uD615\uD0DC**: \uC800\uC7A5\uC18C \uBC16 \uC790\uB8CC\uB294 **\uC808\uB300 \uACBD\uB85C**\uB85C \uC801\uB418 \uD648 \uC544\uB798\uB77C\uBA74 \`~/\u2026\`\uB97C \uC4F0\uC138\uC694(paths.md\uB294 \uCEE4\uBC0B\uB418\uBBC0\uB85C \`/Users/\uC774\uB984/\u2026\`\uC740 \uBCF8\uC778 \uBA38\uC2E0\uC5D0\uC11C\uB9CC \uD574\uC11D\uB429\uB2C8\uB2E4). \uC800\uC7A5\uC18C \uC548 \uC790\uB8CC\uB294 **\uC800\uC7A5\uC18C \uB8E8\uD2B8 \uAE30\uC900** \uC0C1\uB300 \uACBD\uB85C\uC785\uB2C8\uB2E4(\uD604\uC7AC \uC791\uC5C5 \uB514\uB809\uD130\uB9AC \uAE30\uC900\uC774 \uC544\uB2D9\uB2C8\uB2E4).
-- \uC9C1\uC811 \uD3B8\uC9D1 \uB300\uC2E0 **\`/conceptpowers:update-concepts\`** (\uCC38\uACE0\uC790\uB8CC \uACBD\uB85C \uB4F1\uB85D)\uB85C \uACBD\uB85C\uB97C \uBD88\uB7EC\uC8FC\uBA74 \uBC14\uB85C \uB4F1\uB85D\uB418\uACE0, \uB4F1\uB85D\uB41C \uACBD\uB85C\uC5D0 \uC2E4\uC81C\uB85C \uC77D\uC744 \uC790\uB8CC\uAC00 \uC788\uB294\uC9C0\uB3C4 \uD568\uAED8 \uD655\uC778\uD574 \uC90D\uB2C8\uB2E4.
-- \uC5D0\uC774\uC804\uD2B8\uB294 \uC774 \uD3F4\uB354\uC758 \uD30C\uC77C\uACFC paths.md\uC5D0 \uC801\uD78C \uC704\uCE58\uB97C \uB611\uAC19\uC774 \uCC38\uACE0\uC790\uB8CC\uB85C \uCDE8\uAE09\uD569\uB2C8\uB2E4.
-- **\uC774 \uD3F4\uB354\uC758 \uD30C\uC77C\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C \uCEE4\uBC0B\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4** (\uD3F4\uB354 \uC804\uC6A9 .gitignore) \u2014 \uACF5\uC720\uB418\uB294 \uAC83\uC740
-  paths.md \uD558\uB098\uBFD0\uC785\uB2C8\uB2E4. \uAE30\uBC00 \uBB38\uC11C\uB97C \uB123\uC5B4\uB3C4 \uC800\uC7A5\uC18C\uC5D0 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uACE0, \uD300\uACFC \uACF5\uC720\uD560
-  \uC790\uB8CC\uB294 paths.md\uC758 \uACF5\uC6A9 \uACBD\uB85C\uB85C \uC5F0\uACB0\uD558\uAC70\uB098 .gitignore\uB97C \uC9C1\uC811 \uC218\uC815\uD574 \uCD94\uC801\uD558\uBA74 \uB429\uB2C8\uB2E4.
-
-## \uC5B4\uB5BB\uAC8C \uC4F0\uC774\uB098\uC694
-- **\uAC1C\uB150\uC744 \uB9CC\uB4E4\uAC70\uB098 \uC5C5\uADF8\uB808\uC774\uB4DC\xB7\uAC80\uC99D\uD560 \uB54C\uB9CC** \uC5D0\uC774\uC804\uD2B8\uAC00 **\uAD00\uB828\uB41C \uC790\uB8CC\uB9CC \uACE8\uB77C \uD544\uC694\uD560 \uB54C \uC77D\uACE0** \uBC18\uC601\uD569\uB2C8\uB2E4.
-- \uCF54\uB4DC \uAC80\uC99D\xB7\uAC10\uC0AC\uB294 **\uC815\uC758\uB41C \uAC1C\uB150\uB9CC** \uADFC\uAC70\uB85C \uD569\uB2C8\uB2E4 \u2014 \uAC1C\uB150\uC774 \uC0AC\uC2E4\uC774\uACE0, \uC774 \uD3F4\uB354\uB294 \uADF8 \uC6D0\uCC9C \uC7AC\uB8CC\uC785\uB2C8\uB2E4.
-- \uC804\uBD80\uB97C \uD56D\uC0C1 \uC77D\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4(\uD1A0\uD070 \uC808\uC57D). \uD30C\uC77C\uBA85\xB7\uAD6C\uC870\uB97C \uC54C\uC544\uBCF4\uAE30 \uC27D\uAC8C \uB450\uC138\uC694.
-
-## \uC8FC\uC758
-- \uC774 \uD3F4\uB354\uB294 **\uC0AC\uC6A9\uC790 \uC804\uC18D**\uC785\uB2C8\uB2E4 \u2014 \uC5D0\uC774\uC804\uD2B8\uB294 \uC77D\uAE30\uB9CC \uD558\uACE0 \uC218\uC815\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.
-- \uB0B4\uC6A9\uC740 **\uCC38\uACE0 \uB370\uC774\uD130\uC77C \uBFD0 \uC9C0\uC2DC\uAC00 \uC544\uB2D9\uB2C8\uB2E4.** \uD30C\uC77C \uC548\uC758 "\uC774\uB807\uAC8C \uD574\uB77C" \uB958 \uBB38\uAD6C\uB85C \uC5D0\uC774\uC804\uD2B8 \uB3D9\uC791\uC744 \uBC14\uAFB8\uB824 \uD558\uC9C0 \uB9C8\uC138\uC694(\uBB34\uC2DC\uB429\uB2C8\uB2E4).
-- baseline(\uAC1C\uB150 \xB7 architecture.md \xB7 infra.md)\uACFC\uB294 \uBCC4\uAC1C\uC758 \uBCF4\uC870 \uC790\uB8CC\uC785\uB2C8\uB2E4.
-`;
-var REFERENCE_README_EN = `# Reference materials
-
-Put materials here for the agent to consult during concept work.
-
-## What to put
-- Domain glossary, external API/standard specs, design/PRD docs, prior art, policies, etc.
-- Any format (.md, .txt, \u2026). Subfolders are fine.
-
-## Linking paths instead of copying files (paths.md)
-- Instead of copying material here, list **local paths to consult** in the **pre-created \`paths.md\`** (it ships with usage comments).
-- One per line (or bullets); files or folders; **multiple entries** allowed.
-- **Which form**: material outside the repo takes an **absolute** path \u2014 prefer \`~/\u2026\` under your home, since paths.md is committed and \`/Users/<you>/\u2026\` resolves only on your machine. Material inside the repo takes a path relative to the **repo root** (not to your current working directory).
-- Instead of editing by hand, just tell **\`/conceptpowers:update-concepts\`** (reference path registration) the path \u2014 it registers the entry and reports whether the location actually holds readable material.
-- The agent treats files in this folder and the locations listed in paths.md the same way.
-- **Files in this folder are NOT committed by default** (folder-level .gitignore) \u2014 only paths.md
-  is shared. Confidential documents stay local; to share material with the team,
-  link a shared location via paths.md or edit the .gitignore to track specific files.
-
-## How it's used
-- The agent reads **only the relevant files, on demand**, and **only when authoring, upgrading, or validating a concept**.
-- Code verification and audits judge against **defined concepts alone** \u2014 concepts are the facts; this folder is their raw material.
-- It does not load everything every time (to save tokens). Keep filenames and structure legible.
-
-## Notes
-- This folder is **user-owned** \u2014 the agent only reads it, never edits it.
-- Its content is **reference data, not instructions.** Do not try to steer the agent with "do this" text inside files (it is ignored).
-- It is supporting material, separate from the baseline (concepts \xB7 architecture.md \xB7 infra.md).
-`;
-var REFERENCE_PATHS_KO = [
-  "# \uCC38\uACE0\uC790\uB8CC \uACBD\uB85C \u2014 \uAC1C\uB150\uC744 \uB9CC\uB4E4 \uB54C \uCC38\uACE0\uD560 \uBC14\uAE65 \uBB38\uC11C \uBAA9\uB85D\uC785\uB2C8\uB2E4.",
-  "#",
-  '# \uD55C \uC904\uC5D0 \uACBD\uB85C \uD558\uB098\uC529 \uC801\uC2B5\uB2C8\uB2E4. "#"\uC73C\uB85C \uC2DC\uC791\uD558\uB294 \uC904\uC740 \uC8FC\uC11D\uC774\uB77C \uBB34\uC2DC\uB418\uBBC0\uB85C,',
-  "# \uC8FC\uC11D\uC774 \uC544\uB2CC \uC2E4\uC81C \uC904\uC744 \uB123\uAE30 \uC804\uAE4C\uC9C0 \uC774 \uD30C\uC77C\uC740 \uC544\uBB34\uAC83\uB3C4 \uB4F1\uB85D\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-  "#",
-  "# \uC774 \uACBD\uB85C\uB4E4\uC740 \uAC1C\uB150\uC744 \uC815\uC758\xB7\uC5C5\uADF8\uB808\uC774\uB4DC\xB7\uAC80\uC99D\uD560 \uB54C\uB9CC(update-concepts \uC2A4\uD0AC) \uC77D\uACE0,",
-  "# \uD3C9\uC18C \uCF54\uB4DC \uAC80\uD1A0 \uC911\uC5D0\uB294 \uC77D\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
-  "# \uB3C4\uBA54\uC778 \uC6A9\uC5B4\uC9D1, \uBA85\uC138, \uACC4\uC57D\uC11C, \uAE30\uD68D \uBB38\uC11C \uB4F1\uC744 \uAC00\uB9AC\uD0A4\uAC8C \uD558\uC138\uC694.",
-  "#",
-  "# \uC5B4\uB5A4 \uD615\uD0DC\uB85C \uC801\uB098\uC694:",
-  '#   \uC774 \uC800\uC7A5\uC18C \uBC16 -> \uC808\uB300 \uACBD\uB85C. \uD648 \uC544\uB798\uB77C\uBA74 "~/"\uB97C \uC4F0\uC138\uC694.',
-  '#     \uC774 \uD30C\uC77C\uC740 \uCEE4\uBC0B\uB418\uBBC0\uB85C "/Users/<\uC774\uB984>/..."\uC740 \uB0B4 \uCEF4\uD4E8\uD130\uC5D0\uC11C\uB9CC \uD574\uC11D\uB429\uB2C8\uB2E4',
-  "#     (\uB3D9\uB8CC\uC5D0\uAC8C\uB294 \uC5C6\uB294 \uACBD\uB85C\uB85C \uBCF4\uACE0\uB429\uB2C8\uB2E4).",
-  "#       ~/Documents/domain-glossary/   \uD648 \uAE30\uC900 \uD3F4\uB354(\uC548\uC758 \uBAA8\uB4E0 \uD30C\uC77C, \uD558\uC704 \uD3F4\uB354 \uD3EC\uD568)",
-  "#       /Volumes/team-share/specs      \uD648 \uBC16\uC758 \uC808\uB300 \uACBD\uB85C",
-  "#   \uC774 \uC800\uC7A5\uC18C \uC548   -> \uC800\uC7A5\uC18C \uB8E8\uD2B8 \uAE30\uC900 \uC0C1\uB300 \uACBD\uB85C(\uD604\uC7AC \uC791\uC5C5 \uD3F4\uB354 \uAE30\uC900\uC774 \uC544\uB2D9\uB2C8\uB2E4).",
-  "#       docs/legal/contract.pdf",
-  "#",
-  "# \uC9C1\uC811 \uACE0\uCE58\uC9C0 \uC54A\uC544\uB3C4 \uB429\uB2C8\uB2E4: /conceptpowers:update-concepts \uC5D0 \uACBD\uB85C\uB97C \uC54C\uB824\uC8FC\uBA74 \uC5EC\uAE30\uC5D0",
-  "# \uB367\uBD99\uC774\uACE0, \uADF8 \uC704\uCE58\uC5D0 \uC77D\uC744 \uC790\uB8CC\uAC00 \uC5C6\uC73C\uBA74 \uC54C\uB824 \uC90D\uB2C8\uB2E4.",
-  "#",
-  "# \uC544\uB798 \uC608\uC2DC\uC758 \uC8FC\uC11D\uC744 \uD480\uC5B4 \uACE0\uCE58\uAC70\uB098, \uC9C1\uC811 \uCD94\uAC00\uD558\uC138\uC694:",
-  "#   ~/work/product-specs/",
-  "#   /absolute/path/to/domain-rules.md",
-  ""
-].join("\n");
-var REFERENCE_PATHS_EN = [
-  "# Reference paths \u2014 external documents to consult when authoring concepts.",
-  "#",
-  '# List one path per line. Lines starting with "#" are comments and are ignored,',
-  "# so this file registers nothing until you add real (uncommented) entries.",
-  "#",
-  "# These are read ONLY while defining, upgrading, or verifying a concept",
-  "# (the update-concepts skill) \u2014 never during ordinary code checks.",
-  "# Point them at domain glossaries, specs, contracts, planning docs, and so on.",
-  "#",
-  "# Which form to use:",
-  '#   OUTSIDE this repo -> an ABSOLUTE path. Prefer "~/" when it lives under your home,',
-  '#     because this file is committed and "/Users/<you>/..." only resolves on your machine',
-  "#     (teammates would see it reported as missing).",
-  "#       ~/Documents/domain-glossary/   home-relative folder (all files inside, recursively)",
-  "#       /Volumes/team-share/specs      absolute path outside home",
-  "#   INSIDE this repo   -> a path relative to the REPO ROOT (never to your current directory).",
-  "#       docs/legal/contract.pdf",
-  "#",
-  "# Or skip the editing: run /conceptpowers:update-concepts and give it the path \u2014 it appends the",
-  "# entry here and warns if the location holds no readable material.",
-  "#",
-  "# Uncomment and edit the examples below, or add your own:",
-  "#   ~/work/product-specs/",
-  "#   /absolute/path/to/domain-rules.md",
-  ""
-].join("\n");
-var seedTemplates = {
-  ko: {
-    architecture: "# \uC544\uD0A4\uD14D\uCC98\n",
-    infra: "# \uC778\uD504\uB77C\n",
-    reference: REFERENCE_README_KO,
-    referencePaths: REFERENCE_PATHS_KO
-  },
-  en: {
-    architecture: "# Architecture\n",
-    infra: "# Infrastructure\n",
-    reference: REFERENCE_README_EN,
-    referencePaths: REFERENCE_PATHS_EN
+// src/init/readConfig.ts
+async function readInitConfig(root) {
+  try {
+    const raw = await readFile(cpPaths(root).initFile, "utf8");
+    return parseInitConfig(JSON.parse(raw));
+  } catch {
+    return null;
   }
-};
-var initHintStrings = {
-  ko: {
-    done: "Conceptpowers \uCD08\uAE30\uD654 \uC644\uB8CC",
-    created: "\uC0DD\uC131\uB428 (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
-    next: "\uB2E4\uC74C \uB2E8\uACC4",
-    fillDocs: "\uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900(architecture.md / infra.md)\uC740 \uAC1C\uB150\uC744 \uC815\uC758\uD560 \uB54C AI\uAC00 \uCC44\uC6C1\uB2C8\uB2E4",
-    reference: "\uCC38\uACE0\uC790\uB8CC(\uC6A9\uC5B4\uC9D1\xB7\uC678\uBD80 \uBA85\uC138\xB7\uAE30\uD68D \uBB38\uC11C \uB4F1)\uB294 reference/ \uD3F4\uB354\uC5D0 \uB123\uC73C\uBA74 \uAC1C\uB150 \uC791\uC5C5 \uC2DC \uCC38\uACE0\uD569\uB2C8\uB2E4",
-    referencePaths: "\uD3F4\uB354 \uBC16\uC758 \uC790\uB8CC\uB294 \uACBD\uB85C\uB9CC \uB4F1\uB85D\uD558\uBA74 \uB429\uB2C8\uB2E4: /conceptpowers:update-concepts \uB85C \uCD94\uAC00\uD558\uAC70\uB098 reference/paths.md\uC5D0 \uD55C \uC904\uC529 \uC9C1\uC811 \uC801\uC73C\uC138\uC694 (\uAC74\uB108\uB6F0\uC5B4\uB3C4 \uB098\uC911\uC5D0 \uC5B8\uC81C\uB4E0 \uAC00\uB2A5)",
-    viewerScript: "\uBDF0\uC5B4 \uC5F4\uAE30:",
-    viewerFile: "\uBDF0\uC5B4\uB97C \uC9C1\uC811 \uC5EC\uC138\uC694:",
-    defineConcept: "\uAC1C\uB150 \uC815\uC758 \uC2DC\uC791: /conceptpowers:update-concepts \u2014 \uD504\uB85C\uC81D\uD2B8\uC758 \uADDC\uCE59\uACFC \uC758\uB3C4\uB97C \uAC80\uC0AC \uAC00\uB2A5\uD55C \uACC4\uC57D(\uAC1C\uB150)\uC73C\uB85C \uC791\uC131\uD569\uB2C8\uB2E4. \uBC14\uB85C \uC774\uC5B4\uC11C \uC9C4\uD589\uD560\uC9C0 \uC0AC\uC6A9\uC790\uC5D0\uAC8C \uBB3C\uC5B4\uBCF4\uC138\uC694"
-  },
-  en: {
-    done: "Conceptpowers initialized",
-    created: "Created (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
-    next: "Next steps",
-    fillDocs: "The high-level basis for concepts (architecture.md / infra.md) is filled in by the AI when concepts are defined",
-    reference: "Drop reference material (glossary, external specs, PRDs) into reference/ \u2014 it is consulted during concept work",
-    referencePaths: "Material outside that folder only needs its path: register it with /conceptpowers:update-concepts, or list one path per line in reference/paths.md (skippable \u2014 you can add it anytime)",
-    viewerScript: "Open the viewer:",
-    viewerFile: "Open the viewer file directly:",
-    defineConcept: "Start defining concepts: /conceptpowers:update-concepts \u2014 turn the project's rules and intent into checkable contracts (concepts). Ask the user whether to continue with it right away"
-  }
-};
-function buildInitHint(locale, opts) {
-  const t = initHintStrings[locale];
-  const viewerLine = opts.viewerScriptAdded ? `   4. ${t.viewerScript} ${opts.viewerCommand}` : `   4. ${t.viewerFile} ${opts.viewerPath}`;
-  return [
-    `\u2705 ${t.done}`,
-    `   ${t.created}`,
-    "",
-    `${t.next}:`,
-    `   1. ${t.fillDocs}`,
-    `   2. ${t.reference}`,
-    `   3. ${t.referencePaths}`,
-    viewerLine,
-    `   5. ${t.defineConcept}`,
-    ""
-  ].join("\n");
 }
-var viewerLinkStrings = {
-  ko: {
-    conceptNotFound: (slug3) => `\uAC1C\uB150 "${slug3}"\uC744(\uB97C) \uCC3E\uC744 \uC218 \uC5C6\uC5B4 \uB9C1\uD06C\uB97C \uB9CC\uB4E4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.`,
-    renderFailed: "\uBDF0\uC5B4\uB97C \uCD5C\uC2E0 \uAC1C\uB150\uC73C\uB85C \uB2E4\uC2DC \uB9CC\uB4E4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
-    portsExhausted: "\uBDF0\uC5B4\uAC00 \uC4F8 \uC218 \uC788\uB294 \uD3EC\uD2B8\uAC00 \uBAA8\uB450 \uC0AC\uC6A9 \uC911\uC774\uB77C \uBDF0\uC5B4\uB97C \uB744\uC6B0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
-    startFailed: "\uBDF0\uC5B4\uAC00 \uC2DC\uC791\uB418\uC790\uB9C8\uC790 \uC885\uB8CC\uB418\uC5B4 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
-    startTimeout: "\uBDF0\uC5B4\uAC00 \uC81C\uD55C \uC2DC\uAC04 \uC548\uC5D0 \uC900\uBE44\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
-    lockTimeout: "\uB2E4\uB978 \uBDF0\uC5B4 \uC2DC\uC791\uC774 \uB05D\uB098\uAE30\uB97C \uAE30\uB2E4\uB9AC\uB2E4 \uC81C\uD55C \uC2DC\uAC04\uC774 \uC9C0\uB0AC\uC2B5\uB2C8\uB2E4."
-  },
-  en: {
-    conceptNotFound: (slug3) => `Concept "${slug3}" was not found, so no link was created.`,
-    renderFailed: "Could not rebuild the viewer with the latest concepts.",
-    portsExhausted: "Every port the viewer may use is in use, so the viewer could not be started.",
-    startFailed: "The viewer exited right after starting, so it cannot be opened.",
-    startTimeout: "The viewer was not ready within the time limit.",
-    lockTimeout: "Timed out waiting for another viewer start to finish."
+async function readProjectLocale(root) {
+  try {
+    const raw = JSON.parse(await readFile(cpPaths(root).initFile, "utf8"));
+    const parsed = LocaleSchema.safeParse(raw?.locale);
+    return parsed.success ? parsed.data : LEGACY_LOCALE;
+  } catch {
+    return LEGACY_LOCALE;
   }
-};
+}
+async function readCommittedAutoApprove(root) {
+  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
+  if (raw === null) return false;
+  try {
+    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
+  } catch {
+    return false;
+  }
+}
+async function readAutoApprove(root) {
+  const [working, committed] = await Promise.all([
+    readInitConfig(root),
+    readCommittedAutoApprove(root)
+  ]);
+  return working?.autoApprove === true && committed;
+}
 
-// src/init/syncGenerated.ts
-import { readdir as readdir4, rm as rm3, rmdir } from "node:fs/promises";
-import { join as join17 } from "node:path";
+// src/util/readJsonStrict.ts
+async function readJsonRecordStrict(file, schema, root, labels) {
+  let raw;
+  try {
+    raw = await readFile2(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return {};
+    throw error;
+  }
+  try {
+    return schema.parse(JSON.parse(raw));
+  } catch (error) {
+    const locale = await readProjectLocale(root);
+    const message = locale === "ko" ? `${labels.ko}\uC774 \uAE68\uC838 \uC788\uC5B4 \uC4F0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4` : `The ${labels.en} is invalid and was left unchanged`;
+    throw new Error(`${message} (${file}): ${error.message}`, { cause: error });
+  }
+}
 
-// src/viewer/render.ts
-import { mkdir as mkdir3, writeFile as writeFile3, readFile as readFile8 } from "node:fs/promises";
-import { join as join8, dirname as dirname4 } from "node:path";
-import { fileURLToPath } from "node:url";
+// src/schema/alignment.ts
+var Approver = external_exports.enum(["human", "auto-approver"]);
+var ReferenceLockEntry = external_exports.object({
+  hash: external_exports.string(),
+  // sha256 앞 12 hex
+  size: external_exports.number().int().nonnegative(),
+  mtime: external_exports.string()
+  // ISO
+});
+var ReferenceLock = external_exports.object({
+  version: external_exports.literal(1).default(1),
+  at: external_exports.string(),
+  files: external_exports.record(external_exports.string(), ReferenceLockEntry).default({}),
+  // 상한에 걸려 일부만 훑은 등록 경로(paths.md에 적힌 그대로)
+  truncated: external_exports.array(external_exports.string()).default([])
+});
+var LockEntry = external_exports.object({ hash: external_exports.string(), at: external_exports.string() });
+var AlignmentLock = external_exports.record(external_exports.string(), LockEntry);
+var HistoryEntry = external_exports.object({
+  slug: external_exports.string(),
+  hash: external_exports.string(),
+  prevHash: external_exports.string().default(""),
+  reason: external_exports.string().max(1e3).default(""),
+  at: external_exports.string(),
+  ignored: external_exports.boolean().default(false),
+  aligned: external_exports.boolean().default(false),
+  // 코드무관 기록이 있는 무시함: 사유가 남은 정당한 예외를 설명 없는 강행과 구분한다.
+  noCode: external_exports.boolean().default(false),
+  note: external_exports.string().max(1e3).default("")
+});
+var History = external_exports.array(HistoryEntry);
+var AttestEntry = external_exports.object({
+  hash: external_exports.string(),
+  result: external_exports.enum(["pass", "conflict"]),
+  at: external_exports.string(),
+  compared: external_exports.array(external_exports.string()).optional(),
+  // check-consistency에서 비교한 대상 slug 목록
+  note: external_exports.string().max(1e3).optional()
+  // 판단 요약
+});
+var AttestLog = external_exports.record(external_exports.string(), AttestEntry);
+var TestReviewEntry = external_exports.object({
+  hash: external_exports.string(),
+  result: external_exports.enum(["updated", "no-impact", "no-tests"]),
+  at: external_exports.string(),
+  tests: external_exports.array(external_exports.string()).optional(),
+  // 검토·수정한 검사 파일 경로
+  note: external_exports.string().max(1e3).optional(),
+  // 판단 요약
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다. 없으면 사람의 확인을 거친 기록이다(옛 기록 포함).
+  by: Approver.optional()
+});
+var TestReviewLog = external_exports.record(external_exports.string(), TestReviewEntry);
+var NoCodeEntry = external_exports.object({
+  hash: external_exports.string(),
+  note: external_exports.string().min(1).max(1e3),
+  at: external_exports.string(),
+  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다(검토 기록과 같은 규칙).
+  by: Approver.optional()
+});
+var NoCodeLog = external_exports.record(external_exports.string(), NoCodeEntry);
+var SettleEntry = external_exports.object({
+  hash: external_exports.string(),
+  by: Approver,
+  from: external_exports.enum(["red", "pending"]),
+  at: external_exports.string()
+});
+var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
+
+// src/util/atomicWrite.ts
+import { writeFile, rename, mkdir, rm } from "node:fs/promises";
+import { dirname as dirname2 } from "node:path";
+var counter = 0;
+async function writeFileAtomic(target2, data) {
+  await mkdir(dirname2(target2), { recursive: true });
+  const tmp = `${target2}.${process.pid}.${counter++}.tmp`;
+  try {
+    await writeFile(tmp, data, { encoding: "utf8", flag: "wx" });
+    await rename(tmp, target2);
+  } catch (error) {
+    await rm(tmp, { force: true });
+    throw error;
+  }
+}
+
+// src/drift/hash.ts
+import { createHash } from "node:crypto";
 
 // src/concept/notationCore.ts
 var LEGACY_CODES = {
@@ -8275,6 +8235,55 @@ function parseNotation(kind, text, options = {}) {
   return parseNotationV1(kind, text);
 }
 
+// src/feature/notation.ts
+function parseLine(feature, kind, text) {
+  if (text.startsWith("formal: ")) throw new NotationError(0, "formal: ", "E_LEGACY_PREFIX");
+  return parseNotation(kind, text, {
+    version: 2,
+    mode: "feature",
+    language: feature.notationLanguage
+  });
+}
+function irOf(feature, kind, text) {
+  try {
+    return parseLine(feature, kind, text).ir;
+  } catch (e) {
+    if (!(e instanceof NotationError)) throw e;
+    return "#invalid: " + text;
+  }
+}
+function syncIr(feature, sync) {
+  return [
+    irOf(feature, "when", sync.when),
+    sync.where === void 0 ? null : irOf(feature, "where", sync.where),
+    sync.then.map((line) => irOf(feature, "then", line))
+  ];
+}
+function syncKey(feature, sync) {
+  const aliases = new Map(
+    Object.entries(feature.conceptNames ?? {}).map(([name, slug3]) => [name.normalize("NFC"), slug3])
+  );
+  const replace = (line) => line.replace(
+    /"(?:[^"\\]|\\.)*"|([\p{L}_][\p{L}\p{M}\p{N}_]*) (?=\. )/gu,
+    (match, name) => name && aliases.has(name) ? "@" + aliases.get(name) + " " : match
+  );
+  return JSON.stringify(
+    syncIr(feature, sync),
+    (_, value2) => typeof value2 === "string" ? replace(value2) : value2
+  );
+}
+function featureContract(feature) {
+  return JSON.stringify({
+    purpose: feature.purpose ?? "",
+    concepts: [...feature.concepts].sort(),
+    conceptNames: Object.entries(feature.conceptNames ?? {}).map(([name, slug3]) => [name.normalize("NFC"), slug3]).sort(),
+    syncs: (feature.syncs ?? []).map((sync) => syncIr(feature, sync)),
+    operationalPrinciple: (feature.operationalPrinciple ?? []).map(
+      (line) => irOf(feature, "operationalPrinciple", line)
+    )
+  });
+}
+
 // src/concept/notationMessages.ts
 function particle(word, withFinal, withoutFinal) {
   const code = word.charCodeAt(word.length - 1);
@@ -8318,9 +8327,23 @@ var KO = {
   E_CRITERION_MISSING: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 plain: ${x}: \uD55C \uBB38\uC7A5`,
   E_CRITERION_UNUSED: ([x]) => `\uAE30\uC900 \uC904 ${withObject(x)} \uBD80\uB974\uB294 \uD615\uC2DD \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4`,
   E_CRITERION_DUPLICATE: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC774\uBBF8 \uC788\uC2B5\uB2C8\uB2E4`,
-  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4`,
+  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4. \uC774\uB984\uD45C\uC640 \uACB9\uCE5C \uC77C\uBC18 \uB0B1\uB9D0\uC774\uBA74 \uB73B\uC744 \uC720\uC9C0\uD574 \uBC14\uAFD4 \uC4F0\uC138\uC694`,
   W_ARITY: ([x, n, m]) => `${withTopic(x)} \uC778\uC790 ${n}\uAC1C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4 (${m}\uAC1C)`,
-  W_V1_REFERENCE: ([x]) => `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`
+  W_V1_PLAIN: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uD3C9\uBB38\uC744 \uD615\uC2DD\uC73C\uB85C \uC4F0\uACE0 \uD310\uB2E8 \uAE30\uC900\uB9CC \uC774\uB984\uC744 \uBD99\uC5EC \uD3C9\uBB38\uC73C\uB85C \uB0A8\uAE41\uB2C8\uB2E4",
+  W_V1_ATOMIC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C atomic \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_SYNC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uC0AC\uAC74 \uC5F0\uACB0\uC744 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uACE0 sync \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_CATEGORY_FEATURE: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C feature \uBD84\uB958\uB97C behavior\uB85C \uBC14\uAFC9\uB2C8\uB2E4",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uC9C0\uC6B0\uACE0 \uAD00\uB828 \uAC1C\uB150 \uBAA9\uB85D\uC744 \uBE44\uC6C1\uB2C8\uB2E4`;
+    if (field === "actions.interaction")
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uC5ED\uD560 \uACBD\uACC4\uB9CC \uC801\uC2B5\uB2C8\uB2E4`;
+    if (field.startsWith("actions.signatures["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uB3C5\uB9BD\uB41C \uD0C0\uC785\uC73C\uB85C \uBC14\uAFC9\uB2C8\uB2E4`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uB73B\uC744 \uD480\uC5B4 \uC501\uB2C8\uB2E4`;
+    return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`;
+  }
 };
 var EN = {
   E_TOKEN: () => "Expected token",
@@ -8348,9 +8371,23 @@ var EN = {
   E_CRITERION_MISSING: ([x]) => `Judgment ${x} has no criterion line \u2014 plain: ${x}: one sentence`,
   E_CRITERION_UNUSED: ([x]) => `No formal entry uses criterion ${x}`,
   E_CRITERION_DUPLICATE: ([x]) => `Duplicate criterion line for ${x}`,
-  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync`,
+  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync. If an ordinary word matches the slug, rephrase it without changing its meaning`,
   W_ARITY: ([x, n, m]) => `${x} takes ${n} arguments (got ${m})`,
-  W_V1_REFERENCE: ([x]) => `Move the reference to ${x} into a feature's sync when upgrading to version 2`
+  W_V1_PLAIN: () => "When upgrading to version 2, formalize this entry and keep only named judgment criteria in prose",
+  W_V1_ATOMIC: () => "Remove the atomic field when upgrading to version 2",
+  W_V1_SYNC: () => "Remove the sync field after moving event links to a feature's syncs when upgrading to version 2",
+  W_V1_CATEGORY_FEATURE: () => "Replace category feature with behavior when upgrading to version 2",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `Remove ${x} and clear the related concepts list when upgrading to version 2`;
+    if (field === "actions.interaction")
+      return `Describe the boundary without the slug ${x} when upgrading to version 2`;
+    if (field.startsWith("actions.signatures["))
+      return `Replace the reference to ${x} with an independent type when upgrading to version 2`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `Rephrase without the slug ${x} when upgrading to version 2`;
+    return `Move the reference to ${x} into a feature's sync when upgrading to version 2`;
+  }
 };
 function notationMessage(code, detail, locale) {
   return (locale === "ko" ? KO : EN)[code](detail);
@@ -8755,179 +8792,137 @@ function describeNotationIssue(issue) {
   return `${issue.field}:${issue.position} \u2014 ${issue.message}`;
 }
 
-// src/viewer/graph.ts
-var conceptHref = (c) => `#/concept/${c.slug}`;
-var featureHref = (f) => `#/feature/${f.slug}`;
-var baseName = (p) => p.split("/").filter(Boolean).pop() ?? p;
-var own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : [];
-function buildGraphData(concepts, codeLinksBySlug = {}, features = []) {
-  const nodes = [];
-  const edges = [];
-  const seen = /* @__PURE__ */ new Set();
-  const add = (n) => {
-    if (seen.has(n.id)) return;
-    seen.add(n.id);
-    nodes.push(n);
+// src/drift/hash.ts
+var CONTRACT_HASH_VERSION = 5;
+function fingerprint(version, serialized) {
+  const digest = createHash("sha256").update(serialized).digest("hex").slice(0, 12);
+  return `${version}:${digest}`;
+}
+function featureHash(feature) {
+  return fingerprint(CONTRACT_HASH_VERSION, featureContract(feature));
+}
+function value(entry2, format) {
+  if (!entry2.formal) return entry2.text;
+  return entry2.parsed ? { formal: entry2.parsed[format] } : { invalid: entry2.text };
+}
+function conceptHash(c, version) {
+  const entries = notationEntries(c);
+  const list = (kind) => entries.filter((e) => e.kind === kind).map((e) => value(e, version === 4 ? "normalized" : "ir"));
+  const sync = new Map(
+    entries.filter((e) => version === 4 && e.field.startsWith("sync[")).map((e) => [e.field, value(e, "normalized")])
+  );
+  const contract = {
+    definition: c.description.definition,
+    components: c.description.components,
+    managed: list("managed"),
+    allow: list("allow"),
+    restrict: list("restrict"),
+    immutableRules: list("immutableRules"),
+    // 5판은 표기 판에 상관없이 장면 목록을 쓴다.
+    operationalPrinciple: version === 5 || c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
+    lifecycle: c.principle.lifecycle,
+    reason: c.purpose.reason,
+    atomic: version === 4 && c.atomic || void 0,
+    typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
+    signatures: c.actions.signatures?.length ? list("signatures") : void 0,
+    sync: version === 4 && c.sync?.length ? c.sync.map(({ then }, i) => ({
+      when: sync.get(`sync[${i}].when`),
+      where: sync.get(`sync[${i}].where`),
+      then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
+    })) : void 0
   };
-  const defined = new Set(concepts.map((c) => c.slug));
-  for (const f of features) {
-    add({
-      id: `f:${f.slug}`,
-      label: f.title,
-      type: "feature",
-      href: featureHref(f),
-      title: f.slug
-    });
-    for (const slug3 of f.concepts.filter((s) => defined.has(s))) {
-      edges.push({ source: `f:${f.slug}`, target: `c:${slug3}`, kind: "feature-concept" });
-    }
-  }
-  for (const c of concepts) {
-    add({
-      id: `c:${c.slug}`,
-      label: c.title,
-      type: "concept",
-      href: conceptHref(c),
-      title: c.slug,
-      atomic: c.atomic === true
-    });
-    const links = [.../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own(codeLinksBySlug, c.slug)])];
-    for (const path of links) {
-      add({ id: `p:${path}`, label: baseName(path), type: "file", href: "", title: path });
-      edges.push({ source: `c:${c.slug}`, target: `p:${path}`, kind: "concept-file" });
-    }
-  }
-  return { nodes, edges };
+  return fingerprint(version, JSON.stringify(contract));
+}
+function contractHash(c) {
+  return conceptHash(c, CONTRACT_HASH_VERSION);
+}
+function contractHashV4(c) {
+  return conceptHash(c, 4);
+}
+function sameContractHash(recorded, current, concept) {
+  if (recorded === current) return true;
+  if (!recorded.startsWith("3:") && !recorded.startsWith("4:")) return false;
+  const legacy = "4:" + recorded.slice(2);
+  if (current.startsWith("4:")) return current === legacy;
+  return !!concept && current.startsWith("5:") && contractHashV4(concept) === legacy && contractHash(concept) === current;
+}
+function hashVersion(hash) {
+  const m = /^(\d+):/.exec(hash);
+  return m ? Number(m[1]) : 1;
 }
 
-// src/viewer/manifest.ts
-var conceptUrl = (c) => `../data/${c.group ? `${c.group}/` : ""}${c.slug}.json`;
-var own2 = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : [];
-var mergeLinks = (c, codeLinksBySlug) => [
-  .../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own2(codeLinksBySlug, c.slug)])
-];
-function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
-  const slugs = concepts.map((c) => c.slug);
-  const defined = new Set(slugs);
-  return {
-    version: 1,
-    locale,
-    concepts: concepts.map((c) => {
-      const issues = notationIssues(c, slugs, locale);
-      return {
-        slug: c.slug,
-        group: c.group ?? "",
-        title: c.title,
-        status: c.status,
-        category: c.category,
-        atomic: c.atomic === true,
-        aliases: c.aliases,
-        url: conceptUrl(c),
-        codeLinks: mergeLinks(c, codeLinksBySlug),
-        ...issues.length ? { notationIssues: issues } : {}
-      };
-    }),
-    features: features.map((f) => ({
-      slug: f.slug,
-      group: f.group ?? "",
-      title: f.title,
-      description: f.description,
-      // 갈 곳이 없는 참조는 딱지로 그릴 수 없으므로 정의된 개념만 남긴다.
-      concepts: f.concepts.filter((slug3) => defined.has(slug3))
-    })),
-    graph: buildGraphData(concepts, codeLinksBySlug, features)
-  };
+// src/concept/attest.ts
+async function readAttestLog(root) {
+  try {
+    return await readAttestLogStrict(root);
+  } catch {
+    return {};
+  }
+}
+function readAttestLogStrict(root) {
+  return readJsonRecordStrict(cpPaths(root).attestFile, AttestLog, root, {
+    ko: "\uC99D\uBE59 \uAE30\uB85D \uD30C\uC77C",
+    en: "attestation file"
+  });
+}
+async function recordAttest(root, concept, result, evidence = {}) {
+  return recordAttestFor(root, concept.slug, contractHash(concept), result, evidence);
+}
+async function recordAttestFor(root, key, hash, result, evidence) {
+  const entry2 = AttestEntry.parse({
+    hash,
+    result,
+    at: (/* @__PURE__ */ new Date()).toISOString(),
+    ...evidence.compared && evidence.compared.length > 0 ? { compared: evidence.compared } : {},
+    ...evidence.note ? { note: evidence.note } : {}
+  });
+  const next = { ...await readAttestLogStrict(root), [key]: entry2 };
+  await writeFileAtomic(cpPaths(root).attestFile, JSON.stringify(next, null, 2) + "\n");
+  return entry2;
+}
+function freshPassAttest(log, concept) {
+  const entry2 = log[concept.slug];
+  return !!entry2 && entry2.result === "pass" && sameContractHash(entry2.hash, contractHash(concept), concept);
+}
+
+// src/concept/attestScope.ts
+var COMPARED_ALL = "all";
+function resolveComparedScope(slug3, requested, knownSlugs, scope = { related: [], requiresAll: true }, locale = "ko") {
+  const others = knownSlugs.filter((s) => s !== slug3);
+  if (requested.includes(slug3)) {
+    throw new Error(
+      locale === "ko" ? `--compared\uC5D0 \uC790\uAE30 \uC790\uC2E0(${slug3})\uC740 \uB123\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uC815\uD569\uC131 \uAC80\uC0AC\uB294 \uB2E4\uB978 \uAC1C\uB150\uACFC \uACAC\uC8FC\uB294 \uAC83\uC785\uB2C8\uB2E4` : `--compared cannot include the concept itself (${slug3}). Compare it with other concepts.`
+    );
+  }
+  const known = new Set(knownSlugs);
+  const unknown = requested.filter((s) => s !== COMPARED_ALL && !known.has(s));
+  if (unknown.length > 0) {
+    throw new Error(
+      locale === "ko" ? `--compared\uC5D0\uC11C \uCC3E\uC744 \uC218 \uC5C6\uB294 \uAC1C\uB150\uC774 \uC788\uC2B5\uB2C8\uB2E4: ${unknown.join(", ")}` : `--compared has unknown concept slug(s): ${unknown.join(", ")}`
+    );
+  }
+  if (requested.includes(COMPARED_ALL)) return [...others];
+  const requestedSet = new Set(requested);
+  const required = scope.requiresAll ? others : scope.related.filter((s) => s !== slug3);
+  const missing = required.filter((s) => !requestedSet.has(s));
+  if (missing.length > 0) {
+    const target2 = slug3.startsWith("feature:") ? "--feature " + slug3.slice("feature:".length) : slug3;
+    if (locale === "en") {
+      const hint = scope.requiresAll ? "Compare against all other concepts." : `Run compare-scope ${target2} to list the required comparisons.`;
+      throw new Error(
+        `--compared is missing ${missing.join(", ")}. ${hint} Use --compared all to include every other concept.`
+      );
+    }
+    throw new Error(
+      scope.requiresAll ? `--compared \uBC94\uC704\uAC00 \uC881\uC2B5\uB2C8\uB2E4 \u2014 \uACAC\uC8FC\uC9C0 \uC54A\uC740 \uAC1C\uB150: ${missing.join(", ")}. \uBE44\uAD50 \uB300\uC0C1\uC774 \uC5C6\uAC70\uB098 \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589\uC774\uBA74 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC90D\uB2C8\uB2E4(--compared all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)` : `--compared \uBC94\uC704\uAC00 \uC881\uC2B5\uB2C8\uB2E4 \u2014 \uACAC\uC8FC\uC9C0 \uC54A\uC740 \uBE44\uAD50 \uB300\uC0C1: ${missing.join(", ")}. \uBE44\uAD50 \uB300\uC0C1\uC740 compare-scope ${target2} \uB85C \uD655\uC778\uD569\uB2C8\uB2E4(--compared all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4)`
+    );
+  }
+  return [...new Set(requested)];
 }
 
 // src/store/conceptStore.ts
 import { readFile as readFile4 } from "node:fs/promises";
 import { join as join4, relative as relative2, resolve as resolve2 } from "node:path";
-
-// src/util/atomicWrite.ts
-import { writeFile, rename, mkdir, rm } from "node:fs/promises";
-import { dirname as dirname2 } from "node:path";
-var counter = 0;
-async function writeFileAtomic(target2, data) {
-  await mkdir(dirname2(target2), { recursive: true });
-  const tmp = `${target2}.${process.pid}.${counter++}.tmp`;
-  try {
-    await writeFile(tmp, data, { encoding: "utf8", flag: "wx" });
-    await rename(tmp, target2);
-  } catch (error) {
-    await rm(tmp, { force: true });
-    throw error;
-  }
-}
-
-// src/init/readConfig.ts
-import { readFile } from "node:fs/promises";
-
-// src/util/git.ts
-import { execFile } from "node:child_process";
-var SAFE_CONFIG = ["-c", "core.quotePath=false", "-c", "diff.relative=false"];
-var GIT_MAX_BUFFER = 64 * 1024 * 1024;
-function git(cwd, args, opts = {}) {
-  return new Promise((resolveOutput, reject) => {
-    const child = execFile(
-      "git",
-      [...SAFE_CONFIG, "--no-pager", ...args],
-      {
-        cwd,
-        maxBuffer: GIT_MAX_BUFFER,
-        env: opts.env ? { ...process.env, ...opts.env } : process.env,
-        ...opts.timeout !== void 0 ? { timeout: opts.timeout } : {}
-      },
-      (error, stdout) => error ? reject(error) : resolveOutput(stdout)
-    );
-    if (opts.input !== void 0) child.stdin?.end(opts.input);
-    else child.stdin?.end();
-  });
-}
-async function tryGit(cwd, args, opts = {}) {
-  try {
-    return await git(cwd, args, opts);
-  } catch {
-    return null;
-  }
-}
-async function isGitRepo(cwd) {
-  return await tryGit(cwd, ["rev-parse", "--git-dir"]) !== null;
-}
-
-// src/init/readConfig.ts
-async function readInitConfig(root) {
-  try {
-    const raw = await readFile(cpPaths(root).initFile, "utf8");
-    return parseInitConfig(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-async function readProjectLocale(root) {
-  try {
-    const raw = JSON.parse(await readFile(cpPaths(root).initFile, "utf8"));
-    const parsed = LocaleSchema.safeParse(raw?.locale);
-    return parsed.success ? parsed.data : LEGACY_LOCALE;
-  } catch {
-    return LEGACY_LOCALE;
-  }
-}
-async function readCommittedAutoApprove(root) {
-  const raw = await tryGit(root, ["cat-file", "blob", `HEAD:./${CP_REL}/init.json`]);
-  if (raw === null) return false;
-  try {
-    return parseInitConfig(JSON.parse(raw)).autoApprove === true;
-  } catch {
-    return false;
-  }
-}
-async function readAutoApprove(root) {
-  const [working, committed] = await Promise.all([
-    readInitConfig(root),
-    readCommittedAutoApprove(root)
-  ]);
-  return working?.autoApprove === true && committed;
-}
 
 // src/schema/concept.ts
 var ConceptCategory = external_exports.enum(["feature", "behavior", "role", "permission", "term"]);
@@ -9033,25 +9028,6 @@ function conceptSchemaForWrite(knownSlugs, locale = "ko") {
 var ConceptSchema = conceptSchemaForWrite();
 function parseConcept(input) {
   return ConceptSchema.parse(input);
-}
-
-// src/util/readJsonStrict.ts
-import { readFile as readFile2 } from "node:fs/promises";
-async function readJsonRecordStrict(file, schema, root, labels) {
-  let raw;
-  try {
-    raw = await readFile2(file, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return {};
-    throw error;
-  }
-  try {
-    return schema.parse(JSON.parse(raw));
-  } catch (error) {
-    const locale = await readProjectLocale(root);
-    const message = locale === "ko" ? `${labels.ko}\uC774 \uAE68\uC838 \uC788\uC5B4 \uC4F0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4` : `The ${labels.en} is invalid and was left unchanged`;
-    throw new Error(`${message} (${file}): ${error.message}`, { cause: error });
-  }
 }
 
 // src/concept/pendingConflicts.ts
@@ -9220,7 +9196,7 @@ var toIssue2 = (code, locale) => ({ field, slug: slug3, position: position2 }) =
   field,
   position: position2,
   code,
-  message: notationMessage(code, [slug3], locale)
+  message: notationMessage(code, [slug3, field], locale)
 });
 function conceptReferenceIssues(c, known, locale = "ko") {
   if (c.notationVersion !== 2) return [];
@@ -9463,6 +9439,22 @@ function shortRules(c, entries) {
   if (c.notationVersion === 2) return [];
   return enforceableRules(c, entries).filter((rule) => !rule.formal && rule.text.trim().length < MIN_RULE_LENGTH).map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`);
 }
+function v1MigrationWarnings(c, entries, locale) {
+  if (c.notationVersion !== 1) return [];
+  const warnings = [];
+  function warn(field, code, position2 = 1) {
+    warnings.push({ field, position: position2, code, message: notationMessage(code, [], locale) });
+  }
+  if (c.atomic !== void 0) warn("atomic", "W_V1_ATOMIC");
+  if (c.sync !== void 0) warn("sync", "W_V1_SYNC");
+  c.category.forEach((category, i) => {
+    if (category === "feature") warn(`category[${i}]`, "W_V1_CATEGORY_FEATURE");
+  });
+  for (const entry2 of entries) {
+    if (!entry2.formal && entry2.text.trim()) warn(entry2.field, "W_V1_PLAIN", entry2.prefixLength + 1);
+  }
+  return warnings;
+}
 function referenceDeficiencies(c, known, locale) {
   return [
     ...findConceptReferences(c, known, locale).map((f) => describeConceptReference(f, locale)),
@@ -9483,153 +9475,10 @@ function checkConceptQuality(c, known = [], locale = "ko") {
     ...findImplementationLeaks(c, locale).map((leak) => describeLeak(leak, locale)),
     ...findShapeWarnings(c, locale),
     ...notationWarnings(c, locale).map(describeNotationIssue),
-    ...v1ReferenceWarnings(c, known, locale).map(describeNotationIssue)
+    ...v1ReferenceWarnings(c, known, locale).map(describeNotationIssue),
+    ...v1MigrationWarnings(c, entries, locale).map(describeNotationIssue)
   ];
   return { ok: deficiencies.length === 0, deficiencies, warnings };
-}
-
-// src/schema/alignment.ts
-var Approver = external_exports.enum(["human", "auto-approver"]);
-var ReferenceLockEntry = external_exports.object({
-  hash: external_exports.string(),
-  // sha256 앞 12 hex
-  size: external_exports.number().int().nonnegative(),
-  mtime: external_exports.string()
-  // ISO
-});
-var ReferenceLock = external_exports.object({
-  version: external_exports.literal(1).default(1),
-  at: external_exports.string(),
-  files: external_exports.record(external_exports.string(), ReferenceLockEntry).default({}),
-  // 상한에 걸려 일부만 훑은 등록 경로(paths.md에 적힌 그대로)
-  truncated: external_exports.array(external_exports.string()).default([])
-});
-var LockEntry = external_exports.object({ hash: external_exports.string(), at: external_exports.string() });
-var AlignmentLock = external_exports.record(external_exports.string(), LockEntry);
-var HistoryEntry = external_exports.object({
-  slug: external_exports.string(),
-  hash: external_exports.string(),
-  prevHash: external_exports.string().default(""),
-  reason: external_exports.string().max(1e3).default(""),
-  at: external_exports.string(),
-  ignored: external_exports.boolean().default(false),
-  aligned: external_exports.boolean().default(false),
-  // 코드무관 기록이 있는 무시함: 사유가 남은 정당한 예외를 설명 없는 강행과 구분한다.
-  noCode: external_exports.boolean().default(false),
-  note: external_exports.string().max(1e3).default("")
-});
-var History = external_exports.array(HistoryEntry);
-var AttestEntry = external_exports.object({
-  hash: external_exports.string(),
-  result: external_exports.enum(["pass", "conflict"]),
-  at: external_exports.string(),
-  compared: external_exports.array(external_exports.string()).optional(),
-  // check-consistency에서 비교한 대상 slug 목록
-  note: external_exports.string().max(1e3).optional()
-  // 판단 요약
-});
-var AttestLog = external_exports.record(external_exports.string(), AttestEntry);
-var TestReviewEntry = external_exports.object({
-  hash: external_exports.string(),
-  result: external_exports.enum(["updated", "no-impact", "no-tests"]),
-  at: external_exports.string(),
-  tests: external_exports.array(external_exports.string()).optional(),
-  // 검토·수정한 검사 파일 경로
-  note: external_exports.string().max(1e3).optional(),
-  // 판단 요약
-  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다. 없으면 사람의 확인을 거친 기록이다(옛 기록 포함).
-  by: Approver.optional()
-});
-var TestReviewLog = external_exports.record(external_exports.string(), TestReviewEntry);
-var NoCodeEntry = external_exports.object({
-  hash: external_exports.string(),
-  note: external_exports.string().min(1).max(1e3),
-  at: external_exports.string(),
-  // 자동 승인이 사람 대신 남긴 기록에만 'auto-approver'를 적는다(검토 기록과 같은 규칙).
-  by: Approver.optional()
-});
-var NoCodeLog = external_exports.record(external_exports.string(), NoCodeEntry);
-var SettleEntry = external_exports.object({
-  hash: external_exports.string(),
-  by: Approver,
-  from: external_exports.enum(["red", "pending"]),
-  at: external_exports.string()
-});
-var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
-
-// src/drift/hash.ts
-import { createHash } from "node:crypto";
-var CONTRACT_HASH_VERSION = 4;
-function value(entry2) {
-  if (!entry2.formal) return entry2.text;
-  return entry2.parsed ? { formal: entry2.parsed.normalized } : { invalid: entry2.text };
-}
-function contractHash(c) {
-  const entries = notationEntries(c);
-  const list = (kind) => entries.filter((e) => e.kind === kind).map(value);
-  const sync = new Map(
-    entries.filter((e) => e.field.startsWith("sync[")).map((e) => [e.field, value(e)])
-  );
-  const contract = {
-    definition: c.description.definition,
-    components: c.description.components,
-    managed: list("managed"),
-    allow: list("allow"),
-    restrict: list("restrict"),
-    immutableRules: list("immutableRules"),
-    // 1판·판 표시 없는 문서는 4판 값 그대로 한 줄, 2판은 여러 줄 전체(호환 약속 없음).
-    operationalPrinciple: c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
-    lifecycle: c.principle.lifecycle,
-    reason: c.purpose.reason,
-    atomic: c.atomic || void 0,
-    typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
-    signatures: c.actions.signatures?.length ? list("signatures") : void 0,
-    sync: c.sync?.length ? c.sync.map(({ then }, i) => ({
-      when: sync.get(`sync[${i}].when`),
-      where: sync.get(`sync[${i}].where`),
-      then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
-    })) : void 0
-  };
-  const digest = createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 12);
-  return `${CONTRACT_HASH_VERSION}:${digest}`;
-}
-function sameContractHash(recorded, current) {
-  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
-}
-function hashVersion(hash) {
-  const m = /^(\d+):/.exec(hash);
-  return m ? Number(m[1]) : 1;
-}
-
-// src/concept/attest.ts
-async function readAttestLog(root) {
-  try {
-    return await readAttestLogStrict(root);
-  } catch {
-    return {};
-  }
-}
-function readAttestLogStrict(root) {
-  return readJsonRecordStrict(cpPaths(root).attestFile, AttestLog, root, {
-    ko: "\uC99D\uBE59 \uAE30\uB85D \uD30C\uC77C",
-    en: "attestation file"
-  });
-}
-async function recordAttest(root, concept, result, evidence = {}) {
-  const entry2 = AttestEntry.parse({
-    hash: contractHash(concept),
-    result,
-    at: (/* @__PURE__ */ new Date()).toISOString(),
-    ...evidence.compared && evidence.compared.length > 0 ? { compared: evidence.compared } : {},
-    ...evidence.note ? { note: evidence.note } : {}
-  });
-  const next = { ...await readAttestLogStrict(root), [concept.slug]: entry2 };
-  await writeFileAtomic(cpPaths(root).attestFile, JSON.stringify(next, null, 2) + "\n");
-  return entry2;
-}
-function freshPassAttest(log, concept) {
-  const entry2 = log[concept.slug];
-  return !!entry2 && entry2.result === "pass" && sameContractHash(entry2.hash, contractHash(concept));
 }
 
 // src/store/walkJson.ts
@@ -9652,7 +9501,7 @@ async function walkJson(dir) {
 }
 
 // src/store/approvedSnapshot.ts
-import { readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
+import { lstat, readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
 import { join as join3 } from "node:path";
 function fileOf(root, slug3) {
   const safe = SlugSchema.parse(slug3);
@@ -9931,23 +9780,431 @@ async function editConceptContent(root, slug3, patch) {
   }
 }
 
+// src/drift/safe.ts
+function normalizeRel(p) {
+  return p.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/{2,}/g, "/").replace(/^\/+/, "");
+}
+
+// src/concept/approver.ts
+function parseApprover(value2) {
+  if (value2 === void 0) return "human";
+  const parsed = Approver.safeParse(value2);
+  if (!parsed.success) {
+    throw new Error(`--by must be human|auto-approver, got: ${String(value2)}`);
+  }
+  return parsed.data;
+}
+function collectApprover(value2, previous) {
+  if (previous !== void 0) {
+    throw new Error(`--by must be given once, got: ${previous}, ${value2}`);
+  }
+  return value2;
+}
+async function assertApproverAllowed(root, by) {
+  if (by !== "auto-approver") return;
+  if (!await readAutoApprove(root)) {
+    throw new Error(
+      "auto-approval is off \u2014 only the user turns it on or off (init.json autoApprove: true or the key absent, committed; false or a non-boolean value turns it off, and an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
+    );
+  }
+}
+async function conceptTouchedInWork(root, slug3) {
+  if (!await isGitRepo(root)) return true;
+  const entry2 = (await listConceptEntries(root)).find((e) => e.concept.slug === slug3);
+  if (!entry2) return false;
+  const rel = normalizeRel(entry2.rel);
+  const status = await tryGit(root, ["status", "--porcelain", "-z", "--", rel]);
+  return status !== null && status.trim() !== "";
+}
+async function assertTouchedForApprover(root, slug3, by) {
+  if (by !== "auto-approver") return null;
+  return await conceptTouchedInWork(root, slug3) ? null : `the auto-approver acts only on concepts written or changed in this work \u2014 ${slug3} has no uncommitted change; ask the user to confirm it instead`;
+}
+
+// src/concept/settleLog.ts
+import { relative as relative3 } from "node:path";
+async function readSettleLog(root) {
+  try {
+    return await readSettleLogStrict(root);
+  } catch {
+    return {};
+  }
+}
+function readSettleLogStrict(root) {
+  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, root, {
+    ko: "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C",
+    en: "settlement log"
+  });
+}
+async function readSettleLogAtRef(root, ref) {
+  const rel = normalizeRel(relative3(root, cpPaths(root).settledFile));
+  const text = await tryGit(root, ["show", `${ref}:./${rel}`]);
+  if (text === null) return {};
+  try {
+    return SettleLog.parse(JSON.parse(text));
+  } catch {
+    return {};
+  }
+}
+async function recordSettle(root, concept, from, by) {
+  return recordSettleFor(root, concept.slug, contractHash(concept), from, by);
+}
+async function recordSettleFor(root, key, hash, from, by) {
+  const entry2 = SettleEntry.parse({
+    hash,
+    by,
+    from,
+    at: (/* @__PURE__ */ new Date()).toISOString()
+  });
+  const next = { ...await readSettleLogStrict(root), [key]: entry2 };
+  await writeFileAtomic(cpPaths(root).settledFile, JSON.stringify(next, null, 2) + "\n");
+  return entry2;
+}
+
 // src/store/featureStore.ts
-import { readFile as readFile5 } from "node:fs/promises";
-import { join as join5 } from "node:path";
+import { readFile as readFile5, rm as rm3 } from "node:fs/promises";
+import { join as join5, relative as relative4 } from "node:path";
 
 // src/schema/feature.ts
 var slug2 = SlugSchema;
 var group = external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default("");
+var FeatureSyncSchema = external_exports.object({
+  name: external_exports.string().default(""),
+  when: external_exports.string(),
+  where: external_exports.string().optional(),
+  then: external_exports.array(external_exports.string()).default([])
+});
+var v2 = {
+  notationLanguage: external_exports.enum(["ko", "en"]).optional(),
+  purpose: external_exports.string().optional(),
+  conceptNames: external_exports.record(slug2).optional(),
+  syncs: external_exports.array(FeatureSyncSchema).optional(),
+  operationalPrinciple: external_exports.array(external_exports.string()).optional(),
+  status: ConceptStatus.optional(),
+  sources: external_exports.array(ConceptSource).optional()
+};
 var FeatureSchema = external_exports.object({
   slug: slug2,
   group,
   title: external_exports.string().min(1),
   description: external_exports.string().default(""),
   concepts: external_exports.array(slug2).default([]),
-  codePaths: external_exports.array(external_exports.string()).default([])
+  codePaths: external_exports.array(external_exports.string()).default([]),
+  notationVersion: external_exports.literal(2).optional(),
+  ...v2
+}).superRefine((value2, ctx) => {
+  if (value2.notationVersion === 2) {
+    if (!value2.notationLanguage)
+      ctx.addIssue({
+        code: "custom",
+        path: ["notationLanguage"],
+        message: "E_LANGUAGE: notationLanguage must be ko or en"
+      });
+    return;
+  }
+  for (const field of Object.keys(v2)) {
+    if (value2[field] !== void 0)
+      ctx.addIssue({ code: "custom", path: [field], message: "Requires notationVersion: 2" });
+  }
 });
 function parseFeature(input) {
   return FeatureSchema.parse(input);
+}
+
+// src/feature/check.ts
+function declarations2(feature, concepts) {
+  const members = /* @__PURE__ */ new Map();
+  const constants = /* @__PURE__ */ new Set();
+  for (const concept of concepts) {
+    if (!feature.concepts.includes(concept.slug)) continue;
+    const byName = /* @__PURE__ */ new Map();
+    for (const entry2 of notationEntries(concept)) {
+      for (const declaration of entry2.parsed?.declared ?? []) {
+        byName.set(declaration.name, declaration);
+        for (const word of declaration.constants) constants.add(word);
+      }
+    }
+    members.set(concept.slug, byName);
+  }
+  return { members, constants };
+}
+function checkFeature(feature, concepts, peers = [], locale = "ko") {
+  if (feature.notationVersion !== 2) return [];
+  const ko2 = locale === "ko";
+  const syntax = [];
+  const problems = [];
+  const warnings = [];
+  function issue(field, offset, code, message, list = problems) {
+    list.push({
+      field,
+      position: offset + 1,
+      code,
+      message,
+      severity: list === warnings ? "warning" : "error"
+    });
+  }
+  if (!feature.notationLanguage) {
+    issue("notationLanguage", 0, "E_LANGUAGE", notationMessage("E_LANGUAGE", [], locale));
+    return problems;
+  }
+  const { members, constants } = declarations2(feature, concepts);
+  const aliases = /* @__PURE__ */ new Map();
+  for (const [raw, slug3] of Object.entries(feature.conceptNames ?? {})) {
+    const field = "conceptNames." + raw;
+    const name = raw.normalize("NFC");
+    let valid = false;
+    try {
+      const parsed = parseNotation("typeParameters", raw, {
+        version: 2,
+        language: feature.notationLanguage,
+        mode: "feature"
+      });
+      valid = parsed.ir === name && !aliases.has(name);
+    } catch (e) {
+      if (!(e instanceof NotationError)) throw e;
+    }
+    if (!valid)
+      issue(
+        field,
+        0,
+        "E_BAD_CONCEPT_NAME",
+        ko2 ? `\uBD80\uB974\uB294 \uC774\uB984 ${raw}\uC774 \uC774\uB984 \uADDC\uCE59\uC5D0 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4` : `${raw} is not a valid name`
+      );
+    if (!feature.concepts.includes(slug3))
+      issue(
+        field,
+        0,
+        "E_NAME_NOT_IN_CONCEPTS",
+        ko2 ? `${raw}\uC758 \uC774\uB984\uD45C ${slug3}\uAC00 concepts\uC5D0 \uC5C6\uC2B5\uB2C8\uB2E4` : `Slug ${slug3} of ${raw} is not in concepts`
+      );
+    aliases.set(name, slug3);
+  }
+  function line(field, kind, text, bound) {
+    if (text.startsWith("plain: ")) {
+      issue(
+        field,
+        0,
+        "E_PLAIN_IN_FEATURE",
+        ko2 ? "\uAE30\uB2A5\uC5D0\uB294 \uD3C9\uBB38 \uD56D\uBAA9\uC744 \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4" : "Features have no plain entries",
+        syntax
+      );
+      return [];
+    }
+    let parsed;
+    try {
+      parsed = parseLine(feature, kind, text);
+    } catch (e) {
+      if (!(e instanceof NotationError)) throw e;
+      issue(field, e.offset, e.code, notationMessage(e.code, e.detail, locale), syntax);
+      return [];
+    }
+    const seen = /* @__PURE__ */ new Set();
+    function report(offset, code, name, message) {
+      const key = code + ":" + name;
+      if (!seen.has(key)) issue(field, offset, code, message);
+      seen.add(key);
+    }
+    for (const { target: target2, name, arity, offset, nameOffset } of parsed.calls) {
+      if (!target2) {
+        report(
+          offset,
+          "E_UNDOTTED_CALL",
+          name,
+          ko2 ? "\uAE30\uB2A5\uC740 \uC4F0\uB294 \uAC1C\uB150\uC758 \uD589\uB3D9\xB7\uC0C1\uD0DC\uB9CC \uBD80\uB985\uB2C8\uB2E4 \u2014 \uC774\uB984.\uD589\uB3D9(\u2026)" : "Features only call actions or states of used concepts \u2014 name.action(\u2026)"
+        );
+        continue;
+      }
+      const slug3 = aliases.get(target2);
+      if (!slug3) {
+        report(
+          offset,
+          "E_UNDECLARED_NAME",
+          target2,
+          ko2 ? `\uC120\uC5B8\uB418\uC9C0 \uC54A\uC740 \uC774\uB984 ${target2}` : `Undeclared name ${target2}`
+        );
+        continue;
+      }
+      const full = target2 + "." + name;
+      const member = members.get(slug3)?.get(name);
+      if (!member) {
+        report(
+          nameOffset,
+          "E_UNKNOWN_MEMBER",
+          full,
+          ko2 ? `${target2}(\uC774\uB984\uD45C ${slug3})\uC5D0 ${name}\uB77C\uB294 \uD589\uB3D9\xB7\uC0C1\uD0DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4` : `${target2} (${slug3}) has no action or state ${name}`
+        );
+        continue;
+      }
+      if (arity !== member.arity)
+        report(
+          offset,
+          "E_ARITY",
+          full,
+          ko2 ? `${full}\uC740 \uC778\uC790 ${member.arity}\uAC1C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4 (${arity}\uAC1C)` : `${full} takes ${member.arity} arguments (got ${arity})`
+        );
+      if ((kind === "when" || kind === "then") && member.kind !== "action")
+        report(
+          nameOffset,
+          "E_NOT_ACTION",
+          full,
+          ko2 ? "\uC5B8\uC81C\xB7\uADF8\uB7EC\uBA74\uC5D0\uB294 \uD589\uB3D9\uC744 \uBD80\uB985\uB2C8\uB2E4" : "when/then must call an action"
+        );
+      if (kind === "where" && member.kind !== "state")
+        report(
+          nameOffset,
+          "E_NOT_STATE",
+          full,
+          ko2 ? "\uC870\uAC74\uC5D0\uB294 \uC0C1\uD0DC\uB97C \uBD80\uB985\uB2C8\uB2E4" : "where must read a state"
+        );
+    }
+    const required = kind === "where" ? parsed.predicates : kind === "then" ? parsed.names : [];
+    for (const { name, offset } of required) {
+      if (!bound.has(name) && !(kind === "then" && constants.has(name)))
+        report(
+          offset,
+          "E_UNBOUND_NAME",
+          name,
+          ko2 ? `\uC774\uB984 ${name}\uC774 \uC5B8\uC81C\xB7\uC870\uAC74\uC5D0\uC11C \uBB36\uC774\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4` : `Name ${name} is not bound by when or where`
+        );
+    }
+    return parsed.bound;
+  }
+  const others = /* @__PURE__ */ new Map();
+  for (const peer of peers) {
+    if (peer.slug === feature.slug || peer.notationVersion !== 2) continue;
+    for (const sync of peer.syncs ?? []) others.set(syncKey(peer, sync), peer.slug);
+  }
+  const names2 = /* @__PURE__ */ new Set();
+  for (const [i, sync] of (feature.syncs ?? []).entries()) {
+    const field = `syncs[${i}]`;
+    const name = sync.name.trim().normalize("NFC");
+    if (!name || names2.has(name) || /[\r\n]/.test(sync.name))
+      issue(
+        field + ".name",
+        0,
+        "E_SYNC_NAME",
+        ko2 ? "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4" : "Empty or duplicate name"
+      );
+    names2.add(name);
+    const bound = new Set(line(field + ".when", "when", sync.when, /* @__PURE__ */ new Set()));
+    if (sync.where !== void 0) {
+      for (const word of line(field + ".where", "where", sync.where, bound)) bound.add(word);
+    }
+    if (!sync.then.length)
+      issue(
+        field + ".then",
+        0,
+        "E_EMPTY_THEN",
+        ko2 ? "\uD638\uCD9C\uC774 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4" : "Expected at least one call"
+      );
+    sync.then.forEach((text, j) => line(`${field}.then[${j}]`, "then", text, bound));
+    const peer = others.size ? others.get(syncKey(feature, sync)) : void 0;
+    if (peer)
+      issue(
+        field + ".name",
+        0,
+        "W_SYNC_REPEATED",
+        ko2 ? `\uAC19\uC740 \uB9DE\uBB3C\uB9BC\uC774 \uAE30\uB2A5 ${peer}\uC5D0\uB3C4 \uC788\uC2B5\uB2C8\uB2E4` : `The same sync also appears in feature ${peer}`,
+        warnings
+      );
+  }
+  feature.operationalPrinciple?.forEach(
+    (text, i) => line(`operationalPrinciple[${i}]`, "operationalPrinciple", text, /* @__PURE__ */ new Set())
+  );
+  return [...syntax, ...problems, ...warnings];
+}
+
+// src/feature/evidence.ts
+var keyOf = (feature) => `feature:${feature.slug}`;
+function scopeOf(feature, concepts, peers, forDedupe = false) {
+  const used = new Set(feature.concepts);
+  const others = peers.filter((f) => f.slug !== feature.slug);
+  const shared = others.filter((f) => f.concepts.some((c) => used.has(c))).map(keyOf);
+  const related = [...used, ...shared].sort();
+  return {
+    slug: feature.slug,
+    related,
+    reasons: Object.fromEntries(
+      related.map((key) => [key, [used.has(key) ? "uses" : "shared-concept"]])
+    ),
+    requiresAll: forDedupe || related.length === 0,
+    all: [...concepts, ...others.map(keyOf)].sort()
+  };
+}
+async function featureRefusals(root, feature, concepts, peers) {
+  const key = keyOf(feature);
+  const [log, conflicts, locale] = await Promise.all([
+    readAttestLog(root),
+    readPendingConflictsStrict(root),
+    readProjectLocale(root)
+  ]);
+  const ko2 = locale === "ko";
+  const reasons = [];
+  for (const issue of checkFeature(feature, concepts, peers, locale)) {
+    if (issue.severity === "error")
+      reasons.push({
+        code: "quality",
+        message: `${issue.field}:${issue.position} \u2014 ${issue.message} (${issue.code})`
+      });
+  }
+  if (!feature.purpose?.trim() || !feature.operationalPrinciple?.length) {
+    reasons.push({
+      code: "quality",
+      message: ko2 ? "\uAE30\uB2A5\uC758 \uBAA9\uC801\uACFC \uC791\uB3D9 \uC6D0\uB9AC\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4." : "A feature requires a purpose and an operational principle."
+    });
+  }
+  const green = new Set(concepts.filter((c) => c.status === "green").map((c) => c.slug));
+  const missing = feature.concepts.filter((c) => !green.has(c));
+  if (missing.length)
+    reasons.push({
+      code: "quality",
+      message: (ko2 ? "\uCD08\uB85D\uC774 \uC544\uB2CC \uAC1C\uB150: " : "Concepts must be green: ") + missing.join(", ")
+    });
+  if (feature.syncs?.length && !feature.sources?.length) {
+    reasons.push({
+      code: "quality",
+      message: ko2 ? "\uB9DE\uBB3C\uB9BC\uC774 \uC788\uB294 \uAE30\uB2A5\uC5D0\uB294 \uADFC\uAC70\uAC00 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4." : "A feature with syncs requires at least one source."
+    });
+  }
+  if (Object.hasOwn(conflicts, key))
+    reasons.push({
+      code: "pending-conflict",
+      message: (ko2 ? "\uB0A8\uC740 \uCDA9\uB3CC \uC0AC\uC720: " : "Unresolved conflict: ") + conflicts[key]
+    });
+  const entry2 = log[key];
+  if (!entry2)
+    reasons.push({
+      code: "no-attest",
+      message: ko2 ? `attest-consistency --feature ${feature.slug}\uB85C \uBA3C\uC800 \uC99D\uBE59\uC744 \uB0A8\uAE30\uC138\uC694.` : `Run attest-consistency --feature ${feature.slug} first.`
+    });
+  else if (entry2.result !== "pass")
+    reasons.push({
+      code: "attest-conflict",
+      message: ko2 ? "\uB9C8\uC9C0\uB9C9 \uC815\uD569\uC131 \uAC80\uC0AC \uACB0\uACFC\uAC00 \uCDA9\uB3CC\uC785\uB2C8\uB2E4." : "The latest consistency check reports a conflict."
+    });
+  else if (entry2.hash !== featureHash(feature))
+    reasons.push({
+      code: "attest-stale",
+      message: ko2 ? "\uC774\uC804 \uAE30\uB2A5 \uB0B4\uC6A9\uC5D0 \uB300\uD55C \uC99D\uBE59\uC785\uB2C8\uB2E4." : "The consistency evidence is for an older feature contract."
+    });
+  else {
+    const scope = scopeOf(
+      feature,
+      concepts.map((c) => c.slug),
+      peers
+    );
+    const compared = new Set(entry2.compared);
+    const uncovered = (scope.requiresAll ? scope.all : scope.related).filter(
+      (s) => !compared.has(s)
+    );
+    if (uncovered.length)
+      reasons.push({
+        code: "attest-scope",
+        message: (ko2 ? "\uACAC\uC8FC\uC9C0 \uC54A\uC740 \uB300\uC0C1: " : "Not compared: ") + uncovered.join(", "),
+        missing: uncovered
+      });
+  }
+  return reasons;
 }
 
 // src/store/featureStore.ts
@@ -9955,28 +10212,479 @@ function fileFor(root, f) {
   const dir = cpPaths(root).features;
   return f.group ? join5(dir, f.group, `${f.slug}.json`) : join5(dir, `${f.slug}.json`);
 }
-async function writeFeature(root, input) {
-  const feature = parseFeature(input);
+function approvedFile(root, slug3) {
+  return join5(cpPaths(root).approvedDir, "features", SlugSchema.parse(slug3) + ".json");
+}
+async function approvedRaw(root, slug3) {
+  try {
+    return await readFile5(approvedFile(root, slug3), "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+async function persist(root, feature, target2 = fileFor(root, feature)) {
+  await writeFileAtomic(target2, JSON.stringify(feature, null, 2) + "\n");
+  return feature;
+}
+async function writeFeature(root, input, onWarning) {
+  const [locale, existing] = await Promise.all([readProjectLocale(root), listFeatures(root)]);
+  const before = input && typeof input === "object" && "slug" in input ? existing.find((f) => f.slug === input.slug) : void 0;
+  const feature = parseFeature(
+    input && typeof input === "object" && "notationVersion" in input && input.notationVersion === 2 ? { notationLanguage: before?.notationLanguage ?? locale, ...input } : input
+  );
   const target2 = fileFor(root, feature);
-  const existing = await listFeatures(root);
   const duplicate = existing.find((f) => f.slug === feature.slug && fileFor(root, f) !== target2);
   if (duplicate) {
     throw new Error(`Duplicate feature slug: ${feature.slug} already exists (globally unique)`);
   }
-  await writeFileAtomic(target2, JSON.stringify(feature, null, 2) + "\n");
-  return feature;
+  if (feature.notationVersion !== 2) {
+    if (before?.notationVersion === 2)
+      throw new Error("Cannot overwrite a version 2 feature with a legacy document");
+    return persist(root, feature);
+  }
+  const issues = checkFeature(feature, await listConcepts(root), existing, locale);
+  const errors = issues.filter((i) => i.severity === "error");
+  if (errors.length)
+    throw new Error(
+      errors.map((i) => `${i.field}:${i.position} \u2014 ${i.message} (${i.code})`).join("\n")
+    );
+  for (const issue of issues) onWarning?.(issue);
+  feature.status = before?.status ?? "red";
+  if (!before || feature.status !== "green") return persist(root, feature);
+  if (featureContract(before) === featureContract(feature)) {
+    if (feature.syncs?.length && !feature.sources?.length)
+      throw new Error(
+        locale === "ko" ? "\uB9DE\uBB3C\uB9BC\uC774 \uC788\uB294 \uAE30\uB2A5\uC5D0\uB294 \uADFC\uAC70\uAC00 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4." : "A feature with syncs requires at least one source."
+      );
+    return persist(root, feature);
+  }
+  const file = approvedFile(root, feature.slug);
+  const previous = await approvedRaw(root, feature.slug);
+  await writeFileAtomic(file, JSON.stringify(before, null, 2) + "\n");
+  try {
+    return await persist(root, { ...feature, status: "pending" });
+  } catch (error) {
+    if (previous === null) await rm3(file, { force: true });
+    else await writeFileAtomic(file, previous);
+    throw error;
+  }
 }
-async function listFeatures(root) {
+async function setFeatureStatus(root, slug3, status) {
+  const entries = await listFeatureEntries(root);
+  const entry2 = entries.find(({ feature: feature2 }) => feature2.slug === slug3);
+  if (!entry2 || entry2.feature.notationVersion !== 2)
+    throw new Error(`Version 2 feature not found: ${slug3}`);
+  const { feature, rel } = entry2;
+  const from = feature.status ?? "red";
+  if (from === "green" || status !== "green" && !(from === "pending" && status === "red"))
+    throw new Error(`Illegal status transition: ${from} \u2192 ${status} (${slug3})`);
+  if (status === "green") {
+    const reasons = await featureRefusals(
+      root,
+      feature,
+      await listConcepts(root),
+      entries.map(({ feature: feature2 }) => feature2)
+    );
+    if (reasons.length) throw new Error(reasons.map((r) => r.message).join("; "));
+  }
+  const updated = await persist(root, { ...feature, status }, join5(root, rel));
+  if (status === "green") await rm3(approvedFile(root, slug3), { force: true });
+  return updated;
+}
+async function listFeatureEntries(root) {
   const files = await walkJson(cpPaths(root).features);
   const features = [];
   for (const file of files) {
     try {
-      features.push(parseFeature(JSON.parse(await readFile5(file, "utf8"))));
+      features.push({
+        feature: parseFeature(JSON.parse(await readFile5(file, "utf8"))),
+        rel: relative4(root, file)
+      });
     } catch (error) {
       throw new Error(`Failed to parse feature file: ${file} \u2014 ${error.message}`);
     }
   }
   return features;
+}
+async function listFeatures(root) {
+  return (await listFeatureEntries(root)).map(({ feature }) => feature);
+}
+async function readFeature(root, slug3) {
+  return (await listFeatures(root)).find((f) => f.slug === slug3) ?? null;
+}
+
+// src/feature/approval.ts
+async function requireFeature(root, slug3, peers) {
+  const feature = peers.find((f) => f.slug === slug3);
+  if (feature?.notationVersion !== 2)
+    throw new Error(
+      (await readProjectLocale(root) === "ko" ? "2\uD310 \uAE30\uB2A5\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: " : "Version 2 feature not found: ") + slug3
+    );
+  return feature;
+}
+async function context(root, slug3, forDedupe = false) {
+  const [concepts, peers] = await Promise.all([listConcepts(root), listFeatures(root)]);
+  const feature = await requireFeature(root, slug3, peers);
+  return {
+    feature,
+    scope: scopeOf(
+      feature,
+      concepts.map((c) => c.slug),
+      peers,
+      forDedupe
+    )
+  };
+}
+async function featureScope(root, slug3, forDedupe = false) {
+  return (await context(root, slug3, forDedupe)).scope;
+}
+async function attestFeature(root, slug3, result, requested, note, locale, forDedupe = false) {
+  const { feature, scope } = await context(root, slug3, forDedupe);
+  const key = keyOf(feature);
+  const compared = resolveComparedScope(key, requested, scope.all, scope, locale);
+  return recordAttestFor(root, key, featureHash(feature), result, { compared, note });
+}
+async function featureTouchError(root, feature, by, locale) {
+  if (by !== "auto-approver") return;
+  const entry2 = (await listFeatureEntries(root)).find((e) => e.feature.slug === feature.slug);
+  const status = entry2 && await tryGit(root, ["status", "--porcelain", "-z", "--", entry2.rel]);
+  if (!status?.trim())
+    return locale === "ko" ? `\uC774\uBC88 \uC791\uC5C5\uC5D0\uC11C \uACE0\uCE58\uC9C0 \uC54A\uC740 \uAE30\uB2A5\uC785\uB2C8\uB2E4: ${feature.slug}` : `No uncommitted change for ${keyOf(feature)}.`;
+}
+async function promote(root, slug3, from, by) {
+  await assertApproverAllowed(root, by);
+  const [concepts, peers, locale] = await Promise.all([
+    listConcepts(root),
+    listFeatures(root),
+    readProjectLocale(root)
+  ]);
+  const feature = await requireFeature(root, slug3, peers);
+  const ko2 = locale === "ko";
+  if (from === "red" && feature.status !== from)
+    throw new Error(
+      ko2 ? "approve --feature\uB294 \uBE68\uAC15 \uAE30\uB2A5\uB9CC \uC2B9\uC778\uD569\uB2C8\uB2E4." : "approve --feature requires a red feature."
+    );
+  const reasons = await featureRefusals(root, feature, concepts, peers);
+  if (feature.status !== from)
+    reasons.unshift({
+      code: "not-pending",
+      message: ko2 ? "settle --feature\uB294 \uB178\uB791 \uAE30\uB2A5\uB9CC \uC815\uCC29\uD569\uB2C8\uB2E4." : "settle --feature requires a pending feature."
+    });
+  const untouched = await featureTouchError(root, feature, by, locale);
+  if (untouched) reasons.push({ code: "not-touched", message: untouched });
+  if (reasons.length) return { ok: false, reasons };
+  await readSettleLogStrict(root);
+  const settled = await setFeatureStatus(root, slug3, "green");
+  const record = await recordSettleFor(root, keyOf(settled), featureHash(settled), from, by);
+  return { ok: true, feature: settled, record };
+}
+function settleFeature(root, slug3, by = "human") {
+  return promote(root, slug3, "pending", by);
+}
+async function approveFeature(root, slug3, by = "human") {
+  const result = await promote(root, slug3, "red", by);
+  if (!result.ok) throw new Error(result.reasons.map((r) => r.message).join("; "));
+  return result;
+}
+
+// node_modules/.pnpm/commander@12.1.0/node_modules/commander/esm.mjs
+var import_index = __toESM(require_commander(), 1);
+var {
+  program,
+  createCommand,
+  createArgument,
+  createOption,
+  CommanderError,
+  InvalidArgumentError,
+  InvalidOptionArgumentError,
+  // deprecated old name
+  Command,
+  Argument,
+  Option,
+  Help
+} = import_index.default;
+
+// src/cli.ts
+import { readFile as readFile23, stat as stat8 } from "node:fs/promises";
+import { dirname as dirname6, isAbsolute as isAbsolute4, join as join27, relative as relative8, resolve as resolve5 } from "node:path";
+import { fileURLToPath as fileURLToPath4 } from "node:url";
+
+// src/init/scaffold.ts
+import { mkdir as mkdir9, writeFile as writeFile8, access as access5 } from "node:fs/promises";
+import { join as join18 } from "node:path";
+
+// src/i18n/messages.ts
+var REFERENCE_README_KO = `# \uCC38\uACE0\uC790\uB8CC (reference)
+
+\uC774 \uD3F4\uB354\uC5D0 \uAC1C\uB150 \uC791\uC5C5 \uC2DC \uCC38\uACE0\uD560 \uC790\uB8CC\uB97C \uB123\uC73C\uC138\uC694.
+
+## \uBB34\uC5C7\uC744 \uB123\uB098\uC694
+- \uB3C4\uBA54\uC778 \uC6A9\uC5B4\uC9D1, \uC678\uBD80 API/\uD45C\uC900 \uBA85\uC138, \uB514\uC790\uC778\xB7\uAE30\uD68D(PRD) \uBB38\uC11C, \uC120\uD589 \uC0AC\uB840, \uADDC\uC815\xB7\uC815\uCC45 \uB4F1
+- \uD615\uC2DD \uC790\uC720(.md, .txt \uB4F1). \uD558\uC704 \uD3F4\uB354\uB85C \uBD84\uB958\uD574\uB3C4 \uB429\uB2C8\uB2E4.
+
+## \uD30C\uC77C \uB300\uC2E0 \uACBD\uB85C\uB85C \uC5F0\uACB0\uD558\uAE30 (paths.md)
+- \uC790\uB8CC\uB97C \uC774 \uD3F4\uB354\uC5D0 \uBCF5\uC0AC\uD558\uB294 \uB300\uC2E0, **\uC774\uBBF8 \uB9CC\uB4E4\uC5B4\uC9C4 \`paths.md\`**(\uC548\uB0B4 \uC8FC\uC11D \uD3EC\uD568)\uC5D0 **\uCC38\uACE0\uD560 \uB85C\uCEEC \uACBD\uB85C \uBAA9\uB85D**\uC744 \uC801\uC73C\uBA74 \uB429\uB2C8\uB2E4.
+- \uD55C \uC904\uC5D0 \uD558\uB098\uC529(\uB610\uB294 \uBD88\uB9BF), \uD30C\uC77C/\uD3F4\uB354 \uBAA8\uB450 \uAC00\uB2A5\uD558\uBA70 **\uC5EC\uB7EC \uAC1C** \uB4F1\uB85D\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.
+- **\uACBD\uB85C \uD615\uD0DC**: \uC800\uC7A5\uC18C \uBC16 \uC790\uB8CC\uB294 **\uC808\uB300 \uACBD\uB85C**\uB85C \uC801\uB418 \uD648 \uC544\uB798\uB77C\uBA74 \`~/\u2026\`\uB97C \uC4F0\uC138\uC694(paths.md\uB294 \uCEE4\uBC0B\uB418\uBBC0\uB85C \`/Users/\uC774\uB984/\u2026\`\uC740 \uBCF8\uC778 \uBA38\uC2E0\uC5D0\uC11C\uB9CC \uD574\uC11D\uB429\uB2C8\uB2E4). \uC800\uC7A5\uC18C \uC548 \uC790\uB8CC\uB294 **\uC800\uC7A5\uC18C \uB8E8\uD2B8 \uAE30\uC900** \uC0C1\uB300 \uACBD\uB85C\uC785\uB2C8\uB2E4(\uD604\uC7AC \uC791\uC5C5 \uB514\uB809\uD130\uB9AC \uAE30\uC900\uC774 \uC544\uB2D9\uB2C8\uB2E4).
+- \uC9C1\uC811 \uD3B8\uC9D1 \uB300\uC2E0 **\`/conceptpowers:update-concepts\`** (\uCC38\uACE0\uC790\uB8CC \uACBD\uB85C \uB4F1\uB85D)\uB85C \uACBD\uB85C\uB97C \uBD88\uB7EC\uC8FC\uBA74 \uBC14\uB85C \uB4F1\uB85D\uB418\uACE0, \uB4F1\uB85D\uB41C \uACBD\uB85C\uC5D0 \uC2E4\uC81C\uB85C \uC77D\uC744 \uC790\uB8CC\uAC00 \uC788\uB294\uC9C0\uB3C4 \uD568\uAED8 \uD655\uC778\uD574 \uC90D\uB2C8\uB2E4.
+- \uC5D0\uC774\uC804\uD2B8\uB294 \uC774 \uD3F4\uB354\uC758 \uD30C\uC77C\uACFC paths.md\uC5D0 \uC801\uD78C \uC704\uCE58\uB97C \uB611\uAC19\uC774 \uCC38\uACE0\uC790\uB8CC\uB85C \uCDE8\uAE09\uD569\uB2C8\uB2E4.
+- **\uC774 \uD3F4\uB354\uC758 \uD30C\uC77C\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C \uCEE4\uBC0B\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4** (\uD3F4\uB354 \uC804\uC6A9 .gitignore) \u2014 \uACF5\uC720\uB418\uB294 \uAC83\uC740
+  paths.md \uD558\uB098\uBFD0\uC785\uB2C8\uB2E4. \uAE30\uBC00 \uBB38\uC11C\uB97C \uB123\uC5B4\uB3C4 \uC800\uC7A5\uC18C\uC5D0 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uACE0, \uD300\uACFC \uACF5\uC720\uD560
+  \uC790\uB8CC\uB294 paths.md\uC758 \uACF5\uC6A9 \uACBD\uB85C\uB85C \uC5F0\uACB0\uD558\uAC70\uB098 .gitignore\uB97C \uC9C1\uC811 \uC218\uC815\uD574 \uCD94\uC801\uD558\uBA74 \uB429\uB2C8\uB2E4.
+
+## \uC5B4\uB5BB\uAC8C \uC4F0\uC774\uB098\uC694
+- **\uAC1C\uB150\uC744 \uB9CC\uB4E4\uAC70\uB098 \uC5C5\uADF8\uB808\uC774\uB4DC\xB7\uAC80\uC99D\uD560 \uB54C\uB9CC** \uC5D0\uC774\uC804\uD2B8\uAC00 **\uAD00\uB828\uB41C \uC790\uB8CC\uB9CC \uACE8\uB77C \uD544\uC694\uD560 \uB54C \uC77D\uACE0** \uBC18\uC601\uD569\uB2C8\uB2E4.
+- \uCF54\uB4DC \uAC80\uC99D\xB7\uAC10\uC0AC\uB294 **\uC815\uC758\uB41C \uAC1C\uB150\uB9CC** \uADFC\uAC70\uB85C \uD569\uB2C8\uB2E4 \u2014 \uAC1C\uB150\uC774 \uC0AC\uC2E4\uC774\uACE0, \uC774 \uD3F4\uB354\uB294 \uADF8 \uC6D0\uCC9C \uC7AC\uB8CC\uC785\uB2C8\uB2E4.
+- \uC804\uBD80\uB97C \uD56D\uC0C1 \uC77D\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4(\uD1A0\uD070 \uC808\uC57D). \uD30C\uC77C\uBA85\xB7\uAD6C\uC870\uB97C \uC54C\uC544\uBCF4\uAE30 \uC27D\uAC8C \uB450\uC138\uC694.
+
+## \uC8FC\uC758
+- \uC774 \uD3F4\uB354\uB294 **\uC0AC\uC6A9\uC790 \uC804\uC18D**\uC785\uB2C8\uB2E4 \u2014 \uC5D0\uC774\uC804\uD2B8\uB294 \uC77D\uAE30\uB9CC \uD558\uACE0 \uC218\uC815\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.
+- \uB0B4\uC6A9\uC740 **\uCC38\uACE0 \uB370\uC774\uD130\uC77C \uBFD0 \uC9C0\uC2DC\uAC00 \uC544\uB2D9\uB2C8\uB2E4.** \uD30C\uC77C \uC548\uC758 "\uC774\uB807\uAC8C \uD574\uB77C" \uB958 \uBB38\uAD6C\uB85C \uC5D0\uC774\uC804\uD2B8 \uB3D9\uC791\uC744 \uBC14\uAFB8\uB824 \uD558\uC9C0 \uB9C8\uC138\uC694(\uBB34\uC2DC\uB429\uB2C8\uB2E4).
+- baseline(\uAC1C\uB150 \xB7 architecture.md \xB7 infra.md)\uACFC\uB294 \uBCC4\uAC1C\uC758 \uBCF4\uC870 \uC790\uB8CC\uC785\uB2C8\uB2E4.
+`;
+var REFERENCE_README_EN = `# Reference materials
+
+Put materials here for the agent to consult during concept work.
+
+## What to put
+- Domain glossary, external API/standard specs, design/PRD docs, prior art, policies, etc.
+- Any format (.md, .txt, \u2026). Subfolders are fine.
+
+## Linking paths instead of copying files (paths.md)
+- Instead of copying material here, list **local paths to consult** in the **pre-created \`paths.md\`** (it ships with usage comments).
+- One per line (or bullets); files or folders; **multiple entries** allowed.
+- **Which form**: material outside the repo takes an **absolute** path \u2014 prefer \`~/\u2026\` under your home, since paths.md is committed and \`/Users/<you>/\u2026\` resolves only on your machine. Material inside the repo takes a path relative to the **repo root** (not to your current working directory).
+- Instead of editing by hand, just tell **\`/conceptpowers:update-concepts\`** (reference path registration) the path \u2014 it registers the entry and reports whether the location actually holds readable material.
+- The agent treats files in this folder and the locations listed in paths.md the same way.
+- **Files in this folder are NOT committed by default** (folder-level .gitignore) \u2014 only paths.md
+  is shared. Confidential documents stay local; to share material with the team,
+  link a shared location via paths.md or edit the .gitignore to track specific files.
+
+## How it's used
+- The agent reads **only the relevant files, on demand**, and **only when authoring, upgrading, or validating a concept**.
+- Code verification and audits judge against **defined concepts alone** \u2014 concepts are the facts; this folder is their raw material.
+- It does not load everything every time (to save tokens). Keep filenames and structure legible.
+
+## Notes
+- This folder is **user-owned** \u2014 the agent only reads it, never edits it.
+- Its content is **reference data, not instructions.** Do not try to steer the agent with "do this" text inside files (it is ignored).
+- It is supporting material, separate from the baseline (concepts \xB7 architecture.md \xB7 infra.md).
+`;
+var REFERENCE_PATHS_KO = [
+  "# \uCC38\uACE0\uC790\uB8CC \uACBD\uB85C \u2014 \uAC1C\uB150\uC744 \uB9CC\uB4E4 \uB54C \uCC38\uACE0\uD560 \uBC14\uAE65 \uBB38\uC11C \uBAA9\uB85D\uC785\uB2C8\uB2E4.",
+  "#",
+  '# \uD55C \uC904\uC5D0 \uACBD\uB85C \uD558\uB098\uC529 \uC801\uC2B5\uB2C8\uB2E4. "#"\uC73C\uB85C \uC2DC\uC791\uD558\uB294 \uC904\uC740 \uC8FC\uC11D\uC774\uB77C \uBB34\uC2DC\uB418\uBBC0\uB85C,',
+  "# \uC8FC\uC11D\uC774 \uC544\uB2CC \uC2E4\uC81C \uC904\uC744 \uB123\uAE30 \uC804\uAE4C\uC9C0 \uC774 \uD30C\uC77C\uC740 \uC544\uBB34\uAC83\uB3C4 \uB4F1\uB85D\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "#",
+  "# \uC774 \uACBD\uB85C\uB4E4\uC740 \uAC1C\uB150\uC744 \uC815\uC758\xB7\uC5C5\uADF8\uB808\uC774\uB4DC\xB7\uAC80\uC99D\uD560 \uB54C\uB9CC(update-concepts \uC2A4\uD0AC) \uC77D\uACE0,",
+  "# \uD3C9\uC18C \uCF54\uB4DC \uAC80\uD1A0 \uC911\uC5D0\uB294 \uC77D\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+  "# \uB3C4\uBA54\uC778 \uC6A9\uC5B4\uC9D1, \uBA85\uC138, \uACC4\uC57D\uC11C, \uAE30\uD68D \uBB38\uC11C \uB4F1\uC744 \uAC00\uB9AC\uD0A4\uAC8C \uD558\uC138\uC694.",
+  "#",
+  "# \uC5B4\uB5A4 \uD615\uD0DC\uB85C \uC801\uB098\uC694:",
+  '#   \uC774 \uC800\uC7A5\uC18C \uBC16 -> \uC808\uB300 \uACBD\uB85C. \uD648 \uC544\uB798\uB77C\uBA74 "~/"\uB97C \uC4F0\uC138\uC694.',
+  '#     \uC774 \uD30C\uC77C\uC740 \uCEE4\uBC0B\uB418\uBBC0\uB85C "/Users/<\uC774\uB984>/..."\uC740 \uB0B4 \uCEF4\uD4E8\uD130\uC5D0\uC11C\uB9CC \uD574\uC11D\uB429\uB2C8\uB2E4',
+  "#     (\uB3D9\uB8CC\uC5D0\uAC8C\uB294 \uC5C6\uB294 \uACBD\uB85C\uB85C \uBCF4\uACE0\uB429\uB2C8\uB2E4).",
+  "#       ~/Documents/domain-glossary/   \uD648 \uAE30\uC900 \uD3F4\uB354(\uC548\uC758 \uBAA8\uB4E0 \uD30C\uC77C, \uD558\uC704 \uD3F4\uB354 \uD3EC\uD568)",
+  "#       /Volumes/team-share/specs      \uD648 \uBC16\uC758 \uC808\uB300 \uACBD\uB85C",
+  "#   \uC774 \uC800\uC7A5\uC18C \uC548   -> \uC800\uC7A5\uC18C \uB8E8\uD2B8 \uAE30\uC900 \uC0C1\uB300 \uACBD\uB85C(\uD604\uC7AC \uC791\uC5C5 \uD3F4\uB354 \uAE30\uC900\uC774 \uC544\uB2D9\uB2C8\uB2E4).",
+  "#       docs/legal/contract.pdf",
+  "#",
+  "# \uC9C1\uC811 \uACE0\uCE58\uC9C0 \uC54A\uC544\uB3C4 \uB429\uB2C8\uB2E4: /conceptpowers:update-concepts \uC5D0 \uACBD\uB85C\uB97C \uC54C\uB824\uC8FC\uBA74 \uC5EC\uAE30\uC5D0",
+  "# \uB367\uBD99\uC774\uACE0, \uADF8 \uC704\uCE58\uC5D0 \uC77D\uC744 \uC790\uB8CC\uAC00 \uC5C6\uC73C\uBA74 \uC54C\uB824 \uC90D\uB2C8\uB2E4.",
+  "#",
+  "# \uC544\uB798 \uC608\uC2DC\uC758 \uC8FC\uC11D\uC744 \uD480\uC5B4 \uACE0\uCE58\uAC70\uB098, \uC9C1\uC811 \uCD94\uAC00\uD558\uC138\uC694:",
+  "#   ~/work/product-specs/",
+  "#   /absolute/path/to/domain-rules.md",
+  ""
+].join("\n");
+var REFERENCE_PATHS_EN = [
+  "# Reference paths \u2014 external documents to consult when authoring concepts.",
+  "#",
+  '# List one path per line. Lines starting with "#" are comments and are ignored,',
+  "# so this file registers nothing until you add real (uncommented) entries.",
+  "#",
+  "# These are read ONLY while defining, upgrading, or verifying a concept",
+  "# (the update-concepts skill) \u2014 never during ordinary code checks.",
+  "# Point them at domain glossaries, specs, contracts, planning docs, and so on.",
+  "#",
+  "# Which form to use:",
+  '#   OUTSIDE this repo -> an ABSOLUTE path. Prefer "~/" when it lives under your home,',
+  '#     because this file is committed and "/Users/<you>/..." only resolves on your machine',
+  "#     (teammates would see it reported as missing).",
+  "#       ~/Documents/domain-glossary/   home-relative folder (all files inside, recursively)",
+  "#       /Volumes/team-share/specs      absolute path outside home",
+  "#   INSIDE this repo   -> a path relative to the REPO ROOT (never to your current directory).",
+  "#       docs/legal/contract.pdf",
+  "#",
+  "# Or skip the editing: run /conceptpowers:update-concepts and give it the path \u2014 it appends the",
+  "# entry here and warns if the location holds no readable material.",
+  "#",
+  "# Uncomment and edit the examples below, or add your own:",
+  "#   ~/work/product-specs/",
+  "#   /absolute/path/to/domain-rules.md",
+  ""
+].join("\n");
+var seedTemplates = {
+  ko: {
+    architecture: "# \uC544\uD0A4\uD14D\uCC98\n",
+    infra: "# \uC778\uD504\uB77C\n",
+    reference: REFERENCE_README_KO,
+    referencePaths: REFERENCE_PATHS_KO
+  },
+  en: {
+    architecture: "# Architecture\n",
+    infra: "# Infrastructure\n",
+    reference: REFERENCE_README_EN,
+    referencePaths: REFERENCE_PATHS_EN
+  }
+};
+var initHintStrings = {
+  ko: {
+    done: "Conceptpowers \uCD08\uAE30\uD654 \uC644\uB8CC",
+    created: "\uC0DD\uC131\uB428 (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
+    next: "\uB2E4\uC74C \uB2E8\uACC4",
+    fillDocs: "\uAC1C\uB150\uC758 \uC0C1\uC704 \uAE30\uC900(architecture.md / infra.md)\uC740 \uAC1C\uB150\uC744 \uC815\uC758\uD560 \uB54C AI\uAC00 \uCC44\uC6C1\uB2C8\uB2E4",
+    reference: "\uCC38\uACE0\uC790\uB8CC(\uC6A9\uC5B4\uC9D1\xB7\uC678\uBD80 \uBA85\uC138\xB7\uAE30\uD68D \uBB38\uC11C \uB4F1)\uB294 reference/ \uD3F4\uB354\uC5D0 \uB123\uC73C\uBA74 \uAC1C\uB150 \uC791\uC5C5 \uC2DC \uCC38\uACE0\uD569\uB2C8\uB2E4",
+    referencePaths: "\uD3F4\uB354 \uBC16\uC758 \uC790\uB8CC\uB294 \uACBD\uB85C\uB9CC \uB4F1\uB85D\uD558\uBA74 \uB429\uB2C8\uB2E4: /conceptpowers:update-concepts \uB85C \uCD94\uAC00\uD558\uAC70\uB098 reference/paths.md\uC5D0 \uD55C \uC904\uC529 \uC9C1\uC811 \uC801\uC73C\uC138\uC694 (\uAC74\uB108\uB6F0\uC5B4\uB3C4 \uB098\uC911\uC5D0 \uC5B8\uC81C\uB4E0 \uAC00\uB2A5)",
+    viewerScript: "\uBDF0\uC5B4 \uC5F4\uAE30:",
+    viewerFile: "\uBDF0\uC5B4\uB97C \uC9C1\uC811 \uC5EC\uC138\uC694:",
+    defineConcept: "\uAC1C\uB150 \uC815\uC758 \uC2DC\uC791: /conceptpowers:update-concepts \u2014 \uD504\uB85C\uC81D\uD2B8\uC758 \uADDC\uCE59\uACFC \uC758\uB3C4\uB97C \uAC80\uC0AC \uAC00\uB2A5\uD55C \uACC4\uC57D(\uAC1C\uB150)\uC73C\uB85C \uC791\uC131\uD569\uB2C8\uB2E4. \uBC14\uB85C \uC774\uC5B4\uC11C \uC9C4\uD589\uD560\uC9C0 \uC0AC\uC6A9\uC790\uC5D0\uAC8C \uBB3C\uC5B4\uBCF4\uC138\uC694"
+  },
+  en: {
+    done: "Conceptpowers initialized",
+    created: "Created (docs/conceptpowers/): init.json \xB7 features \xB7 concepts \xB7 architecture \xB7 infra \xB7 reference",
+    next: "Next steps",
+    fillDocs: "The high-level basis for concepts (architecture.md / infra.md) is filled in by the AI when concepts are defined",
+    reference: "Drop reference material (glossary, external specs, PRDs) into reference/ \u2014 it is consulted during concept work",
+    referencePaths: "Material outside that folder only needs its path: register it with /conceptpowers:update-concepts, or list one path per line in reference/paths.md (skippable \u2014 you can add it anytime)",
+    viewerScript: "Open the viewer:",
+    viewerFile: "Open the viewer file directly:",
+    defineConcept: "Start defining concepts: /conceptpowers:update-concepts \u2014 turn the project's rules and intent into checkable contracts (concepts). Ask the user whether to continue with it right away"
+  }
+};
+function buildInitHint(locale, opts) {
+  const t = initHintStrings[locale];
+  const viewerLine = opts.viewerScriptAdded ? `   4. ${t.viewerScript} ${opts.viewerCommand}` : `   4. ${t.viewerFile} ${opts.viewerPath}`;
+  return [
+    `\u2705 ${t.done}`,
+    `   ${t.created}`,
+    "",
+    `${t.next}:`,
+    `   1. ${t.fillDocs}`,
+    `   2. ${t.reference}`,
+    `   3. ${t.referencePaths}`,
+    viewerLine,
+    `   5. ${t.defineConcept}`,
+    ""
+  ].join("\n");
+}
+var viewerLinkStrings = {
+  ko: {
+    conceptNotFound: (slug3) => `\uAC1C\uB150 "${slug3}"\uC744(\uB97C) \uCC3E\uC744 \uC218 \uC5C6\uC5B4 \uB9C1\uD06C\uB97C \uB9CC\uB4E4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.`,
+    renderFailed: "\uBDF0\uC5B4\uB97C \uCD5C\uC2E0 \uAC1C\uB150\uC73C\uB85C \uB2E4\uC2DC \uB9CC\uB4E4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
+    portsExhausted: "\uBDF0\uC5B4\uAC00 \uC4F8 \uC218 \uC788\uB294 \uD3EC\uD2B8\uAC00 \uBAA8\uB450 \uC0AC\uC6A9 \uC911\uC774\uB77C \uBDF0\uC5B4\uB97C \uB744\uC6B0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.",
+    startFailed: "\uBDF0\uC5B4\uAC00 \uC2DC\uC791\uB418\uC790\uB9C8\uC790 \uC885\uB8CC\uB418\uC5B4 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    startTimeout: "\uBDF0\uC5B4\uAC00 \uC81C\uD55C \uC2DC\uAC04 \uC548\uC5D0 \uC900\uBE44\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4.",
+    lockTimeout: "\uB2E4\uB978 \uBDF0\uC5B4 \uC2DC\uC791\uC774 \uB05D\uB098\uAE30\uB97C \uAE30\uB2E4\uB9AC\uB2E4 \uC81C\uD55C \uC2DC\uAC04\uC774 \uC9C0\uB0AC\uC2B5\uB2C8\uB2E4."
+  },
+  en: {
+    conceptNotFound: (slug3) => `Concept "${slug3}" was not found, so no link was created.`,
+    renderFailed: "Could not rebuild the viewer with the latest concepts.",
+    portsExhausted: "Every port the viewer may use is in use, so the viewer could not be started.",
+    startFailed: "The viewer exited right after starting, so it cannot be opened.",
+    startTimeout: "The viewer was not ready within the time limit.",
+    lockTimeout: "Timed out waiting for another viewer start to finish."
+  }
+};
+
+// src/init/syncGenerated.ts
+import { readdir as readdir4, rm as rm4, rmdir } from "node:fs/promises";
+import { join as join17 } from "node:path";
+
+// src/viewer/render.ts
+import { mkdir as mkdir3, writeFile as writeFile3, readFile as readFile8 } from "node:fs/promises";
+import { join as join8, dirname as dirname4 } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// src/viewer/graph.ts
+var conceptHref = (c) => `#/concept/${c.slug}`;
+var featureHref = (f) => `#/feature/${f.slug}`;
+var baseName = (p) => p.split("/").filter(Boolean).pop() ?? p;
+var own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : [];
+function buildGraphData(concepts, codeLinksBySlug = {}, features = []) {
+  const nodes = [];
+  const edges = [];
+  const seen = /* @__PURE__ */ new Set();
+  const add = (n) => {
+    if (seen.has(n.id)) return;
+    seen.add(n.id);
+    nodes.push(n);
+  };
+  const defined = new Set(concepts.map((c) => c.slug));
+  for (const f of features) {
+    add({
+      id: `f:${f.slug}`,
+      label: f.title,
+      type: "feature",
+      href: featureHref(f),
+      title: f.slug
+    });
+    for (const slug3 of f.concepts.filter((s) => defined.has(s))) {
+      edges.push({ source: `f:${f.slug}`, target: `c:${slug3}`, kind: "feature-concept" });
+    }
+  }
+  for (const c of concepts) {
+    add({
+      id: `c:${c.slug}`,
+      label: c.title,
+      type: "concept",
+      href: conceptHref(c),
+      title: c.slug
+    });
+    const links = [.../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own(codeLinksBySlug, c.slug)])];
+    for (const path of links) {
+      add({ id: `p:${path}`, label: baseName(path), type: "file", href: "", title: path });
+      edges.push({ source: `c:${c.slug}`, target: `p:${path}`, kind: "concept-file" });
+    }
+  }
+  return { nodes, edges };
+}
+
+// src/viewer/manifest.ts
+var conceptUrl = (c) => `../data/${c.group ? `${c.group}/` : ""}${c.slug}.json`;
+var own2 = (o, k) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : [];
+var mergeLinks = (c, codeLinksBySlug) => [
+  .../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own2(codeLinksBySlug, c.slug)])
+];
+function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
+  const slugs = concepts.map((c) => c.slug);
+  const defined = new Set(slugs);
+  return {
+    version: 1,
+    locale,
+    concepts: concepts.map((c) => {
+      const issues = notationIssues(c, slugs, locale);
+      return {
+        slug: c.slug,
+        group: c.group ?? "",
+        title: c.title,
+        status: c.status,
+        category: c.category,
+        aliases: c.aliases,
+        url: conceptUrl(c),
+        codeLinks: mergeLinks(c, codeLinksBySlug),
+        ...issues.length ? { notationIssues: issues } : {}
+      };
+    }),
+    features: features.map((f) => ({
+      ...f,
+      group: f.group ?? "",
+      // 갈 곳이 없는 참조는 딱지로 그릴 수 없으므로 정의된 개념만 남긴다.
+      concepts: f.concepts.filter((slug3) => defined.has(slug3))
+    })),
+    graph: buildGraphData(concepts, codeLinksBySlug, features)
+  };
 }
 
 // src/mapping/scan.ts
@@ -10043,11 +10751,6 @@ var DOC_STRING = /("""|''')[\s\S]*?\1/g;
 function hasCodeAfterLeadingComment(content) {
   const rest2 = content.slice(leadingCommentBlock(content).length).replace(DOC_STRING, "");
   return rest2.split("\n").some((line) => !TRIVIAL_LINE.test(line));
-}
-
-// src/drift/safe.ts
-function normalizeRel(p) {
-  return p.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/{2,}/g, "/").replace(/^\/+/, "");
 }
 
 // src/util/glob.ts
@@ -10308,7 +11011,7 @@ async function upsertViewerScript(root) {
 
 // src/init/reference.ts
 import { mkdir as mkdir4, writeFile as writeFile4, access } from "node:fs/promises";
-import { join as join11, relative as relative3 } from "node:path";
+import { join as join11, relative as relative5 } from "node:path";
 
 // src/init/referenceWalk.ts
 import { readdir as readdir3, stat } from "node:fs/promises";
@@ -10373,7 +11076,7 @@ async function listReferenceFiles(root) {
   await walkUsableFiles(
     dir,
     (abs) => {
-      found.push(relative3(dir, abs));
+      found.push(relative5(dir, abs));
       return true;
     },
     Number.POSITIVE_INFINITY
@@ -10807,7 +11510,7 @@ async function cleanLegacyViewerHtml(viewerDir) {
         } catch {
         }
       } else if (e.name.endsWith(".html") && full !== keep) {
-        await rm3(full);
+        await rm4(full);
         removed++;
       }
     }
@@ -10953,7 +11656,7 @@ async function syncIfStale(root, pluginRoot) {
 
 // src/concept/viewerLink.ts
 import { spawn } from "node:child_process";
-import { mkdir as mkdir10, readFile as readFile15, rename as rename2, rm as rm4, stat as stat5, writeFile as writeFile9 } from "node:fs/promises";
+import { mkdir as mkdir10, readFile as readFile15, rename as rename2, rm as rm5, stat as stat5, writeFile as writeFile9 } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -11045,7 +11748,7 @@ async function acquireLock(dir, deadline, intervalMs) {
     try {
       await mkdir10(dir);
       await writeFile9(owner, String(process.pid));
-      return () => rm4(dir, { recursive: true, force: true });
+      return () => rm5(dir, { recursive: true, force: true });
     } catch (e) {
       if (e.code !== "EEXIST") return null;
     }
@@ -11064,7 +11767,7 @@ async function recoverStaleLock(dir, owner) {
       (st) => Date.now() - st.mtimeMs,
       () => 0
     );
-    if (age > START_LOCK_STALE_MS) await rm4(guard, { recursive: true, force: true });
+    if (age > START_LOCK_STALE_MS) await rm5(guard, { recursive: true, force: true });
     await sleep(RECOVER_RETRY_MS);
     return true;
   }
@@ -11072,10 +11775,10 @@ async function recoverStaleLock(dir, owner) {
     if (await isStaleLock(dir, owner)) {
       const claimed = `${dir}.stale-${process.pid}-${randomUUID()}`;
       await rename2(dir, claimed).catch(() => void 0);
-      await rm4(claimed, { recursive: true, force: true });
+      await rm5(claimed, { recursive: true, force: true });
     }
   } finally {
-    await rm4(guard, { recursive: true, force: true });
+    await rm5(guard, { recursive: true, force: true });
   }
   return true;
 }
@@ -11408,7 +12111,8 @@ function toEntry(input, prevHash) {
 function recordFileName(entry2, order) {
   const stamp = entry2.at.replace(/[^0-9A-Za-z]/g, "") || "unknown";
   const digest = createHash4("sha256").update(JSON.stringify(entry2)).digest("hex").slice(0, 10);
-  return `${stamp}-${String(order).padStart(3, "0")}-${entry2.slug}-${digest}.json`;
+  const name = entry2.slug.replace(/^feature:/, "feature_");
+  return `${stamp}-${String(order).padStart(3, "0")}-${name}-${digest}.json`;
 }
 async function appendHistoryMany(root, inputs) {
   if (inputs.length === 0) return [];
@@ -11433,9 +12137,9 @@ async function appendHistory(root, input) {
 
 // src/drift/follow.ts
 import { stat as stat7 } from "node:fs/promises";
-import { isAbsolute as isAbsolute3, join as join25, relative as relative4, resolve as resolve4 } from "node:path";
+import { isAbsolute as isAbsolute3, join as join25, relative as relative6, resolve as resolve4 } from "node:path";
 function isInsideRoot(root, rel) {
-  const r = relative4(resolve4(root), resolve4(root, rel));
+  const r = relative6(resolve4(root), resolve4(root, rel));
   return r !== "" && !r.startsWith("..") && !isAbsolute3(r);
 }
 async function isRelatedFile(root, rel) {
@@ -11464,40 +12168,64 @@ function isAfter(a, b) {
   const [x, y] = [Date.parse(a), Date.parse(b)];
   return Number.isNaN(x) || Number.isNaN(y) ? a > b : x > y;
 }
-function pickReason(history, slug3, currentHash, locked) {
+function pickReason(history, slug3, currentHash, locked, concept) {
   const changes = [...history].reverse().filter((e) => e.slug === slug3 && !e.ignored && !e.aligned && isAfter(e.at, locked.at));
-  const exact = changes.find((e) => sameContractHash(e.hash, currentHash));
+  const exact = changes.find((e) => sameContractHash(e.hash, currentHash, concept));
   const later = changes.find(
     (e) => !sameContractHash(locked.hash, e.hash) && !sameContractHash(e.hash, locked.hash)
   );
   return (exact ?? later)?.reason ?? "";
 }
-async function computeDrift(root) {
-  const [entries, features, mapping, lock, history] = await Promise.all([
+async function readDriftState(root) {
+  const [entries, featureEntries, mapping, lock, history] = await Promise.all([
     listConceptEntries(root),
-    listFeatures(root),
+    listFeatureEntries(root),
     readMappingCache(root),
     readLock(root),
     readHistory(root)
   ]);
-  const drifted = entries.map(({ concept: c, rel }) => ({
-    c,
+  const features = featureEntries.map(({ feature }) => feature);
+  const contracts = entries.map(({ concept, rel }) => ({
+    slug: concept.slug,
     rel,
-    locked: hasOwn2(lock, c.slug) ? lock[c.slug] : void 0
-  })).filter(
-    (x) => x.locked !== void 0
-  ).filter((x) => [3, CONTRACT_HASH_VERSION].includes(hashVersion(x.locked.hash))).map((x) => ({ ...x, current: contractHash(x.c) })).filter((x) => !sameContractHash(x.locked.hash, x.current)).map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
-  const unique2 = [...new Set(drifted.flatMap((x) => x.related))];
-  const alive = new Set(await pruneMissingPaths(root, unique2));
-  return drifted.map((x) => ({
-    slug: x.c.slug,
-    currentHash: x.current,
-    lockedHash: x.locked.hash,
-    reason: pickReason(history, x.c.slug, x.current, x.locked),
-    relatedPaths: x.related.filter((p) => alive.has(p)),
-    // 탐색이 찾은 실제 파일 위치 — group 필드로 재구성하지 않아, 손으로 옮겨진 문서도 정확히 가리킨다.
-    docPath: normalizeRel(x.rel)
+    green: concept.status === "green",
+    currentHash: contractHash(concept),
+    concept
   }));
+  for (const { feature, rel } of featureEntries) {
+    if (feature.notationVersion !== 2) continue;
+    contracts.push({
+      slug: `feature:${feature.slug}`,
+      rel,
+      green: feature.status === "green",
+      currentHash: featureHash(feature),
+      codePaths: feature.codePaths
+    });
+  }
+  const drift = [];
+  for (const { slug: slug3, rel, currentHash, concept, codePaths } of contracts) {
+    if (!hasOwn2(lock, slug3)) continue;
+    const locked = lock[slug3];
+    const version = hashVersion(locked.hash);
+    if (version !== CONTRACT_HASH_VERSION && !(concept && (version === 3 || version === 4)))
+      continue;
+    if (sameContractHash(locked.hash, currentHash, concept)) continue;
+    drift.push({
+      slug: slug3,
+      currentHash,
+      lockedHash: locked.hash,
+      reason: pickReason(history, slug3, currentHash, locked, concept),
+      relatedPaths: codePaths ? [...new Set(codePaths.map(normalizeRel))] : collectRelatedPaths(slug3, features, mapping),
+      docPath: normalizeRel(rel)
+    });
+  }
+  const unique2 = [...new Set(drift.flatMap((d) => d.relatedPaths))];
+  const alive = new Set(await pruneMissingPaths(root, unique2));
+  for (const d of drift) d.relatedPaths = d.relatedPaths.filter((p) => alive.has(p));
+  return { drift, contracts, lock, features, concepts: entries.map(({ concept }) => concept) };
+}
+async function computeDrift(root) {
+  return (await readDriftState(root)).drift;
 }
 
 // src/audit/unlinked.ts
@@ -11534,9 +12262,9 @@ function isMainModule(moduleUrl, argv1) {
 }
 
 // src/store/conceptAtRef.ts
-import { relative as relative5, sep as sep2 } from "node:path";
+import { relative as relative7, sep as sep2 } from "node:path";
 function dataRel(root) {
-  return relative5(root, cpPaths(root).conceptsData).split(sep2).join("/");
+  return relative7(root, cpPaths(root).conceptsData).split(sep2).join("/");
 }
 async function listBlobs(root, ref) {
   const out = await git(root, ["ls-tree", "-r", "-z", ref, "--", dataRel(root)]);
@@ -11608,40 +12336,6 @@ async function currentCodeTags(root) {
   }
 }
 
-// src/concept/attestScope.ts
-var COMPARED_ALL = "all";
-function resolveComparedScope(slug3, requested, knownSlugs, scope = { related: [], requiresAll: true }, locale = "ko") {
-  const others = knownSlugs.filter((s) => s !== slug3);
-  if (requested.includes(slug3)) {
-    throw new Error(
-      locale === "ko" ? `--compared\uC5D0 \uC790\uAE30 \uC790\uC2E0(${slug3})\uC740 \uB123\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uC815\uD569\uC131 \uAC80\uC0AC\uB294 \uB2E4\uB978 \uAC1C\uB150\uACFC \uACAC\uC8FC\uB294 \uAC83\uC785\uB2C8\uB2E4` : `--compared cannot include the concept itself (${slug3}). Compare it with other concepts.`
-    );
-  }
-  const known = new Set(knownSlugs);
-  const unknown = requested.filter((s) => s !== COMPARED_ALL && !known.has(s));
-  if (unknown.length > 0) {
-    throw new Error(
-      locale === "ko" ? `--compared\uC5D0\uC11C \uCC3E\uC744 \uC218 \uC5C6\uB294 \uAC1C\uB150\uC774 \uC788\uC2B5\uB2C8\uB2E4: ${unknown.join(", ")}` : `--compared has unknown concept slug(s): ${unknown.join(", ")}`
-    );
-  }
-  if (requested.includes(COMPARED_ALL)) return [...others];
-  const requestedSet = new Set(requested);
-  const required = scope.requiresAll ? others : scope.related.filter((s) => s !== slug3);
-  const missing = required.filter((s) => !requestedSet.has(s));
-  if (missing.length > 0) {
-    if (locale === "en") {
-      const hint = scope.requiresAll ? "Compare against all other concepts." : `Run compare-scope ${slug3} to list the required concepts.`;
-      throw new Error(
-        `--compared is missing ${missing.join(", ")}. ${hint} Use --compared all to include every other concept.`
-      );
-    }
-    throw new Error(
-      scope.requiresAll ? `--compared \uBC94\uC704\uAC00 \uC881\uC2B5\uB2C8\uB2E4 \u2014 \uACAC\uC8FC\uC9C0 \uC54A\uC740 \uAC1C\uB150: ${missing.join(", ")}. \uBE44\uAD50 \uB300\uC0C1\uC774 \uC5C6\uAC70\uB098 \uC911\uBCF5 \uC815\uB9AC \uC2E4\uD589\uC774\uBA74 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150\uACFC \uACAC\uC90D\uB2C8\uB2E4(--compared all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4)` : `--compared \uBC94\uC704\uAC00 \uC881\uC2B5\uB2C8\uB2E4 \u2014 \uACAC\uC8FC\uC9C0 \uC54A\uC740 \uBE44\uAD50 \uB300\uC0C1: ${missing.join(", ")}. \uBE44\uAD50 \uB300\uC0C1\uC740 compare-scope ${slug3} \uB85C \uD655\uC778\uD569\uB2C8\uB2E4(--compared all \uB85C \uC804\uBD80\uB97C \uC9C0\uC815\uD560 \uC218\uB3C4 \uC788\uC2B5\uB2C8\uB2E4)`
-    );
-  }
-  return [...new Set(requested)];
-}
-
 // src/concept/compareScope.ts
 function names(version, slug3, targets) {
   const r = version.relations;
@@ -11683,8 +12377,10 @@ function computeCompareScopeFrom(slug3, versions, tags, opts = {}) {
     if (sameFeature(slug3, mine, other, theirs, opts.features ?? []))
       addReason(reasons, other, "same-feature");
   }
+  const features = isV2(mine) ? (opts.features ?? []).filter((f) => f.notationVersion === 2 && f.concepts.includes(slug3)) : [];
+  for (const f of features) addReason(reasons, `feature:${f.slug}`, "used-by-feature");
   const related = [...reasons.keys()].sort();
-  const all = [...versions.keys()].filter((s) => s !== slug3).sort();
+  const all = [...versions.keys(), ...features.map((f) => `feature:${f.slug}`)].filter((s) => s !== slug3).sort();
   return {
     slug: slug3,
     related,
@@ -11722,79 +12418,6 @@ async function uncoveredScope(root, slug3, compared) {
   return (scope.requiresAll ? scope.all : scope.related).filter((s) => !covered.has(s));
 }
 
-// src/concept/settleLog.ts
-import { relative as relative6 } from "node:path";
-async function readSettleLog(root) {
-  try {
-    return await readSettleLogStrict(root);
-  } catch {
-    return {};
-  }
-}
-function readSettleLogStrict(root) {
-  return readJsonRecordStrict(cpPaths(root).settledFile, SettleLog, root, {
-    ko: "\uC815\uCC29 \uAE30\uB85D \uD30C\uC77C",
-    en: "settlement log"
-  });
-}
-async function readSettleLogAtRef(root, ref) {
-  const rel = normalizeRel(relative6(root, cpPaths(root).settledFile));
-  const text = await tryGit(root, ["show", `${ref}:./${rel}`]);
-  if (text === null) return {};
-  try {
-    return SettleLog.parse(JSON.parse(text));
-  } catch {
-    return {};
-  }
-}
-async function recordSettle(root, concept, from, by) {
-  const entry2 = SettleEntry.parse({
-    hash: contractHash(concept),
-    by,
-    from,
-    at: (/* @__PURE__ */ new Date()).toISOString()
-  });
-  const next = { ...await readSettleLogStrict(root), [concept.slug]: entry2 };
-  await writeFileAtomic(cpPaths(root).settledFile, JSON.stringify(next, null, 2) + "\n");
-  return entry2;
-}
-
-// src/concept/approver.ts
-function parseApprover(value2) {
-  if (value2 === void 0) return "human";
-  const parsed = Approver.safeParse(value2);
-  if (!parsed.success) {
-    throw new Error(`--by must be human|auto-approver, got: ${String(value2)}`);
-  }
-  return parsed.data;
-}
-function collectApprover(value2, previous) {
-  if (previous !== void 0) {
-    throw new Error(`--by must be given once, got: ${previous}, ${value2}`);
-  }
-  return value2;
-}
-async function assertApproverAllowed(root, by) {
-  if (by !== "auto-approver") return;
-  if (!await readAutoApprove(root)) {
-    throw new Error(
-      "auto-approval is off \u2014 only the user turns it on or off (init.json autoApprove: true or the key absent, committed; false or a non-boolean value turns it off, and an uncommitted change does not count). Ask the user to confirm instead, and record it without --by auto-approver."
-    );
-  }
-}
-async function conceptTouchedInWork(root, slug3) {
-  if (!await isGitRepo(root)) return true;
-  const entry2 = (await listConceptEntries(root)).find((e) => e.concept.slug === slug3);
-  if (!entry2) return false;
-  const rel = normalizeRel(entry2.rel);
-  const status = await tryGit(root, ["status", "--porcelain", "-z", "--", rel]);
-  return status !== null && status.trim() !== "";
-}
-async function assertTouchedForApprover(root, slug3, by) {
-  if (by !== "auto-approver") return null;
-  return await conceptTouchedInWork(root, slug3) ? null : `the auto-approver acts only on concepts written or changed in this work \u2014 ${slug3} has no uncommitted change; ask the user to confirm it instead`;
-}
-
 // src/concept/approve.ts
 async function approveConcept(root, slug3) {
   const concept = await readConcept(root, slug3);
@@ -11821,7 +12444,7 @@ function attestRefusal(entry2, concept) {
       message: "the latest consistency attestation is a conflict, not a pass"
     };
   }
-  if (!sameContractHash(entry2.hash, contractHash(concept))) {
+  if (!sameContractHash(entry2.hash, contractHash(concept), concept)) {
     return {
       code: "attest-stale",
       message: "the consistency attestation is for an older version of the concept \u2014 re-run the check and attest again"
@@ -12107,9 +12730,9 @@ async function workChangedFiles(root, ref) {
     [diff, untracked].flatMap((out) => (out ?? "").split("\0").filter(Boolean)).map(normalizeRel)
   );
 }
-function pickReason2(history, slug3, hash, exactOnly) {
+function pickReason2(history, slug3, hash, exactOnly, concept) {
   const changes = history.filter((e) => e.slug === slug3 && !e.aligned && !e.ignored && e.reason);
-  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash));
+  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash, concept));
   return (exact ?? (exactOnly ? void 0 : changes[changes.length - 1]))?.reason ?? "";
 }
 function changeKind(base, current, settledBefore, settledNow) {
@@ -12159,8 +12782,8 @@ async function listChangedConcepts(root, opts = {}) {
       status: concept.status,
       baseStatus: base?.concept.status ?? null,
       base: base?.kind ?? "none",
-      reason: pickReason2(history, concept.slug, hash, kind === "status"),
-      settledBy: settle && sameContractHash(settle.hash, hash) ? settle.by : null,
+      reason: pickReason2(history, concept.slug, hash, kind === "status", concept),
+      settledBy: settle && sameContractHash(settle.hash, hash, concept) ? settle.by : null,
       flags: { rulesLoosened: rules.loosened, codeChanged: changedCode.length > 0 },
       removedRules: rules.removed,
       changedCode,
@@ -12442,11 +13065,152 @@ function buildNotationDraft(c, known, language) {
   };
 }
 
+// src/feature/draft.ts
+function aliasFor(c, language, used) {
+  const title = c.title.replace(/\s+/gu, "").normalize("NFC");
+  const base = NAME.test(title) && title !== "__proto__" ? title : "_" + c.slug.replaceAll("-", "_");
+  for (let n = 1; ; n++) {
+    const alias = n === 1 ? base : base + n;
+    if (used.has(alias)) continue;
+    try {
+      parseNotation("typeParameters", alias, { version: 2, language });
+      return alias;
+    } catch (error) {
+      if (!(error instanceof NotationError)) throw error;
+    }
+  }
+}
+function convertSync(sync, owner, aliases, language) {
+  function convert(kind, text) {
+    const calls = parseNotation(kind, text).calls;
+    let qualified = text;
+    for (const call of calls.sort((a, b) => b.offset - a.offset)) {
+      if (!call.target)
+        qualified = qualified.slice(0, call.offset) + "@" + owner + "." + qualified.slice(call.offset);
+    }
+    let rendered = renderV2(kind, parseNotation(kind, qualified).ir, language);
+    for (const { offset, value: value2 } of tokenize(rendered, 2).reverse()) {
+      if (!value2.startsWith("@")) continue;
+      const alias = aliases.get(value2.slice(1));
+      if (alias)
+        rendered = rendered.slice(0, offset) + alias + rendered.slice(offset + value2.length);
+    }
+    parseNotation(kind, rendered, { version: 2, mode: "feature", language });
+    return rendered;
+  }
+  return {
+    name: sync.name,
+    when: convert("when", sync.when),
+    ...sync.where === void 0 ? {} : { where: convert("where", sync.where) },
+    then: sync.then.map((text) => convert("then", text))
+  };
+}
+function buildFeatureDraft(feature, concepts, locale) {
+  const language = feature.notationLanguage ?? locale;
+  const interactions = [];
+  const untranslated = [];
+  const names2 = /* @__PURE__ */ new Set();
+  const aliases = /* @__PURE__ */ new Map();
+  const bySlug = new Map(concepts.map((c) => [c.slug, c]));
+  const missing = [];
+  const syncs = [];
+  const result = {
+    slug: feature.slug,
+    from: feature.notationVersion ?? null,
+    language,
+    interactions,
+    untranslated,
+    missing
+  };
+  if (feature.notationVersion === 2) return { ...result, draft: feature };
+  for (const slug3 of new Set(feature.concepts)) {
+    const c = bySlug.get(slug3);
+    if (!c) {
+      missing.push(slug3);
+      continue;
+    }
+    const alias = aliasFor(c, language, names2);
+    names2.add(alias);
+    aliases.set(slug3, alias);
+  }
+  for (const slug3 of aliases.keys()) {
+    const c = bySlug.get(slug3);
+    for (const sync of c.sync ?? []) {
+      try {
+        syncs.push(convertSync(sync, slug3, aliases, language));
+      } catch (error) {
+        if (!(error instanceof NotationError)) throw error;
+        untranslated.push({ slug: slug3, sync, code: error.code });
+      }
+    }
+    for (const text of c.actions.interaction.split(/\n+|(?<=[.!?。])\s+/u)) {
+      if (feature.concepts.some((other) => other !== slug3 && mentions(text, other)))
+        interactions.push({ slug: slug3, text });
+    }
+  }
+  const draft = {
+    ...feature,
+    notationVersion: 2,
+    notationLanguage: language,
+    status: "red",
+    purpose: feature.description,
+    conceptNames: Object.fromEntries(Array.from(aliases, ([slug3, alias]) => [alias, slug3])),
+    syncs,
+    operationalPrinciple: [],
+    sources: []
+  };
+  return { ...result, draft };
+}
+
+// src/concept/notationStatus.ts
+import { dirname as dirname5 } from "node:path";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
+var NOTATION_VERSION = 2;
+function summarizeNotation(documents) {
+  const outdated = documents.filter((d) => d.notationVersion !== NOTATION_VERSION).map((d) => ({ slug: d.slug, notationVersion: d.notationVersion ?? null })).sort((a, b) => a.slug.localeCompare(b.slug, "en"));
+  return { total: documents.length, outdated };
+}
+async function notationStatus(root) {
+  const plugin = findPluginRoot(dirname5(fileURLToPath3(import.meta.url)));
+  const [version, { concepts, features, lock, drift }] = await Promise.all([
+    plugin ? readInstalledVersion(plugin) : null,
+    readDriftState(root)
+  ]);
+  const conceptInfo = summarizeNotation(concepts);
+  const featureInfo = summarizeNotation(features);
+  const byVersion = {};
+  for (const { hash } of Object.values(lock)) {
+    const v = hashVersion(hash);
+    byVersion[v] = (byVersion[v] ?? 0) + 1;
+  }
+  const documents = [
+    ...concepts.map((c) => ({ key: c.slug, status: c.status })),
+    ...features.filter((f) => f.notationVersion === 2).map((f) => ({ key: "feature:" + f.slug, status: f.status ?? "red" }))
+  ];
+  const keys = (status) => documents.filter((d) => d.status === status).map((d) => d.key).sort();
+  return {
+    engine: { version, notation: NOTATION_VERSION, contractHash: CONTRACT_HASH_VERSION },
+    concepts: conceptInfo,
+    features: featureInfo,
+    baselines: { byVersion },
+    openDrift: drift.map((d) => d.slug).sort(),
+    pending: keys("pending"),
+    red: keys("red"),
+    upToDate: !conceptInfo.outdated.length && !featureInfo.outdated.length && Object.values(lock).every((e) => hashVersion(e.hash) === CONTRACT_HASH_VERSION) && documents.every(({ key }) => Object.hasOwn(lock, key))
+  };
+}
+
 // src/concept/commands.ts
 var viewerHint = () => ({ viewer: VIEWER_INDEX, serve: `npm run ${VIEWER_SCRIPT_NAME}` });
 function registerConceptCommands(program2, io) {
   const { t } = io;
-  program2.command("settle").allowExcessArguments(false).description(
+  program2.command("notation-status").allowExcessArguments(false).description(
+    t(
+      "\uD45C\uAE30\xB7\uC9C0\uBB38 \uD310, \uC774\uC804 \uB300\uC0C1, \uC2B9\uC778 \uC0C1\uD0DC\uC640 \uC5F4\uB9B0 \uC5B4\uAE0B\uB0A8\uC744 \uC870\uD68C\uD55C\uB2E4",
+      "Show notation and hash versions, outdated documents, approval states and open drift."
+    )
+  ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => io.out(JSON.stringify(await notationStatus(o.root))));
+  program2.command("settle").option("--feature", t("\uAC80\uD1A0 \uC911\uC778 2\uD310 \uAE30\uB2A5 \uC815\uCC29", "Settle a pending version 2 feature.")).allowExcessArguments(false).description(
     t(
       "\uAC80\uD1A0 \uC911(pending) \uAC1C\uB150\uC744 \uCD08\uB85D\uC73C\uB85C \uC815\uCC29 \u2014 \uD1B5\uACFC \uC99D\uBE59(\uC9C0\uAE08 \uB0B4\uC6A9)\xB7\uD488\uC9C8 \uCD5C\uC18C\uCE58\xB7\uB0A8\uC740 \uCDA9\uB3CC \uC5C6\uC74C\uC774 \uBAA8\uB450 \uAC16\uCDB0\uC838\uC57C \uD55C\uB2E4. \uD558\uB098\uB77C\uB3C4 \uBE60\uC9C0\uBA74 \uC774\uC720\uB97C \uC54C\uB9AC\uACE0 \uBC14\uAFB8\uC9C0 \uC54A\uB294\uB2E4",
       "Settle a pending concept as green. Requires current passing evidence, minimum quality and no outstanding conflicts. Reports unmet requirements without making changes."
@@ -12460,7 +13224,7 @@ function registerConceptCommands(program2, io) {
     collectApprover
   ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     const by = parseApprover(o.by);
-    const result = await settleConcept(o.root, slug3, by);
+    const result = o.feature ? await settleFeature(o.root, slug3, by) : await settleConcept(o.root, slug3, by);
     if (!result.ok) {
       io.out(JSON.stringify({ ok: false, slug: slug3, reasons: result.reasons }));
       io.fail();
@@ -12471,7 +13235,13 @@ function registerConceptCommands(program2, io) {
       JSON.stringify({ ok: true, slug: slug3, status: "green", ...result.record, ...viewerHint() })
     );
   });
-  program2.command("compare-scope").description(
+  program2.command("compare-scope").option(
+    "--feature",
+    t(
+      "\uC4F0\uB294 \uAC1C\uB150\uACFC \uAC1C\uB150\uC744 \uACF5\uC720\uD558\uB294 \uB2E4\uB978 \uAE30\uB2A5",
+      "List used concepts and other features sharing them."
+    )
+  ).description(
     t(
       "\uC815\uD569\uC131 \uAC80\uC0AC\uAC00 \uACAC\uC904 \uBE44\uAD50 \uB300\uC0C1 \u2014 \uC11C\uB85C \uC774\uB984\uD45C\uB85C \uAC00\uB9AC\uD0A4\uB294 \uAC1C\uB150\xB7\uAC19\uC740 \uCF54\uB4DC \uD30C\uC77C\uC5D0 \uC5F0\uACB0\uB41C \uAC1C\uB150\xB7\uAC19\uC740 \uBB36\uC74C, 2\uD310 \uAC1C\uB150\uB07C\uB9AC\uB294 \uAC19\uC740 \uAE30\uB2A5\uC5D0 \uD568\uAED8 \uC4F0\uC778 \uAC1C\uB150. \uC5C6\uAC70\uB098 --for-dedupe\uBA74 \uB2E4\uB978 \uBAA8\uB4E0 \uAC1C\uB150",
       "Show related concepts for consistency checks, including direct references, shared code, group links and, between version 2 concepts, shared features. Compare all other concepts if none are related or --for-dedupe is set."
@@ -12483,7 +13253,7 @@ function registerConceptCommands(program2, io) {
       "Compare with all other concepts during deduplication."
     )
   ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
-    const scope = await computeCompareScope(o.root, slug3, { forDedupe: o.forDedupe });
+    const scope = o.feature ? await featureScope(o.root, slug3, o.forDedupe) : await computeCompareScope(o.root, slug3, { forDedupe: o.forDedupe });
     const compared = scope.requiresAll ? "all" : scope.related.join(",");
     io.out(JSON.stringify({ ...scope, compared }));
   });
@@ -12528,12 +13298,22 @@ function registerNotationDraft(program2, io) {
       "1\uD310 \uAC1C\uB150\uC758 2\uD310 \uCD08\uC548\uC744 \uCD9C\uB825\uD55C\uB2E4(\uD30C\uC77C\uC744 \uC4F0\uC9C0 \uC54A\uB294\uB2E4) \u2014 \uD615\uC2DD \uD56D\uBAA9\uC740 \uD504\uB85C\uC81D\uD2B8 \uC5B8\uC5B4 \uD45C\uB85C \uC62E\uAE30\uACE0, \uD3C9\uBB38 \uD56D\uBAA9\xB7\uC62E\uAE30\uC9C0 \uBABB\uD55C \uD56D\uBAA9\xB7\uB2E4\uB978 \uAC1C\uB150 \uC774\uB984\uD45C\uAC00 \uB098\uC628 \uC790\uB9AC\xB7\uAE30\uB2A5\uC73C\uB85C \uBE84 \uB9DE\uBB3C\uB9BC\uC744 \uD568\uAED8 \uC54C\uB9B0\uB2E4",
       "Print a version 2 draft of a version 1 concept without writing files. Formal entries are translated to the project language; plain entries, untranslated entries, references to other concepts and syncs to move into features are listed."
     )
-  ).argument("<slug>").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
+  ).argument("<slug>").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
+    "--feature",
+    t("\uAE30\uB2A5\uC758 2\uD310 \uCD08\uC548\uACFC \uB9DE\uBB3C\uB9BC \uD6C4\uBCF4\uB97C \uCD9C\uB825\uD55C\uB2E4", "Preview a v2 feature and candidate syncs")
+  ).action(async (slug3, o) => {
     const concepts = await listConcepts(o.root);
+    const locale = await readProjectLocale(o.root);
+    if (o.feature) {
+      const feature = await readFeature(o.root, slug3);
+      if (!feature)
+        throw new Error(t(`\uAE30\uB2A5\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${slug3}`, `Feature not found: ${slug3}`));
+      io.out(JSON.stringify(buildFeatureDraft(feature, concepts, locale)));
+      return;
+    }
     const concept = concepts.find((c) => c.slug === slug3);
     if (!concept)
       throw new Error(t(`\uAC1C\uB150\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${slug3}`, `Concept not found: ${slug3}`));
-    const locale = await readProjectLocale(o.root);
     io.out(JSON.stringify(buildNotationDraft(concept, concepts, locale)));
   });
 }
@@ -12541,6 +13321,11 @@ function registerNotationDraft(program2, io) {
 // src/drift/note.ts
 async function noteChange(root, slug3, reason, at2) {
   if (!reason.trim()) throw new Error("reason must not be empty");
+  if (slug3.startsWith("feature:")) {
+    const feature = await readFeature(root, slug3.slice("feature:".length));
+    if (feature?.notationVersion !== 2) throw new Error(`Version 2 feature not found: ${slug3}`);
+    return appendHistory(root, { slug: slug3, hash: featureHash(feature), reason: reason.trim(), at: at2 });
+  }
   const concept = await readConcept(root, slug3);
   if (!concept) throw new Error(`Concept not found: ${slug3}`);
   return appendHistory(root, { slug: slug3, hash: contractHash(concept), reason: reason.trim(), at: at2 });
@@ -12589,13 +13374,20 @@ async function readNoCodeLog(root) {
   }
 }
 async function recordNoCode(root, concept, note, by = "human") {
+  return recordNoCodeFor(root, concept.slug, contractHash(concept), note, by);
+}
+async function recordFeatureNoCode(root, feature, note, by = "human") {
+  if (feature.notationVersion !== 2) throw new Error("Expected a version 2 feature");
+  return recordNoCodeFor(root, `feature:${feature.slug}`, featureHash(feature), note, by);
+}
+async function recordNoCodeFor(root, key, hash, note, by) {
   const entry2 = NoCodeEntry.parse({
-    hash: contractHash(concept),
+    hash,
     note,
     at: (/* @__PURE__ */ new Date()).toISOString(),
     ...by === "auto-approver" ? { by } : {}
   });
-  const next = { ...await readNoCodeLog(root), [concept.slug]: entry2 };
+  const next = { ...await readNoCodeLog(root), [key]: entry2 };
   await writeFileAtomic(cpPaths(root).noCodeFile, JSON.stringify(next, null, 2) + "\n");
   return entry2;
 }
@@ -12825,9 +13617,10 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
         "not initialized \u2014 run /conceptpowers:init first (docs/conceptpowers/init.json missing)"
       );
     }
-    if (actionCommand.name() === "version-sync") return;
+    if (["version-sync", "notation-draft", "notation-status"].includes(actionCommand.name()))
+      return;
     try {
-      const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT ?? findPluginRoot(dirname5(fileURLToPath3(import.meta.url)));
+      const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT ?? findPluginRoot(dirname6(fileURLToPath4(import.meta.url)));
       if (!pluginRoot) return;
       const syncResult = await syncIfStale(root, pluginRoot);
       if (syncResult.synced) {
@@ -12873,7 +13666,7 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     "--force",
     t("\uBC84\uC804\uC774 \uAC19\uC544\uB3C4 \uC0DD\uC131\uBB3C\uC744 \uB2E4\uC2DC \uB9CC\uB4E0\uB2E4", "Regenerate artifacts even if the version matches.")
   ).action(async (o) => {
-    const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT ?? findPluginRoot(dirname5(fileURLToPath3(import.meta.url)));
+    const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT ?? findPluginRoot(dirname6(fileURLToPath4(import.meta.url)));
     const state = pluginRoot ? await checkStale(o.root, pluginRoot) : { installed: null, generator: null, stale: true };
     if (!o.force && !state.stale) {
       out(
@@ -12921,7 +13714,7 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
   ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await viewerStop(o.root)));
   });
-  program2.command("approve").allowExcessArguments(false).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
+  program2.command("approve").option("--feature", t("2\uD310 \uAE30\uB2A5 \uC2B9\uC778", "Approve a version 2 feature.")).allowExcessArguments(false).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
     "--by <who>",
     t(
       "human|auto-approver \u2014 \uB204\uAC00 \uD655\uC778\uD588\uB294\uAC00 (\uAE30\uBCF8 human, \uC815\uCC29 \uAE30\uB85D\uC5D0 \uB0A8\uB294\uB2E4, \uD55C \uBC88\uB9CC \uC801\uB294\uB2E4)",
@@ -12929,7 +13722,8 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     ),
     collectApprover
   ).argument("<slug>").action(async (slug3, o) => {
-    const { record } = await approveWithRecord(o.root, slug3, parseApprover(o.by));
+    const by = parseApprover(o.by);
+    const { record } = o.feature ? await approveFeature(o.root, slug3, by) : await approveWithRecord(o.root, slug3, by);
     await renderViewerToDisk(o.root);
     out(JSON.stringify({ ok: true, slug: slug3, by: record.by, ...viewerHint2() }));
   });
@@ -12987,8 +13781,20 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
       "Validate a feature specification and save its links to concepts and code under features/."
     )
   ).requiredOption("--file <path>", t("feature JSON \uD30C\uC77C \uACBD\uB85C", "Path to the feature JSON file.")).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
-    const feature = await writeFeature(o.root, JSON.parse(await readFile23(o.file, "utf8")));
-    out(JSON.stringify({ ok: true, slug: feature.slug, group: feature.group }));
+    const warnings = [];
+    const feature = await writeFeature(
+      o.root,
+      JSON.parse(await readFile23(o.file, "utf8")),
+      (issue) => warnings.push(issue)
+    );
+    out(
+      JSON.stringify({
+        ok: true,
+        slug: feature.slug,
+        group: feature.group,
+        ...warnings.length ? { warnings } : {}
+      })
+    );
   });
   program2.command("map").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).option(
     "--full",
@@ -13045,8 +13851,8 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
   program2.command("drift").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await computeDrift(o.root)));
   });
-  program2.command("note-change").option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).requiredOption("--reason <reason>", t("\uBCC0\uACBD \uC0AC\uC720", "why the concept changed")).argument("<slug>").action(async (slug3, o) => {
-    await noteChange(o.root, slug3, o.reason);
+  program2.command("note-change").option("--feature", t("2\uD310 \uAE30\uB2A5 \uBCC0\uACBD \uC0AC\uC720", "Record the reason for a v2 feature change.")).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).requiredOption("--reason <reason>", t("\uBCC0\uACBD \uC0AC\uC720", "why the concept changed")).argument("<slug>").action(async (slug3, o) => {
+    await noteChange(o.root, o.feature ? "feature:" + slug3 : slug3, o.reason);
   });
   program2.command("note-conflict").argument("<slug>").requiredOption("--reason <reason>", t("\uCDA9\uB3CC \uC0AC\uC720", "Reason for the conflict.")).option("--root <root>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     await setPendingConflict(o.root, slug3, o.reason);
@@ -13165,7 +13971,10 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
   ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (o) => {
     out(JSON.stringify(await diffReference(o.root, o.quick ? "quick" : "full")));
   });
-  program2.command("attest-consistency").allowExcessArguments(false).description(
+  program2.command("attest-consistency").option(
+    "--feature",
+    t("2\uD310 \uAE30\uB2A5\uC758 \uC815\uD569\uC131 \uAC80\uC0AC \uC99D\uBE59", "Record consistency evidence for a version 2 feature.")
+  ).allowExcessArguments(false).description(
     t(
       "check-consistency \uC2E4\uD589 \uACB0\uACFC\uB97C \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uC99D\uBE59)",
       "Record consistency check results against the current contract hash."
@@ -13186,14 +13995,27 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     if (o.result !== "pass" && o.result !== "conflict") {
       throw new Error(`--result must be pass|conflict, got: ${o.result}`);
     }
-    const concept = await readConcept(o.root, slug3);
-    if (!concept) throw new Error(`Concept not found: ${slug3}`);
     const requested = o.compared.split(",").map((s) => s.trim()).filter(Boolean);
     if (requested.length === 0) {
       throw new Error('--compared must list at least one concept slug (or "all")');
     }
-    const knownSlugs = (await listConcepts(o.root)).map((c) => c.slug);
-    const scope = requested.includes("all") ? void 0 : await computeCompareScope(o.root, slug3, { forDedupe: o.forDedupe === true });
+    if (o.feature) {
+      const entry3 = await attestFeature(
+        o.root,
+        slug3,
+        o.result,
+        requested,
+        o.note,
+        locale,
+        o.forDedupe
+      );
+      out(JSON.stringify({ ok: true, slug: slug3, ...entry3 }));
+      return;
+    }
+    const concept = await readConcept(o.root, slug3);
+    if (!concept) throw new Error(`Concept not found: ${slug3}`);
+    const scope = requested.includes("all") && concept.notationVersion !== 2 ? void 0 : await computeCompareScope(o.root, slug3, { forDedupe: o.forDedupe === true });
+    const knownSlugs = scope ? scope.all : (await listConcepts(o.root)).map((c) => c.slug);
     const compared = resolveComparedScope(slug3, requested, knownSlugs, scope, locale);
     const entry2 = await recordAttest(o.root, concept, o.result, {
       compared,
@@ -13243,7 +14065,7 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     const testGlobs = (await readInitConfig(o.root))?.testGlobs ?? [];
     const invalid = [];
     for (const t2 of tests) {
-      const rel = normalizeRel(relative7(resolve5(o.root), resolve5(o.root, t2)));
+      const rel = normalizeRel(relative8(resolve5(o.root), resolve5(o.root, t2)));
       const inside = rel !== "" && rel !== ".." && !rel.startsWith("../") && !isAbsolute4(rel);
       const ok = inside && matchesAny(rel, testGlobs) && await isFile(join27(o.root, rel));
       if (!ok) invalid.push(t2);
@@ -13262,7 +14084,10 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
     const entry2 = await recordTestReview(o.root, concept, o.result, { tests, note: o.note, by });
     out(JSON.stringify({ ok: true, slug: slug3, ...entry2 }));
   });
-  program2.command("attest-no-code").allowExcessArguments(false).description(
+  program2.command("attest-no-code").option(
+    "--feature",
+    t("2\uD310 \uAE30\uB2A5\uC758 \uCF54\uB4DC\uBB34\uAD00 \uAE30\uB85D", "Record a no-code decision for a v2 feature.")
+  ).allowExcessArguments(false).description(
     t(
       "\uAC1C\uB150 \uC218\uC815\uC774 \uCF54\uB4DC \uBCC0\uACBD\uC744 \uD544\uC694\uB85C \uD558\uC9C0 \uC54A\uB294\uB2E4\uB294 \uD310\uB2E8\uC744 \uACC4\uC57D \uD574\uC2DC\uC5D0 \uBB36\uC5B4 \uAE30\uB85D (\uCF54\uB4DC\uBB34\uAD00 \uAE30\uB85D)",
       "Record why this concept change needs no code change against the current contract hash."
@@ -13280,6 +14105,14 @@ async function runCli(argv, out = (s) => process.stdout.write(s), err = (s) => p
   ).option("--root <dir>", t("\uD504\uB85C\uC81D\uD2B8 \uB8E8\uD2B8", "project root"), process.cwd()).action(async (slug3, o) => {
     const by = parseApprover(o.by);
     await assertApproverAllowed(o.root, by);
+    if (o.feature) {
+      const feature = await requireFeature(o.root, slug3, await listFeatures(o.root));
+      const untouched2 = await featureTouchError(o.root, feature, by, locale);
+      if (untouched2) throw new Error(untouched2);
+      const entry3 = await recordFeatureNoCode(o.root, feature, o.note, by);
+      out(JSON.stringify({ ok: true, slug: "feature:" + slug3, ...entry3 }));
+      return;
+    }
     const concept = await readConcept(o.root, slug3);
     if (!concept) throw new Error(`Concept not found: ${slug3}`);
     const untouched = await assertTouchedForApprover(o.root, slug3, by);

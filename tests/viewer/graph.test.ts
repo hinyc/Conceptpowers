@@ -20,9 +20,7 @@
 //  - globally-unique-slug 허용 "묶음 구조와 무관하게 이름표만으로 개념이나 기능을 찾아가는 것" +
 //    knowledge-graph-view 불변 "갈 화면이 있는 점이면 그 화면으로 바로 건너갈 수 있다"
 //    → 개념 노드 href는 묶음 없이 이름표만 쓴 해시 주소(#/concept/:slug)를 가리킨다
-//  - 상위 기준 문서(기능이 나타나는 자리) "지식 그래프의 기능 점이 가리키는 주소도 위의 옛 기능 주소다 —
-//    누르면 색인 줄로 간다"
-//    → 기능 노드의 href는 옛 기능 주소(#/feature/:slug)다
+//    → 기능 노드의 href는 기능 상세 주소(#/feature/:slug)다
 // ※ 테스트 이름의 [기준 문서: …] 표시는 개념이 말하지 않고 상위 기준 문서가 정한 세부를 지키는 회귀 검사라는
 //   뜻이다 — 개념의 규칙으로 못박은 것이 아니다(개념 태그는 그 세부가 받드는 약속의 개념을 가리킨다).
 import { describe, it, expect } from 'vitest';
@@ -56,8 +54,9 @@ const feature = (slug: string, concepts: string[] = [], codePaths: string[] = []
 
 describe('buildGraphData', () => {
   it('기능·개념·파일 노드와 기능→개념, 개념→파일 엣지를 만든다', () => {
-    const c = { ...concept('auth'), codeLinks: ['src/login.ts'] } as Concept;
+    const c = { ...concept('auth'), atomic: true, codeLinks: ['src/login.ts'] } as Concept;
     const g = buildGraphData([c], {}, [feature('login', ['auth'])]);
+    expect(g.nodes.find((n) => n.id === 'c:auth')).not.toHaveProperty('atomic');
     expect(g.nodes.find((n) => n.id === 'f:login')?.type).toBe('feature');
     expect(g.nodes.find((n) => n.id === 'c:auth')?.type).toBe('concept');
     expect(g.nodes.find((n) => n.type === 'file')?.label).toBe('login.ts');

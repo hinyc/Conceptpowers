@@ -1,9 +1,9 @@
 ---
 name: review
-description: Use BEFORE writing/modifying code (including tests) that adds a feature or changes behavior in a governance-active project, and whenever the user asks to check that code follows its concepts ("검토", "이 개념대로 구현됐나", "전체 검토"). Judges code against the allow/restrict/immutable rules of the concepts mapped to it — one procedure with three entry modes (pre-change check, one concept, whole project). For an adversarial multi-angle critique of finished work (레드팀) use redteam instead. Never reads reference.
+description: Use BEFORE writing/modifying code (including tests) that adds a feature or changes behavior in a governance-active project, and whenever the user asks to check that code follows its concepts ("검토", "이 개념대로 구현됐나", "전체 검토"). Judges code against approved concept rules and feature syncs — one procedure with three entry modes (pre-change check, one concept, whole project). For an adversarial multi-angle critique of finished work (레드팀) use redteam instead. Never reads reference.
 ---
 
-# Conceptpowers: Review (code ↔ concepts)
+# Conceptpowers: Review (code ↔ concepts and feature syncs)
 
 > **Init required:** if `docs/conceptpowers/init.json` is missing, **STOP** — governance is disabled
 > until `/conceptpowers:init` runs (the engine CLI refuses too). Offer to run init now.
@@ -27,10 +27,10 @@ not ask. Only when the user calls it without naming a mode, **ask whether they w
 - **In scope**: adding a feature, changing existing behavior, writing related tests.
 - **Out of scope**: pure refactoring, typos, formatting.
 
-## Judgment basis: concepts ONLY (do not read reference/)
+## Judgment basis
 
-**The only basis for judgment is the defined concepts** — never read `docs/conceptpowers/reference/` here. If a
-concept is too vague to judge by, that is a **defect in the concept** → verdict ③ below.
+Use green concepts and the syncs of green v2 features. Never read `docs/conceptpowers/reference/` here.
+If a concept rule is too vague to judge, use verdict ③.
 
 **A rule is a requirement, not a present fact.** A green concept says "this is how it must be"; it does not mean the
 code is that way now. When telling the user how the system behaves, confirm it in the code; if code and concept differ,
@@ -72,10 +72,13 @@ through ② or ③.
 Read the green concept's `actions.allow`, `actions.restrict` and `principle.immutableRules`.
 For both [notation versions](../update-concepts/references/notation.md), also trace owned state, each
 signature's success and failure outcomes and each scene in `principle.operationalPrinciple`.
-In v2, check judgments against their named criteria within the concept. In v1, for each
-`sync`, check whether `when` under `where` leads to every `then` call. A false condition removes
-that obligation. It does not by itself prohibit the call. Follow only references needed here.
-In v1 a non-atomic rule may use an atomic concept. Never infer an internal algorithm from a call.
+In v2 check judgments against their named criteria. Find green v2 features in `docs/conceptpowers/features/**`
+that use the concept or link the target file in `codePaths`. Resolve `conceptNames` to concept slugs. For
+each relevant feature sync (or a legacy concept's `sync`), trace the `when` event through the code. When
+`where` holds or is absent, verify every `then` call with the bound arguments. A false condition removes
+that obligation without prohibiting the call. Never infer an internal algorithm from a call.
+Cite the feature slug, sync name and code location. Report ambiguous syncs as undecidable and route
+feature changes through `conceptpowers:scan`.
 If precedence, a predicate or a required outcome is unclear, use verdict ③.
 
 Give each file or planned change one verdict.
@@ -104,13 +107,13 @@ When the purpose of the change is writing or modifying **tests** and `conceptDri
 
 - Do not stop at a violation verdict — turn the rules of the concept you found into a list of scenarios: at least one
   scenario per item in `actions.allow` / `actions.restrict` / `principle.immutableRules` where possible, each scenario
-  stating which rule it checks. Include promised outcomes, state changes and conditional `sync` calls.
+  stating which rule it checks. Include promised outcomes, state changes and conditional feature sync calls.
 - Finding the concept follows the ① procedure above exactly — no extra scanning.
 - **Every test file points to a concept.** `@concept:<slug>` in its top comment block. The reserved `@concept:none` is
   allowed for ordinary code but **not** for tests (commit gate `concept-test-scope`).
-- **Stay inside the concept.** Every scenario must trace back to an explicit rule of the green concept.
-  Asserting behavior the concept does not state creates a second, ownerless contract. If a needed check is outside
-  the concept, stop and tell the user the concept must be widened first (`update-concepts`) — do not widen the test.
+- **Stay within approved behavior.** Trace each scenario to a green concept rule or green feature sync.
+  If neither covers the proposed assertion, stop and identify the missing contract before extending the test.
+  Route a concept change to `update-concepts` or a feature change to `scan`.
   Conversely, never weaken or delete a test to let the code pass.
 - If `conceptDrivenTests` is explicitly `false`, skip this section.
 

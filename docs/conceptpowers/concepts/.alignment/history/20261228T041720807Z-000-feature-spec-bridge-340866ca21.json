@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "4:69320dbe5bf4",
+  "prevHash": "4:8f3bd2991d4c",
+  "reason": "맞물림에서 행동 순서까지 약속할 때 그 순서를 기능의 작동 원리에 밝히는 규칙을 기능 명세에 둔다.",
+  "at": "2026-12-28T04:17:20.807Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

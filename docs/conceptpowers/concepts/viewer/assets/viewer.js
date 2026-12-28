@@ -1,8 +1,8 @@
 // @concept:pending-diff @concept:home-search @concept:knowledge-graph-view @concept:concept-inline-edit @concept:settled-status @concept:viewer-readability @concept:feature-spec-bridge @concept:globally-unique-slug @concept:concept-provenance @concept:output-locale
 // assets/viewer.js — Conceptpowers 단일 뷰어(SPA). 의존성 0.
-// manifest.json을 읽고, 개념/기능 본문은 원본 data/*.json을 fetch해 렌더한다.
+// 기능은 manifest.json에서 읽고 개념 본문은 data/*.json에서 가져온다.
 // 해시 라우트: #/ (목록) · #/group/:g(/:featureSlug) (목록의 그룹 위치·기능 색인 줄) ·
-// #/concept/:slug · #/graph(/:focusSlug). 옛 #/feature/:slug는 색인 줄로 돌려보낸다.
+// #/concept/:slug · #/feature/:slug · #/graph(/:focusSlug).
 'use strict';
 
 var I18N = {
@@ -18,6 +18,16 @@ var I18N = {
     notationErrors: '형식 표기 오류',
     typeParameters: '타입 매개변수',
     atomic: '원자 개념',
+    kwConcept: '개념',
+    kwFeature: '기능',
+    kwPurpose: '목적',
+    kwState: '상태',
+    kwActions: '행동',
+    kwAllow: '허용',
+    kwRestrict: '제한',
+    kwImmutable: '불변',
+    kwPrinciple: '작동 원리',
+    notationHintV2: '2판 규칙은 접두어 없이 씁니다. 기준은 “plain: 이름: 문장”으로, 작동 원리는 한 줄에 한 장면씩 씁니다.',
     notationHint:
       '형식 규칙은 “formal: ”로 시작합니다. “formal: ”나 “plain: ”로 시작하는 평문 앞에는 “plain: ”를 붙입니다.',
     sync: 'sync',
@@ -37,6 +47,14 @@ var I18N = {
     aliases: '별칭',
     statusPending: '보류',
     featureList: '기능 목록',
+    uses: '쓰는 개념',
+    featureSync: '맞물림',
+    featureWhen: '언제',
+    featureWhere: '조건',
+    featureThen: '그러면',
+    featureDescription: '설명',
+    featureNoApproved: '이 기능은 비교할 승인본이 없습니다.',
+    documentLanguage: '표기 언어',
     relatedFeatures: '관련 기능',
     relatedConcepts: '관련 개념',
     implementationPaths: '구현 경로',
@@ -152,6 +170,16 @@ var I18N = {
     notationErrors: 'Formal notation errors',
     typeParameters: 'Type parameters',
     atomic: 'Atomic concept',
+    kwConcept: 'concept',
+    kwFeature: 'feature',
+    kwPurpose: 'purpose',
+    kwState: 'state',
+    kwActions: 'actions',
+    kwAllow: 'allow',
+    kwRestrict: 'restrict',
+    kwImmutable: 'immutable',
+    kwPrinciple: 'principle',
+    notationHintV2: 'Write v2 rules without a prefix. Use “plain: name: statement” for criteria and one scene per line for the principle.',
     notationHint:
       'Start formal rules with “formal: ”. Add “plain: ” before prose that starts with “formal: ” or “plain: ”.',
     sync: 'sync',
@@ -171,6 +199,14 @@ var I18N = {
     aliases: 'Aliases',
     statusPending: 'Pending',
     featureList: 'Features',
+    uses: 'uses',
+    featureSync: 'sync',
+    featureWhen: 'when',
+    featureWhere: 'where',
+    featureThen: 'then',
+    featureDescription: 'Description',
+    featureNoApproved: 'There is no approved version of this feature to compare.',
+    documentLanguage: 'Notation language',
     relatedFeatures: 'Related Features',
     relatedConcepts: 'Related Concepts',
     implementationPaths: 'Implementation',
@@ -333,11 +369,30 @@ function ul(items, cls) {
 function notationCode(text) {
   return h('code', { class: 'notation-code' }, text);
 }
-function notationLabel(keyword, text) {
+// 2판 예약어는 문서 언어로, 안내와 편집 도구는 계속 프로젝트 언어로 보여 준다.
+function conceptWords(c) {
+  return c.notationVersion === 2 ? wordsForLanguage(c.notationLanguage) : null;
+}
+function wordsForLanguage(lang) {
+  var t = lang === 'ko' || lang === 'en' ? I18N[lang] : state.t;
+  return {
+    concept: t.kwConcept,
+    purpose: t.kwPurpose,
+    state: t.kwState,
+    actions: t.kwActions,
+    allow: t.kwAllow,
+    restrict: t.kwRestrict,
+    immutable: t.kwImmutable,
+    principle: t.kwPrinciple,
+  };
+}
+function notationLabel(keyword, text, words) {
+  if (words) return notationCode(words[keyword] + ':');
   return keyword ? [text, ' ', notationCode(keyword + ':')] : text;
 }
 function ruleContent(value, notation) {
   if (!notation) return value;
+  if (notation === 2) return value.startsWith('plain: ') ? value : notationCode(value);
   if (value.startsWith('formal: ')) return notationCode(value.slice('formal: '.length));
   return value.startsWith('plain: ') ? value.slice('plain: '.length) : value;
 }
@@ -380,18 +435,18 @@ function heroSummary(text) {
 
 // 허용·제한 카드 — 항목이 있는 쪽만 그리고, 둘 다 비면 절 자체를 두지 않는다.
 // (내용 없는 자리를 화면이 만들지 않는다: 관련 기능·구현 경로 절과 같은 처리)
-function actionCard(kind, title, items, notation) {
+function actionCard(kind, title, items, notation, words) {
   if (!items || !items.length) return null;
   return h('div', { class: 'col-card col-card--' + kind }, [
-    h('h3', null, notationLabel(notation && kind, title)),
+    h('h3', null, notationLabel(notation && kind, title, words)),
     ruleList(items, notation),
   ]);
 }
-function actionsSection(t, actions, notation) {
+function actionsSection(t, actions, notation, words) {
   var a = actions || {};
   var cards = [
-    actionCard('allow', t.allow, a.allow, notation),
-    actionCard('restrict', t.restrict, a.restrict, notation),
+    actionCard('allow', t.allow, a.allow, notation, words),
+    actionCard('restrict', t.restrict, a.restrict, notation, words),
   ];
   var shown = cards.filter(Boolean);
   return shown.length ? h('section', { class: 'section cols' }, shown) : null;
@@ -568,8 +623,9 @@ function relatedFeatures(slug) {
     return (f.concepts || []).indexOf(slug) !== -1;
   });
 }
-// 기능 색인 줄의 주소. 기능은 전용 화면 없이 목록의 줄로만 산다(feature-spec-bridge).
-// 라우트가 decodeURIComponent로 되읽으므로 인코딩해 넣어야 왕복이 대칭이다.
+function featureHref(slug) {
+  return '#/feature/' + encodeURIComponent(slug);
+}
 function featureRowHref(slug) {
   return '#/group/__features/' + encodeURIComponent(slug);
 }
@@ -917,9 +973,7 @@ function conceptTable(items, showGroup) {
     ])
   );
 }
-// 기능 색인 줄(feature-spec-bridge): 전용 화면 없이 줄 하나로만 보여준다.
-// 이름표·제목은 독립 칸을 지킨다(viewer-readability). 나가는 길은 둘 — 개념 딱지는 그 개념
-// 화면으로, 이름표는 그 기능에 초점을 맞춘 지식 그래프로. 코드 경로는 여기 늘어놓지 않는다.
+// 이름표는 그래프로, 제목은 기능 상세로, 딱지는 각 개념으로 간다.
 function featureRowId(slug) {
   return 'frow-' + slug;
 }
@@ -970,7 +1024,7 @@ function featureTable(items, focusSlug, withRowId) {
                 h('a', { href: '#/graph/' + encodeURIComponent(f.slug) }, f.slug)
               ),
               h('td', { class: 'ctable__title' }, [
-                h('span', { class: 'frow__title' }, f.title || f.slug),
+                h('a', { class: 'frow__title', href: featureHref(f.slug) }, f.title || f.slug),
                 f.description ? h('span', { class: 'frow__desc' }, f.description) : null,
               ]),
               h('td', { class: 'ctable__chips' }, conceptChips(f.concepts)),
@@ -1029,8 +1083,7 @@ function conceptListSections(active, compact, onlyGroup) {
     ]);
   });
 }
-// 기능 색인 구역. 목록 페이지에만 두고 곁 목록에는 두지 않는다 —
-// 기능은 펼쳐 볼 화면이 없어 "현재 보고 있는 기능"이라는 상태 자체가 없다.
+// 기능 색인 구역은 목록 페이지에 둔다. 곁 목록에는 개념 묶음만 둔다.
 function featureListSection(focusSlug) {
   var t = state.t;
   var m = state.manifest;
@@ -1105,15 +1158,17 @@ function viewIndex(scrollTo, focusFeature) {
 // ---- 뷰: 개념 상세 ----
 // fetch는 한 번, 렌더는 읽기/편집 모드로 분리. 모드 토글 시 재fetch 없이 다시 그린다.
 function viewConcept(slug) {
+  var generation = renderGen;
   var entry = conceptEntry(slug);
   if (!entry) return renderMissing();
   state.editing = false;
   fetchJson(entry.url)
     .then(function (c) {
+      if (generation !== renderGen) return;
       state.current = c;
       renderConcept(slug);
     })
-    .catch(renderError);
+    .catch(function () { if (generation === renderGen) renderError(); });
 }
 // 저장/상태변경 후 manifest+data를 다시 읽어 목록 배지까지 최신화한 뒤 재렌더.
 function reloadConcept(slug) {
@@ -1246,7 +1301,7 @@ function conceptHero(slug, c) {
   var aliases = c.aliases || [];
   return h('header', { class: 'hero' }, [
     statusBadge(c.status),
-    atomicBadge(c.atomic),
+    c.notationVersion === 2 ? null : atomicBadge(c.atomic),
     h('h1', null, displayName(c.title, slug)),
     aliases.length
       ? h('p', { class: 'aliases' }, state.t.aliases + ' : ' + aliases.join(', '))
@@ -1257,7 +1312,98 @@ function conceptHero(slug, c) {
 
 // 개념 상세의 "관련 기능" 구역. 기능이 나타나는 줄에는 그 기능이 따르는 개념을 빠짐없이 함께
 // 드러낸다(feature-spec-bridge) — 기능 색인 표와 같은 개념 딱지(conceptChips)를 붙인다.
-function relatedFeaturesSection(related) {
+function relatedSyncNames(f, slug) {
+  if (!slug || !f.syncs || !f.conceptNames) return null;
+  var aliases = Object.keys(f.conceptNames).filter(function (name) {
+    return f.conceptNames[name] === slug;
+  }).map(function (name) { return name.normalize('NFC'); });
+  var names = f.syncs.filter(function (sync) {
+    return [sync.when, sync.where].concat(sync.then).some(function (line) {
+      if (!line) return false;
+      // 문자열 안의 호출 예시와 다른 이름의 일부는 참여자로 세지 않는다.
+      var token = /"(?:[^"\\]|\\.)*"|([\p{L}_][\p{L}\p{M}\p{N}_]*)\s*\./gu;
+      var match;
+      while ((match = token.exec(line.normalize('NFC')))) {
+        if (match[1] && aliases.indexOf(match[1]) !== -1) return true;
+      }
+      return false;
+    });
+  }).map(function (sync) { return sync.name; });
+  return names.length ? h('div', { class: 'muted' }, state.t.featureSync + ' · ' + names.join(', ')) : null;
+}
+
+function featureSyncBlock(sync, labels) {
+  function row(label, lines) {
+    return [
+      h('dt', null, label + ':'),
+      h('dd', null, lines.map(function (line) { return h('div', null, notationCode(line)); })),
+    ];
+  }
+  return h('section', { class: 'section feature-sync' }, [
+    h('h2', null, labels.featureSync + ' ' + sync.name),
+    h('dl', null, [
+      row(labels.featureWhen, [sync.when]),
+      sync.where ? row(labels.featureWhere, [sync.where]) : null,
+      row(labels.featureThen, sync.then),
+    ]),
+  ]);
+}
+
+function featureUses(f) {
+  var names = f.conceptNames || {};
+  return f.concepts.map(function (slug) {
+    var aliases = Object.keys(names).filter(function (name) { return names[name] === slug; });
+    return h('a', { class: 'chip', href: '#/concept/' + encodeURIComponent(slug) },
+      aliases.length ? aliases.join(', ') + ' = ' + slug : slug);
+  });
+}
+
+function viewFeature(slug) {
+  var f = (state.manifest.features || []).find(function (item) { return item.slug === slug; });
+  if (!f) return window.location.replace(featureRowHref(slug));
+  state.current = f;
+  state.editing = false;
+  var t = state.t;
+  var words = conceptWords(f);
+  var labels = words ? I18N[f.notationLanguage] : t;
+  var title = f.title || slug;
+  setApp(h('main', { class: 'wrap feature-detail' }, [
+    breadcrumbs([
+      { label: t.home, href: '#/' },
+      { label: t.featureList, href: featureRowHref(slug) },
+      { label: title },
+    ]),
+    h('header', null, [
+      h('a', { href: '#/graph/' + encodeURIComponent(slug), title: t.openGraph }, slug),
+      f.status ? statusBadge(f.status) : null,
+      h('h1', null, [labels.kwFeature + ' ', title]),
+      f.description ? h('p', null, f.description) : null,
+    ]),
+    pendingDiffSection(slug, f, true),
+    words ? h('section', { class: 'section' }, [
+      h('h2', null, words.purpose + ':'), h('p', null, f.purpose),
+    ]) : null,
+    h('section', { class: 'section' }, [
+      h('h2', null, words ? labels.uses + ':' : t.relatedConcepts),
+      h('div', { class: 'feature-uses' }, words ? featureUses(f) : conceptChips(f.concepts)),
+    ]),
+    (f.syncs || []).map(function (sync) { return featureSyncBlock(sync, labels); }),
+    words ? h('section', { class: 'section' }, [
+      h('h2', null, words.principle + ':'),
+      ul((f.operationalPrinciple || []).map(notationCode)),
+    ]) : null,
+    f.sources && f.sources.length ? h('section', { class: 'section' }, [
+      h('h2', null, t.sourcesLabel),
+      ul(f.sources.map(function (s) { return describeSource(t, s); }), 'sources'),
+    ]) : null,
+    f.codePaths && f.codePaths.length ? h('section', { class: 'section' }, [
+      h('h2', null, t.implementationPaths),
+      ul(f.codePaths.map(function (p) { return h('code', null, p); }), 'paths'),
+    ]) : null,
+  ]));
+}
+
+function relatedFeaturesSection(related, slug) {
   if (!related.length) return null;
   return h('section', { class: 'section' }, [
     h('h2', null, state.t.relatedFeatures),
@@ -1266,8 +1412,9 @@ function relatedFeaturesSection(related) {
       { class: 'links' },
       related.map(function (f) {
         return h('li', null, [
-          h('a', { href: featureRowHref(f.slug) }, displayName(f.title, f.slug)),
+          h('a', { href: featureHref(f.slug) }, displayName(f.title, f.slug)),
           h('span', { class: 'links__chips' }, conceptChips(f.concepts)),
+          relatedSyncNames(f, slug),
         ]);
       })
     ),
@@ -1277,6 +1424,14 @@ function relatedFeaturesSection(related) {
 
 // ---- 승인본과 달라진 점(pending-diff) ----
 var DIFF_FIELD_LABEL = {
+  notationLanguage: 'documentLanguage',
+  purpose: 'purpose',
+  description: 'featureDescription',
+  concepts: 'relatedConcepts',
+  conceptNames: 'uses',
+  syncs: 'featureSync',
+  operationalPrinciple: 'operationalPrinciple',
+  codePaths: 'implementationPaths',
   title: 'title',
   group: 'colGroup',
   atomic: 'atomic',
@@ -1360,7 +1515,7 @@ function diffNotice(text, reason) {
   return [h('p', { class: 'diff-notice' }, text), reason ? h('p', { class: 'muted' }, reason) : null];
 }
 // 승인본 응답 → 상자 안 내용. 달라진 것이 없다고 말하는 것은 승인본이 있고 차이가 0건일 때뿐이다.
-function diffBoxContent(t, result, current) {
+function diffBoxContent(t, result, current, isFeature) {
   if (result.error) {
     var reason =
       result.error === 500
@@ -1371,8 +1526,10 @@ function diffBoxContent(t, result, current) {
     return diffNotice(t.diffUnavailable, reason);
   }
   var approved = result.approved;
-  if (approved === null) return diffNotice(t.diffNoApproved);
-  var changes = CPConceptDiff.diffConcepts(approved.concept, current);
+  if (approved === null) return diffNotice(isFeature ? t.featureNoApproved : t.diffNoApproved);
+  var changes = isFeature
+    ? CPConceptDiff.diffFeatures(approved.feature, current)
+    : CPConceptDiff.diffConcepts(approved.concept, current);
   if (!changes.length) return diffNotice(t.diffSame);
   var count = { added: 0, removed: 0, changed: 0 };
   changes.forEach(function (d) {
@@ -1382,7 +1539,7 @@ function diffBoxContent(t, result, current) {
     h(
       'p',
       { class: 'diff-summary' },
-      t.diffSavedAt + ': ' + formatSavedAt(approved.savedAt) + ' · ' +
+      (approved.savedAt ? t.diffSavedAt + ': ' + formatSavedAt(approved.savedAt) + ' · ' : '') +
         t.diffSummary
           .replace('{added}', count.added)
           .replace('{removed}', count.removed)
@@ -1398,8 +1555,9 @@ function diffBoxContent(t, result, current) {
   ];
 }
 // 서버 응답을 { approved } | { error }로 정리한다(어떤 실패도 "달라진 것 없음"으로 읽히지 않게).
-function fetchApproved(slug) {
-  var url = '/api/concept/' + encodeURIComponent(slug) + '/approved';
+function fetchApproved(slug, isFeature) {
+  var kind = isFeature ? 'feature' : 'concept';
+  var url = '/api/' + kind + '/' + encodeURIComponent(slug) + '/approved';
   return fetch(url, { cache: 'no-store' })
     .then(function (r) {
       if (!r.ok) return { error: r.status };
@@ -1407,7 +1565,7 @@ function fetchApproved(slug) {
         function (j) {
           var a = j && j.approved;
           if (a === null) return { approved: null };
-          if (a && typeof a === 'object' && a.concept && typeof a.concept === 'object') {
+          if (a && a[kind] && typeof a[kind] === 'object' && !Array.isArray(a[kind])) {
             return { approved: a };
           }
           return { error: 'shape' };
@@ -1421,8 +1579,8 @@ function fetchApproved(slug) {
       return { error: 'network' };
     });
 }
-// pending 개념 상세 위쪽 칸. 상자를 먼저 놓고 응답이 오면 그 자리만 채운다(재렌더 없음).
-function pendingDiffSection(slug, c) {
+// 보류 중인 개념·기능 상세 위쪽 칸. 응답이 오면 그 자리만 채운다.
+function pendingDiffSection(slug, c, isFeature) {
   if (!c || c.status !== 'pending') return null;
   var t = state.t;
   var token = diffGen;
@@ -1434,11 +1592,26 @@ function pendingDiffSection(slug, c) {
     // 그 사이 다른 개념·다시 그리기가 있었으면 이 응답은 버린다.
     if (token !== diffGen || state.current !== c) return;
     box.textContent = '';
-    append(box, [h('h2', null, t.diffTitle)].concat(diffBoxContent(t, result, c)));
+    append(box, [h('h2', null, t.diffTitle)].concat(diffBoxContent(t, result, c, isFeature)));
   }
   if (!state.editable) fill({ error: 'network' });
-  else fetchApproved(slug).then(fill);
+  else fetchApproved(slug, isFeature).then(fill);
   return box;
+}
+
+function principleV2(p, words) {
+  var scenes = p.operationalPrinciple ? [].concat(p.operationalPrinciple) : [];
+  var rules = p.immutableRules || [];
+  if (!scenes.length && !rules.length && !p.tradeoffs) return null;
+  return h('section', { class: 'section' }, [
+    rules.length ? h('h2', null, notationCode(words.immutable + ':')) : null,
+    ruleList(rules, 2),
+    scenes.length ? h('h2', null, notationCode(words.principle + ':')) : null,
+    scenes.map(function (scene) {
+      return h('p', { class: 'op-principle' }, ruleContent(scene, 2));
+    }),
+    p.tradeoffs ? h('p', null, p.tradeoffs) : null,
+  ]);
 }
 
 // 읽기 모드.
@@ -1450,7 +1623,8 @@ function renderConceptRead(slug) {
   var related = relatedFeatures(slug);
   var codeLinks = (entry && entry.codeLinks) || [];
   var sources = c.sources || [];
-  var notation = c.notationVersion === 1;
+  var words = conceptWords(c);
+  var notation = c.notationVersion === 1 || c.notationVersion === 2 ? c.notationVersion : undefined;
   var unsupportedNotation = c.notationVersion !== undefined && !notation;
   var typeParameters = c.typeParameters || [];
   var signatures = c.actions.signatures || [];
@@ -1485,7 +1659,7 @@ function renderConceptRead(slug) {
       ? h('section', { class: 'section' }, [
           h('h2', null, t.formalNotation),
           notationCode(
-            'concept ' +
+            (words ? words.concept : 'concept') + ' ' +
               c.title +
               (typeParameters.length ? ' [' + typeParameters.join(', ') + ']' : '')
           ),
@@ -1501,35 +1675,37 @@ function renderConceptRead(slug) {
         ])
       : null,
     h('section', { class: 'section' }, [
-      h('h2', null, notationLabel(notation && 'purpose', t.purpose)),
+      h('h2', null, notationLabel(notation && 'purpose', t.purpose, words)),
       h('p', null, c.purpose.reason),
       ul(c.purpose.benefits),
     ]),
     c.state && (c.state.managed || []).length
       ? h('section', { class: 'section' }, [
-          h('h2', null, notationLabel(notation && 'state', t.managedState)),
+          h('h2', null, notationLabel(notation && 'state', t.managedState, words)),
           ruleList(c.state.managed, notation),
         ])
       : null,
     notation && signatures.length
       ? h('section', { class: 'section' }, [
-          h('h2', null, notationLabel('actions', t.actionSignatures)),
+          h('h2', null, notationLabel('actions', t.actionSignatures, words)),
           ul(signatures.map(notationCode)),
         ])
       : null,
-    actionsSection(t, c.actions, notation),
+    actionsSection(t, c.actions, notation, words),
     notation && c.actions.interaction
       ? h('section', { class: 'section' }, [
-          h('h2', null, notationLabel('boundary', t.interaction)),
+          h('h2', null, notationLabel(!words && 'boundary', t.interaction)),
           h('p', null, c.actions.interaction),
         ])
       : null,
-    h('section', { class: 'section' }, [
+    words ? principleV2(c.principle, words) : h('section', { class: 'section' }, [
       h('h2', null, t.principle),
       c.principle.operationalPrinciple
         ? h('p', { class: 'op-principle' }, [
             notation ? [notationCode('operationalPrinciple:'), ' '] : null,
-            ruleContent(c.principle.operationalPrinciple, notation),
+            [].concat(c.principle.operationalPrinciple).map(function (scene) {
+              return ruleContent(scene, notation);
+            }),
           ])
         : null,
       notation && (c.principle.immutableRules || []).length
@@ -1538,8 +1714,8 @@ function renderConceptRead(slug) {
       ruleList(c.principle.immutableRules, notation),
       c.principle.tradeoffs ? h('p', null, c.principle.tradeoffs) : null,
     ]),
-    notation ? syncSection(c.sync) : null,
-    relatedFeaturesSection(related),
+    notation === 1 ? syncSection(c.sync) : null,
+    relatedFeaturesSection(related, slug),
     sources.length
       ? h('section', { class: 'section' }, [
           h('h2', null, t.sourcesLabel),
@@ -1768,20 +1944,46 @@ function renderConceptEdit(slug) {
   var t = state.t;
   var c = state.current;
   var relations = c.relations || {};
+  var words = conceptWords(c);
   var f = {};
+  var headings = {};
   f.title = input(c.title);
-  f.atomic = h('input', { type: 'checkbox' });
-  f.atomic.checked = c.atomic === true;
-  f.notation = h('input', { type: 'checkbox' });
-  f.notation.checked = c.notationVersion === 1;
-  f.notation.disabled = f.notation.checked;
+  if (words) {
+    f.language = h('select', { class: 'fld__in' }, ['ko', 'en'].map(function (lang) {
+      return h('option', { value: lang }, lang);
+    }));
+    f.language.value = c.notationLanguage || '';
+    f.language.addEventListener('change', function () {
+      var selected = wordsForLanguage(f.language.value);
+      Object.keys(headings).forEach(function (key) {
+        headings[key].textContent = selected[key] + ':';
+      });
+    });
+  } else {
+    f.atomic = h('input', { type: 'checkbox' });
+    f.atomic.checked = c.atomic === true;
+    f.notation = h('input', { type: 'checkbox' });
+    f.notation.checked = c.notationVersion === 1;
+    f.notation.disabled = f.notation.checked;
+  }
+  function notationField(keyword, label, ctrl, hint) {
+    if (!words) return field(label, ctrl, hint);
+    headings[keyword] = notationCode(words[keyword] + ':');
+    return h('label', { class: 'fld' }, [
+      h('span', { class: 'fld__label' }, [headings[keyword], hint ? ' (' + hint + ')' : '']),
+      ctrl,
+    ]);
+  }
   f.typeParameters = area(linesOf(c.typeParameters), 2);
   f.signatures = area(linesOf(c.actions.signatures), 3);
-  var syncs = syncEditor(t, c.sync);
+  var syncs = words ? null : syncEditor(t, c.sync);
+  var categories = CATEGORIES.filter(function (cat) {
+    return !words || cat !== 'feature';
+  });
   var catBox = h(
     'div',
     { class: 'cats-pick' },
-    CATEGORIES.map(function (cat) {
+    categories.map(function (cat) {
       var cb = h('input', { type: 'checkbox', value: cat });
       if ((c.category || []).indexOf(cat) !== -1) cb.checked = true;
       f['cat_' + cat] = cb;
@@ -1801,7 +2003,8 @@ function renderConceptEdit(slug) {
   f.restrict = area(linesOf(c.actions.restrict), 3);
   f.interaction = area(c.actions.interaction, 2);
   f.immutableRules = area(linesOf(c.principle.immutableRules), 3);
-  f.operationalPrinciple = area(c.principle.operationalPrinciple || '', 2);
+  var scenes = c.principle.operationalPrinciple;
+  f.operationalPrinciple = area(Array.isArray(scenes) ? linesOf(scenes) : scenes || '', 2);
   f.tradeoffs = area(c.principle.tradeoffs, 2);
   f.lifecycle = area(linesOf(c.principle.lifecycle), 3);
   f.prev = input(relations.prev);
@@ -1810,28 +2013,29 @@ function renderConceptEdit(slug) {
   f.codeLinks = area(linesOf(c.codeLinks), 3);
   f.sources = area(sourcesToLines(c.sources), 3);
   var notationFields = h('div', null, [
-    h('p', { class: 'muted' }, t.notationHint),
+    h('p', { class: 'muted' }, words ? t.notationHintV2 : t.notationHint),
+    words ? field(t.documentLanguage, f.language) : null,
     field(t.typeParameters, f.typeParameters, t.linesHint),
-    field(t.actionSignatures, f.signatures, t.linesHint),
-    h('h2', null, t.sync),
-    syncs.node,
+    notationField('actions', t.actionSignatures, f.signatures, t.linesHint),
+    syncs ? h('h2', null, t.sync) : null,
+    syncs ? syncs.node : null,
   ]);
   function showNotationFields() {
     notationFields.hidden = !f.notation.checked;
   }
-  f.notation.addEventListener('change', showNotationFields);
-  showNotationFields();
+  if (!words) {
+    f.notation.addEventListener('change', showNotationFields);
+    showNotationFields();
+  }
 
   function collect() {
-    var category = CATEGORIES.filter(function (cat) {
+    var category = categories.filter(function (cat) {
       return f['cat_' + cat].checked;
     });
-    return {
+    var enabled = !!words || f.notation.checked;
+    var values = {
       title: f.title.value.trim(),
-      atomic: f.atomic.checked,
-      notationVersion: f.notation.checked ? 1 : undefined,
-      typeParameters: f.notation.checked ? toLines(f.typeParameters.value) : [],
-      sync: f.notation.checked ? syncs.value() : [],
+      typeParameters: enabled ? toLines(f.typeParameters.value) : [],
       category: category,
       description: {
         definition: f.definition.value.trim(),
@@ -1849,14 +2053,16 @@ function renderConceptEdit(slug) {
         painPoints: toLines(f.painPoints.value),
       },
       actions: {
-        signatures: f.notation.checked ? toLines(f.signatures.value) : [],
+        signatures: enabled ? toLines(f.signatures.value) : [],
         allow: toLines(f.allow.value),
         restrict: toLines(f.restrict.value),
         interaction: f.interaction.value.trim(),
       },
       principle: {
         immutableRules: toLines(f.immutableRules.value),
-        operationalPrinciple: f.operationalPrinciple.value.trim(),
+        operationalPrinciple: words
+          ? toLines(f.operationalPrinciple.value)
+          : f.operationalPrinciple.value.trim(),
         tradeoffs: f.tradeoffs.value.trim(),
         lifecycle: toLines(f.lifecycle.value),
       },
@@ -1868,6 +2074,14 @@ function renderConceptEdit(slug) {
       codeLinks: toLines(f.codeLinks.value),
       sources: linesToSources(f.sources.value),
     };
+    if (words) {
+      values.notationLanguage = f.language.value;
+    } else {
+      values.atomic = f.atomic.checked;
+      values.notationVersion = enabled ? 1 : undefined;
+      values.sync = enabled ? syncs.value() : [];
+    }
+    return values;
   }
 
   var initial = collect();
@@ -1927,7 +2141,7 @@ function renderConceptEdit(slug) {
         ]),
         h('header', { class: 'hero' }, [
           statusBadge(c.status),
-          atomicBadge(c.atomic),
+          words ? null : atomicBadge(c.atomic),
           h('h1', null, displayName(c.title, slug)),
         ]),
         h('div', { class: 'edit-bar' }, [saveBtn, cancelBtn]),
@@ -1936,8 +2150,8 @@ function renderConceptEdit(slug) {
         h('section', { class: 'section edit-form' }, [
           field(t.title, f.title),
           field(t.category, catBox),
-          choiceField(t.atomic, f.atomic),
-          choiceField(t.enableNotation, f.notation),
+          words ? null : choiceField(t.atomic, f.atomic),
+          words ? null : choiceField(t.enableNotation, f.notation),
           notationFields,
           h('h2', null, t.description),
           field(t.definition, f.definition),
@@ -1945,25 +2159,25 @@ function renderConceptEdit(slug) {
           field(t.components, f.components, t.linesHint),
           field(t.example, f.example),
           h('h2', null, t.managedState),
-          field(t.managedState, f.managed, t.linesHint),
+          notationField('state', t.managedState, f.managed, t.linesHint),
           h('h2', null, t.purpose),
-          field(t.reason, f.reason),
+          notationField('purpose', t.reason, f.reason),
           field(t.benefits, f.benefits, t.linesHint),
           field(t.vision, f.vision),
           field(t.painPoints, f.painPoints, t.linesHint),
           h('h2', null, t.allow + ' / ' + t.restrict),
-          field(t.allow, f.allow, t.linesHint),
-          field(t.restrict, f.restrict, t.linesHint),
+          notationField('allow', t.allow, f.allow, t.linesHint),
+          notationField('restrict', t.restrict, f.restrict, t.linesHint),
           field(t.interaction, f.interaction),
           h('h2', null, t.principle),
-          field(t.operationalPrinciple, f.operationalPrinciple),
-          field(t.immutableRules, f.immutableRules, t.linesHint),
+          notationField('principle', t.operationalPrinciple, f.operationalPrinciple, words ? t.linesHint : null),
+          notationField('immutable', t.immutableRules, f.immutableRules, t.linesHint),
           field(t.tradeoffs, f.tradeoffs),
           field(t.lifecycle, f.lifecycle, t.linesHint),
           h('h2', null, t.relatedConcepts),
           field('prev', f.prev),
           field('next', f.next),
-          field(t.relatedSlugs, f.related, t.linesHint),
+          words ? null : field(t.relatedSlugs, f.related, t.linesHint),
           field(t.codeLinksLabel, f.codeLinks, t.linesHint),
           field(t.sourcesLabel, f.sources, t.sourceLinesHint),
         ]),
@@ -2119,7 +2333,6 @@ function renderGraph(svg, data, gen, zoomBox) {
       type: d.type,
       href: d.href,
       title: d.title,
-      atomic: d.atomic === true,
       x: W / 2 + Math.cos(a) * R,
       y: H / 2 + Math.sin(a) * R,
       vx: 0,
@@ -2318,12 +2531,12 @@ function renderGraph(svg, data, gen, zoomBox) {
     var tx = document.createElementNS(NS, 'text');
     tx.setAttribute('x', 13);
     tx.setAttribute('y', 4);
-    tx.textContent = d.label + (d.atomic ? ' · atomic' : '');
+    tx.textContent = d.label;
     g.appendChild(tx);
     // 파일 노드는 커스텀 툴팁이 경로를 보여주므로 네이티브 <title>은 개념·기능에만 둔다.
     if (d.type !== 'file') {
       var tt = document.createElementNS(NS, 'title');
-      tt.textContent = (d.title || d.label) + (d.atomic ? ' · ' + state.t.atomic : '');
+      tt.textContent = d.title || d.label;
       g.appendChild(tt);
     }
     g.addEventListener('mousedown', function (ev) {
@@ -2585,11 +2798,7 @@ function route() {
   var hash = window.location.hash.replace(/^#/, '') || '/';
   var parts = hash.split('/').filter(Boolean); // ['concept','slug'] 등
   if (parts[0] === 'concept' && parts[1]) return viewConcept(decodeURIComponent(parts[1]));
-  // 옛 기능 주소는 빈 화면을 두지 않고 색인 줄로 데려간다(feature-spec-bridge).
-  if (parts[0] === 'feature' && parts[1]) {
-    window.location.replace(featureRowHref(decodeURIComponent(parts[1])));
-    return;
-  }
+  if (parts[0] === 'feature' && parts[1]) return viewFeature(decodeURIComponent(parts[1]));
   if (parts[0] === 'graph') return viewGraph(parts[1] ? decodeURIComponent(parts[1]) : null);
   if (parts[0] === 'group' && parts[1]) {
     var group = decodeURIComponent(parts[1]);

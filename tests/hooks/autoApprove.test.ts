@@ -201,6 +201,18 @@ describe('키가 없으면(기본) 켜짐으로 본다', () => {
 });
 
 describe('findHumanRecordCalls — 승인 에이전트 표시 판독', () => {
+  it.each(['approve', 'settle', 'attest-no-code'])(
+    '기능 %s의 승인 에이전트 서명과 도움말을 구분한다',
+    async (command) => {
+      const { findHumanRecordCalls } = await import('../../src/hooks/command/recordCommands.js');
+      const cli = `node cli.js ${command} --feature board`;
+      expect(findHumanRecordCalls(cli + ' --by auto-approver')).toEqual([
+        { command, byAutoApprover: true },
+      ]);
+      expect(findHumanRecordCalls(cli)).toEqual([{ command, byAutoApprover: false }]);
+      expect(findHumanRecordCalls(cli + ' --help')).toEqual([]);
+    }
+  );
   it('같은 명령 단위의 --by auto-approver만 승인 에이전트로 본다', async () => {
     const { findHumanRecordCalls } = await import('../../src/hooks/command/recordCommands.js');
     expect(findHumanRecordCalls('node cli.js settle a --by auto-approver')).toEqual([

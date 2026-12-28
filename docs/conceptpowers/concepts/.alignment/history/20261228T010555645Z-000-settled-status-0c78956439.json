@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "4:9af860704266",
+  "prevHash": "4:d5f0c59af0b1",
+  "reason": "옛 판의 비교 대상을 유지하고 2판 개념은 같은 기능에 쓰인 다른 2판 개념과 자신을 쓰는 2판 기능을 모두 견주도록 범위를 명확히 한다.",
+  "at": "2026-12-28T01:05:55.645Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

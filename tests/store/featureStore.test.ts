@@ -1,4 +1,5 @@
-// @concept:feature-spec-bridge @concept:globally-unique-slug
+// @concept:feature-spec-bridge @concept:globally-unique-slug @concept:pending-diff @concept:settled-status
+// @concept:concept-provenance
 // tests/store/featureStore.test.ts
 // 기능 기록의 저장·읽기를 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
@@ -12,10 +13,26 @@
 //    + "임시 파일 이름이 이미 있으면 그것을 따라가지 않고 실패시킨다"
 //    → 덮어쓸 때 원자적 저장을 쓰고, 심볼릭 링크를 따라가 다른 파일을 오염시키지 않는다
 import { describe, it, expect, beforeEach } from 'vitest';
-import { lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { writeFeature, listFeatures, readFeature } from '../../src/store/featureStore.js';
+import { writeConcept } from '../../src/store/conceptStore.js';
+import {
+  writeFeature,
+  listFeatures,
+  readFeature,
+  readApprovedFeature,
+  setFeatureStatus,
+  fileFor,
+} from '../../src/store/featureStore.js';
 
 const base = {
   slug: 'user-login',
@@ -30,6 +47,76 @@ beforeEach(() => {
 });
 
 describe('featureStore', () => {
+  const v2 = {
+    ...base,
+    notationVersion: 2,
+    purpose: '로그인',
+    conceptNames: { 인증: 'auth' },
+    syncs: [],
+    sources: [],
+  };
+
+  it('파일로 초록을 지정해도 빨강으로 시작하고, 틀린 호출의 위치를 알리고 원본을 보존한다', async () => {
+    const first = await writeFeature(root, { ...v2, status: 'green' });
+    expect(first).toMatchObject({ status: 'red', notationLanguage: 'ko' });
+    const sync = { name: '인증', when: '계정.로그인(사용자)', then: ['계정.로그인(사용자)'] };
+    await expect(writeFeature(root, { ...v2, syncs: [sync] })).rejects.toThrow(
+      'syncs[0].when:1 — 선언되지 않은 이름 계정'
+    );
+    await expect(setFeatureStatus(root, first.slug, 'green')).rejects.toThrow();
+    expect(await readFeature(root, first.slug)).toEqual(first);
+  });
+  it('맞물림 중복은 경고만 한다. 초록 맞물림의 유일한 근거는 지우지 않는다', async () => {
+    await writeConcept(root, {
+      slug: 'auth',
+      category: ['behavior'],
+      title: '인증',
+      notationVersion: 1,
+      description: { definition: '사용자를 확인한다' },
+      purpose: { reason: '로그인을 허용한다' },
+      actions: { signatures: ['인증(u: 사용자) -> success', '로그인(u: 사용자) -> success'] },
+      principle: {},
+    });
+    const first = await writeFeature(root, {
+      ...v2,
+      syncs: [{ name: '인증 후 로그인', when: '인증.인증(u)', then: ['인증.로그인(u)'] }],
+      sources: [{ kind: 'decision', supports: '사용자 인증 필요' }],
+    });
+    const warnings: string[] = [];
+    await writeFeature(root, { ...first, slug: 'other' }, (issue) => warnings.push(issue.code));
+    expect(warnings).toEqual(['W_SYNC_REPEATED']);
+    writeFileSync(fileFor(root, first), JSON.stringify({ ...first, status: 'green' }));
+    await expect(writeFeature(root, { ...first, sources: [] })).rejects.toThrow(/근거/);
+    expect((await readFeature(root, first.slug))?.sources).toEqual(first.sources);
+  });
+
+  it('초록 계약이 바뀔 때만 노랑으로 내리고 첫 승인본은 추가 편집·거부 후에도 보존한다', async () => {
+    const first = await writeFeature(root, v2);
+    const green = { ...first, status: 'green' as const };
+    writeFileSync(fileFor(root, first), JSON.stringify(green));
+    await expect(setFeatureStatus(root, first.slug, 'pending')).rejects.toThrow(/Illegal status/);
+    await expect(writeFeature(root, base)).rejects.toThrow(/version 2/);
+    const renamed = await writeFeature(root, { ...v2, title: '계정 로그인' });
+    expect(renamed.status).toBe('green');
+    expect(await readApprovedFeature(root, first.slug)).toBeNull();
+    expect((await writeFeature(root, { ...renamed, purpose: '로그인 후 시작' })).status).toBe(
+      'pending'
+    );
+    expect((await writeFeature(root, { ...renamed, purpose: '더 고침' })).status).toBe('pending');
+    expect(await readApprovedFeature(root, first.slug)).toEqual(renamed);
+    await setFeatureStatus(root, first.slug, 'red');
+    expect(await readApprovedFeature(root, first.slug)).toEqual(renamed);
+  });
+  it('옮긴 기능을 거부하면 실제 파일만 갱신하고 원래 자리에 같은 이름표를 만들지 않는다', async () => {
+    const feature = await writeFeature(root, v2);
+    const path = fileFor(root, feature);
+    const moved = join(path, '..', '..', 'moved.json');
+    writeFileSync(path, JSON.stringify({ ...feature, status: 'pending' }));
+    renameSync(path, moved);
+    await setFeatureStatus(root, feature.slug, 'red');
+    expect(await listFeatures(root)).toHaveLength(1);
+    expect(JSON.parse(readFileSync(moved, 'utf8'))).toEqual(feature);
+  });
   it('기능을 그룹 폴더에 쓰고 다시 읽는다', async () => {
     await writeFeature(root, base as any);
     const read = await readFeature(root, 'user-login');

@@ -23,7 +23,7 @@ import { computeDrift } from '../../src/drift/detect.js';
 import { writeConcept, readConcept } from '../../src/store/conceptStore.js';
 import { writeFeature } from '../../src/store/featureStore.js';
 import { writeLock } from '../../src/drift/lock.js';
-import { contractHash } from '../../src/drift/hash.js';
+import { contractHash, contractHashV4 } from '../../src/drift/hash.js';
 import { appendHistory } from '../../src/drift/history.js';
 
 let root: string;
@@ -49,6 +49,26 @@ function touch(rel: string) {
 }
 
 describe('computeDrift', () => {
+  it.each([3, 4])(
+    '%i판 기준선은 옛 방식으로 대조하고 변경 사유도 옛 지문에서 찾는다',
+    async (version) => {
+      const before = await writeConcept(root, concept());
+      const hash = contractHashV4(before).replace(/^4:/, version + ':');
+      await writeLock(root, { [before.slug]: { hash, at: 'a' } });
+      expect(await computeDrift(root)).toEqual([]);
+      const after = await writeConcept(root, concept({ description: { definition: 'v2' } }));
+      await appendHistory(root, {
+        slug: after.slug,
+        hash: contractHashV4(after),
+        reason: 'v2',
+        at: 'b',
+      });
+      await appendHistory(root, { slug: after.slug, hash: '4:different', reason: 'v3', at: 'c' });
+      expect(await computeDrift(root)).toMatchObject([
+        { slug: after.slug, lockedHash: hash, reason: 'v2' },
+      ]);
+    }
+  );
   it('lock에 없는 개념은 drift가 아니다', async () => {
     await writeConcept(root, concept());
     expect(await computeDrift(root)).toEqual([]);

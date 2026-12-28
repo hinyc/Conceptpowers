@@ -1,5 +1,5 @@
 // @concept:pending-diff
-// assets/conceptDiff.js — 승인본과 지금 개념의 차이를 항목별 목록으로 낸다(순수 함수, DOM 없음).
+// assets/conceptDiff.js — 승인본과 지금 개념·기능의 차이를 항목별 목록으로 낸다(순수 함수, DOM 없음).
 // 비교에서 status는 뺀다(검토 중인 것이 이미 상태가 다른 것이므로). 나머지 화면에 보이는 모든 칸을 견준다.
 // 결과 한 건: { field, kind: 'added'|'removed'|'changed', before, after, reordered }
 //  - 글 칸: before/after는 문자열(없으면 null)
@@ -14,6 +14,7 @@ var CPConceptDiff = (function () {
     'group',
     'atomic',
     'notationVersion',
+    'notationLanguage',
     'description.definition',
     'description.analogy',
     'description.example',
@@ -43,6 +44,15 @@ var CPConceptDiff = (function () {
     'codeLinks',
     'sources',
   ];
+  var FEATURE_TEXT = [
+    'title',
+    'group',
+    'description',
+    'notationVersion',
+    'notationLanguage',
+    'purpose',
+  ];
+  var FEATURE_LIST = ['concepts', 'syncs', 'operationalPrinciple', 'codePaths', 'sources'];
   // 목록 칸에서 삭제·추가로 남은 두 항목이 이 값 이상 비슷하면 "수정"(전·후)으로 짝짓는다.
   // 글자 2-gram Dice 계수(0~1). 문장 한두 단어를 고친 정도(약 0.6 이상)는 수정으로, 전혀 다른 문장(약 0.2 이하)은
   // 삭제+추가로 남기는 경계(tests/viewer/conceptDiff.test.ts가 근거를 확인한다).
@@ -86,15 +96,19 @@ var CPConceptDiff = (function () {
   }
 
   // 화면에 보일 한 줄 글자.
-  function itemText(v) {
+  function itemText(v, ko) {
     if (v === null || v === undefined) return '';
     if (typeof v === 'object' && !Array.isArray(v)) {
       if (Array.isArray(v.then)) {
-        return ['sync ' + v.name, '  when: ' + v.when, v.where ? '  where: ' + v.where : null]
+        return [
+          (ko ? '맞물림 ' : 'sync ') + v.name,
+          (ko ? '  언제: ' : '  when: ') + v.when,
+          v.where ? (ko ? '  조건: ' : '  where: ') + v.where : null,
+        ]
           .filter(Boolean)
           .concat(
             v.then.map(function (call) {
-              return '  then: ' + call;
+              return (ko ? '  그러면: ' : '  then: ') + call;
             })
           )
           .join('\n');
@@ -159,7 +173,9 @@ var CPConceptDiff = (function () {
       added.forEach(function (a, j) {
         // A sync's unique name identifies the block even when every clause changes.
         var sim =
-          field === 'sync' ? Number(r.name === a.name) : similarity(itemText(r), itemText(a));
+          field === 'sync' || field === 'syncs'
+            ? Number(r.name === a.name)
+            : similarity(itemText(r), itemText(a));
         if (sim >= SIMILARITY_THRESHOLD) cands.push({ i: i, j: j, sim: sim });
       });
     });
@@ -194,7 +210,10 @@ var CPConceptDiff = (function () {
     return m;
   }
 
-  function diffList(field, beforeRaw, afterRaw) {
+  function diffList(field, beforeRaw, afterRaw, ko) {
+    function display(item) {
+      return itemText(item, ko);
+    }
     var before = asList(beforeRaw);
     var after = asList(afterRaw);
     var remaining = countMap(after);
@@ -217,8 +236,8 @@ var CPConceptDiff = (function () {
       out.push({
         field: field,
         kind: 'changed',
-        before: itemText(removed[p[0]]),
-        after: itemText(added[p[1]]),
+        before: display(removed[p[0]]),
+        after: display(added[p[1]]),
         reordered: false,
       });
     });
@@ -227,14 +246,14 @@ var CPConceptDiff = (function () {
       out.push({
         field: field,
         kind: 'removed',
-        before: itemText(v),
+        before: display(v),
         after: null,
         reordered: false,
       });
     });
     added.forEach(function (v, j) {
       if (matched.usedA[j]) return;
-      out.push({ field: field, kind: 'added', before: null, after: itemText(v), reordered: false });
+      out.push({ field: field, kind: 'added', before: null, after: display(v), reordered: false });
     });
     if (!out.length) {
       var same = before.every(function (v, i) {
@@ -244,8 +263,8 @@ var CPConceptDiff = (function () {
         out.push({
           field: field,
           kind: 'changed',
-          before: before.map(itemText),
-          after: after.map(itemText),
+          before: before.map(display),
+          after: after.map(display),
           reordered: true,
         });
       }
@@ -253,24 +272,66 @@ var CPConceptDiff = (function () {
     return out;
   }
 
+  function scenes(v) {
+    return typeof v === 'string' && v ? [v] : asList(v);
+  }
+
   function diffConcepts(approved, current) {
     var a = approved || {};
     var c = current || {};
+    var v2 = c.notationVersion === 2;
     var out = [];
     TEXT_FIELDS.forEach(function (f) {
       var before = pick(a, f);
       var after = pick(c, f);
+      if (v2 && f === 'principle.operationalPrinciple') {
+        out = out.concat(diffList(f, scenes(before), scenes(after)));
+        return;
+      }
       if (f === 'atomic') {
+        if (v2) return;
         before = before === true;
         after = after === true;
       }
       out = out.concat(diffText(f, before, after));
     });
     LIST_FIELDS.forEach(function (f) {
+      if (v2 && f === 'sync') return;
       out = out.concat(diffList(f, pick(a, f), pick(c, f)));
     });
     return out;
   }
 
-  return { diffConcepts: diffConcepts, FIELDS: TEXT_FIELDS.concat(LIST_FIELDS) };
+  function diffFeatures(approved, current) {
+    var a = approved || {};
+    var c = current || {};
+    var out = [];
+    FEATURE_TEXT.forEach(function (field) {
+      out = out.concat(diffText(field, a[field], c[field]));
+    });
+    // 부르는 이름은 순서가 없고 같은 이름의 대상이 바뀌면 한 건의 수정이다.
+    var oldNames = a.conceptNames || {};
+    var newNames = c.conceptNames || {};
+    function binding(names, name) {
+      return Object.prototype.hasOwnProperty.call(names, name) ? name + ' = ' + names[name] : null;
+    }
+    var names = new Set(Object.keys(oldNames).concat(Object.keys(newNames)));
+    Array.from(names)
+      .sort()
+      .forEach(function (name) {
+        out = out.concat(
+          diffText('conceptNames', binding(oldNames, name), binding(newNames, name))
+        );
+      });
+    FEATURE_LIST.forEach(function (field) {
+      out = out.concat(diffList(field, a[field], c[field], c.notationLanguage === 'ko'));
+    });
+    return out;
+  }
+
+  return {
+    diffConcepts: diffConcepts,
+    diffFeatures: diffFeatures,
+    FIELDS: TEXT_FIELDS.concat(LIST_FIELDS),
+  };
 })();

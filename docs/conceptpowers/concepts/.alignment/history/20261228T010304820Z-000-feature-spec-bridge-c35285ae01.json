@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "4:a229d089827b",
+  "prevHash": "4:336eab9aed06",
+  "reason": "기능이 자기 상태 없이 개념의 행동과 상태를 엮도록 목적·부르는 이름·맞물림·작동 원리를 정한다.",
+  "at": "2026-12-28T01:03:04.820Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

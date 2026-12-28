@@ -11,7 +11,9 @@ import {
   describeNotationIssue,
   ruleValue,
   type NotationEntry,
+  type NotationIssue,
 } from './notation.js';
+import { notationMessage, type NotationIssueCode } from './notationMessages.js';
 import {
   conceptReferenceIssues,
   findConceptReferences,
@@ -101,6 +103,28 @@ function shortRules(c: Concept, entries: readonly NotationEntry[]): string[] {
     .map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`);
 }
 
+// 1판에서만 쓰는 칸과 평문 규칙을 이전할 자리를 알린다. 판 표시 없는 일반 문서는 대상에서 뺀다.
+function v1MigrationWarnings(
+  c: Concept,
+  entries: readonly NotationEntry[],
+  locale: Locale
+): NotationIssue[] {
+  if (c.notationVersion !== 1) return [];
+  const warnings: NotationIssue[] = [];
+  function warn(field: string, code: NotationIssueCode, position = 1) {
+    warnings.push({ field, position, code, message: notationMessage(code, [], locale) });
+  }
+  if (c.atomic !== undefined) warn('atomic', 'W_V1_ATOMIC');
+  if (c.sync !== undefined) warn('sync', 'W_V1_SYNC');
+  c.category.forEach((category, i) => {
+    if (category === 'feature') warn(`category[${i}]`, 'W_V1_CATEGORY_FEATURE');
+  });
+  for (const entry of entries) {
+    if (!entry.formal && entry.text.trim()) warn(entry.field, 'W_V1_PLAIN', entry.prefixLength + 1);
+  }
+  return warnings;
+}
+
 // 1판은 지금 결격 규칙 그대로, 2판은 검사 칸 어디서든 다른 개념을 가리키면 결격이다.
 function referenceDeficiencies(
   c: Concept,
@@ -137,6 +161,7 @@ export function checkConceptQuality(
     ...findShapeWarnings(c, locale),
     ...notationWarnings(c, locale).map(describeNotationIssue),
     ...v1ReferenceWarnings(c, known, locale).map(describeNotationIssue),
+    ...v1MigrationWarnings(c, entries, locale).map(describeNotationIssue),
   ];
 
   return { ok: deficiencies.length === 0, deficiencies, warnings };

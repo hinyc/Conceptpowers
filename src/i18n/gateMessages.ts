@@ -63,7 +63,7 @@ const ko = {
     '커밋될 내용이 디스크의 기록과 다름(스테이징 뒤 바뀌었거나 이번 커밋 범위에서 빠짐)',
   evidenceGone: '디스크에 없는 기록이 커밋됨',
   evidence: (detail: string) =>
-    `[EVIDENCE] 판정 근거 기록이 이번 커밋과 맞지 않습니다 — ${detail}. 고쳐진 개념과 맞물린 커밋에는 검사 증빙·검토 기록·코드무관 기록·정착 기록의 지금 내용이 함께 들어와야 저장소에 남습니다(디스크에만 있는 기록은 증빙이 아닙니다). 기록 파일을 다시 스테이징해 함께 커밋하세요.`,
+    `[EVIDENCE] 판정 근거 기록이 이번 커밋과 맞지 않습니다 — ${detail}. 개념이나 기능 변경이 걸린 커밋에는 검사 증빙·검토 기록·코드무관 기록·정착 기록의 지금 내용이 함께 들어와야 저장소에 남습니다(디스크에만 있는 기록은 증빙이 아닙니다). 기록 파일을 다시 스테이징해 함께 커밋하세요.`,
 
   testFollowNone: (slug: string) => `${slug} -> 연결된 검사가 없습니다`,
   testFollowSome: (slug: string, shown: string, more: string) =>
@@ -85,10 +85,14 @@ const ko = {
   driftNoTaggedLabel: '@concept 태그가 붙은 스테이징 파일',
   driftDocLabel: (slug: string, docPath: string, label: string) =>
     `${slug}(문서: ${docPath}) <- ${label}`,
-  driftMissingDoc: (detail: string, more: string) =>
-    `[CONCEPT DRIFT] 수정된 개념과 맵핑된 코드가 커밋에 들어왔는데 개념 문서가 함께 오지 않았습니다 — ${detail}${more}. 표시된 개념 문서를 같은 커밋에 스테이징하세요.`,
-  driftMissingCode: (detail: string, more: string) =>
-    `[CONCEPT DRIFT] ${detail}${more}. 개념 문서가 커밋에 들어왔는데 연결된 코드가 하나도 안 따라왔습니다. 개념 변경에 맞춰 고친 코드를 함께 스테이징하세요 — 연결 코드 전부가 아니라 실제로 고친 파일이면 됩니다. 코드 변경이 정말 필요 없는 개념 수정이면 사용자 확인 후 기록하고 다시 커밋하세요: attest-no-code 슬러그 --note "사유" (개념의 현재 지문에 묶이며, 결산 이력에 사유가 함께 남습니다).`,
+  driftMissingDoc: (detail: string, more: string, features: boolean, concepts: boolean) =>
+    `[CONCEPT DRIFT] 연결된 코드가 커밋에 들어왔는데 수정된 ${features && concepts ? '개념 문서와 기능 문서' : features ? '기능 문서' : '개념 문서'}가 빠졌습니다 — ${detail}${more}. 표시된 문서를 같은 커밋에 스테이징하세요.`,
+  driftMissingCode: (detail: string, more: string, features: boolean, concepts: boolean) =>
+    `[CONCEPT DRIFT] ${detail}${more}. 문서가 커밋에 들어왔는데 연결된 코드가 하나도 안 따라왔습니다. 실제로 고친 코드를 함께 스테이징하세요. 코드 변경이 필요 없으면 사용자 확인 후 기록하고 다시 커밋하세요.` +
+    (concepts ? ' 개념은 attest-no-code 슬러그 --note "사유"를 사용하세요.' : '') +
+    (features
+      ? ' 기능은 codePaths를 확인하고 feature: 접두사 없이 attest-no-code --feature 슬러그 --note "사유"를 사용하세요.'
+      : ''),
 
   // --- 거버넌스 파일 -------------------------------------------------------------------
   govConfigCommit: (rel: string, removed: boolean) =>
@@ -173,7 +177,7 @@ const en: GateText = {
     'the content to be committed differs from the record on disk (changed after staging, or left out of this commit)',
   evidenceGone: 'a record that does not exist on disk is being committed',
   evidence: (detail) =>
-    `[EVIDENCE] The judgment-evidence records do not match this commit — ${detail}. A commit that engages a changed concept must include the current contents of the attestation, test-review, no-code and settlement records so they persist in the repository (a record that exists only on disk is not evidence). Stage the record files again and commit them together.`,
+    `[EVIDENCE] The judgment-evidence records do not match this commit — ${detail}. A commit that engages a changed concept or feature must include the current contents of the attestation, test-review, no-code and settlement records so they persist in the repository (a record that exists only on disk is not evidence). Stage the record files again and commit them together.`,
 
   testFollowNone: (slug) => `${slug} -> no tests are linked`,
   testFollowSome: (slug, shown, more) =>
@@ -194,10 +198,14 @@ const en: GateText = {
 
   driftNoTaggedLabel: 'staged files tagged with @concept',
   driftDocLabel: (slug, docPath, label) => `${slug} (doc: ${docPath}) <- ${label}`,
-  driftMissingDoc: (detail, more) =>
-    `[CONCEPT DRIFT] Code mapped to a modified concept is in this commit, but the concept document did not come along — ${detail}${more}. Stage the listed concept documents in the same commit.`,
-  driftMissingCode: (detail, more) =>
-    `[CONCEPT DRIFT] ${detail}${more}. The concept document is in this commit, but none of its linked code came along. Stage the code you changed for the concept change — the files you actually edited, not every linked file. If the concept edit truly needs no code change, confirm with the user, record it, and commit again: attest-no-code <slug> --note "<reason>" (bound to the concept's current fingerprint; the reason is kept in the reconcile history).`,
+  driftMissingDoc: (detail, more, features, concepts) =>
+    `[CONCEPT DRIFT] This commit includes linked code but omits changed ${features && concepts ? 'concept and feature' : features ? 'feature' : 'concept'} documents — ${detail}${more}. Stage the listed documents in the same commit.`,
+  driftMissingCode: (detail, more, features, concepts) =>
+    `[CONCEPT DRIFT] ${detail}${more}. This commit includes the document but none of its linked code. Stage the files you changed. If no code change is needed, confirm with the user, record the reason, and retry the commit.` +
+    (concepts ? ' For concepts use attest-no-code <slug> --note "<reason>".' : '') +
+    (features
+      ? ' For features check codePaths and use attest-no-code --feature <slug> --note "<reason>" without the feature: prefix.'
+      : ''),
 
   govConfigCommit: (rel, removed) =>
     `[GOVERNANCE CONFIG] The governance settings (${rel}) ${removed ? 'will be deleted' : 'changed and are part of this commit'} — this file sets the gate strength, check scope, ignore list and untagged-code allowance. Confirm the change was approved by the user.`,

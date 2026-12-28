@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "4:886d68c09024",
+  "prevHash": "4:069047f4dbdf",
+  "reason": "도구 갱신과 문서 판 맞추기를 분리하고, 새 작업 창에서 옛 판 문서가 있을 때만 이전을 권하며 설치판과 실행 환경의 호환을 확인한다.",
+  "at": "2026-12-28T03:59:38.552Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

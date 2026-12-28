@@ -12,8 +12,7 @@
 //    기능으로 가는 반대 방향은 그것에서 파생시킨다" → manifest.json에 개념·기능의 원본 JSON에서 파생한 URL·따르는 개념과
 //    그래프가 담긴다
 //  - settled-status 구성요소 "노랑: 검토 중인 초안 — 검토가 끝나면 초록이 된다" → 상태별(pending) 표시가 생성물 CSS에 함께 나간다
-// 상위 기준 문서 세부: 상위 기준 문서(기능이 나타나는 자리) "기능 전용 화면 없음: … 기능 색인의 한 줄과 지식 그래프의
-//    점으로만 나타나고, 읽을 내용은 개념 화면이 맡는다" → manifest의 기능 항목은 본문 URL 없이 따르는 개념만 담는다
+// 기능 상세 화면은 manifest에 담긴 본문을 읽는다.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -56,7 +55,7 @@ it('개념마다 HTML 파일을 만들지 않는다', async () => {
   expect(existsSync(viewer('auth/admin-role.html'))).toBe(false);
 });
 
-it('manifest.json에 개념의 원본 JSON URL과 기능 색인 줄, 그래프가 담긴다', async () => {
+it('manifest.json에 개념의 원본 JSON URL과 기능 본문, 그래프가 담긴다', async () => {
   await writeConcept(root, {
     slug: 'admin-role',
     group: 'auth',
@@ -76,8 +75,11 @@ it('manifest.json에 개념의 원본 JSON URL과 기능 색인 줄, 그래프�
   await renderViewerToDisk(root);
   const m = JSON.parse(readFileSync(viewer('manifest.json'), 'utf8'));
   expect(m.concepts[0].url).toBe('../data/auth/admin-role.json');
-  // 기능은 색인 줄로만 나타나므로(상위 기준 문서: 기능이 나타나는 자리) 본문 URL 없이 따르는 개념만 담는다.
-  expect(m.features[0]).toMatchObject({ slug: 'login', concepts: ['admin-role'] });
+  expect(m.features[0]).toMatchObject({
+    slug: 'login',
+    concepts: ['admin-role'],
+    codePaths: ['src/a.ts'],
+  });
   expect(m.features[0].url).toBeUndefined();
   expect(m.graph.nodes.some((n: { id: string }) => n.id === 'c:admin-role')).toBe(true);
 });

@@ -1,4 +1,4 @@
-// @concept:viewer-readability @concept:feature-spec-bridge @concept:settled-status
+// @concept:viewer-readability @concept:feature-spec-bridge @concept:settled-status @concept:concept-inline-edit @concept:output-locale
 // tests/viewer/conceptDetail.test.ts
 // 개념 상세 화면의 곁 목록 범례·관련 기능 줄·상태 전이 단추(assets/viewer.js, assets/sidebar.js)를
 // node:vm + 최소 DOM 스텁으로 검증한다.
@@ -31,6 +31,7 @@ const topnavSrc = readFileSync(join(here, '../../assets/topnav.js'), 'utf8');
 const sidebarSrc = readFileSync(join(here, '../../assets/sidebar.js'), 'utf8');
 
 interface StubNode {
+  value: string;
   tagName: string;
   attrs: Record<string, string>;
   children: StubNode[];
@@ -44,6 +45,7 @@ interface StubNode {
 
 function makeDocument() {
   const element = (tag: string): StubNode => ({
+    value: '',
     tagName: tag,
     attrs: {},
     children: [],
@@ -51,8 +53,8 @@ function makeDocument() {
       return this.children.map((c) => c.textContent).join('');
     },
     // 실제 DOM처럼 비어 있는 문자열을 넣으면 자식을 모두 비운다.
-    set textContent(_value: string) {
-      this.children = [];
+    set textContent(value: string) {
+      this.children = value ? [text(value)] : [];
     },
     setAttribute(k, v) {
       this.attrs[k] = String(v);
@@ -130,6 +132,164 @@ function load(extra: Record<string, unknown> = {}): Ctx {
   c.state.t = (ctx.I18N as Record<string, Record<string, string>>).ko;
   return c;
 }
+
+describe('개념 문서 판별 읽기·편집 (concept-inline-edit, output-locale)', () => {
+  function screen(overrides: Record<string, unknown> = {}, locale = 'ko') {
+    const ctx = load() as Ctx & {
+      I18N: Record<string, Record<string, string>>;
+      renderConceptRead(slug: string): void;
+      renderConceptEdit(slug: string): void;
+    };
+    const concept = {
+      title: 'Password',
+      status: 'green',
+      category: ['behavior'],
+      notationVersion: 2,
+      notationLanguage: 'en',
+      description: { definition: 'Proof' },
+      purpose: { reason: 'Verify' },
+      typeParameters: ['User', 'Key'],
+      state: { managed: ['key: User → Key'] },
+      actions: {
+        signatures: ['check(User, Key) → ok'],
+        allow: ['plain: access: Open'],
+        restrict: ['check(u, k) when: key(u) ≠ k → fail'],
+        interaction: 'No registration',
+      },
+      principle: { immutableRules: ['key(u) = k'], operationalPrinciple: ['first', 'second'] },
+      ...overrides,
+    };
+    ctx.state.t = ctx.I18N[locale];
+    Object.assign(ctx.state, { current: concept });
+    let root: StubNode;
+    let patch: unknown;
+    ctx.setApp = (node: StubNode) => (root = node);
+    ctx.sendJson = (_method: string, _url: string, data: { patch: unknown }) => {
+      patch = data.patch;
+      return new Promise(() => {});
+    };
+    return {
+      read() {
+        ctx.renderConceptRead('loose');
+        return root;
+      },
+      edit() {
+        ctx.renderConceptEdit('loose');
+        return root;
+      },
+      field(label: string) {
+        return byClass(root, 'fld').find((n) => n.children[0].textContent.startsWith(label))!
+          .children[1];
+      },
+      save() {
+        byClass(root, 'edit-btn--save')[0].handlers!.click();
+        return patch;
+      },
+    };
+  }
+
+  const oldFields = {
+    atomic: true,
+    sync: [{ name: 'legacy', when: 'a()', then: ['b()'] }],
+  };
+
+  it('2판 예약어는 프로젝트 언어와 독립이며 장면·기준 줄과 형식 줄을 구별한다', () => {
+    const root = screen(oldFields).read();
+    const code = byClass(root, 'notation-code').map((n) => n.textContent);
+    expect(code).toEqual([
+      'concept Password [User, Key]',
+      'purpose:',
+      'state:',
+      'key: User → Key',
+      'actions:',
+      'check(User, Key) → ok',
+      'allow:',
+      'restrict:',
+      'check(u, k) when: key(u) ≠ k → fail',
+      'immutable:',
+      'key(u) = k',
+      'principle:',
+      'first',
+      'second',
+    ]);
+    expect(root.textContent).toContain('plain: access: Open');
+    expect(byClass(root, 'op-principle').map((n) => n.textContent)).toEqual(['first', 'second']);
+    expect(byClass(root, 'badge--atomic')).toHaveLength(0);
+    expect(byClass(root, 'sync-section')).toHaveLength(0);
+    const ko = screen({ notationLanguage: 'ko' }, 'en').read();
+    expect(byClass(ko, 'notation-code').map((n) => n.textContent)).toEqual(
+      expect.arrayContaining([
+        '개념 Password [User, Key]',
+        '목적:',
+        '상태:',
+        '행동:',
+        '허용:',
+        '제한:',
+        '불변:',
+        '작동 원리:',
+      ])
+    );
+  });
+
+  it('2판 편집은 바꾼 언어·타입·행동·장면만 보내고 같은 섹션의 원문을 보존한다', () => {
+    const view = screen();
+    const form = view.edit();
+    expect(form.textContent).not.toMatch(/원자 개념|sync 추가|형식 표기 1판 사용/);
+    expect(byClass(form, 'cat-pick').map((n) => n.textContent.trim())).not.toContain('feature');
+    expect(view.field('principle:').value).toBe('first\nsecond');
+    const language = view.field('표기 언어');
+    language.value = 'ko';
+    language.handlers!.change();
+    view.field('타입 매개변수').value = '사용자\n열쇠';
+    view.field('행동:').value = '확인(사용자, 열쇠) → 완료';
+    view.field('작동 원리:').value = '장면1\n장면2';
+    expect(view.save()).toEqual({
+      notationLanguage: 'ko',
+      typeParameters: ['사용자', '열쇠'],
+      actions: {
+        signatures: ['확인(사용자, 열쇠) → 완료'],
+        allow: ['plain: access: Open'],
+        restrict: ['check(u, k) when: key(u) ≠ k → fail'],
+        interaction: 'No registration',
+      },
+      principle: { immutableRules: ['key(u) = k'], operationalPrinciple: ['장면1', '장면2'] },
+    });
+  });
+
+  it('문자열로 저장한 작동 원리는 옆 칸을 고쳐도 문자열로 남는다', () => {
+    const view = screen({ principle: { operationalPrinciple: 'one' } });
+    expect(byClass(view.read(), 'op-principle')).toHaveLength(1);
+    view.edit();
+    view.field('immutable:').value = 'new';
+    expect(view.save()).toEqual({
+      principle: { operationalPrinciple: 'one', immutableRules: ['new'] },
+    });
+  });
+
+  it('지원하지 않는 판은 문제를 알리고 편집을 열지 않는다', () => {
+    const view = screen({ notationVersion: 3 });
+    const root = view.read();
+    expect(root.textContent).toContain('지원되지 않는 형식 표기 버전 (3)');
+    expect(byClass(root, 'edit-bar')).toHaveLength(0);
+  });
+
+  it('1판의 접두어·원자 딱지·사건 연결과 편집 도구를 유지한다', () => {
+    const view = screen({
+      ...oldFields,
+      notationVersion: 1,
+      notationLanguage: undefined,
+      principle: { operationalPrinciple: 'formal: example' },
+    });
+    const root = view.read();
+    expect(byClass(root, 'badge--atomic')).toHaveLength(1);
+    expect(byClass(root, 'sync-section')[0].textContent).toContain('sync legacy');
+    expect(byClass(root, 'op-principle')[0].textContent).toBe('operationalPrinciple: example');
+    expect(root.textContent).not.toContain('plain: ');
+    const form = view.edit();
+    expect(form.textContent).toContain('형식 표기 1판 사용');
+    expect(form.textContent).toContain('sync 추가');
+  });
+});
 
 describe('상세 화면 곁 목록의 상태 색 범례 (viewer-readability)', () => {
   it('상태 동그라미가 있는 곁 목록 안에 색 범례가 함께 있다 [규칙: 상태 색이 무슨 뜻인지 다른 곳을 찾아가지 않고 알 수 있다] [기준 문서: 훑는 자리 — 범례는 같은 화면 안에]', () => {

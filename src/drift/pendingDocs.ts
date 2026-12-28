@@ -16,9 +16,14 @@ import { git } from '../util/git.js';
 // 묻고, 결산은 '전부 정착'으로 기울어 기존대로 결산한다 — 각자 조용히 새 동작을 끄지
 // 않는 방향이다).
 export async function pendingConceptDocs(root: string): Promise<ReadonlySet<string> | null> {
-  const dataRel = normalizeRel(relative(root, cpPaths(root).conceptsData));
+  const paths = cpPaths(root);
+  const docs = [paths.conceptsData, paths.features].map((dir) => normalizeRel(relative(root, dir)));
   try {
-    const stdout = await git(root, ['diff', '--name-only', '-z', 'HEAD', '--', dataRel]);
+    const [changed, added] = await Promise.all([
+      git(root, ['diff', '--name-only', '--relative', '-z', 'HEAD', '--', ...docs]),
+      git(root, ['ls-files', '--others', '--exclude-standard', '-z', '--', ...docs]),
+    ]);
+    const stdout = changed + '\0' + added;
     return new Set(
       stdout
         .split('\0')

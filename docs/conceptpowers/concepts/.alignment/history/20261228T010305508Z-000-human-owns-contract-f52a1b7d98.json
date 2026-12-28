@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "4:e7c024cbb120",
+  "prevHash": "4:9f9ed8f70a19",
+  "reason": "맞물림도 코드가 지킬 약속이므로 2판 기능 수정과 정착에 개념과 같은 확인 절차와 자기 승인 금지를 적용한다.",
+  "at": "2026-12-28T01:03:05.508Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

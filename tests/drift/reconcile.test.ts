@@ -1,4 +1,4 @@
-// @concept:drift-reconcile @concept:settled-status @concept:feature-spec-bridge
+// @concept:drift-reconcile @concept:settled-status @concept:feature-spec-bridge @concept:pending-diff
 // 커밋 뒤 결산(reconcileAfterCommit)을 검증한다.
 // 검증 대상 규칙 ↔ 시나리오:
 //  - drift-reconcile 불변 "결산은 이번 커밋에 맞물린 개념만 한다 — 맞물리지 않은 개념은 어긋난 채
@@ -23,7 +23,14 @@
 //  - drift-reconcile 허용 "이제 존재하지 않는 파일 경로는 연결된 코드에서 빼고 판정하는 것"
 //    → 사라진 경로는 빼고 견준다 / 전부 사라졌으면 따라올 것이 없어 문서 커밋에서 aligned
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  readdirSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { reconcileAfterCommit } from '../../src/drift/reconcile.js';
@@ -34,16 +41,56 @@ import { checkDrift } from '../../src/hooks/gates/driftGate.js';
 import { auditIntegrity } from '../../src/audit/audit.js';
 import { writeLock, readLock } from '../../src/drift/lock.js';
 import { readHistory } from '../../src/drift/history.js';
-import { contractHash } from '../../src/drift/hash.js';
+import { contractHash, contractHashV4 } from '../../src/drift/hash.js';
 import { readAttestLog } from '../../src/concept/attest.js';
 import { readTestReviewLog } from '../../src/concept/testReview.js';
 import { readPendingConflictsStrict } from '../../src/concept/pendingConflicts.js';
 import { recordNoCode, readNoCodeLog } from '../../src/drift/noCode.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { cpPaths } from '../../src/paths.js';
 
 let root: string;
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'cp-'));
+});
+
+it('2판 기능의 기준선·증빙·코드무관 기록은 남기고 사라진 기능의 기록은 정리한다', async () => {
+  await writeFeature(root, {
+    slug: 'board',
+    title: '게시판',
+    notationVersion: 2,
+    notationLanguage: 'ko',
+  });
+  const entry = { hash: '5:example', at: '2026-12-28' };
+  const live = 'feature:board';
+  const dead = 'feature:old';
+  const snapshots = join(cpPaths(root).approvedDir, 'features');
+  mkdirSync(snapshots, { recursive: true });
+  for (const name of ['board', 'old']) writeFileSync(join(snapshots, name + '.json'), '{}');
+  await writeLock(root, { [live]: entry, [dead]: entry });
+  for (const [file, values] of [
+    [cpPaths(root).attestFile, { ...entry, result: 'pass' }],
+    [cpPaths(root).noCodeFile, { ...entry, note: '설명' }],
+  ] as const) {
+    writeFileSync(file, JSON.stringify({ [live]: values, [dead]: values }));
+  }
+  await reconcileAfterCommit(root, []);
+  expect(readdirSync(snapshots)).toEqual(['board.json']);
+  for (const log of [await readLock(root), await readAttestLog(root), await readNoCodeLog(root)]) {
+    expect(Object.keys(log)).toEqual([live]);
+    expect(log[live].hash).toBe(entry.hash);
+  }
+});
+
+it('다른 폴더의 파일은 사라진 기능의 승인본으로 보지 않는다', async () => {
+  const dir = cpPaths(root).approvedDir;
+  mkdirSync(dir, { recursive: true });
+  const other = mkdtempSync(join(tmpdir(), 'cp-other-'));
+  writeFileSync(join(other, 'kept.json'), '{}');
+  symlinkSync(other, join(dir, 'features'), 'junction');
+  const result = await reconcileAfterCommit(root, []);
+  expect(result.pruneFailures).toHaveLength(1);
+  expect(readdirSync(other)).toEqual(['kept.json']);
 });
 
 const concept = (over: Record<string, unknown> = {}) => ({
@@ -319,7 +366,46 @@ describe('reconcileAfterCommit', () => {
   });
 });
 
-describe('3판 기준선 [규칙: 판 변경만 재기준, 열린 어긋남은 맞물릴 때 결산]', () => {
+describe('4판 기준선과 코드무관 증빙', () => {
+  it('열린 4판 차이는 보존하고, 약속이 같은 기준선만 5판으로 올린다', async () => {
+    const before = await writeConcept(root, concept({ atomic: true }));
+    const stable = await writeConcept(root, concept({ slug: 'stable' }));
+    const lock = { hash: contractHashV4(before), at: 'a' };
+    await writeLock(root, {
+      [before.slug]: lock,
+      [stable.slug]: { hash: contractHashV4(stable), at: 'a' },
+    });
+    await writeConcept(root, concept({ atomic: false }));
+    await reconcileAfterCommit(root, [], 'b');
+    expect(await readLock(root)).toEqual({
+      [before.slug]: lock,
+      [stable.slug]: { hash: contractHash(stable), at: 'b' },
+    });
+    expect(await readHistory(root)).toEqual([]);
+  });
+  it.each([3, 4])(
+    '%i판 코드무관 기록은 지금 계약에 해당할 때만 문지기와 결산이 인정한다',
+    async (version) => {
+      await makeDrift();
+      const current = (await readConcept(root, 'auth-token'))!;
+      const gate = () =>
+        checkDrift({ root, files: [DOC], locale: 'ko', cfg: null, report: {} as never });
+      const write = (hash: string) =>
+        writeFileSync(
+          cpPaths(root).noCodeFile,
+          JSON.stringify({ [current.slug]: { hash, note: '용어 정리', at: 'a' } })
+        );
+      write(version + ':stale');
+      expect(await gate()).not.toBeNull();
+      write(contractHashV4(current).replace(/^4:/, version + ':'));
+      expect(await gate()).toBeNull();
+      expect((await reconcileAfterCommit(root, [DOC])).ignored).toContain(current.slug);
+      expect((await readHistory(root)).at(-1)).toMatchObject({ noCode: true, note: '용어 정리' });
+    }
+  );
+});
+
+describe('3판 기준선 [규칙: 판 변경만 재기준, 열린 어긋남은 걸릴 때 결산]', () => {
   // 기존 평문 concept()을 3판 직렬화로 계산한 실제 지문. 새 알고리즘으로 만들지 않는다.
   const lock = { hash: '3:84e2d33fd305', at: 't' };
   it('판만 다르면 어긋남이나 무시함을 기록하지 않는다', async () => {

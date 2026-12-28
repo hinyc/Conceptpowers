@@ -9,7 +9,7 @@ import { conceptToolText, type ConceptToolText } from '../i18n/conceptTools.js';
 import { CONCEPT_MAX_CHARS, DEFINITION_MAX_CHARS, RULE_MAX_CHARS } from './shapeLimits.js';
 
 const TERM_FRAME: ReadonlySet<ConceptCategory> = new Set(['term', 'role']);
-// 권한은 행동의 틀을 쓴다(2026-12-11 사용자 결정) — 행동·기능·권한은 같은 칸을 쓴다.
+// 권한은 행동의 틀을 쓴다. 옛 문서의 기능 분류도 같은 칸으로 읽는다.
 const BEHAVIOR_FRAME: ReadonlySet<ConceptCategory> = new Set(['behavior', 'feature', 'permission']);
 
 interface Frames {

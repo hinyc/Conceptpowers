@@ -1,0 +1,11 @@
+{
+  "slug": "pending-diff",
+  "hash": "4:88c77d67b050",
+  "prevHash": "4:64ccde044c47",
+  "reason": "2판 개념과 기능에서 표기 언어와 장면별 차이, 기능의 맞물림 변경을 놓치지 않도록 비교할 내용을 정한다.",
+  "at": "2026-12-28T03:36:55.266Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

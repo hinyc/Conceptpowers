@@ -1,8 +1,9 @@
-// @concept:output-locale
+// @concept:output-locale @concept:feature-spec-bridge @concept:plugin-version-sync @concept:drift-reconcile
 // @concept:settled-status @concept:human-owns-contract @concept:concept-shape
 // src/concept/commands.ts
 // 개념 정착·비교 범위·중복 탐지·바뀐 개념 목록 CLI 명령. cli.ts가 커지지 않게 여기서 등록한다.
 import type { Command } from 'commander';
+import { featureScope, settleFeature } from '../feature/approval.js';
 import { readProjectLocale } from '../init/readConfig.js';
 import { listConcepts } from '../store/conceptStore.js';
 import { renderViewerToDisk } from '../viewer/render.js';
@@ -15,6 +16,9 @@ import { listChangedConcepts } from './changed.js';
 import { formatChangedReport, formatDedupeReport } from './toolReports.js';
 import { refExists } from '../store/conceptAtRef.js';
 import { buildNotationDraft } from './notationDraft.js';
+import { readFeature } from '../store/featureStore.js';
+import { buildFeatureDraft } from '../feature/draft.js';
+import { notationStatus } from './notationStatus.js';
 
 export interface CommandIo {
   t: (ko: string, en: string) => string;
@@ -28,7 +32,19 @@ const viewerHint = () => ({ viewer: VIEWER_INDEX, serve: `npm run ${VIEWER_SCRIP
 export function registerConceptCommands(program: Command, io: CommandIo): void {
   const { t } = io;
   program
+    .command('notation-status')
+    .allowExcessArguments(false)
+    .description(
+      t(
+        '표기·지문 판, 이전 대상, 승인 상태와 열린 어긋남을 조회한다',
+        'Show notation and hash versions, outdated documents, approval states and open drift.'
+      )
+    )
+    .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
+    .action(async (o: { root: string }) => io.out(JSON.stringify(await notationStatus(o.root))));
+  program
     .command('settle')
+    .option('--feature', t('검토 중인 2판 기능 정착', 'Settle a pending version 2 feature.'))
     .allowExcessArguments(false)
     .description(
       t(
@@ -46,9 +62,11 @@ export function registerConceptCommands(program: Command, io: CommandIo): void {
       collectApprover
     )
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
-    .action(async (slug: string, o: { by?: string; root: string }) => {
+    .action(async (slug: string, o: { by?: string; root: string; feature?: boolean }) => {
       const by = parseApprover(o.by);
-      const result = await settleConcept(o.root, slug, by);
+      const result = o.feature
+        ? await settleFeature(o.root, slug, by)
+        : await settleConcept(o.root, slug, by);
       if (!result.ok) {
         io.out(JSON.stringify({ ok: false, slug, reasons: result.reasons }));
         io.fail();
@@ -62,6 +80,13 @@ export function registerConceptCommands(program: Command, io: CommandIo): void {
 
   program
     .command('compare-scope')
+    .option(
+      '--feature',
+      t(
+        '쓰는 개념과 개념을 공유하는 다른 기능',
+        'List used concepts and other features sharing them.'
+      )
+    )
     .description(
       t(
         '정합성 검사가 견줄 비교 대상 — 서로 이름표로 가리키는 개념·같은 코드 파일에 연결된 개념·같은 묶음, 2판 개념끼리는 같은 기능에 함께 쓰인 개념. 없거나 --for-dedupe면 다른 모든 개념',
@@ -77,8 +102,10 @@ export function registerConceptCommands(program: Command, io: CommandIo): void {
       )
     )
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
-    .action(async (slug: string, o: { forDedupe?: boolean; root: string }) => {
-      const scope = await computeCompareScope(o.root, slug, { forDedupe: o.forDedupe });
+    .action(async (slug: string, o: { forDedupe?: boolean; root: string; feature?: boolean }) => {
+      const scope = o.feature
+        ? await featureScope(o.root, slug, o.forDedupe)
+        : await computeCompareScope(o.root, slug, { forDedupe: o.forDedupe });
       const compared = scope.requiresAll ? 'all' : scope.related.join(',');
       io.out(JSON.stringify({ ...scope, compared }));
     });
@@ -150,12 +177,23 @@ function registerNotationDraft(program: Command, io: CommandIo): void {
     )
     .argument('<slug>')
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
-    .action(async (slug: string, o: { root: string }) => {
+    .option(
+      '--feature',
+      t('기능의 2판 초안과 맞물림 후보를 출력한다', 'Preview a v2 feature and candidate syncs')
+    )
+    .action(async (slug: string, o: { root: string; feature?: boolean }) => {
       const concepts = await listConcepts(o.root);
+      const locale = await readProjectLocale(o.root);
+      if (o.feature) {
+        const feature = await readFeature(o.root, slug);
+        if (!feature)
+          throw new Error(t(`기능을 찾지 못했습니다: ${slug}`, `Feature not found: ${slug}`));
+        io.out(JSON.stringify(buildFeatureDraft(feature, concepts, locale)));
+        return;
+      }
       const concept = concepts.find((c) => c.slug === slug);
       if (!concept)
         throw new Error(t(`개념을 찾지 못했습니다: ${slug}`, `Concept not found: ${slug}`));
-      const locale = await readProjectLocale(o.root);
       io.out(JSON.stringify(buildNotationDraft(concept, concepts, locale)));
     });
 }

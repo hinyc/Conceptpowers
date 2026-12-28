@@ -1,0 +1,16 @@
+{
+  "slug": "notation-migration",
+  "group": "platform",
+  "title": "문서 판 맞추기",
+  "description": "도구를 갱신하고 작업 창을 다시 연 뒤 사용자가 요청하면 옛 판의 개념과 기능을 새 표기로 옮기고, 기존 약속이 유지되는지 확인해 정착시킨다.",
+  "concepts": [
+    "plugin-version-sync",
+    "settled-status",
+    "human-owns-contract",
+    "drift-reconcile",
+    "skill-surface"
+  ],
+  "codePaths": [
+    "skills/migrate/SKILL.md"
+  ]
+}

@@ -772,6 +772,42 @@ li::marker {
   font-size: 0.86rem;
   color: var(--fg-soft);
 }
+.feature-detail {
+  max-width: 920px;
+  overflow-wrap: anywhere;
+}
+.feature-detail header {
+  margin: 1.75rem 0;
+}
+.feature-detail header a {
+  color: var(--feature-node);
+  font-family: monospace;
+  margin-right: 0.75rem;
+}
+.feature-detail h1 {
+  margin: 0.5rem 0;
+}
+.feature-uses {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.feature-sync {
+  border-left: 3px solid var(--feature-node);
+  padding-left: 1rem;
+}
+.feature-sync dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem 1.25rem;
+}
+.feature-sync dt {
+  color: var(--fg-soft);
+  font-weight: 600;
+}
+.feature-sync dd {
+  margin: 0;
+}
 .frow__title {
   display: block;
   font-size: 1rem;

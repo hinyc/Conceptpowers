@@ -38,7 +38,7 @@
     "restrict": [
       "formal: forbid 그래프에서개념내용또는승인상태변경하기(대상)"
     ],
-    "interaction": "기능 명세(feature-spec-bridge)가 정한 연결과, 개념↔코드 연결(concept-code-mapping)이 표식에서 만든 연결을 이 화면이 그대로 그린다. 기능은 그래프의 점이면서 훑는 자리의 한 줄로도 산다."
+    "interaction": "기능이 쓰는 개념과 개념에 연결된 코드 파일을 그대로 잇는다. 기능 점에서는 그 기능의 상세 내용으로, 개념 점에서는 그 개념의 상세 내용으로 건너간다. 개별 맞물림의 이름과 내용은 기능을 읽는 자리에서 확인한다."
   },
   "principle": {
     "immutableRules": [
@@ -81,6 +81,12 @@
       "path": "",
       "locator": "2026-08-24 커밋 1910693",
       "supports": "지식 그래프를 기능 기준으로 재구성(기능→개념→코드)하기로 한 결정 — 기능 점을 중앙·강조색으로, 진입 시 쪽맞춤, 점 클릭 시 이웃 하이라이트와 바로가기를 사용자 요청으로 도입. 커밋 1910693 '지식 그래프를 기능 기준으로 재구성 — 기능→개념→코드'"
+    },
+    {
+      "kind": "decision",
+      "path": "docs/specs/2026-12-18-formal-notation-and-followup-plan.md",
+      "locator": "Phase 4 뷰어 및 5절 knowledge-graph-view (사용자 위임에 따른 결정)",
+      "supports": "기능 점에서도 기능의 상세 내용을 읽을 수 있도록 이동 범위를 밝힌다."
     }
   ]
 }

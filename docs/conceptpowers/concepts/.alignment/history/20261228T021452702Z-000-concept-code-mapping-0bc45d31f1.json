@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-mapping",
+  "hash": "4:163d94f7424d",
+  "prevHash": "4:163d94f7424d",
+  "reason": "개념의 연결 코드는 표식과 기능 명세에서 찾고 기능 자체의 어긋남은 해당 기능에 적은 코드 경로로만 판단하도록 구분한다.",
+  "at": "2026-12-28T02:14:52.702Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

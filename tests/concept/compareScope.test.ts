@@ -256,6 +256,20 @@ describe('2판 개념끼리의 비교 대상 (same-feature)', () => {
     expect(scope.requiresAll).toBe(false);
   });
 
+  it('2판 개념은 자신을 쓰는 2판 기능도 비교하고 옛 판의 비교 범위는 유지한다', () => {
+    const docs = versions([password], [comment], [c('legacy', { notationVersion: 1 })]);
+    const opts = {
+      features: [
+        ...features,
+        { slug: 'password', notationVersion: 2, concepts: ['password', 'legacy'] },
+      ],
+    };
+    const scope = computeCompareScopeFrom('password', docs, {}, opts);
+    expect(scope.related).toEqual(['comment', 'feature:password']);
+    expect(scope.all).toContain('feature:password');
+    expect(computeCompareScopeFrom('legacy', docs, {}, opts).all).toEqual(['comment', 'password']);
+  });
+
   it('고치기 전이나 후의 어느 판에서든 2판이면 2판으로 본다', () => {
     const upgrading = [password, c('password', { notationVersion: 1 })];
     const scope = computeCompareScopeFrom(

@@ -1,0 +1,11 @@
+{
+  "slug": "globally-unique-slug",
+  "hash": "4:1a00740bbed0",
+  "prevHash": "4:1fead3c8a0c2",
+  "reason": "기능 안에서 부르는 이름은 그 기능이 쓰는 개념의 이름표에 묶고, 개념과 기능의 기록은 종류별로 구분한다.",
+  "at": "2026-12-28T01:03:05.887Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -1,8 +1,8 @@
 {
   "human-owns-contract": {
-    "hash": "4:9f9ed8f70a19",
+    "hash": "4:eddfcc54ae61",
     "result": "pass",
-    "at": "2026-12-21T00:33:12.611Z",
+    "at": "2026-12-28T01:06:36.295Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -28,12 +28,13 @@
       "skill-surface",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "작성자와 승인자의 분리 및 사람의 권한, 개념과 2판 기능의 승인 범위가 근거·정착 규칙과 일치한다. 조사 수정도 확인했다."
   },
   "settled-status": {
-    "hash": "4:0928492c79c2",
+    "hash": "4:9af860704266",
     "result": "pass",
-    "at": "2026-12-24T10:09:56.181Z",
+    "at": "2026-12-28T01:06:36.805Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -63,7 +64,7 @@
       "viewer-navigation",
       "viewer-readability"
     ],
-    "note": "불변 1만 바뀜: 품질 최소치의 참조 조건을 '다른 개념을 가리키지 않음'으로, 옛 판 문서는 그 판 기준·새 판 기준 위반은 승격을 막지 않음(계획 3-5·3-7). 옛 판의 명시 참조 규칙은 '그 판의 기준'에 남아 약해진 규칙 없음. 초록 개념과 규칙 충돌 없음"
+    "note": "1판·판 표시 없는 개념의 참조 및 2판 개념과 기능의 비교 범위를 대조했다. 개념의 독립성과 승인·근거·비교 규칙에 충돌이 없다."
   },
   "home-search": {
     "hash": "4:aee0ff29b921",
@@ -84,9 +85,9 @@
     ]
   },
   "concept-inline-edit": {
-    "hash": "4:9aa668aca262",
+    "hash": "4:211e47d370c3",
     "result": "pass",
-    "at": "2026-12-24T10:10:00.737Z",
+    "at": "2026-12-28T03:39:16.517Z",
     "compared": [
       "concept-provenance",
       "concept-shape",
@@ -104,12 +105,12 @@
       "viewer-navigation",
       "viewer-readability"
     ],
-    "note": "허용 1만 바뀜: 고칠 수 있는 칸을 새 판 칸으로 맞추고 옛 판 문서는 원자 여부·개념 안 사건 연결도 계속 고칠 수 있음(계획 5절·Phase 4 '1판은 지금처럼', 개념 문서 모양의 옛 판 허용과 맞음). 초록 개념과 규칙 충돌 없음"
+    "note": "표기 판별 편집 범위와 기능 명세 편집 금지를 대조했다. 저장 후 검토 중 알림, 승인 분리 및 옛 판 호환 기준에 충돌이 없다."
   },
   "knowledge-graph-view": {
     "hash": "4:c7f27d81cf16",
     "result": "pass",
-    "at": "2026-12-21T00:33:21.679Z",
+    "at": "2026-12-28T03:39:17.084Z",
     "compared": [
       "concept-code-mapping",
       "concept-inline-edit",
@@ -123,12 +124,13 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "기능과 개념 상세 이동은 기존 점의 이웃과 초점 규칙을 지키며, 맞물림은 기능 상세에서 확인하므로 그래프가 편집 권한을 얻지 않는다."
   },
   "drift-reconcile": {
-    "hash": "4:2ad71806cf60",
+    "hash": "4:e7e0ef9c1726",
     "result": "pass",
-    "at": "2026-12-18T09:47:17.020Z",
+    "at": "2026-12-28T02:17:13.194Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -137,33 +139,27 @@
       "concept-scope",
       "concept-shape",
       "feature-spec-bridge",
+      "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
+      "init-gate",
       "output-locale",
+      "pending-diff",
+      "plugin-version-sync",
       "redteam-review",
       "reference-first-duty",
+      "reference-privacy",
       "reference-sync",
       "settled-status",
-      "generated-not-hand-edited",
-      "init-gate",
-      "plugin-version-sync",
-      "reference-privacy",
-      "skill-surface",
-      "untrusted-text-sanitization",
-      "concept-inline-edit",
-      "home-search",
-      "knowledge-graph-view",
-      "list-filter",
-      "pending-diff",
-      "viewer-navigation",
-      "viewer-readability"
-    ]
+      "untrusted-text-sanitization"
+    ],
+    "note": "위임 결정과 대조했다. 5판 지문은 개념과 기능을 구분하며 언어 차이만으로 약속을 바꾸지 않는다. 열린 3·4판 어긋남과 유효한 4판 증빙 보존은 승인·문지기 규칙과 양립한다."
   },
   "concept-code-mapping": {
     "hash": "4:163d94f7424d",
     "result": "pass",
-    "at": "2026-12-18T09:46:41.127Z",
+    "at": "2026-12-28T02:17:13.720Z",
     "compared": [
       "concept-code-binding",
       "concept-driven-tests",
@@ -172,33 +168,27 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
+      "init-gate",
+      "knowledge-graph-view",
       "output-locale",
+      "plugin-version-sync",
       "redteam-review",
       "reference-first-duty",
+      "reference-privacy",
       "reference-sync",
       "settled-status",
-      "generated-not-hand-edited",
-      "init-gate",
-      "plugin-version-sync",
-      "reference-privacy",
-      "skill-surface",
-      "untrusted-text-sanitization",
-      "concept-inline-edit",
-      "home-search",
-      "knowledge-graph-view",
-      "list-filter",
-      "pending-diff",
-      "viewer-navigation",
-      "viewer-readability"
-    ]
+      "untrusted-text-sanitization"
+    ],
+    "note": "개념은 표식과 기능 명세에서 연결 코드를 찾고 2판 기능의 어긋남은 해당 기능의 코드 경로만 쓴다. 기능·이름표·검사 파일의 연결 및 걸림 규칙과 충돌하지 않는다."
   },
   "feature-spec-bridge": {
-    "hash": "4:336eab9aed06",
+    "hash": "4:2b52dcf4d489",
     "result": "pass",
-    "at": "2026-12-21T00:33:11.375Z",
+    "at": "2026-12-28T04:18:38.577Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -227,12 +217,13 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "맞물림의 조건과 행동 수, 순서가 약속일 때 기능의 작동 원리에 밝히는 규칙을 확인했다. 개념의 독립성과 지문·승인본 비교에 충돌이 없다."
   },
   "globally-unique-slug": {
-    "hash": "4:1fead3c8a0c2",
+    "hash": "4:1a00740bbed0",
     "result": "pass",
-    "at": "2026-12-21T00:33:11.995Z",
+    "at": "2026-12-28T01:04:47.194Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -258,7 +249,8 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "기능 안의 부르는 이름과 검색 별칭을 구분하고 종류별 승인 기록을 분리해 이름표 유일성 및 기존 연결을 유지한다."
   },
   "reference-first-duty": {
     "hash": "4:33fdd82b5413",
@@ -364,9 +356,9 @@
     ]
   },
   "plugin-version-sync": {
-    "hash": "4:069047f4dbdf",
+    "hash": "4:886d68c09024",
     "result": "pass",
-    "at": "2026-12-21T00:42:14.174Z",
+    "at": "2026-12-28T04:01:00.307Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -387,7 +379,8 @@
       "settled-status",
       "skill-surface",
       "untrusted-text-sanitization"
-    ]
+    ],
+    "note": "세션의 옛 판 알림과 설치 버전 확인을 대조했다. 생성물 자동 동기화와 사용자가 선택하는 문서 이전은 분리되고 승인 절차를 보존한다."
   },
   "init-gate": {
     "hash": "4:6dc3d854d8fd",
@@ -600,7 +593,7 @@
   "concept-code-binding": {
     "hash": "4:b97c859919b6",
     "result": "pass",
-    "at": "2026-12-21T00:33:07.344Z",
+    "at": "2026-12-28T04:01:01.530Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -618,12 +611,13 @@
       "reference-sync",
       "settled-status",
       "skill-surface"
-    ]
+    ],
+    "note": "여러 개념을 잇는 코드의 분리 검토와 기능의 맞물림 기록이 각각 코드 결속과 행동 연결을 다룬다. 기존 동반 표기와 사람의 결정 범위를 보존한다."
   },
   "concept-provenance": {
-    "hash": "4:c93d02e089f4",
+    "hash": "4:220f21454d06",
     "result": "pass",
-    "at": "2026-12-21T00:33:10.710Z",
+    "at": "2026-12-28T01:04:47.724Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -649,7 +643,8 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "맞물림이 있는 기능의 근거 요건이 승인 조건과 일치하고 참고자료 좌표·기밀 및 사람의 결정 범위를 보존한다."
   },
   "reference-sync": {
     "hash": "4:a96193ee027d",
@@ -679,7 +674,7 @@
   "skill-surface": {
     "hash": "4:416e7cf68ef1",
     "result": "pass",
-    "at": "2026-12-21T00:42:14.807Z",
+    "at": "2026-12-28T04:01:00.965Z",
     "compared": [
       "concept-code-binding",
       "generated-not-hand-edited",
@@ -690,7 +685,8 @@
       "redteam-review",
       "reference-privacy",
       "untrusted-text-sanitization"
-    ]
+    ],
+    "note": "판 맞추기 스킬의 폴더명, 호출 이름, 설명문, 설치 갱신과의 경계 및 본문에서 가리키는 명령 13개를 확인했다."
   },
   "redteam-review": {
     "hash": "4:da5fd6abbd68",
@@ -716,12 +712,13 @@
     ]
   },
   "pending-diff": {
-    "hash": "4:798fbd8ba25c",
+    "hash": "4:88c77d67b050",
     "result": "pass",
-    "at": "2026-12-21T00:33:23.757Z",
+    "at": "2026-12-28T03:39:17.633Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
+      "concept-scope",
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
@@ -735,12 +732,13 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "언어 변경 표시와 장면별 승인본 비교는 언어에 독립적인 계약 지문 계산과 구별된다. 검토 중 상태 및 기능의 맞물림 표시 기준을 지킨다."
   },
   "concept-shape": {
-    "hash": "4:96e8d49ba979",
+    "hash": "4:222549507608",
     "result": "pass",
-    "at": "2026-12-24T10:21:03.327Z",
+    "at": "2026-12-28T04:18:38.029Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -765,6 +763,6 @@
       "settled-status",
       "viewer-readability"
     ],
-    "note": "불변 2 사후 조건을 '다른개념에는남지않음'(모은 규칙의 사본이 담당 밖 개념에 남지 않음)으로 바꿔, 다른 개념이 담당을 가리키게 하던 '나머지는담당을참조'와 새 판 기준(개념 자격 기준 불변 4·제한 7, 개념 상태 불변 1)의 충돌이 풀림. 제한 7(정리는 옮기고 합칠 뿐)·제한 5(같은 규칙을 여러 개념에 적기 금지)와 맞고, 함께 지킬 연결은 허용 6(기능의 맞물림)이 맡음. 제한 2 끝 '관련 개념 목록은 비워 둔다' 삭제는 공통 칸 목록 제외와 개념 자격 기준 불변 4에서 따라 나오므로 뜻이 줄지 않음. 근거 위치 §1, p.2는 원문과 맞음. 판정 이름 기준 줄 없음은 1판 문서라 불변 7·개념 상태 불변 1대로. 초록 개념과 규칙 충돌 없음, 품질 통과"
+    "note": "옛 판의 기능 분류와 행동 개념의 칸을 구분하고 2판 이전 경고가 옛 판의 저장·승격을 막지 않음을 확인했다. 맞물림의 구성과 순서는 기능 명세에서 다룬다."
   }
 }
