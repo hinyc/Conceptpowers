@@ -7,6 +7,8 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-28
+
 ### 추가
 
 - 2판 기능 문서에 목적, 쓰는 개념과 부르는 이름, 맞물림, 작동 원리를 기록한다. 기능마다 사건과 조건, 뒤따르는 행동을 검사하고 승인본과 비교할 수 있다.
@@ -285,7 +287,9 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 - Skills were consolidated from 11 to 5 (`init`, `auto`, `scan`, `review`, `update-concepts`).
 
-[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.27.1...HEAD
+[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.29.0...HEAD
+[1.29.0]: https://github.com/hinyc/Conceptpowers/compare/v1.28.0...v1.29.0
+[1.28.0]: https://github.com/hinyc/Conceptpowers/compare/v1.27.1...v1.28.0
 [1.27.1]: https://github.com/hinyc/Conceptpowers/compare/v1.27.0...v1.27.1
 [1.27.0]: https://github.com/hinyc/Conceptpowers/compare/v1.26.0...v1.27.0
 [1.18.0]: https://github.com/hinyc/Conceptpowers/compare/v1.17.0...v1.18.0

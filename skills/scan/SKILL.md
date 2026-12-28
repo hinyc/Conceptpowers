@@ -199,7 +199,7 @@ needed, hand off to `conceptpowers:update-concepts`.
    same file node.
 7. `render`. Slugs in `concepts` must be exact — edges to a concept that does not exist are silently dropped.
 
-### Version 2 features (unreleased development CLI, unavailable in 1.28.0)
+### Version 2 features (CLI 1.29.0 or later)
 
 Run `node "<cli>" notation-status` to check versions and `features.outdated`. This read-only command skips
 automatic version sync. Check `openDrift`, `pending` and `red` even when versions are current. Feature records
@@ -216,7 +216,7 @@ use `feature:<slug>` as their key. Pass only the bare slug to commands with `--f
 3. Save just the completed feature object with `node "<cli>" feature --file <feature.json>`. The JSON selects
    the version. A new v2 contract starts red. Changing a green contract makes it pending. Never set the
    approval status by hand. Refresh links and render as in steps 6–7.
-   After rendering in development, open `#/feature/<slug>` to check the read-only feature details and syncs.
+   After rendering, open `#/feature/<slug>` to check the read-only feature details and syncs.
    Compare pending features with their approved versions when available. Use `#/group/__features/<slug>`
    for the index row. In 1.28.0 the feature URL also leads to that row.
 4. Run `node "<cli>" compare-scope --feature <slug>`. Check the concepts it uses (`uses`) and other features
