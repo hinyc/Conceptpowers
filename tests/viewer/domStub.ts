@@ -1,11 +1,12 @@
-// @concept:list-filter @concept:pending-diff
+// @concept:home-search @concept:viewer-navigation @concept:pending-diff
 // tests/viewer/domStub.ts — 뷰어 자산(assets/*.js)을 node:vm에서 돌리기 위한 최소 DOM 스텁(테스트 전용).
-// h()가 쓰는 createElementNS/createTextNode, 곁 목록 걸러내기가 쓰는 style·querySelectorAll·이벤트를 지원한다.
+// h()가 쓰는 createElementNS/createTextNode, 범위별 검색이 쓰는 style·querySelectorAll·이벤트를 지원한다.
 
 export interface StubNode {
   tagName: string;
   attrs: Record<string, string>;
   children: StubNode[];
+  parentElement?: StubNode;
   style: Record<string, string>;
   value: string;
   listeners: Record<string, Array<(ev: unknown) => void>>;
@@ -61,7 +62,9 @@ function element(tag: string): StubNode {
     },
     set textContent(v: string) {
       // 브라우저처럼: 자식을 모두 비우고, 값이 있으면 글자 하나로 바꾼다.
-      this.children = v ? [text(v)] : [];
+      for (const child of this.children) delete child.parentElement;
+      this.children = [];
+      if (v) this.appendChild(text(v));
     },
     setAttribute(k, v) {
       this.attrs[k] = String(v);
@@ -71,6 +74,7 @@ function element(tag: string): StubNode {
       return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
     },
     appendChild(c) {
+      c.parentElement = this;
       this.children.push(c);
       return c;
     },
@@ -87,9 +91,19 @@ function element(tag: string): StubNode {
     },
     classList: {
       contains: (c) => hasClass(node, c),
-      toggle: () => {},
+      toggle(c, on) {
+        const classes = new Set((node.attrs.class || '').split(/\s+/).filter(Boolean));
+        if (on) classes.add(c);
+        else classes.delete(c);
+        node.attrs.class = [...classes].join(' ');
+      },
     },
-    closest: () => null,
+    closest(sel) {
+      for (let n: StubNode | undefined = this; n; n = n.parentElement) {
+        if (matches(n, sel)) return n;
+      }
+      return null;
+    },
   };
   return node;
 }

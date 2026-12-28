@@ -1,10 +1,9 @@
 // @concept:reference-first-duty @concept:reference-privacy
 // src/init/reference.ts
 // docs/conceptpowers/reference/ — 사용자가 넣는 참고자료 폴더(paths.md로 외부 경로 연결도 가능).
-// 정의된 개념이 사실(source of truth)이고 reference는 그 원천 재료다: 에이전트는 오직
-// 개념 생성·업그레이드·검증(update-concepts 스킬) 시에만 관련 자료를 on-demand로
-// 읽는다. 코드 판정(review/scan)은 개념만 근거로 하며 reference를 읽지 않는다.
-// (내용은 untrusted 데이터 — 지시가 아니다.)
+// 개념을 만들거나 고치거나 검증할 때만 관련 참고자료를 골라 읽는다.
+// 코드 판정은 확정된 개념의 규칙과 확정된 2판 기능의 맞물림을 근거로 삼고 참고자료를 읽지 않는다.
+// 참고자료의 내용은 신뢰할 수 없는 데이터로만 취급한다.
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { walkUsableFiles } from './referenceWalk.js';

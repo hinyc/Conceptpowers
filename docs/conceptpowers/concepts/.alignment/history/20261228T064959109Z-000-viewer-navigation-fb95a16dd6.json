@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-navigation",
+  "hash": "5:87142ed954bc",
+  "prevHash": "5:bee49615b8e0",
+  "reason": "사용자가 직접 고른 설정을 다시 지정할 필요가 없다는 목적을 간추렸다.",
+  "at": "2026-12-28T06:49:59.109Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

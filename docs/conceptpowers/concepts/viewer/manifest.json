@@ -56,9 +56,9 @@
         "src/hooks/gates/unknownTagsGate.ts",
         "tests/hooks/unknownTagsGate.test.ts",
         "tests/drift/featureDrift.test.ts",
-        "src/hooks/sessionStart.ts",
         "tests/hooks/sessionStart.test.ts",
-        "tests/viewer/renderDisk.test.ts"
+        "tests/viewer/renderDisk.test.ts",
+        "src/hooks/sessionStart.ts"
       ]
     },
     {
@@ -81,7 +81,6 @@
         "tests/cli/testReview.test.ts",
         "tests/hooks/recordCommands.test.ts",
         "tests/hooks/testScopeGate.test.ts",
-        "tests/init/scaffold.test.ts",
         "tests/schema/initConfig.test.ts",
         "src/hooks/stop/autoApprovedRecords.ts",
         "src/hooks/command/recordCommands.ts",
@@ -89,7 +88,11 @@
         "src/hooks/command/recordTarget.ts",
         "src/hooks/preToolUse.ts",
         "tests/concept/testReview.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/i18n/gateMessages.ts",
+        "tests/i18n/gateMessages.test.ts",
+        "tests/init/scaffold.test.ts",
+        "src/hooks/testGuidance.ts"
       ]
     },
     {
@@ -155,11 +158,11 @@
         "tests/concept/notationV2.test.ts",
         "tests/concept/v2Samples.ts",
         "src/concept/notationMessages.ts",
-        "src/hooks/sessionStart.ts",
         "tests/cli/notation.test.ts",
         "tests/concept/conceptReference.test.ts",
         "tests/concept/notation.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/hooks/sessionStart.ts"
       ]
     },
     {
@@ -184,7 +187,6 @@
         "src/concept/notationV1.ts",
         "src/concept/notationV2.ts",
         "src/concept/notationV2Checks.ts",
-        "src/store/conceptStore.ts",
         "tests/concept/dedupe.test.ts",
         "tests/concept/notationDraft.test.ts",
         "tests/concept/notationV2.test.ts",
@@ -196,12 +198,13 @@
         "src/concept/notationMessages.ts",
         "src/concept/quality.ts",
         "src/concept/shape.ts",
-        "src/hooks/sessionStart.ts",
         "src/schema/concept.ts",
         "tests/cli/notation.test.ts",
         "tests/concept/notation.test.ts",
         "tests/concept/shape.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/hooks/sessionStart.ts",
+        "src/store/conceptStore.ts"
       ]
     },
     {
@@ -242,7 +245,6 @@
         "tests/mapping/leadingComment.test.ts",
         "tests/schema/alignment.test.ts",
         "src/hooks/command/unreconciled.ts",
-        "src/store/conceptEdit.ts",
         "tests/hooks/postToolUse.test.ts",
         "tests/drift/reconcileApproved.test.ts",
         "src/hooks/stop/autoApprovedRecords.ts",
@@ -257,14 +259,16 @@
         "src/drift/follow.ts",
         "src/drift/pendingDocs.ts",
         "src/hooks/command/recordTarget.ts",
-        "src/hooks/gates/driftGate.ts",
-        "src/hooks/sessionStart.ts",
         "tests/cli/notation.test.ts",
         "tests/drift/detect.test.ts",
         "tests/drift/hash.test.ts",
         "tests/drift/hashFixed.test.ts",
         "tests/drift/reconcile.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/hooks/gates/driftGate.ts",
+        "src/hooks/sessionStart.ts",
+        "src/store/conceptEdit.ts",
+        "tests/integration/conceptAliases.test.ts"
       ]
     },
     {
@@ -313,9 +317,9 @@
         "tests/viewer/conceptDetail.test.ts",
         "tests/viewer/featureRoute.test.ts",
         "tests/viewer/graph.test.ts",
-        "tests/viewer/listLayout.test.ts",
         "tests/viewer/manifest.test.ts",
-        "tests/viewer/renderDisk.test.ts"
+        "tests/viewer/renderDisk.test.ts",
+        "tests/viewer/listLayout.test.ts"
       ]
     },
     {
@@ -351,7 +355,9 @@
         "tests/store/conceptStore.test.ts",
         "tests/store/featureStore.test.ts",
         "tests/viewer/graph.test.ts",
-        "tests/viewer/manifest.test.ts"
+        "tests/viewer/manifest.test.ts",
+        "src/store/conceptEdit.ts",
+        "tests/integration/conceptAliases.test.ts"
       ]
     },
     {
@@ -425,14 +431,14 @@
         "tests/hooks/gateFailure.test.ts",
         "tests/hooks/gateLocale.test.ts",
         "src/cli.ts",
-        "src/hooks/gates/driftGate.ts",
         "src/hooks/gates/evidenceGate.ts",
         "src/hooks/gates/qualityGate.ts",
-        "src/hooks/sessionStart.ts",
-        "src/i18n/gateMessages.ts",
         "tests/hooks/autoApprove.test.ts",
         "tests/hooks/evidenceGate.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/hooks/gates/driftGate.ts",
+        "src/hooks/sessionStart.ts",
+        "src/i18n/gateMessages.ts"
       ]
     },
     {
@@ -458,7 +464,6 @@
         "skills/update-concepts/references/batch.md",
         "tests/cli/cli.test.ts",
         "tests/hooks/entrypoint.e2e.test.ts",
-        "src/store/conceptEdit.ts",
         "tests/hooks/governanceFiles.test.ts",
         "tests/store/approvedSnapshot.test.ts",
         "src/concept/viewerLink.ts",
@@ -494,14 +499,17 @@
         "src/drift/noCode.ts",
         "src/hooks/command/recordTarget.ts",
         "src/hooks/preToolUse.ts",
-        "src/hooks/sessionStart.ts",
         "src/viewer/serve.ts",
         "tests/cli/notation.test.ts",
         "tests/concept/changed.test.ts",
         "tests/concept/settle.test.ts",
         "tests/hooks/autoApprove.test.ts",
         "tests/store/conceptStore.test.ts",
-        "tests/viewer/serve.test.ts"
+        "tests/viewer/serve.test.ts",
+        "src/hooks/sessionStart.ts",
+        "src/store/conceptEdit.ts",
+        "tests/init/scaffold.test.ts",
+        "tests/integration/conceptAliases.test.ts"
       ]
     },
     {
@@ -522,7 +530,6 @@
         "tests/cli/cli.test.ts",
         "tests/i18n/messages.test.ts",
         "tests/init/readConfig.test.ts",
-        "tests/init/scaffold.test.ts",
         "tests/schema/initConfig.test.ts",
         "src/i18n/autoApprovedList.ts",
         "src/hooks/command/commitTree.ts",
@@ -531,7 +538,6 @@
         "src/util/readJsonStrict.ts",
         "tests/hooks/gateLocale.test.ts",
         "tests/viewer/i18n.test.ts",
-        "tests/viewer/sidebarState.test.ts",
         "tests/viewer/sources.test.ts",
         "tests/cli/locale.test.ts",
         "tests/drift/featureDrift.test.ts",
@@ -540,10 +546,13 @@
         "src/concept/attestScope.ts",
         "src/concept/commands.ts",
         "src/hooks/gates/evidenceGate.ts",
-        "src/i18n/gateMessages.ts",
         "tests/hooks/evidenceGate.test.ts",
         "tests/hooks/sessionStart.test.ts",
-        "tests/viewer/conceptDetail.test.ts"
+        "tests/viewer/conceptDetail.test.ts",
+        "src/i18n/gateMessages.ts",
+        "tests/i18n/gateMessages.test.ts",
+        "tests/init/scaffold.test.ts",
+        "tests/viewer/sidebarState.test.ts"
       ]
     },
     {
@@ -588,7 +597,9 @@
         "tests/init/referenceWalk.test.ts",
         "tests/reference/diff.test.ts",
         "tests/reference/enumerate.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "src/hooks/sessionStart.ts",
+        "src/i18n/messages.ts"
       ]
     },
     {
@@ -694,7 +705,6 @@
         "src/concept/settle.ts",
         "src/concept/settleLog.ts",
         "src/hooks/gates/evidenceGate.ts",
-        "src/hooks/sessionStart.ts",
         "src/store/featureStore.ts",
         "tests/cli/notation.test.ts",
         "tests/concept/attest.test.ts",
@@ -710,7 +720,9 @@
         "tests/store/featureStore.test.ts",
         "tests/viewer/conceptDetail.test.ts",
         "tests/viewer/renderDisk.test.ts",
-        "tests/viewer/serve.test.ts"
+        "tests/viewer/serve.test.ts",
+        "src/hooks/sessionStart.ts",
+        "tests/integration/conceptAliases.test.ts"
       ]
     },
     {
@@ -730,7 +742,6 @@
         "src/hooks/gates/staleArtifactsGate.ts",
         "tests/hooks/preToolUse.test.ts",
         "tests/init/packageScript.test.ts",
-        "tests/init/scaffold.test.ts",
         "tests/integration/smoke.test.ts",
         "tests/scripts/release.test.ts",
         "tests/init/syncGenerated.test.ts",
@@ -742,7 +753,8 @@
         "tests/scripts/releaseFlow.test.ts",
         "tests/hooks/sessionStart.test.ts",
         "tests/viewer/manifest.test.ts",
-        "tests/viewer/renderDisk.test.ts"
+        "tests/viewer/renderDisk.test.ts",
+        "tests/init/scaffold.test.ts"
       ]
     },
     {
@@ -775,7 +787,6 @@
         "tests/init/readConfig.test.ts",
         "tests/init/reference.test.ts",
         "tests/init/referenceGitignore.test.ts",
-        "tests/init/scaffold.test.ts",
         "tests/integration/smoke.test.ts",
         "tests/paths.test.ts",
         "src/hooks/hookRoot.ts",
@@ -785,7 +796,8 @@
         "tests/version/autoSync.test.ts",
         "tests/concept/approve.test.ts",
         "tests/hooks/gateFailure.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "tests/init/scaffold.test.ts"
       ]
     },
     {
@@ -861,13 +873,13 @@
         "tests/init/referenceLockIgnore.test.ts",
         "tests/init/referencePaths.test.ts",
         "tests/init/referenceWalk.test.ts",
-        "tests/init/scaffold.test.ts",
         "tests/reference/fingerprint.test.ts",
         "tests/reference/lock.test.ts",
         "tests/schema/initConfig.test.ts",
         "tests/init/syncGenerated.test.ts",
         "tests/hooks/pendingReach.test.ts",
-        "tests/hooks/sessionStart.test.ts"
+        "tests/hooks/sessionStart.test.ts",
+        "tests/init/scaffold.test.ts"
       ]
     },
     {
@@ -905,7 +917,10 @@
         "src/drift/safe.ts",
         "tests/drift/safe.test.ts",
         "tests/hooks/preToolUse.test.ts",
-        "tests/hooks/testScopeGate.test.ts"
+        "tests/hooks/testScopeGate.test.ts",
+        "src/hooks/gates/driftGate.ts",
+        "src/hooks/gates/testScopeGate.ts",
+        "src/hooks/sessionStart.ts"
       ]
     },
     {
@@ -929,23 +944,31 @@
         "tests/store/conceptEdit.test.ts",
         "tests/store/conceptStore.test.ts",
         "tests/viewer/conceptDetail.test.ts",
-        "tests/viewer/serve.test.ts"
+        "tests/viewer/serve.test.ts",
+        "tests/integration/conceptAliases.test.ts"
       ]
     },
     {
       "slug": "home-search",
       "group": "viewer",
-      "title": "찾아오기",
+      "title": "범위별 검색",
       "status": "green",
       "category": [
         "behavior"
       ],
-      "aliases": [],
+      "aliases": [
+        "찾아오기",
+        "목록 좁히기"
+      ],
       "url": "../data/viewer/home-search.json",
       "codeLinks": [
         "assets/viewer.js",
+        "assets/sidebar.js",
         "tests/viewer/search.test.ts",
-        "tests/viewer/listLayout.test.ts"
+        "tests/viewer/domStub.ts",
+        "tests/viewer/listLayout.test.ts",
+        "tests/viewer/sidebarSearch.test.ts",
+        "tests/viewer/sidebarState.test.ts"
       ]
     },
     {
@@ -966,24 +989,6 @@
         "tests/viewer/subgraph.test.ts",
         "assets/concept.css",
         "tests/viewer/graph.test.ts"
-      ]
-    },
-    {
-      "slug": "list-filter",
-      "group": "viewer",
-      "title": "목록 좁히기",
-      "status": "green",
-      "category": [
-        "behavior"
-      ],
-      "aliases": [],
-      "url": "../data/viewer/list-filter.json",
-      "codeLinks": [
-        "assets/sidebar.js",
-        "assets/viewer.js",
-        "tests/viewer/sidebarSearch.test.ts",
-        "tests/viewer/sidebarState.test.ts",
-        "tests/viewer/listLayout.test.ts"
       ]
     },
     {
@@ -1014,7 +1019,9 @@
         "tests/drift/reconcile.test.ts",
         "tests/store/featureStore.test.ts",
         "tests/viewer/conceptDiff.test.ts",
-        "tests/viewer/serve.test.ts"
+        "tests/viewer/serve.test.ts",
+        "tests/viewer/domStub.ts",
+        "tests/integration/conceptAliases.test.ts"
       ]
     },
     {
@@ -1032,6 +1039,7 @@
         "assets/topnav.js",
         "assets/viewer.js",
         "tests/viewer/projectBar.test.ts",
+        "tests/viewer/domStub.ts",
         "tests/viewer/sidebarSearch.test.ts",
         "tests/viewer/sidebarState.test.ts"
       ]
@@ -1057,11 +1065,11 @@
         "tests/viewer/detailTitle.test.ts",
         "tests/viewer/heroSummary.test.ts",
         "tests/viewer/pendingDiffView.test.ts",
-        "tests/viewer/sidebarSearch.test.ts",
         "tests/viewer/topnav.test.ts",
         "tests/store/conceptStore.test.ts",
         "tests/viewer/conceptDetail.test.ts",
-        "tests/viewer/listLayout.test.ts"
+        "tests/viewer/listLayout.test.ts",
+        "tests/viewer/sidebarSearch.test.ts"
       ]
     }
   ],
@@ -1070,7 +1078,7 @@
       "slug": "auto-guided-setup",
       "group": "governance",
       "title": "단계 안내 오케스트레이터 (auto)",
-      "description": "init 이후 현재 단계를 진단해 baseline → 개념 정의 → 감사 → 매핑 순서로 기존 스킬을 호출하며, 매 단계 경계에서 사용자에게 진행 여부를 묻는 스킬",
+      "description": "초기화 후 현재 단계를 진단해 상위 기준 문서 준비, 개념 정의, 감사와 매핑을 차례로 안내한다. 단계가 끝날 때마다 사용자가 계속할지, 건너뛸지, 여기서 멈출지 고른다. 예를 들어 개념 정의 후 사용자가 감사를 보류하면 감사를 실행하지 않고 남은 작업으로 알린다.",
       "concepts": [
         "human-owns-contract",
         "governance-mode"
@@ -1198,7 +1206,7 @@
       "slug": "concept-driven-testing",
       "group": "governance",
       "title": "개념 기반 테스트 유도",
-      "description": "설정이 켜진 프로젝트에서 테스트를 만들 때 대상의 개념을 먼저 찾아 규칙에서 시나리오를 뽑도록, 작업 시작 안내에 규칙을 넣는다.",
+      "description": "개념 기반 테스트가 켜져 있으면 작업을 시작할 때 대상 개념을 찾고, 확정된 개념의 규칙이나 확정된 2판 기능의 맞물림에서 테스트 시나리오를 도출하도록 안내한다.",
       "concepts": [
         "concept-driven-tests"
       ],
@@ -1487,12 +1495,15 @@
       "slug": "prompt-injection-defense",
       "group": "platform",
       "title": "비신뢰 입력 무장해제",
-      "description": "사람이 자유롭게 쓴 문장을 AI에게 넘기기 전에 비가시 문자와 구역 구분 기호를 걷어낸다.",
+      "description": "사람이 쓴 변경 사유나 경로에서 비가시 문자와 구역 구분 기호를 걷어낸다. 전달하는 쪽은 이 글이 신뢰할 수 없는 사용자 입력임을 표시해 인공지능에 넘긴다.",
       "concepts": [
         "untrusted-text-sanitization"
       ],
       "codePaths": [
-        "src/drift/safe.ts"
+        "src/drift/safe.ts",
+        "src/hooks/gates/driftGate.ts",
+        "src/hooks/gates/testScopeGate.ts",
+        "src/hooks/sessionStart.ts"
       ],
       "notationVersion": 2,
       "notationLanguage": "ko",
@@ -1502,7 +1513,8 @@
       },
       "syncs": [],
       "operationalPrinciple": [
-        "비신뢰입력처리.정제하기(글) → 완료(정제한글) 뒤 비신뢰입력처리.인공지능에넘기기(정제한글) → 완료"
+        "비신뢰입력처리.정제하기(변경사유) → 완료(정제한글) 뒤 비신뢰입력처리.비신뢰표시하기(정제한글) 뒤 비신뢰입력처리.인공지능에넘기기(정제한글) → 완료",
+        "비신뢰입력처리.정제하기(검사파일경로) → 완료(정제한경로) 뒤 비신뢰입력처리.비신뢰표시하기(정제한경로) 뒤 비신뢰입력처리.인공지능에넘기기(정제한경로) → 완료"
       ],
       "status": "green",
       "sources": []
@@ -1541,10 +1553,9 @@
       },
       "syncs": [],
       "operationalPrinciple": [
-        "참고자료보호.읽어개념작업에반영(자료) → 완료",
+        "참고자료확인의무.자료확인(개념수정) 뒤 참고자료보호.개념작업용원문열람(자료) 뒤 참고자료확인의무.개념에반영(자료) → 완료",
         "참고자료변경추적.기준점과비교(자료) → 완료(변경) 뒤 참고자료변경추적.세션시작알림(변경, 영향) → 완료",
         "참고자료확인의무.개념다듬기제안(개념, 사유) → 완료",
-        "참고자료확인의무.자료확인(개념편집) 뒤 참고자료보호.읽어개념작업에반영(자료) → 완료",
         "참고자료변경추적.기준점찍기(자료) → 완료"
       ],
       "status": "green",
@@ -1654,7 +1665,8 @@
       },
       "syncs": [],
       "operationalPrinciple": [
-        "누구나같은품으로읽기.목록보기(좁은화면) 뒤 누구나같은품으로읽기.항목보기(대상) → 완료(요약)"
+        "누구나같은품으로읽기.목록보기(좁은화면) 뒤 누구나같은품으로읽기.항목보기(개념) → 완료(개념행) 뒤 개념상태.색(개념) → 개념행의상태색",
+        "누구나같은품으로읽기.목록보기(좁은화면) 뒤 누구나같은품으로읽기.항목보기(기능) → 완료(기능행) 뒤 기능명세.따르는개념(기능) → 기능행의개념목록"
       ],
       "status": "green",
       "sources": []
@@ -1689,11 +1701,11 @@
       "slug": "viewer-navigation",
       "group": "viewer",
       "title": "화면 사이 이동",
-      "description": "상단 묶음 메뉴와 곁 목록으로 어느 화면 너비에서든 항목에 닿게 하고, 사람이 손댄 여닫이 선택을 기억한다.",
+      "description": "상단 묶음 메뉴와 곁 목록으로 어느 화면 너비에서든 항목에 닿을 수 있다. 사람이 정한 여닫이 상태를 기억하며, 검색어가 남은 채 목록을 직접 닫아도 다시 열 수 있다.",
       "concepts": [
         "viewer-navigation",
         "viewer-readability",
-        "list-filter"
+        "home-search"
       ],
       "codePaths": [
         "assets/topnav.js",
@@ -1706,12 +1718,13 @@
       "conceptNames": {
         "사람선택우선": "viewer-navigation",
         "누구나같은품으로읽기": "viewer-readability",
-        "목록좁히기": "list-filter"
+        "범위별검색": "home-search"
       },
       "syncs": [],
       "operationalPrinciple": [
         "사람선택우선.선택기록(선택) 뒤 사람선택우선.선택복원() → 완료(선택)",
-        "목록좁히기.좁히기말지우기() 뒤 누구나같은품으로읽기.목록보기(화면) → 완료"
+        "범위별검색.찾아오기(곁목록, 말) 뒤 사람선택우선.선택기록(닫힘) 뒤 누구나같은품으로읽기.목록보기(좁은화면) → 완료",
+        "범위별검색.검색어지우기(곁목록) 뒤 누구나같은품으로읽기.목록보기(화면) → 완료"
       ],
       "status": "green",
       "sources": []
@@ -1720,10 +1733,9 @@
       "slug": "viewer-search",
       "group": "viewer",
       "title": "뷰어 찾기",
-      "description": "첫 화면에서는 개념·기능·코드 파일을 넓게 찾아오고, 곁 목록에서는 보고 있던 화면을 둔 채 모든 묶음의 개념을 걸러낸다. 정식 이름뿐 아니라 별칭으로도 닿는다.",
+      "description": "첫 화면에서는 개념·기능·코드 파일 경로를 찾고, 개념은 정식 이름과 별칭으로 검색할 수 있다. 곁 목록에서는 읽던 본문을 유지하며 모든 묶음의 개념만 찾는다.",
       "concepts": [
         "home-search",
-        "list-filter",
         "globally-unique-slug",
         "viewer-readability"
       ],
@@ -1735,16 +1747,16 @@
       "notationLanguage": "ko",
       "purpose": "쓰던 이름으로 전체 자료를 찾거나 읽던 화면을 유지한 채 개념 목록만 좁힐 수 있게 한다.",
       "conceptNames": {
-        "찾아오기": "home-search",
-        "목록좁히기": "list-filter",
+        "범위별검색": "home-search",
         "개념이름": "globally-unique-slug",
         "누구나같은품으로읽기": "viewer-readability"
       },
       "syncs": [],
       "operationalPrinciple": [
-        "개념이름.별칭으로찾기(별칭) → 완료(개념)",
-        "찾아오기.찾아오기(검색어) → 완료(결과) 뒤 찾아오기.검색어지우기() → 완료",
-        "목록좁히기.좁히기(말) 뒤 누구나같은품으로읽기.항목보기(개념) → 완료(요약)"
+        "범위별검색.찾아오기(전체자료, 별칭) → 완료(결과) 뒤 개념이름.별칭으로찾기(별칭) → 완료(개념)",
+        "범위별검색.찾아오기(전체자료, 검색어) → 완료(결과) 뒤 범위별검색.검색어지우기(전체자료) → 완료",
+        "범위별검색.찾아오기(곁목록, 말) → 완료(다른묶음의개념들) 뒤 누구나같은품으로읽기.항목보기(개념) → 완료(요약)",
+        "범위별검색.찾아오기(곁목록, 말) 뒤 범위별검색.검색어지우기(곁목록) → 완료"
       ],
       "status": "green",
       "sources": []
@@ -2110,13 +2122,6 @@
         "title": "tests/drift/featureDrift.test.ts"
       },
       {
-        "id": "p:src/hooks/sessionStart.ts",
-        "label": "sessionStart.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/hooks/sessionStart.ts"
-      },
-      {
         "id": "p:tests/hooks/sessionStart.test.ts",
         "label": "sessionStart.test.ts",
         "type": "file",
@@ -2129,6 +2134,13 @@
         "type": "file",
         "href": "",
         "title": "tests/viewer/renderDisk.test.ts"
+      },
+      {
+        "id": "p:src/hooks/sessionStart.ts",
+        "label": "sessionStart.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/sessionStart.ts"
       },
       {
         "id": "c:concept-driven-tests",
@@ -2187,13 +2199,6 @@
         "title": "tests/hooks/testScopeGate.test.ts"
       },
       {
-        "id": "p:tests/init/scaffold.test.ts",
-        "label": "scaffold.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/init/scaffold.test.ts"
-      },
-      {
         "id": "p:src/hooks/stop/autoApprovedRecords.ts",
         "label": "autoApprovedRecords.ts",
         "type": "file",
@@ -2234,6 +2239,34 @@
         "type": "file",
         "href": "",
         "title": "tests/concept/testReview.test.ts"
+      },
+      {
+        "id": "p:src/i18n/gateMessages.ts",
+        "label": "gateMessages.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/i18n/gateMessages.ts"
+      },
+      {
+        "id": "p:tests/i18n/gateMessages.test.ts",
+        "label": "gateMessages.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/i18n/gateMessages.test.ts"
+      },
+      {
+        "id": "p:tests/init/scaffold.test.ts",
+        "label": "scaffold.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/init/scaffold.test.ts"
+      },
+      {
+        "id": "p:src/hooks/testGuidance.ts",
+        "label": "testGuidance.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/testGuidance.ts"
       },
       {
         "id": "c:concept-provenance",
@@ -2719,13 +2752,6 @@
         "title": "src/hooks/command/unreconciled.ts"
       },
       {
-        "id": "p:src/store/conceptEdit.ts",
-        "label": "conceptEdit.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/store/conceptEdit.ts"
-      },
-      {
         "id": "p:tests/hooks/postToolUse.test.ts",
         "label": "postToolUse.test.ts",
         "type": "file",
@@ -2789,13 +2815,6 @@
         "title": "src/drift/pendingDocs.ts"
       },
       {
-        "id": "p:src/hooks/gates/driftGate.ts",
-        "label": "driftGate.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/hooks/gates/driftGate.ts"
-      },
-      {
         "id": "p:tests/drift/detect.test.ts",
         "label": "detect.test.ts",
         "type": "file",
@@ -2822,6 +2841,27 @@
         "type": "file",
         "href": "",
         "title": "tests/drift/reconcile.test.ts"
+      },
+      {
+        "id": "p:src/hooks/gates/driftGate.ts",
+        "label": "driftGate.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/hooks/gates/driftGate.ts"
+      },
+      {
+        "id": "p:src/store/conceptEdit.ts",
+        "label": "conceptEdit.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/store/conceptEdit.ts"
+      },
+      {
+        "id": "p:tests/integration/conceptAliases.test.ts",
+        "label": "conceptAliases.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/integration/conceptAliases.test.ts"
       },
       {
         "id": "c:feature-spec-bridge",
@@ -2929,18 +2969,18 @@
         "title": "tests/viewer/graph.test.ts"
       },
       {
-        "id": "p:tests/viewer/listLayout.test.ts",
-        "label": "listLayout.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/viewer/listLayout.test.ts"
-      },
-      {
         "id": "p:tests/viewer/manifest.test.ts",
         "label": "manifest.test.ts",
         "type": "file",
         "href": "",
         "title": "tests/viewer/manifest.test.ts"
+      },
+      {
+        "id": "p:tests/viewer/listLayout.test.ts",
+        "label": "listLayout.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/viewer/listLayout.test.ts"
       },
       {
         "id": "c:globally-unique-slug",
@@ -3286,13 +3326,6 @@
         "title": "src/hooks/gates/qualityGate.ts"
       },
       {
-        "id": "p:src/i18n/gateMessages.ts",
-        "label": "gateMessages.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/i18n/gateMessages.ts"
-      },
-      {
         "id": "p:tests/hooks/autoApprove.test.ts",
         "label": "autoApprove.test.ts",
         "type": "file",
@@ -3566,18 +3599,18 @@
         "title": "tests/viewer/i18n.test.ts"
       },
       {
-        "id": "p:tests/viewer/sidebarState.test.ts",
-        "label": "sidebarState.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/viewer/sidebarState.test.ts"
-      },
-      {
         "id": "p:src/concept/attestScope.ts",
         "label": "attestScope.ts",
         "type": "file",
         "href": "",
         "title": "src/concept/attestScope.ts"
+      },
+      {
+        "id": "p:tests/viewer/sidebarState.test.ts",
+        "label": "sidebarState.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/viewer/sidebarState.test.ts"
       },
       {
         "id": "c:redteam-review",
@@ -4190,10 +4223,31 @@
       },
       {
         "id": "c:home-search",
-        "label": "찾아오기",
+        "label": "범위별 검색",
         "type": "concept",
         "href": "#/concept/home-search",
         "title": "home-search"
+      },
+      {
+        "id": "p:assets/sidebar.js",
+        "label": "sidebar.js",
+        "type": "file",
+        "href": "",
+        "title": "assets/sidebar.js"
+      },
+      {
+        "id": "p:tests/viewer/domStub.ts",
+        "label": "domStub.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/viewer/domStub.ts"
+      },
+      {
+        "id": "p:tests/viewer/sidebarSearch.test.ts",
+        "label": "sidebarSearch.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/viewer/sidebarSearch.test.ts"
       },
       {
         "id": "c:knowledge-graph-view",
@@ -4222,27 +4276,6 @@
         "type": "file",
         "href": "",
         "title": "tests/viewer/copyPath.test.ts"
-      },
-      {
-        "id": "c:list-filter",
-        "label": "목록 좁히기",
-        "type": "concept",
-        "href": "#/concept/list-filter",
-        "title": "list-filter"
-      },
-      {
-        "id": "p:assets/sidebar.js",
-        "label": "sidebar.js",
-        "type": "file",
-        "href": "",
-        "title": "assets/sidebar.js"
-      },
-      {
-        "id": "p:tests/viewer/sidebarSearch.test.ts",
-        "label": "sidebarSearch.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/viewer/sidebarSearch.test.ts"
       },
       {
         "id": "c:pending-diff",
@@ -4542,17 +4575,12 @@
       },
       {
         "source": "f:viewer-navigation",
-        "target": "c:list-filter",
-        "kind": "feature-concept"
-      },
-      {
-        "source": "f:viewer-search",
         "target": "c:home-search",
         "kind": "feature-concept"
       },
       {
         "source": "f:viewer-search",
-        "target": "c:list-filter",
+        "target": "c:home-search",
         "kind": "feature-concept"
       },
       {
@@ -4707,17 +4735,17 @@
       },
       {
         "source": "c:concept-code-mapping",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-code-mapping",
         "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:concept-code-mapping",
         "target": "p:tests/viewer/renderDisk.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-code-mapping",
+        "target": "p:src/hooks/sessionStart.ts",
         "kind": "concept-file"
       },
       {
@@ -4767,11 +4795,6 @@
       },
       {
         "source": "c:concept-driven-tests",
-        "target": "p:tests/init/scaffold.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-driven-tests",
         "target": "p:tests/schema/initConfig.test.ts",
         "kind": "concept-file"
       },
@@ -4808,6 +4831,26 @@
       {
         "source": "c:concept-driven-tests",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:src/i18n/gateMessages.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:tests/i18n/gateMessages.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:tests/init/scaffold.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-driven-tests",
+        "target": "p:src/hooks/testGuidance.ts",
         "kind": "concept-file"
       },
       {
@@ -4997,11 +5040,6 @@
       },
       {
         "source": "c:concept-scope",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-scope",
         "target": "p:tests/cli/notation.test.ts",
         "kind": "concept-file"
       },
@@ -5018,6 +5056,11 @@
       {
         "source": "c:concept-scope",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/hooks/sessionStart.ts",
         "kind": "concept-file"
       },
       {
@@ -5077,11 +5120,6 @@
       },
       {
         "source": "c:concept-shape",
-        "target": "p:src/store/conceptStore.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
         "target": "p:tests/concept/dedupe.test.ts",
         "kind": "concept-file"
       },
@@ -5137,11 +5175,6 @@
       },
       {
         "source": "c:concept-shape",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
         "target": "p:src/schema/concept.ts",
         "kind": "concept-file"
       },
@@ -5163,6 +5196,16 @@
       {
         "source": "c:concept-shape",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/store/conceptStore.ts",
         "kind": "concept-file"
       },
       {
@@ -5297,11 +5340,6 @@
       },
       {
         "source": "c:drift-reconcile",
-        "target": "p:src/store/conceptEdit.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:drift-reconcile",
         "target": "p:tests/hooks/postToolUse.test.ts",
         "kind": "concept-file"
       },
@@ -5372,16 +5410,6 @@
       },
       {
         "source": "c:drift-reconcile",
-        "target": "p:src/hooks/gates/driftGate.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:drift-reconcile",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:drift-reconcile",
         "target": "p:tests/cli/notation.test.ts",
         "kind": "concept-file"
       },
@@ -5408,6 +5436,26 @@
       {
         "source": "c:drift-reconcile",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/hooks/gates/driftGate.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:src/store/conceptEdit.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:drift-reconcile",
+        "target": "p:tests/integration/conceptAliases.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5582,17 +5630,17 @@
       },
       {
         "source": "c:feature-spec-bridge",
-        "target": "p:tests/viewer/listLayout.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:feature-spec-bridge",
         "target": "p:tests/viewer/manifest.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:feature-spec-bridge",
         "target": "p:tests/viewer/renderDisk.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:feature-spec-bridge",
+        "target": "p:tests/viewer/listLayout.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5703,6 +5751,16 @@
       {
         "source": "c:globally-unique-slug",
         "target": "p:tests/viewer/manifest.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:globally-unique-slug",
+        "target": "p:src/store/conceptEdit.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:globally-unique-slug",
+        "target": "p:tests/integration/conceptAliases.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6007,27 +6065,12 @@
       },
       {
         "source": "c:governance-mode",
-        "target": "p:src/hooks/gates/driftGate.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:governance-mode",
         "target": "p:src/hooks/gates/evidenceGate.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:governance-mode",
         "target": "p:src/hooks/gates/qualityGate.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:governance-mode",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:governance-mode",
-        "target": "p:src/i18n/gateMessages.ts",
         "kind": "concept-file"
       },
       {
@@ -6043,6 +6086,21 @@
       {
         "source": "c:governance-mode",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:governance-mode",
+        "target": "p:src/hooks/gates/driftGate.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:governance-mode",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:governance-mode",
+        "target": "p:src/i18n/gateMessages.ts",
         "kind": "concept-file"
       },
       {
@@ -6098,11 +6156,6 @@
       {
         "source": "c:human-owns-contract",
         "target": "p:tests/hooks/entrypoint.e2e.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
-        "target": "p:src/store/conceptEdit.ts",
         "kind": "concept-file"
       },
       {
@@ -6282,11 +6335,6 @@
       },
       {
         "source": "c:human-owns-contract",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
         "target": "p:src/viewer/serve.ts",
         "kind": "concept-file"
       },
@@ -6318,6 +6366,26 @@
       {
         "source": "c:human-owns-contract",
         "target": "p:tests/viewer/serve.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/store/conceptEdit.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/init/scaffold.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/integration/conceptAliases.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6353,11 +6421,6 @@
       {
         "source": "c:output-locale",
         "target": "p:tests/init/readConfig.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:output-locale",
-        "target": "p:tests/init/scaffold.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6402,11 +6465,6 @@
       },
       {
         "source": "c:output-locale",
-        "target": "p:tests/viewer/sidebarState.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:output-locale",
         "target": "p:tests/viewer/sources.test.ts",
         "kind": "concept-file"
       },
@@ -6447,11 +6505,6 @@
       },
       {
         "source": "c:output-locale",
-        "target": "p:src/i18n/gateMessages.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:output-locale",
         "target": "p:tests/hooks/evidenceGate.test.ts",
         "kind": "concept-file"
       },
@@ -6463,6 +6516,26 @@
       {
         "source": "c:output-locale",
         "target": "p:tests/viewer/conceptDetail.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:src/i18n/gateMessages.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:tests/i18n/gateMessages.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:tests/init/scaffold.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:tests/viewer/sidebarState.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6548,6 +6621,16 @@
       {
         "source": "c:reference-first-duty",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:reference-first-duty",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:reference-first-duty",
+        "target": "p:src/i18n/messages.ts",
         "kind": "concept-file"
       },
       {
@@ -6942,11 +7025,6 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:src/hooks/sessionStart.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
         "target": "p:src/store/featureStore.ts",
         "kind": "concept-file"
       },
@@ -7026,6 +7104,16 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:settled-status",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/integration/conceptAliases.test.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:generated-not-hand-edited",
         "target": "p:src/viewer/render.ts",
         "kind": "concept-file"
@@ -7053,11 +7141,6 @@
       {
         "source": "c:generated-not-hand-edited",
         "target": "p:tests/init/packageScript.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:generated-not-hand-edited",
-        "target": "p:tests/init/scaffold.test.ts",
         "kind": "concept-file"
       },
       {
@@ -7118,6 +7201,11 @@
       {
         "source": "c:generated-not-hand-edited",
         "target": "p:tests/viewer/renderDisk.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:generated-not-hand-edited",
+        "target": "p:tests/init/scaffold.test.ts",
         "kind": "concept-file"
       },
       {
@@ -7217,11 +7305,6 @@
       },
       {
         "source": "c:init-gate",
-        "target": "p:tests/init/scaffold.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:init-gate",
         "target": "p:tests/integration/smoke.test.ts",
         "kind": "concept-file"
       },
@@ -7268,6 +7351,11 @@
       {
         "source": "c:init-gate",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:init-gate",
+        "target": "p:tests/init/scaffold.test.ts",
         "kind": "concept-file"
       },
       {
@@ -7512,11 +7600,6 @@
       },
       {
         "source": "c:reference-privacy",
-        "target": "p:tests/init/scaffold.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:reference-privacy",
         "target": "p:tests/reference/fingerprint.test.ts",
         "kind": "concept-file"
       },
@@ -7543,6 +7626,11 @@
       {
         "source": "c:reference-privacy",
         "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:reference-privacy",
+        "target": "p:tests/init/scaffold.test.ts",
         "kind": "concept-file"
       },
       {
@@ -7606,6 +7694,21 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:untrusted-text-sanitization",
+        "target": "p:src/hooks/gates/driftGate.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:untrusted-text-sanitization",
+        "target": "p:src/hooks/gates/testScopeGate.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:untrusted-text-sanitization",
+        "target": "p:src/hooks/sessionStart.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:concept-inline-edit",
         "target": "p:assets/viewer.js",
         "kind": "concept-file"
@@ -7656,8 +7759,18 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:concept-inline-edit",
+        "target": "p:tests/integration/conceptAliases.test.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:home-search",
         "target": "p:assets/viewer.js",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:home-search",
+        "target": "p:assets/sidebar.js",
         "kind": "concept-file"
       },
       {
@@ -7667,7 +7780,22 @@
       },
       {
         "source": "c:home-search",
+        "target": "p:tests/viewer/domStub.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:home-search",
         "target": "p:tests/viewer/listLayout.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:home-search",
+        "target": "p:tests/viewer/sidebarSearch.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:home-search",
+        "target": "p:tests/viewer/sidebarState.test.ts",
         "kind": "concept-file"
       },
       {
@@ -7703,31 +7831,6 @@
       {
         "source": "c:knowledge-graph-view",
         "target": "p:tests/viewer/graph.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:list-filter",
-        "target": "p:assets/sidebar.js",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:list-filter",
-        "target": "p:assets/viewer.js",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:list-filter",
-        "target": "p:tests/viewer/sidebarSearch.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:list-filter",
-        "target": "p:tests/viewer/sidebarState.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:list-filter",
-        "target": "p:tests/viewer/listLayout.test.ts",
         "kind": "concept-file"
       },
       {
@@ -7821,6 +7924,16 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:pending-diff",
+        "target": "p:tests/viewer/domStub.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:pending-diff",
+        "target": "p:tests/integration/conceptAliases.test.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:viewer-navigation",
         "target": "p:assets/sidebar.js",
         "kind": "concept-file"
@@ -7838,6 +7951,11 @@
       {
         "source": "c:viewer-navigation",
         "target": "p:tests/viewer/projectBar.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:viewer-navigation",
+        "target": "p:tests/viewer/domStub.ts",
         "kind": "concept-file"
       },
       {
@@ -7902,11 +8020,6 @@
       },
       {
         "source": "c:viewer-readability",
-        "target": "p:tests/viewer/sidebarSearch.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:viewer-readability",
         "target": "p:tests/viewer/topnav.test.ts",
         "kind": "concept-file"
       },
@@ -7923,6 +8036,11 @@
       {
         "source": "c:viewer-readability",
         "target": "p:tests/viewer/listLayout.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:viewer-readability",
+        "target": "p:tests/viewer/sidebarSearch.test.ts",
         "kind": "concept-file"
       }
     ]

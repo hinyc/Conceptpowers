@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "5:e3734f2646e3",
+  "prevHash": "5:d9becf1bc27e",
+  "reason": "규칙을 찾아 한 곳에서 고치는 목적과 중복이 남길 위험을 분리했다.",
+  "at": "2026-12-28T06:49:56.648Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

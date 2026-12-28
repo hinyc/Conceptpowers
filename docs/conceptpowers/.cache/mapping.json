@@ -1,20 +1,20 @@
 {
   "viewer-readability": [
-    "assets/sidebar.js",
     "tests/viewer/projectBar.test.ts",
     "tests/viewer/detailTitle.test.ts",
     "tests/viewer/heroSummary.test.ts",
     "tests/viewer/pendingDiffView.test.ts",
-    "tests/viewer/sidebarSearch.test.ts",
     "tests/viewer/topnav.test.ts",
-    "src/store/conceptStore.ts",
     "assets/concept.css",
     "assets/topnav.js",
     "assets/viewer.js",
     "src/schema/concept.ts",
     "tests/store/conceptStore.test.ts",
     "tests/viewer/conceptDetail.test.ts",
-    "tests/viewer/listLayout.test.ts"
+    "assets/sidebar.js",
+    "src/store/conceptStore.ts",
+    "tests/viewer/listLayout.test.ts",
+    "tests/viewer/sidebarSearch.test.ts"
   ],
   "feature-spec-bridge": [
     "tests/cli/feature.test.ts",
@@ -51,9 +51,9 @@
     "tests/viewer/conceptDetail.test.ts",
     "tests/viewer/featureRoute.test.ts",
     "tests/viewer/graph.test.ts",
-    "tests/viewer/listLayout.test.ts",
     "tests/viewer/manifest.test.ts",
-    "tests/viewer/renderDisk.test.ts"
+    "tests/viewer/renderDisk.test.ts",
+    "tests/viewer/listLayout.test.ts"
   ],
   "knowledge-graph-view": [
     "tests/viewer/highlight.test.ts",
@@ -73,7 +73,6 @@
     "tests/store/movedConcept.test.ts",
     "tests/viewer/search.test.ts",
     "tests/viewer/subgraph.test.ts",
-    "src/store/conceptStore.ts",
     "tests/schema/concept.test.ts",
     "src/feature/check.ts",
     "tests/feature/check.test.ts",
@@ -86,20 +85,18 @@
     "tests/store/conceptStore.test.ts",
     "tests/store/featureStore.test.ts",
     "tests/viewer/graph.test.ts",
-    "tests/viewer/manifest.test.ts"
-  ],
-  "list-filter": [
-    "assets/sidebar.js",
-    "tests/viewer/sidebarSearch.test.ts",
-    "tests/viewer/sidebarState.test.ts",
-    "tests/viewer/listLayout.test.ts"
+    "tests/viewer/manifest.test.ts",
+    "src/store/conceptEdit.ts",
+    "src/store/conceptStore.ts",
+    "tests/integration/conceptAliases.test.ts"
   ],
   "viewer-navigation": [
-    "assets/sidebar.js",
     "tests/viewer/projectBar.test.ts",
+    "assets/topnav.js",
+    "assets/sidebar.js",
+    "tests/viewer/domStub.ts",
     "tests/viewer/sidebarSearch.test.ts",
-    "tests/viewer/sidebarState.test.ts",
-    "assets/topnav.js"
+    "tests/viewer/sidebarState.test.ts"
   ],
   "concept-inline-edit": [
     "tests/store/approvedSnapshot.test.ts",
@@ -110,7 +107,9 @@
     "src/viewer/serve.ts",
     "tests/store/conceptStore.test.ts",
     "tests/viewer/conceptDetail.test.ts",
-    "tests/viewer/serve.test.ts"
+    "tests/viewer/serve.test.ts",
+    "src/store/conceptStore.ts",
+    "tests/integration/conceptAliases.test.ts"
   ],
   "settled-status": [
     "tests/audit/audit.test.ts",
@@ -141,7 +140,6 @@
     "tests/viewer/statusApi.test.ts",
     "tests/cli/locale.test.ts",
     "src/concept/notation.ts",
-    "src/store/conceptStore.ts",
     "tests/schema/concept.test.ts",
     "tests/store/conceptEdit.test.ts",
     "src/concept/notationStatus.ts",
@@ -162,7 +160,6 @@
     "src/concept/settle.ts",
     "src/concept/settleLog.ts",
     "src/hooks/gates/evidenceGate.ts",
-    "src/hooks/sessionStart.ts",
     "src/store/featureStore.ts",
     "tests/cli/notation.test.ts",
     "tests/concept/attest.test.ts",
@@ -178,7 +175,10 @@
     "tests/store/featureStore.test.ts",
     "tests/viewer/conceptDetail.test.ts",
     "tests/viewer/renderDisk.test.ts",
-    "tests/viewer/serve.test.ts"
+    "tests/viewer/serve.test.ts",
+    "src/hooks/sessionStart.ts",
+    "src/store/conceptStore.ts",
+    "tests/integration/conceptAliases.test.ts"
   ],
   "concept-provenance": [
     "src/audit/codeCoordinates.ts",
@@ -186,7 +186,6 @@
     "tests/cli/audit.test.ts",
     "tests/reference/affected.test.ts",
     "tests/viewer/sources.test.ts",
-    "src/store/conceptStore.ts",
     "tests/schema/concept.test.ts",
     "src/feature/approval.ts",
     "src/feature/evidence.ts",
@@ -197,14 +196,14 @@
     "src/store/featureStore.ts",
     "tests/concept/quality.test.ts",
     "tests/store/conceptStore.test.ts",
-    "tests/store/featureStore.test.ts"
+    "tests/store/featureStore.test.ts",
+    "src/store/conceptStore.ts"
   ],
   "generated-not-hand-edited": [
     "scripts/build.mjs",
     "src/hooks/gates/staleArtifactsGate.ts",
     "tests/hooks/preToolUse.test.ts",
     "tests/init/packageScript.test.ts",
-    "tests/init/scaffold.test.ts",
     "tests/integration/smoke.test.ts",
     "tests/scripts/release.test.ts",
     "tests/init/syncGenerated.test.ts",
@@ -218,7 +217,8 @@
     "src/viewer/manifest.ts",
     "tests/hooks/sessionStart.test.ts",
     "tests/viewer/manifest.test.ts",
-    "tests/viewer/renderDisk.test.ts"
+    "tests/viewer/renderDisk.test.ts",
+    "tests/init/scaffold.test.ts"
   ],
   "plugin-version-sync": [
     "src/version/checkUpdate.ts",
@@ -243,9 +243,9 @@
     "tests/cli/notationStatus.test.ts",
     "src/cli.ts",
     "src/concept/commands.ts",
-    "src/hooks/sessionStart.ts",
     "tests/hooks/sessionStart.test.ts",
-    "tests/viewer/serve.test.ts"
+    "tests/viewer/serve.test.ts",
+    "src/hooks/sessionStart.ts"
   ],
   "concept-code-mapping": [
     "src/audit/audit.ts",
@@ -274,9 +274,9 @@
     "src/hooks/gates/unknownTagsGate.ts",
     "tests/hooks/unknownTagsGate.test.ts",
     "tests/drift/featureDrift.test.ts",
-    "src/hooks/sessionStart.ts",
     "tests/hooks/sessionStart.test.ts",
-    "tests/viewer/renderDisk.test.ts"
+    "tests/viewer/renderDisk.test.ts",
+    "src/hooks/sessionStart.ts"
   ],
   "init-gate": [
     "tests/cli/attestScope.test.ts",
@@ -296,7 +296,6 @@
     "tests/init/readConfig.test.ts",
     "tests/init/reference.test.ts",
     "tests/init/referenceGitignore.test.ts",
-    "tests/init/scaffold.test.ts",
     "tests/integration/smoke.test.ts",
     "tests/paths.test.ts",
     "src/hooks/hookRoot.ts",
@@ -308,7 +307,8 @@
     "tests/concept/approve.test.ts",
     "tests/hooks/gateFailure.test.ts",
     "src/cli.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "tests/init/scaffold.test.ts"
   ],
   "governance-mode": [
     "src/hooks/command/commitArgs.ts",
@@ -370,20 +370,19 @@
     "tests/hooks/gateFailure.test.ts",
     "tests/hooks/gateLocale.test.ts",
     "src/cli.ts",
-    "src/hooks/gates/driftGate.ts",
     "src/hooks/gates/evidenceGate.ts",
     "src/hooks/gates/qualityGate.ts",
     "src/hooks/preToolUse.ts",
-    "src/hooks/sessionStart.ts",
-    "src/i18n/gateMessages.ts",
     "tests/hooks/autoApprove.test.ts",
     "tests/hooks/evidenceGate.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "src/hooks/gates/driftGate.ts",
+    "src/hooks/sessionStart.ts",
+    "src/i18n/gateMessages.ts"
   ],
   "human-owns-contract": [
     "tests/cli/cli.test.ts",
     "tests/hooks/entrypoint.e2e.test.ts",
-    "src/store/conceptEdit.ts",
     "tests/hooks/governanceFiles.test.ts",
     "tests/store/approvedSnapshot.test.ts",
     "src/concept/viewerLink.ts",
@@ -420,14 +419,17 @@
     "src/drift/noCode.ts",
     "src/hooks/command/recordTarget.ts",
     "src/hooks/preToolUse.ts",
-    "src/hooks/sessionStart.ts",
     "src/viewer/serve.ts",
     "tests/cli/notation.test.ts",
     "tests/concept/changed.test.ts",
     "tests/concept/settle.test.ts",
     "tests/hooks/autoApprove.test.ts",
     "tests/store/conceptStore.test.ts",
-    "tests/viewer/serve.test.ts"
+    "tests/viewer/serve.test.ts",
+    "src/hooks/sessionStart.ts",
+    "src/store/conceptEdit.ts",
+    "tests/init/scaffold.test.ts",
+    "tests/integration/conceptAliases.test.ts"
   ],
   "concept-scope": [
     "tests/cli/quality.test.ts",
@@ -447,21 +449,19 @@
     "src/concept/conceptReference.ts",
     "src/concept/notationMessages.ts",
     "src/concept/quality.ts",
-    "src/hooks/sessionStart.ts",
     "src/schema/concept.ts",
     "tests/cli/notation.test.ts",
     "tests/concept/conceptReference.test.ts",
     "tests/concept/notation.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "src/hooks/sessionStart.ts"
   ],
   "concept-driven-tests": [
-    "src/hooks/gates/testScopeGate.ts",
     "src/schema/alignment.ts",
     "src/schema/initConfig.ts",
     "tests/cli/testReview.test.ts",
     "tests/hooks/recordCommands.test.ts",
     "tests/hooks/testScopeGate.test.ts",
-    "tests/init/scaffold.test.ts",
     "tests/schema/initConfig.test.ts",
     "src/hooks/stop/autoApprovedRecords.ts",
     "src/hooks/command/recordCommands.ts",
@@ -470,9 +470,14 @@
     "src/hooks/command/recordTarget.ts",
     "src/hooks/gates/testFollowGate.ts",
     "src/hooks/preToolUse.ts",
-    "src/hooks/sessionStart.ts",
     "tests/concept/testReview.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "src/hooks/gates/testScopeGate.ts",
+    "src/hooks/sessionStart.ts",
+    "src/i18n/gateMessages.ts",
+    "tests/i18n/gateMessages.test.ts",
+    "tests/init/scaffold.test.ts",
+    "src/hooks/testGuidance.ts"
   ],
   "drift-reconcile": [
     "src/drift/lock.ts",
@@ -495,7 +500,6 @@
     "tests/mapping/leadingComment.test.ts",
     "tests/schema/alignment.test.ts",
     "src/hooks/command/unreconciled.ts",
-    "src/store/conceptEdit.ts",
     "tests/hooks/postToolUse.test.ts",
     "tests/drift/reconcileApproved.test.ts",
     "src/hooks/stop/autoApprovedRecords.ts",
@@ -516,20 +520,25 @@
     "src/drift/pendingDocs.ts",
     "src/drift/reconcile.ts",
     "src/hooks/command/recordTarget.ts",
-    "src/hooks/gates/driftGate.ts",
-    "src/hooks/sessionStart.ts",
     "tests/cli/notation.test.ts",
     "tests/drift/detect.test.ts",
     "tests/drift/hash.test.ts",
     "tests/drift/hashFixed.test.ts",
     "tests/drift/reconcile.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "src/hooks/gates/driftGate.ts",
+    "src/hooks/sessionStart.ts",
+    "src/store/conceptEdit.ts",
+    "tests/integration/conceptAliases.test.ts"
   ],
   "untrusted-text-sanitization": [
     "src/drift/safe.ts",
     "tests/drift/safe.test.ts",
     "tests/hooks/preToolUse.test.ts",
-    "tests/hooks/testScopeGate.test.ts"
+    "tests/hooks/testScopeGate.test.ts",
+    "src/hooks/gates/driftGate.ts",
+    "src/hooks/gates/testScopeGate.ts",
+    "src/hooks/sessionStart.ts"
   ],
   "reference-privacy": [
     "src/init/addReferencePath.ts",
@@ -551,14 +560,14 @@
     "tests/init/referenceLockIgnore.test.ts",
     "tests/init/referencePaths.test.ts",
     "tests/init/referenceWalk.test.ts",
-    "tests/init/scaffold.test.ts",
     "tests/reference/fingerprint.test.ts",
     "tests/reference/lock.test.ts",
     "tests/schema/initConfig.test.ts",
     "tests/init/syncGenerated.test.ts",
     "src/hooks/gates/referenceGate.ts",
     "tests/hooks/pendingReach.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "tests/init/scaffold.test.ts"
   ],
   "reference-sync": [
     "src/init/referenceLockIgnore.ts",
@@ -596,9 +605,7 @@
     "tests/cli/cli.test.ts",
     "tests/i18n/messages.test.ts",
     "tests/init/readConfig.test.ts",
-    "tests/init/scaffold.test.ts",
     "tests/schema/initConfig.test.ts",
-    "src/i18n/messages.ts",
     "src/i18n/autoApprovedList.ts",
     "src/hooks/command/commitTree.ts",
     "src/init/ensureConfigDefaults.ts",
@@ -606,7 +613,6 @@
     "src/util/readJsonStrict.ts",
     "tests/hooks/gateLocale.test.ts",
     "tests/viewer/i18n.test.ts",
-    "tests/viewer/sidebarState.test.ts",
     "tests/viewer/sources.test.ts",
     "tests/cli/locale.test.ts",
     "tests/drift/featureDrift.test.ts",
@@ -615,10 +621,14 @@
     "src/concept/attestScope.ts",
     "src/concept/commands.ts",
     "src/hooks/gates/evidenceGate.ts",
-    "src/i18n/gateMessages.ts",
     "tests/hooks/evidenceGate.test.ts",
     "tests/hooks/sessionStart.test.ts",
-    "tests/viewer/conceptDetail.test.ts"
+    "tests/viewer/conceptDetail.test.ts",
+    "src/i18n/gateMessages.ts",
+    "src/i18n/messages.ts",
+    "tests/i18n/gateMessages.test.ts",
+    "tests/init/scaffold.test.ts",
+    "tests/viewer/sidebarState.test.ts"
   ],
   "reference-first-duty": [
     "src/init/addReferencePath.ts",
@@ -633,7 +643,9 @@
     "tests/init/referenceWalk.test.ts",
     "tests/reference/diff.test.ts",
     "tests/reference/enumerate.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "src/hooks/sessionStart.ts",
+    "src/i18n/messages.ts"
   ],
   "redteam-review": [
     "tests/compat/redteamSkill.test.ts"
@@ -646,7 +658,6 @@
     "tests/drift/reconcileApproved.test.ts",
     "tests/store/approvedSnapshot.test.ts",
     "tests/viewer/pendingDiffView.test.ts",
-    "src/store/conceptStore.ts",
     "tests/feature/approval.test.ts",
     "assets/concept.css",
     "assets/conceptDiff.js",
@@ -660,12 +671,19 @@
     "tests/drift/reconcile.test.ts",
     "tests/store/featureStore.test.ts",
     "tests/viewer/conceptDiff.test.ts",
-    "tests/viewer/serve.test.ts"
+    "tests/viewer/serve.test.ts",
+    "src/store/conceptStore.ts",
+    "tests/viewer/domStub.ts",
+    "tests/integration/conceptAliases.test.ts"
   ],
   "home-search": [
     "tests/viewer/search.test.ts",
     "assets/viewer.js",
-    "tests/viewer/listLayout.test.ts"
+    "assets/sidebar.js",
+    "tests/viewer/domStub.ts",
+    "tests/viewer/listLayout.test.ts",
+    "tests/viewer/sidebarSearch.test.ts",
+    "tests/viewer/sidebarState.test.ts"
   ],
   "concept-shape": [
     "src/concept/shapeLimits.ts",
@@ -679,7 +697,6 @@
     "src/concept/notationV1.ts",
     "src/concept/notationV2.ts",
     "src/concept/notationV2Checks.ts",
-    "src/store/conceptStore.ts",
     "tests/concept/dedupe.test.ts",
     "tests/concept/notationDraft.test.ts",
     "tests/concept/notationV2.test.ts",
@@ -691,11 +708,12 @@
     "src/concept/notationMessages.ts",
     "src/concept/quality.ts",
     "src/concept/shape.ts",
-    "src/hooks/sessionStart.ts",
     "src/schema/concept.ts",
     "tests/cli/notation.test.ts",
     "tests/concept/notation.test.ts",
     "tests/concept/shape.test.ts",
-    "tests/hooks/sessionStart.test.ts"
+    "tests/hooks/sessionStart.test.ts",
+    "src/hooks/sessionStart.ts",
+    "src/store/conceptStore.ts"
   ]
 }

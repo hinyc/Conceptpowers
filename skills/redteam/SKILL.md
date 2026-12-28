@@ -1,6 +1,6 @@
 ---
 name: redteam
-description: Use when the user wants a critical, adversarial review of finished work in a governance-active project ("레드팀", "redteam", "비판적 검토", "코드 중복 점검", "과잉 구현 점검", "목적에 맞는지 점검") — several reviewers attack the work from five angles (concept compliance, red-team critique, duplication, overreach and purpose drift, side effects) against its concepts and the purpose of the work, a refuter drops findings that do not survive, and only the findings the user picks are fixed. Three modes (changes, one concept, whole project). For a plain check that code follows its concepts use review instead. Duplication here means repeated code and work products — repeated rules or terms between concept documents are dedupe. Never reads reference.
+description: Use when the user wants a critical, adversarial review of finished work in a governance-active project ("레드팀", "redteam", "비판적 검토", "코드 중복 점검", "과잉 구현 점검", "목적에 맞는지 점검") — several reviewers attack the work from five angles (concept compliance, red-team critique, duplication, overreach and purpose drift, side effects) against green concept rules, green v2 feature syncs and the purpose of the work, a refuter drops findings that do not survive, and only the findings the user picks are fixed. Three modes (changes, one concept, whole project). For a plain check that code follows its concepts use review instead. Duplication here means repeated code and work products — repeated rules or terms between concept documents are dedupe. Never reads reference.
 ---
 
 # Conceptpowers: Redteam (critical review)
@@ -11,15 +11,15 @@ description: Use when the user wants a critical, adversarial review of finished 
 Talk to the user in the project's output language (`locale` in `init.json`; missing → `ko`); quoted prompts, labels and report
 formats below are templates to render in that language.
 
-Review finished work **deliberately from the opposing side**. The yardsticks are the green concepts attached to the
-target and the purpose of this work. Report only findings that survive refutation, and fix **only the ones the user
+Review finished work **deliberately from the opposing side**. Check green concept rules, relevant green v2 feature syncs
+and the purpose of the work. Report only findings that survive refutation, and fix **only the ones the user
 picks**. Concept `redteam-review` is this skill's promise.
 
 ## Boundaries with other skills
 
 | Work                                                                                             | Owner                                                             |
 | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Judging concept-rule violations                                                                  | Follow the judgment procedure of `conceptpowers:review` **as is** |
+| Judging violations of concept rules or feature syncs                                             | Follow the judgment procedure of `conceptpowers:review` **as is** |
 | Diagnosing whether concepts are up to date                                                       | Use the Stage 0 diagnosis of `conceptpowers:auto` **as is**       |
 | Unmarked code, `none` misclassification, tag cleanup                                             | Hand off to `conceptpowers:scan`                                  |
 | Editing concepts, upgrading undecidable (vague) concepts                                         | Hand off to `conceptpowers:update-concepts`                       |
@@ -67,12 +67,12 @@ commands here — only filter the result lists by the target files and target co
 
 Show these to the user at once and get confirmation. Every later judgment and fix is measured against this.
 
-1. **Concept-side purpose** — the `purpose` and rules (`actions.allow / restrict`, `principle.immutableRules`) of the
-   green concepts attached to the target, in a few lines.
+1. **Concept-side purpose** — summarize the attached green concepts' `purpose` and rules
+   (`actions.allow / restrict`, `principle.immutableRules`) and the relevant syncs of green v2 features.
 2. **Work-side purpose** — what this change set out to do (source per mode). For `none` code this is the only yardstick.
 3. **Red-team scope** — **always ask** (never fall through to the default without asking):
-   - Bound to purpose (default) — tie every finding's grounds to a concept rule or the purpose of the work. Findings
-     that cannot be tied are not raised.
+   - Bound to purpose (default) — raise only findings grounded in a green concept rule, a green v2 feature sync
+     or the purpose of the work.
    - Include general quality — also raise security, performance and readability findings. Group them separately in
      the report as "out-of-purpose general quality".
 
@@ -108,9 +108,10 @@ result format, grouping, cap, and handling of unverified findings are in `refere
 By severity (high → medium → low). For each item: file and location / axis / **violation or improvement suggestion**
 / grounds / suggested fix.
 
-- Use **violation** only when grounded in a rule written in a concept (concept-compliance axis). Findings grounded in
-  the purpose of the work or general quality are **improvement suggestions** — never call them violations.
-- Separate lists: undecidable (vague concept → recommend a concept upgrade in `update-concepts`), `none`
+- Use **violation** only for a breach of a green concept rule or a green v2 feature sync (concept-compliance axis).
+  Cite the concept slug and rule or the feature slug and sync name. Other feature text can clarify the work's
+  purpose. Findings based only on the purpose of the work or general quality are **improvement suggestions**.
+- Separate lists: undecidable (vague concept → `update-concepts`, ambiguous feature sync → `scan`), `none`
   misclassification candidates, unmarked code (→ `scan`), findings passed over by the refutation cap (included only
   when marked **unverified**), axes skipped as not applicable, files only sampled rather than read in full, and whether you
   proceeded knowing about staleness in step 0.
@@ -118,11 +119,11 @@ By severity (high → medium → low). For each item: file and location / axis /
 ### Step 6 — Fix after approval
 
 1. Fix only the items the user picked. Do not touch items they did not pick.
-2. For concept-violation items the user chooses: fix the code, or the options of verdict ② of `conceptpowers:review`
-   as is (edit the concept, or split the feature/concept — editing a concept drops green to pending, and it does not
-   govern code until it settles). This skill does not edit concepts. If the user picks editing or splitting a concept,
-   **this review ends here** — leave the remaining items untouched, hand them over as a list, and start a new review
-   after the concept settles. A concept rule added or changed in `update-concepts` for this fix must pass the
+2. For violations the user chooses whether to fix code or use the options of verdict ② of `conceptpowers:review`
+   (edit or split the concept or feature). Send concept changes to `update-concepts` and feature sync changes to
+   `scan`. If the user picks either handoff, **this review ends here** — leave the remaining items untouched, hand
+   them over as a list, and start a new review after the changed document settles.
+   A concept rule added or changed in `update-concepts` for this fix must pass the
    "Results only" check of its concept-definition procedure: a rule that fixes how something is built or operated —
    including the look, placement or wording of the screen without naming a specific form of UI element (a modal, a
    carousel) — goes to a feature spec or top-level baseline document, not into the concept.
@@ -140,9 +141,9 @@ finding right after writing it (you would end up defending your own finding). St
 
 ## Prohibited
 
-- Reading `reference/` (reference material) — the only yardsticks are the concepts and the purpose of the work.
+- Reading reference material in `reference/` or at registered external locations.
 - Editing concepts on your own — concepts are edited only in `update-concepts`, after the user picks it.
 - Fixing findings the user did not pick, or committing.
 - Reporting findings that did not go through refutation as if verified.
 - Calling code with `@concept:none` or in a no-concept area overreach solely because "no concept requires it".
-- Calling a finding not grounded in a concept rule a "violation".
+- Calling a finding a "violation" without a green concept rule or a green v2 feature sync as grounds.

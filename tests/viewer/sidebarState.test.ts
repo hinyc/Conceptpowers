@@ -1,4 +1,4 @@
-// @concept:viewer-navigation @concept:list-filter @concept:output-locale
+// @concept:viewer-navigation @concept:home-search @concept:output-locale
 // tests/viewer/sidebarState.test.ts
 // CPSidebar.isOpen/setOpen(assets/sidebar.js)을 node:vm으로 로드해 검증한다.
 // 순수 상태 판단(localStorage + width)만 하므로 DOM 없이 스텁으로 평가 가능.
@@ -11,7 +11,7 @@
 //  - viewer-navigation 불변 "선택을 기록하는 것은 사람이 직접 조작했을 때뿐이다 — 상황 변화로는
 //    기록하지 않는다"
 //    → 저장 경로를 타는 것은 setOpen(사람의 조작)뿐이다
-//  - list-filter 불변 "대소문자를 가리지 않고, 입력한 말이 일부만 맞아도 남는다"
+//  - home-search 부분일치 "대소문자를 구별하지 않고 검색어가 일부에만 맞아도 결과에 포함한다."
 //    → matchesQuery: 빈 검색어는 항상 true / 대소문자 무시 부분일치 / 앞뒤 공백 무시 /
 //    text가 없어도 예외 없이 false (모든 묶음으로 넓히는 동작 자체는 sidebarSearch.test.ts)
 //  - output-locale 불변 "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다"

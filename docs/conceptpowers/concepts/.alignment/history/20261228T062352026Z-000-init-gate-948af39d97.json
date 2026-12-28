@@ -1,0 +1,11 @@
+{
+  "slug": "init-gate",
+  "hash": "5:71d0d8fefdde",
+  "prevHash": "5:46d99508f8a6",
+  "reason": "시작 성공과 최초 준비 중단이 초기화 표시에 미치는 영향을 구분하고 상태 확인은 표시를 바꾸지 않도록 명시한다.",
+  "at": "2026-12-28T06:23:52.026Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

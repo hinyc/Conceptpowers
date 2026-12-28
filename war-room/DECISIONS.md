@@ -53,7 +53,7 @@
 - 결정: 곁 목록은 글자를 넣는 동안만 모든 묶음의 개념에서 걸러낸다. 승인본은 green→pending 편집 때 `docs/conceptpowers/concepts/.approved/<slug>.json`에 보관하고 커밋 대상으로 두며, green 복귀·개념 삭제 때 정리한다
 - 이유: 평소 목록은 짧게 유지한다. 사용자가 승인본 저장을 선택했고, 정리 시 삭제 확인을 피하려고 `.alignment` 밖에 둔다.
 - 정한 사람: 사용자 (폴더 위치는 매니저 판단)
-- 영향: engine · viewer · concept-steward 롤, list-filter · home-search · pending-diff 개념
+- 영향: engine · viewer · concept-steward 롤, home-search · pending-diff 개념
 
 ## 2026-11-09 · main은 배포 전용, 개발은 develop
 - 결정: `develop`에서 개발·빌드한다. 릴리스 때만 `scripts/releaseSteps.mjs`의 `DEPLOY_ALLOWLIST`를 따라 `main`에 커밋·태그한다. 매니저는 사용자 요청이 있을 때만 push한다.

@@ -1,0 +1,11 @@
+{
+  "slug": "reference-first-duty",
+  "hash": "5:16dbda9d66bd",
+  "prevHash": "5:63b5ebe84e29",
+  "reason": "원자료를 읽지 않는 원칙을 유지하면서 코드가 지켜야 할 확정된 2판 기능의 맞물림도 판정 근거에 포함한다.",
+  "at": "2026-12-28T06:13:54.542Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

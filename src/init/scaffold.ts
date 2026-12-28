@@ -1,6 +1,6 @@
 // @concept:init-gate @concept:governance-mode @concept:human-owns-contract
 // src/init/scaffold.ts
-import { mkdir, writeFile, access } from 'node:fs/promises';
+import { mkdir, writeFile, access, stat as statDocument } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cpPaths } from '../paths.js';
 import {
@@ -11,6 +11,7 @@ import {
 } from '../schema/initConfig.js';
 import { seedTemplates } from '../i18n/messages.js';
 import { syncGenerated, type SyncResult } from './syncGenerated.js';
+import { writeFileAtomic } from '../util/atomicWrite.js';
 
 export interface ScaffoldOptions {
   locale?: Locale;
@@ -27,6 +28,16 @@ export async function isInitialized(root: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+// 첫 시작을 재시도할 때 이미 작성한 문서는 보존한다. 같은 이름의 디렉터리는 문서로 인정하지 않는다.
+async function ensureSeedDocument(path: string, content: string): Promise<void> {
+  try {
+    await writeFile(path, content, { flag: 'wx' });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || !(await statDocument(path)).isFile())
+      throw error;
   }
 }
 
@@ -59,10 +70,11 @@ export async function scaffoldInit(root: string, opts: ScaffoldOptions): Promise
     // 자동 승인 기본은 켜짐(human-owns-contract) — 사람이 파일만 보고 false로 끌 수 있게 새 init.json에 명시한다.
     autoApprove: true,
   });
-  await writeFile(p.initFile, JSON.stringify(config, null, 2) + '\n', 'utf8');
   const seed = seedTemplates[locale];
-  await writeFile(join(p.architecture, 'architecture.md'), seed.architecture, 'utf8');
-  await writeFile(join(p.infra, 'infra.md'), seed.infra, 'utf8');
+  await ensureSeedDocument(join(p.architecture, 'architecture.md'), seed.architecture);
+  await ensureSeedDocument(join(p.infra, 'infra.md'), seed.infra);
+  // init.json은 일반 명령을 허용하는 표시다. 필수 문서 준비가 끝난 뒤 완성된 설정만 공개한다.
+  await writeFileAtomic(p.initFile, JSON.stringify(config, null, 2) + '\n');
   // 빈 상태 뷰어 + concepts:view 스크립트를 생성한다(공유 루틴 재사용).
   const synced = await syncGenerated(root);
   return { viewerScriptAdded: synced.scriptStatus !== 'no-package', synced };

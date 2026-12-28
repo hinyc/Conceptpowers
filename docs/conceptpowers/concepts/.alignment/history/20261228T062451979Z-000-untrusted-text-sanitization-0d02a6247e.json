@@ -1,0 +1,11 @@
+{
+  "slug": "untrusted-text-sanitization",
+  "hash": "5:89a3dec48628",
+  "prevHash": "5:9a92058070cf",
+  "reason": "문자 정제와 전달 측의 비신뢰 표시를 구분하고 두 조건을 모두 만족한 글만 넘기는 장면을 명시한다.",
+  "at": "2026-12-28T06:24:51.979Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -161,6 +161,7 @@ describe('scaffoldInit — 생성물 패치 실패', () => {
   it('package.json이 깨져도 참고자료 .gitignore를 만들고 실패 단계를 결과에 드러낸다', async () => {
     writeFileSync(join(root, 'package.json'), '{ not json');
     const r = await scaffoldInit(root, {});
+    expect(await isInitialized(root)).toBe(true);
     expect(existsSync(join(root, 'docs/conceptpowers/reference/.gitignore'))).toBe(true);
     expect(r.synced.referenceGitignoreCreated).toBe(true);
     expect(r.synced.failedSteps.map((f) => f.step)).toContain('packageScript');

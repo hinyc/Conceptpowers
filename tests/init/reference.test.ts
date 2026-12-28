@@ -9,6 +9,7 @@
 //  - reference-first-duty 정의 "참고자료(참고자료 폴더 안의 파일과 경로 목록에 등록된 바깥 위치)는 개념을 쓸 때
 //    한 번 걸러 개념의 문장으로 옮기고"
 //    → seed README는 제외하고 사용자 파일만 정렬해 반환한다 / 폴더가 없으면 빈 배열
+//  - reference-first-duty 문서화된규칙·코드판단단계 → 두 언어의 새 README에 코드 판정 근거와 참고자료 열람 금지를 밝힌다.
 //  - output-locale 불변 "사람이 읽을 산출물은 프로젝트에 설정된 언어로 쓴다" → en locale이면 영어 README
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -29,11 +30,18 @@ describe('ensureReference', () => {
     const created = await ensureReference(root);
     expect(created).toBe(false); // scaffoldInit가 이미 만들었음
     expect(existsSync(ref('README.md'))).toBe(true);
-    expect(readFileSync(ref('README.md'), 'utf8')).toContain('참고자료');
+    const readme = readFileSync(ref('README.md'), 'utf8');
+    expect(readme).toContain('확정된 개념의 규칙');
+    expect(readme).toContain('확정된 2판 기능의 맞물림');
+    expect(readme).toContain('참고자료를 읽지 않습니다');
   });
   it('en locale면 영어 README', async () => {
     await scaffoldInit(root, { locale: 'en' });
-    expect(readFileSync(ref('README.md'), 'utf8')).toContain('Reference materials');
+    const readme = readFileSync(ref('README.md'), 'utf8');
+    expect(readme).toContain('Reference materials');
+    expect(readme).toContain('green concept rules');
+    expect(readme).toContain('green v2 feature syncs');
+    expect(readme).toContain('never reads reference materials');
   });
   it('이미 README가 있으면 덮어쓰지 않는다 (사용자 편집 보존)', async () => {
     await scaffoldInit(root, { locale: 'ko' });

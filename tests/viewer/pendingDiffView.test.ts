@@ -203,6 +203,21 @@ describe('안내 분기 — 달라진 것이 없다고 말하면 안 되는 경�
 });
 
 describe('달라진 점 표시 — 글자 표시·전후·음영 클래스', () => {
+  it('목적은 한 항목으로 비교하고 전후의 라벨과 줄바꿈을 그대로 보여 준다 [규칙: 항목별표시]', async () => {
+    const before = '이전 글.\n- 문제 — 항목 하나.';
+    const after = 'Changed.\n- Risk — <b>raw</b>.\n- Expected benefit — Two lines.\n';
+    const old = concept('p-one', 'green', { purpose: { reason: before } });
+    const s = setup();
+    s.show('p-one', concept('p-one', 'pending', { purpose: { reason: after } }));
+    s.pending[0](json({ approved: { savedAt: '2026-11-18T01:00:00.000Z', concept: old } }));
+    await s.flush();
+    const box = s.box();
+    expect(byClass(box, 'diff-item')).toHaveLength(1);
+    expect(byClass(box, 'diff-text--before')[0].textContent).toBe(before);
+    expect(byClass(box, 'diff-text--after')[0].textContent).toBe(after);
+    expect(box.querySelector('b')).toBeNull();
+  });
+
   const approved = concept('p-one', 'green', {
     title: '옛 제목',
     actions: { allow: ['지울 것', '그대로'], restrict: [] },

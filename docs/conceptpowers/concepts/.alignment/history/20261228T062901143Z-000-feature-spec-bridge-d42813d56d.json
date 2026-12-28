@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "5:8f650e21051e",
+  "prevHash": "5:656ecea83554",
+  "reason": "기능 명세에는 기능과 개념 사이의 양방향 탐색을 남기고 그래프 초점에 따른 표시 범위는 지식 그래프 화면에서만 정한다.",
+  "at": "2026-12-28T06:29:01.143Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

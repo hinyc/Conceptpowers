@@ -1,4 +1,4 @@
-// @concept:output-locale
+// @concept:output-locale @concept:reference-first-duty
 // src/i18n/messages.ts
 // 사람이 직접 보는, 코드가 결정론적으로 출력하는 텍스트만 ko/en 두 벌로 관리한다.
 // (init 안내/seed 템플릿). 뷰어 라벨은 정적 에셋 assets/viewer.js가 자체 보유한다.
@@ -34,7 +34,7 @@ const REFERENCE_README_KO = `# 참고자료 (reference)
 
 ## 어떻게 쓰이나요
 - **개념을 만들거나 업그레이드·검증할 때만** 에이전트가 **관련된 자료만 골라 필요할 때 읽고** 반영합니다.
-- 코드 검증·감사는 **정의된 개념만** 근거로 합니다 — 개념이 사실이고, 이 폴더는 그 원천 재료입니다.
+- 코드 검토에서는 **확정된 개념의 규칙**과 **확정된 2판 기능의 맞물림**만 근거로 삼습니다. 이때는 참고자료를 읽지 않습니다.
 - 전부를 항상 읽지는 않습니다(토큰 절약). 파일명·구조를 알아보기 쉽게 두세요.
 
 ## 주의
@@ -63,7 +63,7 @@ Put materials here for the agent to consult during concept work.
 
 ## How it's used
 - The agent reads **only the relevant files, on demand**, and **only when authoring, upgrading, or validating a concept**.
-- Code verification and audits judge against **defined concepts alone** — concepts are the facts; this folder is their raw material.
+- During code review, the agent uses only **green concept rules** and **applicable green v2 feature syncs**. It never reads reference materials to judge code.
 - It does not load everything every time (to save tokens). Keep filenames and structure legible.
 
 ## Notes

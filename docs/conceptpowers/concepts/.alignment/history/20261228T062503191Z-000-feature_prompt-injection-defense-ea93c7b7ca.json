@@ -1,0 +1,11 @@
+{
+  "slug": "feature:prompt-injection-defense",
+  "hash": "5:85bfde138c92",
+  "prevHash": "",
+  "reason": "문자 정제 후 전달하는 쪽에서 비신뢰 자료임을 표시하는 장면을 추가하고 변경 사유와 경로를 넘기는 실제 파일을 연결한다.",
+  "at": "2026-12-28T06:25:03.191Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

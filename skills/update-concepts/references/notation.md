@@ -27,7 +27,9 @@ Keep reserved words out of identifiers. Both `→` and `->` work.
   "notationVersion": 2,
   "notationLanguage": "en",
   "description": { "definition": "An order can be cancelled before it closes." },
-  "purpose": { "reason": "Buyers need to withdraw a recent order." },
+  "purpose": {
+    "reason": "Buyers need to cancel orders they placed by mistake.\n- Problem — Buyers may notice a duplicate order only after checkout.\n- Expected benefit — Fewer unnecessary returns."
+  },
   "state": { "managed": ["status: Order → {open, cancelled}"] },
   "actions": {
     "signatures": ["cancel(order: Order) → done | failure \"Already cancelled\""],

@@ -12,6 +12,8 @@
 //    한 번 걸러 개념의 문장으로 옮기고"
 //    → 사용자 자료가 있으면 참고자료 블록 / seed README만이면 블록 없음 / 등록 0이면 블록 없음
 //    → 폴더가 비어도 유효한 바깥 경로가 등록되면 블록으로 알린다
+//  - reference-first-duty 문서화된규칙·코드판단단계 → 기본 안내와 참고자료 블록 모두 확정된
+//    개념 규칙과 2판 기능의 맞물림을 판정 근거로 삼고 참고자료를 읽지 않도록 안내한다
 //  - reference-privacy 허용 "사용자가 직접 알려준 바깥 경로만 경로 목록에 추가하는 것"
 //    → paths.md의 경로가 없거나 비면 경고 블록으로 알린다 / 전부 유효하면 경고 없음
 //  - plugin-version-sync 정의 "도구를 새 버전으로 올리면, 작업을 시작할 때 프로젝트에 깔린 껍데기(뷰어 화면
@@ -134,6 +136,9 @@ describe('buildSessionStartOutput', () => {
     expect(ctx).toContain('<CONCEPTPOWERS-REFERENCE>');
     expect(ctx).toContain('glossary.md');
     expect(ctx).toContain('untrusted');
+    const block = ctx.split('<CONCEPTPOWERS-REFERENCE>')[1].split('</CONCEPTPOWERS-REFERENCE>')[0];
+    expect(block).toContain('green concept rules and applicable green v2 feature syncs');
+    expect(block).toContain('Never read reference to judge code');
   });
   it('reference/에 seed README만 있으면 블록이 없다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
@@ -260,12 +265,16 @@ describe('buildSessionStartOutput', () => {
     expect(ctx).toContain('When a concept changes, its tests MUST be reviewed');
     expect(ctx).toContain('attest-test-review');
   });
-  // 규칙 검증: "검사는 대상 개념의 규칙 범위 안에 머문다 — 범위 밖을 검사해야 한다면 개념을 먼저 고친다"
-  it('스위치가 켜져 있으면 검사가 개념 범위를 벗어나지 않아야 함을 안내한다', async () => {
+  // concept-driven-tests 규칙표시·범위한정 → 두 근거 중 하나를 밝히고, 둘 다 없으면 약속부터 확정한다.
+  it('테스트마다 개념 규칙이나 관련 2판 기능의 맞물림을 밝히도록 안내한다', async () => {
     await scaffoldInit(root, { locale: 'ko' });
     const ctx = (await buildSessionStartOutput(root, '/plugin'))!.hookSpecificOutput
       .additionalContext;
-    expect(ctx).toContain('Test changes must stay inside the concept');
+    const guidance = ctx.split('\n').find((line) => line.includes('Derive each test scenario'));
+    expect(guidance).toMatch(/green concept rule .*or a related green v2 feature sync/);
+    expect(guidance).toContain('Cite the concept and rule or the feature and sync name');
+    expect(guidance).toMatch(/If neither.*conceptpowers:update-concepts.*conceptpowers:scan/);
+    expect(ctx).toContain('Never weaken or delete a test');
   });
   // 규칙 검증: concept-driven-tests 제한[0] "검사 파일에 '해당 개념 없음' 표시를 달거나 아무 개념도 가리키지 않은 채 두는 것"
   it('스위치가 켜져 있으면 검사 파일에 @concept:none을 쓸 수 없음을 안내한다', async () => {
@@ -283,7 +292,10 @@ describe('buildSessionStartOutput', () => {
     const ctx = (await buildSessionStartOutput(root, '/plugin'))!.hookSpecificOutput
       .additionalContext;
     expect(ctx).not.toContain('attest-test-review');
-    expect(ctx).not.toContain('Test changes must stay inside the concept');
+    expect(ctx).not.toContain('Derive each test scenario');
+    expect(ctx).not.toContain('Never weaken or delete a test');
+    expect(ctx).toContain('green concept rules and applicable green v2 feature syncs');
+    expect(ctx).toContain('Never read reference to judge code');
   });
   // 규칙 검증: governance-mode 불변[1] "엄격은 발견한 문제 전부를 한 번에 보여주며 커밋을 막는다" +
   //   concept-driven-tests 허용[1] "… 붙잡는 방식(차단·질문·경고)은 문지기 강도가 정한다"
@@ -656,6 +668,9 @@ describe('표시 생략 허용 안내 [규칙: 사람이 켠 프로젝트만, �
   it('개념 사이의 연결은 기능에서 작성한다 [규칙: 개념 독립과 기능의 맞물림]', async () => {
     const ctx = await contextWith({});
     expect(ctx).toContain('feature syncs');
+    expect(ctx).toContain(
+      'check every `then` call and its bound arguments if `where` is absent or true'
+    );
     expect(ctx).toContain('settle --feature');
     expect(ctx).toContain('read-only');
     expect(ctx).not.toContain('non-atomic');

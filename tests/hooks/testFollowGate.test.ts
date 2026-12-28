@@ -4,6 +4,8 @@
 // 검증 대상 규칙 ↔ 시나리오:
 //  - concept-driven-tests 허용 "바뀐 개념에 딸린 검사가 함께 오지 않은 커밋을 문지기가 붙잡는 것"
 //    → 개념만 바뀌고 검사가 안 오면 finding / 검사가 함께 오면 통과
+//  - concept-driven-tests 규칙표시·범위한정·기록일치 → 시나리오의 근거는 개념 규칙이나 기능의 맞물림,
+//    검토 기록은 변경된 개념 단위로 안내한다.
 //  - concept-driven-tests 허용 "검사를 고칠 필요가 없다고 판단한 경우, 그 사유를 검토 기록으로
 //    남겨 통과시키는 것" → 신선한 검토 기록이 있으면 통과
 //  - concept-driven-tests 불변 "딸린 검사가 아예 없더라도 조용히 넘어가지 않는다"
@@ -80,6 +82,8 @@ describe('concept-test-follow 문지기', () => {
     expect(f?.gate).toBe('concept-test-follow');
     expect(f?.reason).toContain('pay-rule');
     expect(f?.reason).toContain('tests/pay.test.ts');
+    expect(f?.context).toMatch(/green concept rule .*or a related green v2 feature sync/);
+    expect(f?.context).toContain('attest-test-review <slug>');
   });
 
   it('딸린 검사가 함께 오면 통과한다 [규칙: 검사를 함께 고쳤으면 넘어간다]', async () => {

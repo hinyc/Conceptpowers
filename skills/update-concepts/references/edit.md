@@ -24,6 +24,12 @@ time (a user who wants each one asked sets the switch to `false`).
      In v1 and v2, `state`, `actions` and `principle` merge by field.
      Preserve untouched rules, signatures and scenes in each replaced array. Apply the "Concept shape"
      section of `SKILL.md` and the [notation guide](notation.md).
+   - When revising the purpose, put the sentence and any optional supporting lines in `purpose.reason`.
+     Copy the full `purpose` object into the patch to preserve its other values. For unrelated edits,
+     leave existing prose as written and omit `purpose` from the patch.
+   - To edit search aliases, include the entire `aliases` array in the `edit-concept` patch. Use `{"aliases":[]}`
+     to clear it. The viewer cannot edit aliases. An alias-only edit preserves the contract fingerprint but
+     still moves a green concept to pending. Settle it again as described below.
    - **For a migration handover**, inspect the JSON from `node "<cli>" notation-draft <slug> --root .`.
      Check the slug and current source against the handover. Refresh a stale preview. Use `draft` as
      proposed content and pass only reviewed, editable changes to the engine.
@@ -68,14 +74,15 @@ time (a user who wants each one asked sets the switch to `false`).
      `node "<cli>" attest-no-code <slug> --note "<why>" --root .`
    - **Review that concept's tests in the same commit** (conceptDrivenTests, commit gate `concept-test-follow` —
      strict denies, standard asks, light warns): find the tests through the mapping cache and `@concept` tags.
-     Re-derive scenarios from the new rules, fix the tests that verified the old rules, and stage them together —
+     Re-derive scenarios from green concept rules and relevant green v2 feature syncs.
+     Update the affected tests and stage them together —
      staged tests alone pass the gate, so leave no record. Only when there is nothing to fix or no tests exist yet,
      record it after the user confirms (switch off: this record asks the human both when written and at commit;
      switch on: the approver agent records it with `--by auto-approver`):
      `node "<cli>" attest-test-review <slug> --result no-impact|no-tests --tests <paths> --note "<why>" --root .`
      (Use `--result updated` only when the tests were already fixed in an earlier commit.)
-     Tests stay within the concept's scope — if a check outside the concept is needed, that is yet another concept
-     edit.
+     The record stays per concept. If neither a green concept rule nor a green v2 feature sync supports a new
+     assertion, stop before adding it. Route the missing rule here or the missing feature sync to `conceptpowers:scan`.
 3. **When editing a feature spec, architecture or infra** — the top-level baseline documents constrain the concepts below them,
    so review with the user which concepts must change along with it. Save only after the user confirms. Exception,
    switch on: a line taken out of a concept (screen detail or method) is saved without asking and marked "line moved"

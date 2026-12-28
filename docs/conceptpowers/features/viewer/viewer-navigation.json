@@ -2,11 +2,11 @@
   "slug": "viewer-navigation",
   "group": "viewer",
   "title": "화면 사이 이동",
-  "description": "상단 묶음 메뉴와 곁 목록으로 어느 화면 너비에서든 항목에 닿게 하고, 사람이 손댄 여닫이 선택을 기억한다.",
+  "description": "상단 묶음 메뉴와 곁 목록으로 어느 화면 너비에서든 항목에 닿을 수 있다. 사람이 정한 여닫이 상태를 기억하며, 검색어가 남은 채 목록을 직접 닫아도 다시 열 수 있다.",
   "concepts": [
     "viewer-navigation",
     "viewer-readability",
-    "list-filter"
+    "home-search"
   ],
   "codePaths": [
     "assets/topnav.js",
@@ -19,12 +19,13 @@
   "conceptNames": {
     "사람선택우선": "viewer-navigation",
     "누구나같은품으로읽기": "viewer-readability",
-    "목록좁히기": "list-filter"
+    "범위별검색": "home-search"
   },
   "syncs": [],
   "operationalPrinciple": [
     "사람선택우선.선택기록(선택) 뒤 사람선택우선.선택복원() → 완료(선택)",
-    "목록좁히기.좁히기말지우기() 뒤 누구나같은품으로읽기.목록보기(화면) → 완료"
+    "범위별검색.찾아오기(곁목록, 말) 뒤 사람선택우선.선택기록(닫힘) 뒤 누구나같은품으로읽기.목록보기(좁은화면) → 완료",
+    "범위별검색.검색어지우기(곁목록) 뒤 누구나같은품으로읽기.목록보기(화면) → 완료"
   ],
   "status": "green",
   "sources": []

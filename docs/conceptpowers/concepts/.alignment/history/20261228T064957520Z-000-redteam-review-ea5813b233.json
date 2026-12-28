@@ -1,0 +1,11 @@
+{
+  "slug": "redteam-review",
+  "hash": "5:24d00d200703",
+  "prevHash": "5:29e71c91cf81",
+  "reason": "지적의 근거와 검증 여부를 구별해 사람이 고칠 문제를 고르는 목적을 분명히 했다.",
+  "at": "2026-12-28T06:49:57.520Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

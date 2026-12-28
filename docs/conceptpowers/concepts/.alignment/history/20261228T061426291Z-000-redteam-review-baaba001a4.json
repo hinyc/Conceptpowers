@@ -1,0 +1,11 @@
+{
+  "slug": "redteam-review",
+  "hash": "5:29e71c91cf81",
+  "prevHash": "5:437a4edbed88",
+  "reason": "비판적 점검에서도 확정된 2판 기능의 맞물림 위반을 보고하고 목적이나 일반 품질만으로 제기한 지적은 개선 제안으로 구별한다.",
+  "at": "2026-12-28T06:14:26.291Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

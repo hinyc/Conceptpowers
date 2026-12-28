@@ -6,7 +6,7 @@
 //  [불변[0]] "점검 전에 개념이 최신인지 확인하고, 점검 대상에 닿는 낡음이 있으면 사람에게 묻기 전에는 진행하지 않는다"
 //  [불변[1]] "점검의 목적과 지적 범위를 점검할 때마다 사람에게 확인받는다"
 //  [불변[3]] "고친 뒤에는 그 수정이 새 과잉·목적 이탈·중복을 만들지 않았는지 다시 확인한다"
-//  [불변[2]] "규칙 위반이라는 판정은 개념에 적힌 규칙에 근거할 때만 내리고, … 개선 제안으로만 내놓는다"
+//  [판정근거구분] 확정된 개념 규칙이나 확정된 2판 기능의 맞물림 위반만 보고하고 작업 목적·일반 품질만 근거라면 개선을 제안한다.
 //  [허용[2]/제한[2]] "사람이 고른 지적에 한해 고치는 것" / "사람이 고르지 않은 지적을 고치는 것"
 //  [제한[0]/제한[1]] 반박 검증에서 기각된 지적을 보고하지 않고, 반박을 거치지 않은 지적은 미검증으로 밝혀서만 보인다
 //  [제한[3]] "개념 없음으로 밝힌 코드를 어느 개념도 요구하지 않는다는 이유만으로 과잉으로 모는 것"
@@ -54,13 +54,27 @@ describe('redteam 스킬 문서', () => {
     expect(s).toContain('always ask');
   });
 
-  it('[불변[2]] 보고는 위반과 개선 제안을 나눈다', () => {
-    const s = skill('Step 5');
-    expect(s).toContain('violation');
-    expect(s).toContain('improvement suggestion');
+  it('[판정근거구분] 위반 근거는 확정된 개념 규칙과 확정된 2판 기능의 맞물림으로 한정한다', () => {
+    const report = skill('Step 5').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+    expect(report).toMatch(/violation only [^.]*green concept rule or a green v2 feature sync/);
+    expect(report).toMatch(/purpose of the work[^.]*general quality[^.]*improvement suggestions/);
+    expect(skill('Prohibited')).toMatch(
+      /violation[^.]*green concept rule or a green v2 feature sync/
+    );
   });
 
-  it('[불변[2]] 리뷰어 결과 종류에 판단 불가 자리가 있다', () => {
+  it('[판정근거구분] 리뷰어와 반박자가 두 근거를 확인하고 결과에 출처를 남긴다', () => {
+    const instructions = axes('Per-axis instructions').split('2. **Red-team critique**')[0];
+    for (const text of [instructions, axes('Refutation (step 4)')]) {
+      expect(text).toContain('green concept rule');
+      expect(text).toContain('green v2 feature sync');
+    }
+    expect(axes('Result format')).toMatch(
+      /Grounds:.*concept slug and rule.*feature slug and sync name/
+    );
+  });
+
+  it('[판정근거구분] 리뷰어 결과 종류에 판단 불가 자리가 있다', () => {
     expect(axes('Result format')).toMatch(/Kind:[^\n]*undecidable/);
   });
 

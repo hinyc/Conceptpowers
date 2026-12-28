@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "5:08a103d59338",
+  "prevHash": "5:876ab0b814db",
+  "reason": "기존 문서와 설정을 보존하는 목적과 사용자가 직접 갱신 여부를 정하는 효과를 구분했다.",
+  "at": "2026-12-28T06:49:58.305Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

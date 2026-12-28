@@ -1,0 +1,11 @@
+{
+  "slug": "concept-driven-tests",
+  "hash": "5:81bfcd0f4732",
+  "prevHash": "5:2ca05caf1252",
+  "reason": "테스트 시나리오의 근거에 확정된 2판 기능의 맞물림을 포함하되 같은 커밋의 검사 검토와 기록은 계속 바뀐 개념별로 요구한다.",
+  "at": "2026-12-28T06:14:26.413Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

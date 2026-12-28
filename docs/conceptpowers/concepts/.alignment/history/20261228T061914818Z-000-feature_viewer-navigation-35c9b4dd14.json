@@ -1,0 +1,11 @@
+{
+  "slug": "feature:viewer-navigation",
+  "hash": "5:65bfa0c8c50e",
+  "prevHash": "",
+  "reason": "곁 목록 검색을 범위별 검색에 연결하고 검색어가 남아 있을 때 사람이 목록을 닫아도 다시 접근하는 장면을 보존한다.",
+  "at": "2026-12-28T06:19:14.818Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

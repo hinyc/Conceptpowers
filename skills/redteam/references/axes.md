@@ -8,7 +8,7 @@ see `SKILL.md`, so every rule they must follow is written here.
 
 | Code branch                             | Concept compliance                      | Overreach and purpose-drift yardstick                                                                                                                  | Duplication, side effects, red-team critique |
 | --------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| Concept tag present (`@concept:<slug>`) | The review judgment procedure as is     | **User-visible** behavior, options or features that the concept does not require. Internal supporting code (helpers, types, branches) is not overreach | All apply                                    |
+| Concept tag present (`@concept:<slug>`) | The review judgment procedure as is     | **User-visible** behavior, options or features beyond green concept rules and green v2 feature syncs. Exclude internal helpers, types and branches     | All apply                                    |
 | `@concept:none` / no-concept area       | Not applicable — this is a normal state | Anything excessive for the **purpose of the work** — exports or options nobody uses, abstraction that the purpose of the work does not need (needless) | All apply                                    |
 | No marker                               | —                                       | —                                                                                                                                                      | Not judged                                   |
 
@@ -24,16 +24,16 @@ see `SKILL.md`, so every rule they must follow is written here.
 
 What every reviewer receives: the purpose confirmed in step 1 (concept side · work side) and the red-team scope, the
 classification table, and the target file list.
-What every reviewer observes: do not read `reference/`, do not edit code or concepts, use the result format below for
-every finding.
+Reviewers must skip `reference/` and registered external material, leave code and documents unchanged and use the
+result format below for every finding.
 
-1. **Concept compliance** — tagged files only. Judge exactly as the Judgment section of `skills/review/SKILL.md`: no
-   violation / violation (which rule) / undecidable (which rule is vague and how). Emit violations as
-   `Kind: violation` and undecidables as `Kind: undecidable`. Only this axis uses the word "violation".
+1. **Concept compliance** — tagged files only. Follow the Judgment section of `skills/review/SKILL.md`.
+   Only this axis reports `Kind: violation`, and only for a breach of a green concept rule or a green v2 feature sync.
+   If either is unclear, report `Kind: undecidable` and explain the ambiguity.
 2. **Red-team critique** — from the opposing side: inputs and situations in which this approach can be wrong, a
    simpler way, paths by which the purpose is not achieved. If the scope is "bound to purpose", discard findings whose
-   grounds cannot be tied to a concept rule or the purpose of the work. If it is "include general quality", add
-   security, performance and readability findings, tagged `general quality`.
+   grounds cannot be tied to a green concept rule, a green v2 feature sync or the purpose of the work. If it is
+   "include general quality", tag security, performance and readability suggestions `general quality`.
 3. **Duplication** — code or documents that do the same thing in two or more places, including building something new
    while an existing utility already exists. Propose one place to merge into. Flag only cases where the two places can
    change separately and drift apart — a one-line summary pointing to the original is not duplication. Rules or terms
@@ -50,7 +50,7 @@ every finding.
 - Axis: <one of the five axes>
 - Kind: violation | undecidable | improvement suggestion
 - Severity: high | medium | low
-- Grounds: <concept slug and rule sentence> or <which part of the purpose of the work> or <general quality>
+- Grounds: <concept slug and rule sentence> or <feature slug and sync name> or <work purpose> or <general quality>
 - Suggested fix: <one or two lines>
 ```
 
@@ -74,8 +74,8 @@ whether the grounding rule was misread, whether the purpose actually requires it
 as overreach.
 
 What the refuter receives: the finding, the purpose confirmed in step 1, the target files. What the refuter observes:
-do not read `reference/`, do not edit code or concepts, the only grounds are the concepts, the step-1 purpose and the
-code.
+skip `reference/` and registered external material and leave code and documents unchanged. Check the code against
+green concept rules, green v2 feature syncs and the step-1 purpose. Only the rules and syncs can justify a violation.
 
 Result format — per finding:
 

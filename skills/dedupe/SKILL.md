@@ -70,9 +70,9 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    too. Follow the "Concept shape" section of `conceptpowers:update-concepts` and apply with
    `edit-concept <slug> --file <patch.json> --reason "<rule> is owned by <owner>" --root .`. If the edit would leave a
    concept with no rule at all, stop and ask the user — that is a merge or a deletion, which is the user's call.
-   **Keep the code under review:** once a rule is removed, code linked only to that concept is no longer reviewed
-   against it (`review` reads only the concepts a file's `@concept` marker names). For the code that actually kept the
-   removed rule, add the owner's `@concept:<owner>` marker (tag rules of `conceptpowers:scan`) and refresh the mapping
+   **Keep the code under review.** `review` checks green concept rules and relevant green v2 feature syncs.
+   To keep the rule linked to its implementation after removing a copy, add the owner's `@concept:<owner>`
+   marker to the files that implement the rule (tag rules of `conceptpowers:scan`) and refresh the mapping
    with `node "<cli>" map --root . <those files>`.
 7. **Check against everything, then settle.** For every concept edited:
    - `node "<cli>" compare-scope <slug> --for-dedupe --root .` — in a dedupe run the comparison set is **every other

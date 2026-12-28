@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-readability",
+  "hash": "5:e20db45dcf86",
+  "prevHash": "5:ff13484afdc9",
+  "reason": "읽기 행동으로 보이는 항목과 글, 목록을 관리 대상으로 두고 좁은 화면에서도 목록에 닿는 보장을 유지한다.",
+  "at": "2026-12-28T06:23:51.606Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

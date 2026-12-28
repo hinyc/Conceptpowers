@@ -1,0 +1,11 @@
+{
+  "slug": "home-search",
+  "hash": "5:db269d7f39b9",
+  "prevHash": "5:11666e3d927c",
+  "reason": "곁 목록도 다른 묶음의 개념을 찾으므로 부분 일치와 재방문 시 초기화는 범위별 검색에 모으고 찾는 대상, 본문 유지와 목록 복원은 범위마다 구분한다.",
+  "at": "2026-12-28T06:18:10.351Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

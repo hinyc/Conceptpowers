@@ -1,0 +1,11 @@
+{
+  "slug": "concept-driven-tests",
+  "hash": "5:7bf7976cea11",
+  "prevHash": "5:81bfcd0f4732",
+  "reason": "각 검사가 어떤 약속을 검증하는지 밝히고 규칙 변경 시 검토할 검사를 찾는 효과를 덧붙였다.",
+  "at": "2026-12-28T06:49:56.291Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

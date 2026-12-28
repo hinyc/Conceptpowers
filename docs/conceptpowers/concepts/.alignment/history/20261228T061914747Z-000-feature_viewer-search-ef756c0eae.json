@@ -1,0 +1,11 @@
+{
+  "slug": "feature:viewer-search",
+  "hash": "5:a531bd9e37d3",
+  "prevHash": "",
+  "reason": "두 검색 범위가 한 개념을 쓰도록 바꾸고 전체 자료의 별칭 검색, 범위별 결과와 복원 장면을 나눈다.",
+  "at": "2026-12-28T06:19:14.747Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

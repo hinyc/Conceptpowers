@@ -221,16 +221,16 @@
     "by": "auto-approver"
   },
   "knowledge-graph-view": {
-    "hash": "5:7018a0cfaa86",
+    "hash": "5:b2931e452594",
     "result": "no-impact",
-    "at": "2026-12-28T05:51:07.916Z",
+    "at": "2026-12-28T06:54:06.353Z",
     "tests": [
-      "tests/viewer/graph.test.ts",
-      "tests/viewer/subgraph.test.ts",
       "tests/viewer/highlight.test.ts",
-      "tests/viewer/copyPath.test.ts"
+      "tests/viewer/copyPath.test.ts",
+      "tests/viewer/subgraph.test.ts",
+      "tests/viewer/graph.test.ts"
     ],
-    "note": "기능과 파일 사이에 직접 연결을 만들지 않는 조건, 초점별 연결, 이웃 범위 및 경로 복사 결과가 같다.",
+    "note": "목적을 기능에서 개념과 파일로 이어지는 관계 중심으로 다듬었다. 그래프의 연결과 초점, 이웃 강조, 경로 복사 동작은 같고 관련 검사 4개 파일이 통과했다.",
     "by": "auto-approver"
   },
   "viewer-readability": {
@@ -285,24 +285,35 @@
     "by": "auto-approver"
   },
   "concept-code-binding": {
-    "hash": "5:2532f56eef06",
+    "hash": "5:930692150675",
     "result": "no-tests",
-    "at": "2026-12-28T05:47:50.479Z",
-    "note": "표식과 기능별 코드 경로 및 테스트 본문을 확인했다. 이름표를 늘리기 전 사람과 결속 갈래를 판단하는 절차를 직접 검증하는 테스트는 없다.",
+    "at": "2026-12-28T06:54:05.133Z",
+    "note": "개념 표식과 기능의 연결 경로를 함께 확인했다. 감사와 표식 수집 코드 네 곳만 연결돼 있고 이 개념에 딸린 검사는 없다.",
     "by": "auto-approver"
   },
   "reference-sync": {
-    "hash": "5:0568cb28903d",
+    "hash": "5:443c038957d1",
     "result": "no-impact",
-    "at": "2026-12-28T05:48:02.220Z",
+    "at": "2026-12-28T06:54:06.748Z",
     "tests": [
-      "tests/reference/diff.test.ts",
-      "tests/reference/affected.test.ts",
-      "tests/reference/lock.test.ts",
+      "tests/cli/referenceSync.test.ts",
+      "tests/hooks/sessionStartLookups.test.ts",
       "tests/hooks/sessionStartReference.test.ts",
-      "tests/cli/referenceSync.test.ts"
+      "tests/init/referenceLockIgnore.test.ts",
+      "tests/paths.test.ts",
+      "tests/reference/affected.test.ts",
+      "tests/reference/canonical.test.ts",
+      "tests/reference/canonicalEdge.test.ts",
+      "tests/reference/canonicalFinal.test.ts",
+      "tests/reference/canonicalSymlink.test.ts",
+      "tests/reference/diff.test.ts",
+      "tests/reference/enumerate.test.ts",
+      "tests/reference/fingerprint.test.ts",
+      "tests/reference/lock.test.ts",
+      "tests/schema/alignment.test.ts",
+      "tests/util/mapLimit.test.ts"
     ],
-    "note": "기준점 부재, 새 자료와 영향 개념, 등록 위치 접근 불가 및 검토 전 기준점 갱신 거부의 결과가 같다.",
+    "note": "자료가 바뀌면 재검토할 개념을 알리는 목적을 분명히 했다. 지문과 경로 비교, 영향 범위, 알림 기준은 같고 관련 검사 16개 파일이 통과했다.",
     "by": "auto-approver"
   },
   "redteam-review": {
@@ -316,28 +327,32 @@
     "by": "auto-approver"
   },
   "skill-surface": {
-    "hash": "5:842be66dd104",
+    "hash": "5:8ae6506807ac",
     "result": "no-impact",
-    "at": "2026-12-28T05:49:54.748Z",
+    "at": "2026-12-28T06:54:05.969Z",
     "tests": [
-      "tests/compat/skillNames.test.ts",
-      "tests/compat/skillFrontmatter.test.ts"
+      "tests/compat/skillFrontmatter.test.ts",
+      "tests/compat/skillNames.test.ts"
     ],
-    "note": "실제 스킬 이름과 접두사, 한 줄 설명, 원본과 번역본, 절차와 명령 참조의 호환성 검사 기준이 같다.",
+    "note": "스킬 이름과 설명문, 실제로 연결되는 문서와 명령의 기준은 같다. 스킬 이름 및 머리말 검사가 모두 통과했다.",
     "by": "auto-approver"
   },
   "concept-provenance": {
-    "hash": "5:936cf55b22d5",
+    "hash": "5:ae999032e570",
     "result": "no-impact",
-    "at": "2026-12-28T05:47:53.670Z",
+    "at": "2026-12-28T06:54:05.564Z",
     "tests": [
       "tests/audit/codeCoordinates.test.ts",
+      "tests/cli/audit.test.ts",
+      "tests/reference/affected.test.ts",
       "tests/viewer/sources.test.ts",
       "tests/schema/concept.test.ts",
+      "tests/feature/approval.test.ts",
       "tests/concept/quality.test.ts",
-      "tests/feature/approval.test.ts"
+      "tests/store/conceptStore.test.ts",
+      "tests/store/featureStore.test.ts"
     ],
-    "note": "근거 누락과 잘못된 코드 좌표, 맞물림 근거 누락의 판정 및 화면 입력 변환에 변화가 없다.",
+    "note": "목적에 개념 규칙과 기능 맞물림의 근거를 함께 명시했다. 출처의 필수 조건과 좌표 검사, 저장 및 표시 규칙은 같고 관련 검사 9개 파일이 통과했다.",
     "by": "auto-approver"
   },
   "pending-diff": {

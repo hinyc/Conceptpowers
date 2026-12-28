@@ -1,0 +1,11 @@
+{
+  "slug": "reference-first-duty",
+  "hash": "5:16dbda9d66bd",
+  "prevHash": "5:16dbda9d66bd",
+  "reason": "코드 판정에서 참고자료와 등록된 바깥 자료를 읽지 않는다는 근거가 이어지는 줄까지 위치를 바로잡는다.",
+  "at": "2026-12-28T06:22:33.953Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

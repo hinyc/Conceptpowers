@@ -1,0 +1,11 @@
+{
+  "slug": "human-owns-contract",
+  "hash": "5:c30f97e33a78",
+  "prevHash": "5:693c79356a55",
+  "reason": "작성자가 미리 묻지 않고 할 수 있는 일을 한정하고 각 행동의 조건과 옛 기능 명세·상위 기준 문서의 사람 확인 예외를 구분한다.",
+  "at": "2026-12-28T06:29:01.966Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -7,8 +7,7 @@
 //    → 별칭으로 찾아온 개념의 이름표와 정식 이름은 원래 개념과 같다
 //  - globally-unique-slug 불변 "별칭이 하나도 없는 것이 정상이다 — 별칭은 혼용이 있을 때만 생기고,
 //    정리되면 사라진다" → 별칭이 없는 개념도 이름표·제목으로 그대로 찾힌다
-//  - home-search 불변 "대소문자를 가리지 않고, 검색어가 일부만 맞아도 걸린다"
-//    → 별칭도 같은 규칙으로 걸린다
+//  - home-search 별칭일치·부분일치 → 전체 자료에서 별칭도 대소문자를 구별하지 않고 일부만 맞아도 찾는다
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

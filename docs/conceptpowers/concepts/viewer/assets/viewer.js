@@ -115,6 +115,12 @@ var I18N = {
     components: '구성요소',
     example: '예시',
     reason: '이유',
+    problem: '문제',
+    risk: '위험',
+    expectedBenefit: '기대 효과',
+    reasonHint:
+      '첫 줄에 핵심을 한 문장으로 쓰세요. 필요하면 다음 줄부터 “- 문제 — …”, “- 위험 — …”, “- 기대 효과 — …”를 한 줄씩 덧붙이세요.',
+    legacyPurpose: '기존 목적 항목',
     benefits: '이점',
     vision: '비전',
     painPoints: '문제점',
@@ -267,6 +273,12 @@ var I18N = {
     components: 'Components',
     example: 'Example',
     reason: 'Reason',
+    problem: 'Problem',
+    risk: 'Risk',
+    expectedBenefit: 'Expected benefit',
+    reasonHint:
+      'Start with one sentence on the first line. Optionally add “- Problem — …”, “- Risk — …” or “- Expected benefit — …” on separate lines.',
+    legacyPurpose: 'Legacy purpose fields',
     benefits: 'Benefits',
     vision: 'Vision',
     painPoints: 'Pain points',
@@ -431,6 +443,32 @@ function heroSummary(text) {
   if (!points.length) return null;
   if (points.length === 1) return h('p', null, points[0]);
   return ul(points, 'hero__points');
+}
+
+// 목적은 문장부호로 끊지 않는다. 첫 줄 뒤에 명시한 항목만 목록으로 보고,
+// 다른 형식이 섞이면 원문 전체를 줄바꿈까지 그대로 보여 준다.
+var PURPOSE_LABELS = [
+  I18N.ko.problem, I18N.ko.risk, I18N.ko.expectedBenefit,
+  I18N.en.problem, I18N.en.risk, I18N.en.expectedBenefit,
+];
+function purposeReason(text) {
+  var lines = (text || '').split(/\r\n?|\n/);
+  var lead = lines.shift();
+  if (!lead.trim() || lines.length > 3) return h('p', null, text);
+  var points = [];
+  for (var i = 0; i < lines.length; i++) {
+    var match = /^- ([^—]+)( — \S.*)$/.exec(lines[i]);
+    if (!match || PURPOSE_LABELS.indexOf(match[1]) === -1) return h('p', null, text);
+    points.push(h('li', null, [
+      h('span', { class: 'purpose__marker', 'aria-hidden': 'true' }, '- '),
+      h('strong', null, match[1]),
+      match[2],
+    ]));
+  }
+  return [
+    h('p', { class: 'purpose__lead' }, lead),
+    points.length ? h('ul', { class: 'purpose__points', role: 'list' }, points) : null,
+  ];
 }
 
 // 허용·제한 카드 — 항목이 있는 쪽만 그리고, 둘 다 비면 절 자체를 두지 않는다.
@@ -1036,7 +1074,7 @@ function featureTable(items, focusSlug, withRowId) {
   );
 }
 // 사이드바 항목: 코드 줄 위, 제목 줄 아래. 제목이 코드와 같으면 제목 줄은 만들지 않는다.
-// li의 textContent에 코드와 제목이 모두 남아야 home-search의 걸러내기가 둘 다로 동작한다.
+// 곁 목록 검색(home-search)이 li의 textContent에서 코드와 제목을 모두 찾을 수 있게 한다.
 function sideItem(href, slug, title, isActive) {
   return h(
     'a',
@@ -1054,7 +1092,7 @@ function sideItem(href, slug, title, isActive) {
 }
 // active: null 또는 { kind: 'concept'|'feature', slug } — 사이드바에서 현재 보고 있는 항목 강조용.
 // compact: true면 사이드바용(2줄 스택 + 축약 상태 표시), 기본(목록 페이지)은 표.
-// onlyGroup: 지정하면 그 묶음 섹션만 만든다(곁 목록은 활성 묶음만 담는다 — viewer-navigation과 역할 분담).
+// onlyGroup: 검색어가 없을 때 보여 줄 곁 목록에는 지금 묶음만 담는다.
 function conceptListSections(active, compact, onlyGroup) {
   var m = state.manifest;
   var groups = {};
@@ -1674,9 +1712,9 @@ function renderConceptRead(slug) {
           c.description.example ? h('p', null, c.description.example) : null,
         ])
       : null,
-    h('section', { class: 'section' }, [
+    h('section', { class: 'section purpose' }, [
       h('h2', null, notationLabel(notation && 'purpose', t.purpose, words)),
-      h('p', null, c.purpose.reason),
+      purposeReason(c.purpose.reason),
       ul(c.purpose.benefits),
     ]),
     c.state && (c.state.managed || []).length
@@ -1995,10 +2033,11 @@ function renderConceptEdit(slug) {
   f.components = area(linesOf(c.description.components), 3);
   f.example = area(c.description.example, 2);
   f.managed = area(linesOf((c.state || {}).managed || []), 3);
-  f.reason = area(c.purpose.reason, 3);
+  f.reason = area(c.purpose.reason, 6);
   f.benefits = area(linesOf(c.purpose.benefits), 3);
   f.vision = area(c.purpose.vision, 2);
   f.painPoints = area(linesOf(c.purpose.painPoints), 3);
+  var hasLegacyPurpose = f.benefits.value || f.vision.value || f.painPoints.value;
   f.allow = area(linesOf(c.actions.allow), 3);
   f.restrict = area(linesOf(c.actions.restrict), 3);
   f.interaction = area(c.actions.interaction, 2);
@@ -2047,7 +2086,7 @@ function renderConceptEdit(slug) {
         managed: toLines(f.managed.value),
       },
       purpose: {
-        reason: f.reason.value.trim(),
+        reason: f.reason.value,
         benefits: toLines(f.benefits.value),
         vision: f.vision.value.trim(),
         painPoints: toLines(f.painPoints.value),
@@ -2103,7 +2142,7 @@ function renderConceptEdit(slug) {
       toast(t.saveFailed + ': ' + t.definition, 'err');
       return;
     }
-    if (!edited.purpose.reason) {
+    if (!edited.purpose.reason.trim()) {
       toast(t.saveFailed + ': ' + t.reason, 'err');
       return;
     }
@@ -2161,10 +2200,13 @@ function renderConceptEdit(slug) {
           h('h2', null, t.managedState),
           notationField('state', t.managedState, f.managed, t.linesHint),
           h('h2', null, t.purpose),
-          notationField('purpose', t.reason, f.reason),
-          field(t.benefits, f.benefits, t.linesHint),
-          field(t.vision, f.vision),
-          field(t.painPoints, f.painPoints, t.linesHint),
+          notationField('purpose', t.reason, f.reason, t.reasonHint),
+          h('details', { class: 'legacy-purpose', open: hasLegacyPurpose ? '' : null }, [
+            h('summary', null, t.legacyPurpose),
+            field(t.benefits, f.benefits, t.linesHint),
+            field(t.vision, f.vision),
+            field(t.painPoints, f.painPoints, t.linesHint),
+          ]),
           h('h2', null, t.allow + ' / ' + t.restrict),
           notationField('allow', t.allow, f.allow, t.linesHint),
           notationField('restrict', t.restrict, f.restrict, t.linesHint),

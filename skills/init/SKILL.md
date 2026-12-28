@@ -35,6 +35,9 @@ below are templates to render in the user's language.
    docs, and user-facing messages in that language.
 4. Scaffold via the CLI (the CLI path is in the `CONCEPTPOWERS-ACTIVE` session context or the plugin dist):
    `node "<cli>" init --root . --lang <ko|en> --enforcement <strict|standard|light>`
+   On first setup, the CLI creates `init.json` only after `architecture.md` and `infra.md` are in place.
+   If either document fails to initialize, report the error and stop before step 5. Resolve the cause and retry
+   step 4. Existing documents are preserved.
 5. Report the result to the user: the 5 elements under `docs/conceptpowers/` (init/features/concepts/architecture/infra).
 6. **Tell the user that architecture.md / infra.md** (the high-level basis for concepts) **are filled in by the AI when concepts are defined** — the user does not need to write them.
 7. **Ask for reference material paths (skippable).** "Are there document folders or files to consult when writing
@@ -102,8 +105,8 @@ knowledge graph — enumerate features, infer concepts, and wire all three links
 ## Notes
 
 - `docs/conceptpowers/` is a **read-only baseline** afterward. Modify it only via `update-concepts` on explicit user request.
-- **Reference doctrine**: `reference/` is read only when authoring/upgrading concepts
-  (`update-concepts`); verification skills (`review`, `scan`) judge against concept rules alone.
+- **Reference doctrine** — only `update-concepts` reads reference material. `review` judges code against
+  green concept rules and green v2 feature syncs only. `scan` finds gaps without judging code.
 - The language can be changed later by editing `locale` in `init.json`.
 - If `init.json` already exists, it is not overwritten (user settings are preserved).
 - `autoApprove` (default on: a new project's `init.json` gets `true`, and a missing key also means on) lets an

@@ -36,10 +36,9 @@ top-level baseline document — never a concept per button.
 > **External paths · precedence:** follow `references/reference-read.md` (reading the external paths in
 > `reference/paths.md`; the concept wins when material disagrees with a green concept).
 >
-> **This is the ONLY place reference gets read** (here and `references/consistency.md`). Code-judgment
-> skills (`review`, `scan`) never read reference — they judge against the
-> concepts this skill produces. That is why concepts must be written sharply enough to stand
-> alone: reference is distilled **once, here**, into decidable rules.
+> **Only `update-concepts` reads reference material**, including during consistency checks.
+> `review` judges code only against green concept rules and green v2 feature syncs. `scan` finds gaps.
+> Neither reads reference material. Distill it **once, here** into rules clear enough to stand alone.
 
 ### Qualification gate (concept `concept-scope` — before step 1)
 
@@ -116,7 +115,9 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    **purpose, managed state, actions, operational principle** — and the engine refuses green
    promotion when the state or the operational principle is missing:
    - **Description** (`description`): core definition, analogy, components, example
-   - **Purpose** (`purpose`): reason for existence, benefits, vision, pain points
+   - **Purpose** (`purpose.reason`) — State one independent user need in a single sentence on the first line.
+     Keep rules, implementation details and user steps separate. For optional supporting points, follow
+     “Concept shape” in `SKILL.md` and the [order example](notation.md).
    - **Managed state** (`state.managed`): what this concept owns and its actions change
    - **Core actions** (`actions`): signatures with outcomes, allow / restrict — **only for behavior / permission
      concepts.** A concept that is only a `term` or `role` has no allow / restrict fields (concept `concept-shape`):
@@ -158,7 +159,7 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
        from its grounds points at the code location or reference locator it rests on; if it rests only on the
        context of another concept or of the request, record it as `decision` and say in `supports` that it is the
        agent's judgment and which concept or request it rested on.
-     - Sources are not inputs to code judgment (`review` / `scan`) — fill them in only when creating or editing a
+     - Sources are not inputs to code judgment (`review`) — fill them in only when creating or editing a
        concept. A reference locator's `path` is also the key reference-change tracking (`reference-diff`) uses to
        find affected concepts — write the document name, or the relative path under a registered path, matching
        the actual file name.

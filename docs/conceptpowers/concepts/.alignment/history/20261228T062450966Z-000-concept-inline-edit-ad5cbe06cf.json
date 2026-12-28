@@ -1,0 +1,11 @@
+{
+  "slug": "concept-inline-edit",
+  "hash": "5:8b70bfe1e139",
+  "prevHash": "5:6e0fdc254eec",
+  "reason": "편집 자격은 저장 조건에 두고 성공하면 바꾼 항목만 갱신되며 필수 항목이나 표기에 오류가 있으면 기존 본문이 보존됨을 명시한다.",
+  "at": "2026-12-28T06:24:50.966Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

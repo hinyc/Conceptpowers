@@ -1,4 +1,4 @@
-// @concept:home-search @concept:list-filter @concept:viewer-readability @concept:feature-spec-bridge
+// @concept:home-search @concept:viewer-readability @concept:feature-spec-bridge
 // tests/viewer/listLayout.test.ts
 // 목록 표시(assets/viewer.js)의 표시명 형식과 레이아웃을 node:vm + 최소 DOM 스텁으로 검증한다.
 // 검증 대상 규칙 ↔ 시나리오 (개념 문장):
@@ -8,9 +8,8 @@
 //    → 범례가 세 상태의 색과 뜻을 모두 설명한다
 //  - viewer-readability 불변 "색을 못 보는 사람도 알 수 있도록, 색으로 표시한 상태에는 그 상태 이름이 읽어줄 수
 //    있는 형태로 붙어 있다" → 동그라미에 role=img와 aria-label을 단다
-//  - list-filter 불변 "대소문자를 가리지 않고, 입력한 말이 일부만 맞아도 남는다"
-//    → li의 textContent에 코드와 제목이 모두 남아 걸러내기가 둘 다로 동작한다
-//  - list-filter 불변 "좁히기의 대상은 모든 묶음의 개념이며, 개념이 아닌 기능·파일 경로는 데려오지 않는다"
+//  - home-search 부분일치 → 곁 목록에서 코드와 제목을 모두 찾도록 li의 textContent에 둘 다 남는다
+//  - home-search 모든묶음의개념만
 //    → 곁 목록 구성에 기능 항목이 들어오지 않는다
 //  - feature-spec-bridge 불변 "기능을 보여주는 자리에는 그 기능이 따르는 개념이 하나도 빠짐없이 함께 드러나고
 //    그 개념으로 바로 건너갈 수 있다" → 기능 색인 줄에 따르는 개념이 모두 딱지(개념 화면 링크)로 붙는다
@@ -36,7 +35,7 @@
 //  - 상위 기준 문서(기능이 나타나는 자리) "곁 목록·묶음 줄·펼침 목록에는 기능이 들어오지 않는다 — 기능은 묶음을
 //    갖지 않고, 그 자리들은 개념 묶음만 담는다" → 곁 목록에는 기능이 들어오지 않는다
 //  - 상위 기준 문서(화면 사이 이동) "곁 목록: 넓은 화면에서 본문 옆에 붙는 항목 목록과 …" → 사이드바는 표가 아닌
-//    .group > li 항목 목록이다(걸러내기가 li 글자를 읽는다 — list-filter 시나리오의 바탕)
+//    .group > li 항목 목록이다(곁 목록 검색이 li의 글자를 읽는다)
 // ※ 테스트 이름의 [기준 문서: …] 표시는 개념이 말하지 않고 상위 기준 문서가 정한 세부를 지키는 회귀 검사라는
 //   뜻이다 — 개념의 규칙으로 못박은 것이 아니다(개념 태그는 그 세부가 받드는 약속의 개념을 가리킨다).
 import { describe, it, expect } from 'vitest';
@@ -251,7 +250,7 @@ describe('상태 표시 — 글자 없는 동그라미 + 우측 상단 범례', 
   });
 });
 
-describe('사이드바 — 코드·제목 2줄 스택 (home-search 필터 호환)', () => {
+describe('곁 목록 — 코드·제목 2줄 스택과 검색 (home-search)', () => {
   it('사이드바는 표가 아니라 .group > li 구조를 유지한다 [기준 문서: 화면 사이 이동 — 곁 목록]', () => {
     const ctx = load();
     const section = ctx.conceptListSections(

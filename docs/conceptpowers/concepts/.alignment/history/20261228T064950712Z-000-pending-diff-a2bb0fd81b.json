@@ -1,0 +1,11 @@
+{
+  "slug": "pending-diff",
+  "hash": "5:1a2da5827a2c",
+  "prevHash": "5:0ecb23db1ef2",
+  "reason": "다시 확정할지 판단하는 목적과 변경을 놓칠 위험, 이력 탐색을 덜어 주는 효과를 나눠 적었다.",
+  "at": "2026-12-28T06:49:50.712Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

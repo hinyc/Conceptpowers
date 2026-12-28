@@ -2,12 +2,15 @@
   "slug": "prompt-injection-defense",
   "group": "platform",
   "title": "비신뢰 입력 무장해제",
-  "description": "사람이 자유롭게 쓴 문장을 AI에게 넘기기 전에 비가시 문자와 구역 구분 기호를 걷어낸다.",
+  "description": "사람이 쓴 변경 사유나 경로에서 비가시 문자와 구역 구분 기호를 걷어낸다. 전달하는 쪽은 이 글이 신뢰할 수 없는 사용자 입력임을 표시해 인공지능에 넘긴다.",
   "concepts": [
     "untrusted-text-sanitization"
   ],
   "codePaths": [
-    "src/drift/safe.ts"
+    "src/drift/safe.ts",
+    "src/hooks/gates/driftGate.ts",
+    "src/hooks/gates/testScopeGate.ts",
+    "src/hooks/sessionStart.ts"
   ],
   "notationVersion": 2,
   "notationLanguage": "ko",
@@ -17,7 +20,8 @@
   },
   "syncs": [],
   "operationalPrinciple": [
-    "비신뢰입력처리.정제하기(글) → 완료(정제한글) 뒤 비신뢰입력처리.인공지능에넘기기(정제한글) → 완료"
+    "비신뢰입력처리.정제하기(변경사유) → 완료(정제한글) 뒤 비신뢰입력처리.비신뢰표시하기(정제한글) 뒤 비신뢰입력처리.인공지능에넘기기(정제한글) → 완료",
+    "비신뢰입력처리.정제하기(검사파일경로) → 완료(정제한경로) 뒤 비신뢰입력처리.비신뢰표시하기(정제한경로) 뒤 비신뢰입력처리.인공지능에넘기기(정제한경로) → 완료"
   ],
   "status": "green",
   "sources": []

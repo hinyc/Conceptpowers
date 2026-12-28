@@ -163,12 +163,15 @@ describe('개념 문서 판별 읽기·편집 (concept-inline-edit, output-local
     Object.assign(ctx.state, { current: concept });
     let root: StubNode;
     let patch: unknown;
+    const notices: string[] = [];
+    ctx.toast = (message: string) => notices.push(message);
     ctx.setApp = (node: StubNode) => (root = node);
     ctx.sendJson = (_method: string, _url: string, data: { patch: unknown }) => {
       patch = data.patch;
       return new Promise(() => {});
     };
     return {
+      notices,
       read() {
         ctx.renderConceptRead('loose');
         return root;
@@ -192,6 +195,98 @@ describe('개념 문서 판별 읽기·편집 (concept-inline-edit, output-local
     atomic: true,
     sync: [{ name: 'legacy', when: 'a()', then: ['b()'] }],
   };
+
+  // viewer-readability 내용보존 — 라벨은 원문에 있을 때만 강조하고 글자를 그대로 둔다.
+  it.each([
+    ['en', '목록을 빨리 찾는다.', ['문제', '위험', '기대 효과']],
+    ['ko', 'Find the list quickly.', ['Problem', 'Risk', 'Expected benefit']],
+    ['en', 'Only one point.', ['위험']],
+    ['ko', 'Separate lines.', ['Problem', 'Expected benefit']],
+  ] as const)(
+    '표기 언어와 무관하게 목적의 첫 줄과 적어 둔 항목을 구분한다 (%s, %s)',
+    (lang, lead, labels) => {
+      const points = labels.map((label) => `- ${label} — <img> [원문](url). v1.2. 다음 문장.`);
+      const purpose = { reason: [lead, ...points].join('\r\n'), benefits: ['기존 이점'] };
+      const root = screen({ notationLanguage: lang, purpose }, lang).read();
+      const section = byClass(root, 'purpose')[0];
+      expect(section.children[0].textContent).toBe(lang === 'en' ? 'purpose:' : '목적:');
+      expect(byClass(section, 'purpose__lead')[0].textContent).toBe(lead);
+      const list = byClass(section, 'purpose__points')[0];
+      expect(list.tagName).toBe('ul');
+      expect(list.children.map((row) => row.tagName)).toEqual(points.map(() => 'li'));
+      expect(list.children.map((row) => row.textContent)).toEqual(points);
+      expect(
+        everyNode(list)
+          .filter((n) => n.tagName === 'strong')
+          .map((n) => n.textContent)
+      ).toEqual(labels);
+      expect(everyNode(list).some((n) => ['img', 'a'].includes(n.tagName))).toBe(false);
+      expect(section.textContent).toContain('기존 이점');
+    }
+  );
+
+  it.each([
+    '한 줄만 있다.',
+    '첫 문장이다. 둘째 문장이다. v1.5.1. 끝.',
+    '  첫 줄.\n\n  원문 <b>그대로</b>  \n',
+    '첫 줄.\n- Risk — first.\n- 기타 — 라벨이 아닌 글.',
+    'First.\n- Risk — ',
+    'First.\n- Problem: no dash.',
+  ])('형식이 없는 목적은 문장부호나 임의의 줄에서 나누지 않는다 (%s)', (reason) => {
+    const root = screen({ notationVersion: undefined, purpose: { reason } }).read();
+    const section = byClass(root, 'purpose')[0];
+    expect(section.children.map((n) => n.tagName)).toEqual(['h2', 'p']);
+    expect(section.children[0].textContent).toBe('목적');
+    expect(section.children[1].textContent).toBe(reason);
+    expect(everyNode(section).some((n) => n.tagName === 'b')).toBe(false);
+  });
+
+  // concept-inline-edit 편집반영·나머지유지·필수값있음, output-locale 프로젝트 언어로 안내.
+  it.each([
+    ['en', 'ko', '목적:', '- Expected benefit —'],
+    ['ko', 'en', 'purpose:', '- 기대 효과 —'],
+  ])('목적의 원문과 줄바꿈을 한 칸에 유지하고 %s로 안내한다', (locale, language, label, hint) => {
+    const purpose = {
+      reason: '기존 내용.\n- 위험 — 이전 값.',
+      benefits: ['그대로'],
+      painPoints: ['이전 문제'],
+      vision: '  이전 비전  ',
+    };
+    const view = screen({ notationLanguage: language, purpose }, locale);
+    const form = view.edit();
+    expect(form.textContent).toContain(hint);
+    const legacy = byClass(form, 'legacy-purpose')[0];
+    expect(legacy.getAttribute('open')).not.toBeNull();
+    expect(byClass(legacy, 'fld__ta').map((f) => f.value)).toEqual([
+      '그대로',
+      '  이전 비전  ',
+      '이전 문제',
+    ]);
+    const field = view.field(label);
+    expect(field.tagName).toBe('textarea');
+    expect(Number(field.getAttribute('rows'))).toBeGreaterThanOrEqual(4);
+    expect(field.value).toBe(purpose.reason);
+    field.value = '  고친 내용.\n- Risk — <i>그대로</i>.\n- 기대 효과 — 얻을 것.  \n';
+    expect(view.save()).toEqual({ purpose: { ...purpose, reason: field.value } });
+  });
+
+  it('비어 있는 기존 목적 칸은 접고, 이유만 고치면 다른 칸을 새로 만들지 않는다', () => {
+    const view = screen();
+    const legacy = byClass(view.edit(), 'legacy-purpose')[0];
+    expect(legacy.tagName).toBe('details');
+    expect(legacy.getAttribute('open')).toBeNull();
+    expect(legacy.children[0].textContent).toBe('기존 목적 항목');
+    view.field('purpose:').value = 'Only one sentence.';
+    expect(view.save()).toEqual({ purpose: { reason: 'Only one sentence.' } });
+  });
+
+  it('빈 줄과 공백만 적은 목적은 누락된 칸을 알리고 저장하지 않는다', () => {
+    const view = screen();
+    view.edit();
+    view.field('purpose:').value = ' \n  ';
+    expect(view.save()).toBeUndefined();
+    expect(view.notices).toEqual([expect.stringContaining('이유')]);
+  });
 
   it('2판 예약어는 프로젝트 언어와 독립이며 장면·기준 줄과 형식 줄을 구별한다', () => {
     const root = screen(oldFields).read();

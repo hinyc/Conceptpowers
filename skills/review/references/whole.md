@@ -25,7 +25,7 @@ reads it. The judgment rules, the approved contracts and the prohibitions stay i
 
 ## Report (②/③)
 
-Per concept: number of files checked / violations (file, rule, grounds) / undecidables (which rule is vague) / files
-left to sample checking. Write the recommended action as one of (a)/(b)/upgrade from the judgment section of
-`SKILL.md`. The baseline is read-only, so concepts are created or edited only in `update-concepts` after the user's
+Per concept, report the file count, violations (file, rule or sync, grounds), undecidables (which rule or sync is
+vague) and files left to sample checking. Recommend the action from the judgment section of `SKILL.md`.
+Refer feature sync changes to `scan`. Concepts are created or edited only in `update-concepts` after the user's
 confirmation.

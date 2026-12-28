@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "5:b6cf030423bd",
+  "prevHash": "5:65da2731ca45",
+  "reason": "약속과 코드의 동반 변경을 확인하는 목적과 부정확한 경고의 위험을 구분했다.",
+  "at": "2026-12-28T06:49:56.768Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

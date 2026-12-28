@@ -11,7 +11,7 @@ var __export = (target, all) => {
 import { readFile as readFile14 } from "node:fs/promises";
 
 // src/init/scaffold.ts
-import { mkdir as mkdir2, writeFile as writeFile2, access } from "node:fs/promises";
+import { mkdir as mkdir2, writeFile as writeFile2, access, stat as statDocument } from "node:fs/promises";
 
 // src/paths.ts
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";

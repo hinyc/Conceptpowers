@@ -1,8 +1,8 @@
-// @concept:list-filter @concept:viewer-navigation @concept:viewer-readability
+// @concept:home-search @concept:viewer-navigation @concept:viewer-readability
 // assets/sidebar.js — 개념 상세 화면 좌측 곁 목록(넓은 화면 전용) 열고/닫기.
 // 좁은 화면에서는 곁 목록 대신 상단 묶음 메뉴(topnav.js, viewer-navigation)가 목록 역할을 한다.
-// 곁 목록의 검색 칸은 비어 있으면 지금 묶음만 보이고, 글자를 넣으면 모든 묶음의 개념을 묶음별로 보여 주며
-// 그 안에서 걸러낸다(list-filter). 기능·파일 경로는 데려오지 않는다 — 찾아오기(home-search)가 아니다.
+// 범위별 검색(home-search)의 곁 목록은 본문을 그대로 두고 모든 묶음에서 개념만 찾는다.
+// 검색어가 비어 있으면 지금 묶음만 보여 준다. 기능과 파일 경로는 첫 화면의 전체 자료에서 찾는다.
 // viewer.js가 정의하는 h()/state/displayName/conceptListSections/statusLegend와
 // topnav.js의 CPTopnav에 의존한다. 로드 순서: index.html에서 sidebar.js를 viewer.js보다
 // 먼저 로드한다(전역 의존은 호출 시점에만 필요하므로 순서 자체는 안전하다).

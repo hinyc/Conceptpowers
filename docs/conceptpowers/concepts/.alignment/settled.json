@@ -1,141 +1,141 @@
 {
   "human-owns-contract": {
-    "hash": "5:693c79356a55",
+    "hash": "5:106718c8f698",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:46:07.296Z"
+    "at": "2026-12-28T06:53:14.248Z"
   },
   "concept-scope": {
-    "hash": "5:cfeb5bb86163",
+    "hash": "5:bbca32a70e6e",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:45:44.616Z"
+    "at": "2026-12-28T06:53:10.319Z"
   },
   "knowledge-graph-view": {
-    "hash": "5:7018a0cfaa86",
+    "hash": "5:b2931e452594",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:51:08.425Z"
+    "at": "2026-12-28T06:53:24.457Z"
   },
   "concept-code-binding": {
-    "hash": "5:2532f56eef06",
+    "hash": "5:930692150675",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:47:50.942Z"
+    "at": "2026-12-28T06:53:07.650Z"
   },
   "concept-code-mapping": {
-    "hash": "5:01147b0cf496",
+    "hash": "5:70bf112bea8d",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:46:12.268Z"
+    "at": "2026-12-28T06:53:08.319Z"
   },
   "concept-driven-tests": {
-    "hash": "5:2ca05caf1252",
+    "hash": "5:7bf7976cea11",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:47:52.485Z"
+    "at": "2026-12-28T06:53:08.976Z"
   },
   "concept-provenance": {
-    "hash": "5:936cf55b22d5",
+    "hash": "5:ae999032e570",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:47:54.155Z"
+    "at": "2026-12-28T06:53:09.669Z"
   },
   "drift-reconcile": {
-    "hash": "5:65da2731ca45",
+    "hash": "5:b6cf030423bd",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:46:03.052Z"
+    "at": "2026-12-28T06:53:11.634Z"
   },
   "feature-spec-bridge": {
-    "hash": "5:656ecea83554",
+    "hash": "5:70abc2e0b868",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:45:51.531Z"
+    "at": "2026-12-28T06:53:12.295Z"
   },
   "globally-unique-slug": {
-    "hash": "5:b48172def04a",
+    "hash": "5:c08f70d241e4",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:46:10.367Z"
+    "at": "2026-12-28T06:53:12.955Z"
   },
   "governance-mode": {
-    "hash": "5:c5d1cce9c13f",
+    "hash": "5:45a93391cc07",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:47:55.757Z"
+    "at": "2026-12-28T06:53:13.605Z"
   },
   "output-locale": {
-    "hash": "5:c2427e6a32cc",
+    "hash": "5:e301172142e2",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:47:57.405Z"
+    "at": "2026-12-28T06:53:14.882Z"
   },
   "redteam-review": {
-    "hash": "5:437a4edbed88",
+    "hash": "5:24d00d200703",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:47:59.083Z"
+    "at": "2026-12-28T06:53:15.550Z"
   },
   "reference-first-duty": {
-    "hash": "5:63b5ebe84e29",
+    "hash": "5:37811c1df1ba",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:48:00.955Z"
+    "at": "2026-12-28T06:53:16.186Z"
   },
   "reference-sync": {
-    "hash": "5:0568cb28903d",
+    "hash": "5:443c038957d1",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:48:02.690Z"
+    "at": "2026-12-28T06:53:16.848Z"
   },
   "settled-status": {
-    "hash": "5:c24d2f0d7825",
+    "hash": "5:c05d215cfb6a",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:45:56.112Z"
+    "at": "2026-12-28T06:53:17.546Z"
   },
   "generated-not-hand-edited": {
-    "hash": "5:e05d18f7104f",
+    "hash": "5:cd86653cb39c",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:49:42.884Z"
+    "at": "2026-12-28T06:53:18.244Z"
   },
   "init-gate": {
-    "hash": "5:46d99508f8a6",
+    "hash": "5:40c5d2cd3a38",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:49:47.239Z"
+    "at": "2026-12-28T06:53:18.936Z"
   },
   "plugin-version-sync": {
-    "hash": "5:876ab0b814db",
+    "hash": "5:08a103d59338",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:49:51.005Z"
+    "at": "2026-12-28T06:53:19.601Z"
   },
   "reference-privacy": {
-    "hash": "5:519ac87b50ba",
+    "hash": "5:1c1f48c0b86c",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:49:53.244Z"
+    "at": "2026-12-28T06:53:21.173Z"
   },
   "skill-surface": {
-    "hash": "5:842be66dd104",
+    "hash": "5:8ae6506807ac",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:49:55.311Z"
+    "at": "2026-12-28T06:53:21.825Z"
   },
   "untrusted-text-sanitization": {
-    "hash": "5:9a92058070cf",
+    "hash": "5:de71f709add6",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:49:57.498Z"
+    "at": "2026-12-28T06:53:22.501Z"
   },
   "home-search": {
-    "hash": "5:11666e3d927c",
+    "hash": "5:4e5baa26cf2b",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:51:06.687Z"
+    "at": "2026-12-28T06:53:23.791Z"
   },
   "list-filter": {
     "hash": "5:976b700e984e",
@@ -144,34 +144,34 @@
     "at": "2026-12-28T05:51:10.114Z"
   },
   "pending-diff": {
-    "hash": "5:0ecb23db1ef2",
+    "hash": "5:1a2da5827a2c",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:51:11.838Z"
+    "at": "2026-12-28T06:53:25.127Z"
   },
   "viewer-navigation": {
-    "hash": "5:bee49615b8e0",
+    "hash": "5:87142ed954bc",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:51:13.540Z"
+    "at": "2026-12-28T06:53:25.805Z"
   },
   "viewer-readability": {
-    "hash": "5:ff13484afdc9",
+    "hash": "5:ee4e70685f5a",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:51:31.019Z"
+    "at": "2026-12-28T06:53:26.459Z"
   },
   "concept-inline-edit": {
-    "hash": "5:6e0fdc254eec",
+    "hash": "5:0bf4d2503ae6",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:51:04.790Z"
+    "at": "2026-12-28T06:53:23.151Z"
   },
   "concept-shape": {
-    "hash": "5:d9becf1bc27e",
+    "hash": "5:e3734f2646e3",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T05:45:47.948Z"
+    "at": "2026-12-28T06:53:10.968Z"
   },
   "feature:concept-status-governance": {
     "hash": "5:259c2b5afe0f",
@@ -252,16 +252,16 @@
     "at": "2026-12-28T05:49:59.207Z"
   },
   "feature:prompt-injection-defense": {
-    "hash": "5:a4095b7a2c9a",
+    "hash": "5:85bfde138c92",
     "by": "auto-approver",
-    "from": "red",
-    "at": "2026-12-28T05:49:59.962Z"
+    "from": "pending",
+    "at": "2026-12-28T06:26:41.431Z"
   },
   "feature:reference-materials": {
-    "hash": "5:87b10e1c44c0",
+    "hash": "5:fd5a6e0eaa26",
     "by": "auto-approver",
-    "from": "red",
-    "at": "2026-12-28T05:50:00.738Z"
+    "from": "pending",
+    "at": "2026-12-28T06:30:39.676Z"
   },
   "feature:viewer-concept-detail": {
     "hash": "5:d6746a824802",
@@ -276,10 +276,10 @@
     "at": "2026-12-28T05:51:32.367Z"
   },
   "feature:viewer-concept-list": {
-    "hash": "5:d3542249f3bd",
+    "hash": "5:4d48eb057b81",
     "by": "auto-approver",
-    "from": "red",
-    "at": "2026-12-28T05:51:33.065Z"
+    "from": "pending",
+    "at": "2026-12-28T06:30:40.087Z"
   },
   "feature:viewer-knowledge-graph": {
     "hash": "5:f58b31dbfc1f",
@@ -288,15 +288,15 @@
     "at": "2026-12-28T05:51:33.844Z"
   },
   "feature:viewer-navigation": {
-    "hash": "5:495fb5a601e1",
+    "hash": "5:65bfa0c8c50e",
     "by": "auto-approver",
-    "from": "red",
-    "at": "2026-12-28T05:51:34.588Z"
+    "from": "pending",
+    "at": "2026-12-28T06:20:35.073Z"
   },
   "feature:viewer-search": {
-    "hash": "5:cf76e532e136",
+    "hash": "5:a531bd9e37d3",
     "by": "auto-approver",
-    "from": "red",
-    "at": "2026-12-28T05:51:35.313Z"
+    "from": "pending",
+    "at": "2026-12-28T06:20:34.896Z"
   }
 }
