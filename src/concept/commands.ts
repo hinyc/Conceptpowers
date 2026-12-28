@@ -14,6 +14,7 @@ import { scanDuplicates } from './dedupe.js';
 import { listChangedConcepts } from './changed.js';
 import { formatChangedReport, formatDedupeReport } from './toolReports.js';
 import { refExists } from '../store/conceptAtRef.js';
+import { buildNotationDraft } from './notationDraft.js';
 
 export interface CommandIo {
   t: (ko: string, en: string) => string;
@@ -63,8 +64,8 @@ export function registerConceptCommands(program: Command, io: CommandIo): void {
     .command('compare-scope')
     .description(
       t(
-        '정합성 검사가 견줄 비교 대상 — 서로 이름표로 가리키는 개념·같은 코드 파일에 연결된 개념·같은 묶음. 없거나 --for-dedupe면 다른 모든 개념',
-        'Show related concepts for consistency checks, including direct references, shared code and group links. Compare all other concepts if none are related or --for-dedupe is set.'
+        '정합성 검사가 견줄 비교 대상 — 서로 이름표로 가리키는 개념·같은 코드 파일에 연결된 개념·같은 묶음, 2판 개념끼리는 같은 기능에 함께 쓰인 개념. 없거나 --for-dedupe면 다른 모든 개념',
+        'Show related concepts for consistency checks, including direct references, shared code, group links and, between version 2 concepts, shared features. Compare all other concepts if none are related or --for-dedupe is set.'
       )
     )
     .argument('<slug>')
@@ -93,13 +94,12 @@ export function registerConceptCommands(program: Command, io: CommandIo): void {
     .option('--json', t('JSON으로 출력', 'Print JSON.'))
     .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
     .action(async (o: { json?: boolean; root: string }) => {
-      const report = scanDuplicates(await listConcepts(o.root));
-      io.out(
-        o.json
-          ? JSON.stringify(report)
-          : formatDedupeReport(report, await readProjectLocale(o.root))
-      );
+      const locale = await readProjectLocale(o.root);
+      const report = scanDuplicates(await listConcepts(o.root), locale);
+      io.out(o.json ? JSON.stringify(report) : formatDedupeReport(report, locale));
     });
+
+  registerNotationDraft(program, io);
 
   program
     .command('changed')
@@ -133,5 +133,29 @@ export function registerConceptCommands(program: Command, io: CommandIo): void {
           ? JSON.stringify(report)
           : formatChangedReport(report, await readProjectLocale(o.root))
       );
+    });
+}
+
+// 2판 초안은 출력만 한다 — 개념 문서는 개념 쓰기 흐름(edit-concept)으로만 바뀐다(human-owns-contract).
+function registerNotationDraft(program: Command, io: CommandIo): void {
+  const { t } = io;
+  program
+    .command('notation-draft')
+    .allowExcessArguments(false)
+    .description(
+      t(
+        '1판 개념의 2판 초안을 출력한다(파일을 쓰지 않는다) — 형식 항목은 프로젝트 언어 표로 옮기고, 평문 항목·옮기지 못한 항목·다른 개념 이름표가 나온 자리·기능으로 뺄 맞물림을 함께 알린다',
+        'Print a version 2 draft of a version 1 concept without writing files. Formal entries are translated to the project language; plain entries, untranslated entries, references to other concepts and syncs to move into features are listed.'
+      )
+    )
+    .argument('<slug>')
+    .option('--root <dir>', t('프로젝트 루트', 'project root'), process.cwd())
+    .action(async (slug: string, o: { root: string }) => {
+      const concepts = await listConcepts(o.root);
+      const concept = concepts.find((c) => c.slug === slug);
+      if (!concept)
+        throw new Error(t(`개념을 찾지 못했습니다: ${slug}`, `Concept not found: ${slug}`));
+      const locale = await readProjectLocale(o.root);
+      io.out(JSON.stringify(buildNotationDraft(concept, concepts, locale)));
     });
 }

@@ -17,6 +17,8 @@ interface Frames {
   behavior: boolean;
   /** 뜻만 정하는 용어 — 예시 칸을 둘 수 있다 */
   hasTerm: boolean;
+  /** 표기 2판 문서 — 개념 안 맞물림 칸이 없다 */
+  v2: boolean;
 }
 
 function framesOf(c: Concept): Frames {
@@ -24,6 +26,7 @@ function framesOf(c: Concept): Frames {
     term: c.category.some((k) => TERM_FRAME.has(k)),
     behavior: c.category.some((k) => BEHAVIOR_FRAME.has(k)),
     hasTerm: c.category.includes('term'),
+    v2: c.notationVersion === 2,
   };
 }
 
@@ -44,7 +47,8 @@ const FIELD_RULES: readonly FieldRule[] = [
     filled: (c) => filledList(c.actions.signatures ?? []),
     allowed: (f) => f.behavior,
   },
-  { field: 'sync', filled: (c) => !!c.sync?.length, allowed: (f) => f.behavior },
+  // 2판 개념의 맞물림은 기능에 둔다 — 칸이 있으면 표기 결격(E_SYNC_IN_CONCEPT)이고 여기서도 분류 밖 칸이다.
+  { field: 'sync', filled: (c) => !!c.sync?.length, allowed: (f) => f.behavior && !f.v2 },
   {
     field: 'description.components',
     filled: (c) => filledList(c.description.components),
@@ -85,10 +89,16 @@ interface RuleSentence {
   text: string;
 }
 
-export function ruleSentences(c: Concept): RuleSentence[] {
+export function ruleSentences(c: Concept, locale: Locale = 'ko'): RuleSentence[] {
   // 평문 문서의 기존 탐지 범위는 유지한다. 형식은 관리 대상·작동 원리와 시그니처·sync도 센다.
-  return notationEntries(c)
-    .filter((e) => e.formal || (e.kind !== 'managed' && e.kind !== 'operationalPrinciple'))
+  // 2판은 규칙 칸이 모두 형식이거나 기준 줄이라 작동 원리 여러 줄까지 모두 센다.
+  return notationEntries(c, locale)
+    .filter(
+      (e) =>
+        e.formal ||
+        c.notationVersion === 2 ||
+        (e.kind !== 'managed' && e.kind !== 'operationalPrinciple')
+    )
     .map(({ field, text }) => ({ field, text }));
 }
 
@@ -98,8 +108,8 @@ export function conceptBodyChars(c: Concept): number {
   return JSON.stringify(body, null, 2).length;
 }
 
-function lengthWarnings(c: Concept, t: ConceptToolText): string[] {
-  const rules = ruleSentences(c)
+function lengthWarnings(c: Concept, t: ConceptToolText, locale: Locale): string[] {
+  const rules = ruleSentences(c, locale)
     .filter((r) => r.text.trim().length > RULE_MAX_CHARS)
     .map((r) => t.shapeRuleTooLong(r.field, r.text.trim().length, RULE_MAX_CHARS));
   const definition = c.description.definition.trim().length;
@@ -132,8 +142,8 @@ export function findRuleHistory(text: string): string | null {
   return null;
 }
 
-function historyWarnings(c: Concept, t: ConceptToolText): string[] {
-  return ruleSentences(c).flatMap((r) => {
+function historyWarnings(c: Concept, t: ConceptToolText, locale: Locale): string[] {
+  return ruleSentences(c, locale).flatMap((r) => {
     const token = findRuleHistory(r.text);
     return token ? [t.shapeRuleHistory(r.field, token)] : [];
   });
@@ -142,5 +152,9 @@ function historyWarnings(c: Concept, t: ConceptToolText): string[] {
 /** 문서 모양 경고 — 분류별 칸, 길이 상한, 규칙 속 이력. 결격이 아니므로 품질 통과 여부에 넣지 않는다. */
 export function findShapeWarnings(c: Concept, locale: Locale = 'ko'): string[] {
   const t = conceptToolText[locale];
-  return [...fieldWarnings(c, framesOf(c), t), ...lengthWarnings(c, t), ...historyWarnings(c, t)];
+  return [
+    ...fieldWarnings(c, framesOf(c), t),
+    ...lengthWarnings(c, t, locale),
+    ...historyWarnings(c, t, locale),
+  ];
 }

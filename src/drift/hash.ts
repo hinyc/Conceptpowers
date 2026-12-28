@@ -27,7 +27,9 @@ export function contractHash(c: Concept): string {
     allow: list('allow'),
     restrict: list('restrict'),
     immutableRules: list('immutableRules'),
-    operationalPrinciple: list('operationalPrinciple')[0],
+    // 1판·판 표시 없는 문서는 4판 값 그대로 한 줄, 2판은 여러 줄 전체(호환 약속 없음).
+    operationalPrinciple:
+      c.notationVersion === 2 ? list('operationalPrinciple') : list('operationalPrinciple')[0],
     lifecycle: c.principle.lifecycle,
     reason: c.purpose.reason,
     atomic: c.atomic || undefined,

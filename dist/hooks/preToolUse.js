@@ -4245,24 +4245,31 @@ var REFERENCE_PATHS_EN = [
   ""
 ].join("\n");
 
-// src/concept/notationParser.ts
-var MAX_DEPTH = 128;
-var NAME = /^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u;
-var KEYWORDS = new Set(
-  "concept atomic state actions purpose boundary allow restrict immutable operationalPrinciple sync when where then computed external if forbid always after success failure not and or in forall true false null".split(
-    " "
-  )
-);
-var COMPARISONS = /* @__PURE__ */ new Set(["=", "!=", "<", "<=", ">", ">=", "in"]);
+// src/concept/notationCore.ts
+var LEGACY_CODES = {
+  token: "E_TOKEN",
+  nesting: "E_NESTING",
+  reason: "E_EMPTY_REASON"
+};
 var NotationError = class extends Error {
-  constructor(offset, expected) {
+  constructor(offset, expected, code, detail) {
     super(expected);
     this.offset = offset;
     this.expected = expected;
+    this.code = code ?? LEGACY_CODES[expected] ?? "E_SYNTAX";
+    this.detail = detail ?? (this.code === "E_SYNTAX" ? [expected] : []);
   }
+  code;
+  detail;
 };
-function tokenize(text) {
-  const pattern = /\s+|"[^"\\\u0000-\u001f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\u0000-\u001f]*)*"|@[a-z0-9]+(?:-[a-z0-9]+)*|[\p{L}_][\p{L}\p{M}\p{N}_]*|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|->|!=|<=|>=|[.:(),=<>?{}[\]|]/uy;
+var PATTERNS = {
+  1: /\s+|"[^"\\\u0000-\u001f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\u0000-\u001f]*)*"|@[a-z0-9]+(?:-[a-z0-9]+)*|[\p{L}_][\p{L}\p{M}\p{N}_]*|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|->|!=|<=|>=|[.:(),=<>?{}[\]|]/uy,
+  2: /\s+|"[^"\\\u0000-\u001f]*(?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})[^"\\\u0000-\u001f]*)*"|@[a-z0-9]+(?:-[a-z0-9]+)*|[\p{L}_][\p{L}\p{M}\p{N}_]*|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[Ee][+-]?\d+)?|->|!=|<=|>=|[.:(),=<>?{}[\]|→≠≤≥∈]/uy
+};
+var NAME = /^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u;
+var MAX_DEPTH = 128;
+function tokenize(text, version) {
+  const pattern = new RegExp(PATTERNS[version]);
   const tokens = [];
   while (pattern.lastIndex < text.length) {
     const offset = pattern.lastIndex;
@@ -4274,262 +4281,1184 @@ function tokenize(text) {
   }
   return tokens;
 }
-function parseNotation(kind, text) {
-  const tokens = tokenize(text);
-  let cursor = 0;
-  const peek = () => tokens[cursor]?.value ?? "";
-  function fail(expected) {
-    throw new NotationError(tokens[cursor]?.offset ?? text.length, expected);
+var stringIr = (raw) => JSON.stringify(JSON.parse(raw).normalize("NFC"));
+var joinIr = (...parts) => parts.filter((p) => p !== "").join(" ");
+var callIr = (head, args) => joinIr(head, "(", args.join(" , "), ")");
+var COMPARISON_IR = {
+  "=": "=",
+  "<": "<",
+  ">": ">",
+  "!=": "\u2260",
+  "\u2260": "\u2260",
+  "<=": "\u2264",
+  "\u2264": "\u2264",
+  ">=": "\u2265",
+  "\u2265": "\u2265",
+  "\u2208": "#KW_IN"
+};
+var comparisonIr = (op) => Object.prototype.hasOwnProperty.call(COMPARISON_IR, op) ? COMPARISON_IR[op] : void 0;
+function uniqueNames(names2, slots) {
+  return [...new Set(names2.filter((n) => slots.includes(n.slot)).map((n) => n.name))];
+}
+var NotationCollector = class {
+  calls = [];
+  names = [];
+  declared = [];
+  constants = [];
+  owned = false;
+  name(name, offset, slot) {
+    if (name !== void 0) this.names.push({ name, offset, slot });
   }
-  let depth = 0;
-  function nested(parse) {
-    if (++depth > MAX_DEPTH) fail("nesting");
-    parse();
-    depth--;
+  result(tokens, ir, bound) {
+    const names2 = [...this.names].sort((a, b) => a.offset - b.offset);
+    return {
+      owned: this.owned,
+      normalized: tokens.map((t) => t.value).join(" "),
+      references: tokens.filter((t) => t.value.startsWith("@")).map((t) => ({ slug: t.value.slice(1), offset: t.offset })),
+      literals: tokens.filter((t) => t.value.startsWith('"')).map((t) => JSON.parse(t.value)),
+      ir,
+      calls: [...this.calls].sort((a, b) => a.offset - b.offset),
+      predicates: names2.filter((n) => n.slot === "predicate"),
+      names: names2,
+      declared: [...this.declared],
+      bound
+    };
   }
-  function accept(value2) {
-    if (peek() !== value2) return false;
-    cursor++;
+};
+var TokenParser = class {
+  constructor(tokens, text) {
+    this.tokens = tokens;
+    this.text = text;
+  }
+  index = 0;
+  depth = 0;
+  out = new NotationCollector();
+  peek(ahead = 0) {
+    return this.tokens[this.index + ahead]?.value ?? "";
+  }
+  token() {
+    return this.tokens[this.index];
+  }
+  offset() {
+    return this.tokens[this.index]?.offset ?? this.text.length;
+  }
+  next() {
+    return this.tokens[this.index++];
+  }
+  accept(value2) {
+    if (this.peek() !== value2) return false;
+    this.index++;
     return true;
   }
-  function expect(value2) {
-    if (!accept(value2)) fail(value2);
+  expect(value2) {
+    if (!this.accept(value2)) this.fail(value2);
   }
-  function identifier() {
-    if (!NAME.test(peek()) || KEYWORDS.has(peek())) fail("identifier");
-    cursor++;
+  // 입력의 중첩으로 호출 스택이 소진되기 전에 다른 문법 오류와 같은 방식으로 위치를 돌려준다.
+  nested(parse) {
+    if (++this.depth > MAX_DEPTH) throw new NotationError(this.offset(), "nesting");
+    const result = parse();
+    this.depth--;
+    return result;
   }
-  function qualified(call2 = false) {
-    if (peek().startsWith("@")) {
-      cursor++;
-      if (!call2 && peek() !== ".") return;
-      expect(".");
+  list(end, item) {
+    if (this.accept(end)) return [];
+    const items = [item()];
+    while (this.accept(",")) items.push(item());
+    this.expect(end);
+    return items;
+  }
+  finish() {
+    if (this.index < this.tokens.length) this.fail("end");
+  }
+};
+
+// src/concept/notationV1.ts
+var KEYWORDS = new Set(
+  "concept atomic state actions purpose boundary allow restrict immutable operationalPrinciple sync when where then computed external if forbid always after success failure not and or in forall true false null".split(
+    " "
+  )
+);
+var COMPARISONS = /* @__PURE__ */ new Set(["=", "!=", "<", "<=", ">", ">=", "in"]);
+var VALUES = /* @__PURE__ */ new Map([
+  ["true", "#KW_TRUE"],
+  ["false", "#KW_FALSE"],
+  ["null", "#KW_NONE"]
+]);
+var V1Parser = class extends TokenParser {
+  parse(kind) {
+    const ir = this.field(kind);
+    this.finish();
+    return ir;
+  }
+  fail(expected) {
+    throw new NotationError(this.offset(), expected);
+  }
+  field(kind) {
+    switch (kind) {
+      case "managed":
+        return this.managed();
+      case "typeParameters":
+        return this.identifier();
+      case "signatures":
+        return this.signature();
+      case "allow":
+        return this.allow();
+      case "restrict":
+        return this.restrict();
+      case "immutableRules":
+        return this.immutable();
+      case "operationalPrinciple":
+        return this.principle();
+      case "when":
+        return this.event();
+      case "where":
+        return this.condition();
+      case "then":
+        return this.call("action");
     }
-    identifier();
   }
-  function list(end, item) {
-    if (accept(end)) return;
-    item();
-    while (accept(",")) item();
-    expect(end);
+  identifier() {
+    const value2 = this.peek();
+    if (!NAME.test(value2) || KEYWORDS.has(value2)) this.fail("identifier");
+    return this.next().value;
   }
-  function type() {
+  qualified(call = false) {
+    const offset = this.offset();
+    if (this.peek().startsWith("@")) {
+      const at2 = this.next().value;
+      if (!call && this.peek() !== ".") return { ir: at2, offset, nameOffset: offset };
+      this.expect(".");
+      const nameOffset = this.offset();
+      const name2 = this.identifier();
+      return { ir: joinIr(at2, ".", name2), name: name2, target: at2, offset, nameOffset };
+    }
+    const name = this.identifier();
+    return { ir: name, name, offset, nameOffset: offset };
+  }
+  type() {
+    const parts = [];
     do {
-      if (accept("(")) {
-        nested(type);
-        expect(")");
-      } else if (accept("{")) {
-        identifier();
-        while (accept(",")) identifier();
-        expect("}");
-      } else qualified();
-      while (peek() === "[" || peek() === "?") {
-        if (accept("[")) expect("]");
-        else expect("?");
-      }
-    } while (accept("->"));
+      parts.push(this.typeAtom());
+    } while (this.accept("->"));
+    return { ir: parts.join(" \u2192 "), arrows: parts.length - 1 };
   }
-  function declaration() {
-    identifier();
-    expect(":");
-    type();
-  }
-  function call() {
-    qualified(true);
-    expect("(");
-    nested(() => list(")", expression));
-  }
-  function expression() {
-    if (/^(?:"|-?\d)/.test(peek()) || ["true", "false", "null"].includes(peek())) {
-      cursor++;
-      return;
-    }
-    const start = cursor;
-    qualified();
-    if (peek() === "(") {
-      cursor = start;
-      call();
-    }
-  }
-  function failure() {
-    expect("failure");
-    if (!peek().startsWith('"') || !JSON.parse(peek()).trim()) fail("reason");
-    cursor++;
-  }
-  function event() {
-    call();
-    if (!accept("->")) return;
-    if (!accept("success")) return failure();
-    if (accept("(")) {
-      expression();
-      expect(")");
-    }
-  }
-  function predicate() {
-    while (accept("not")) {
-    }
-    if (accept("forall")) {
-      identifier();
-      expect("in");
-      expression();
-      expect(":");
-      nested(condition);
-    } else if (accept("(")) {
-      nested(condition);
-      expect(")");
-    } else {
-      const first = peek();
-      expression();
-      if (COMPARISONS.has(peek())) {
-        cursor++;
-        expression();
-      } else if (/^["0-9-]/.test(first) || first === "null") fail("comparison");
-    }
-  }
-  function conjunction() {
-    predicate();
-    while (accept("and")) predicate();
-  }
-  function condition() {
-    conjunction();
-    while (accept("or")) conjunction();
-  }
-  let owned = false;
-  switch (kind) {
-    case "managed": {
-      const computed = accept("computed");
-      owned = !computed && !accept("external");
-      declaration();
-      if (computed) {
-        expect("=");
-        expression();
-      }
-      break;
-    }
-    case "typeParameters":
-      identifier();
-      break;
-    case "signatures":
-      identifier();
-      expect("(");
-      list(")", declaration);
-      expect("->");
-      expect("success");
-      if (accept("(")) {
-        type();
-        expect(")");
-      }
-      while (accept("|")) failure();
-      break;
-    case "allow":
-      call();
-      if (accept("if")) condition();
-      break;
-    case "restrict":
-      if (accept("forbid")) {
-        call();
-        if (accept("if")) condition();
+  typeAtom() {
+    let atom;
+    if (this.accept("(")) {
+      const inner = this.nested(() => this.type().ir);
+      this.expect(")");
+      atom = `( ${inner} )`;
+    } else if (this.accept("{")) {
+      const names2 = [this.identifier()];
+      while (this.accept(",")) names2.push(this.identifier());
+      this.expect("}");
+      this.out.constants.push(...names2);
+      atom = `{ ${names2.join(" , ")} }`;
+    } else atom = this.qualified().ir;
+    while (this.peek() === "[" || this.peek() === "?") {
+      if (this.accept("[")) {
+        this.expect("]");
+        atom += " [ ]";
       } else {
-        call();
-        expect("if");
-        condition();
-        expect("->");
-        failure();
+        this.expect("?");
+        atom += " ?";
       }
-      break;
-    case "immutableRules":
-      if (!accept("always")) {
-        expect("after");
-        event();
-      }
-      expect(":");
-      condition();
-      break;
-    case "operationalPrinciple":
-      expect("after");
-      event();
-      expect(":");
-      event();
-      break;
-    case "when":
-      event();
-      break;
-    case "where":
-      condition();
-      break;
-    case "then":
-      call();
-      break;
+    }
+    return atom;
   }
-  if (cursor < tokens.length) fail("end");
+  declaration() {
+    const offset = this.offset();
+    const name = this.identifier();
+    this.expect(":");
+    const type = this.type();
+    return { name, offset, ir: `${name} : ${type.ir}`, arrows: type.arrows };
+  }
+  call(role) {
+    const head = this.qualified(true);
+    this.expect("(");
+    const args = this.nested(() => this.list(")", () => this.argument()));
+    this.out.calls.push({
+      name: head.name ?? "",
+      target: head.target,
+      arity: args.length,
+      offset: head.offset,
+      nameOffset: head.nameOffset,
+      role
+    });
+    return callIr(head.ir, args);
+  }
+  argument() {
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "argument");
+    return value2.ir;
+  }
+  operand() {
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "operand");
+    return value2.ir;
+  }
+  expression() {
+    const value2 = this.peek();
+    const offset = this.offset();
+    if (/^(?:"|-?\d)/.test(value2) || VALUES.has(value2)) {
+      this.index++;
+      return { ir: value2.startsWith('"') ? stringIr(value2) : VALUES.get(value2) ?? value2, offset };
+    }
+    const start = this.index;
+    const head = this.qualified();
+    if (this.peek() === "(") {
+      this.index = start;
+      return { ir: this.call("read"), offset };
+    }
+    return { ir: head.ir, name: head.target ? void 0 : head.name, offset };
+  }
+  failure() {
+    this.expect("failure");
+    const reason = this.peek();
+    if (!reason.startsWith('"') || !JSON.parse(reason).trim()) this.fail("reason");
+    this.index++;
+    return `#KW_FAILURE ${stringIr(reason)}`;
+  }
+  // 1판 `-> success`와 결과 없음은 2판의 결과 생략과 같은 내부 표시다.
+  event() {
+    const head = this.call("action");
+    if (!this.accept("->")) return head;
+    if (!this.accept("success")) return `${head} \u2192 ${this.failure()}`;
+    if (!this.accept("(")) return head;
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "result");
+    this.expect(")");
+    return `${head} \u2192 #KW_SUCCESS ( ${value2.ir} )`;
+  }
+  predicate() {
+    let not = "";
+    while (this.accept("not")) not += "#KW_NOT ";
+    return not + this.predicateBody();
+  }
+  predicateBody() {
+    if (this.accept("forall")) {
+      const offset = this.offset();
+      const name = this.identifier();
+      this.out.name(name, offset, "forall");
+      this.expect("in");
+      const domain = this.operand();
+      this.expect(":");
+      return `#KW_FORALL ${name} #KW_IN ${domain} : ${this.nested(() => this.condition())}`;
+    }
+    if (this.accept("(")) {
+      const inner = this.nested(() => this.condition());
+      this.expect(")");
+      return `( ${inner} )`;
+    }
+    const first = this.peek();
+    const left = this.expression();
+    if (COMPARISONS.has(this.peek())) {
+      const op = this.next().value;
+      const right = this.expression();
+      this.out.name(left.name, left.offset, "operand");
+      this.out.name(right.name, right.offset, "operand");
+      return `${left.ir} ${op === "in" ? "#KW_IN" : comparisonIr(op)} ${right.ir}`;
+    }
+    if (/^["0-9-]/.test(first) || first === "null") this.fail("comparison");
+    this.out.name(left.name, left.offset, "predicate");
+    return left.ir;
+  }
+  conjunction() {
+    const parts = [this.predicate()];
+    while (this.accept("and")) parts.push(this.predicate());
+    return parts.join(" #KW_AND ");
+  }
+  condition() {
+    const parts = [this.conjunction()];
+    while (this.accept("or")) parts.push(this.conjunction());
+    return parts.join(" #KW_OR ");
+  }
+  stateKind() {
+    if (this.accept("computed")) return "computed";
+    return this.accept("external") ? "external" : "owned";
+  }
+  managed() {
+    const state = this.stateKind();
+    this.out.owned = state === "owned";
+    const declaration = this.declaration();
+    let ir = declaration.ir;
+    if (state === "computed") {
+      this.expect("=");
+      ir = `#KW_COMPUTED ${declaration.ir} = ${this.operand()}`;
+    } else if (state === "external") ir = `#KW_EXTERNAL ${declaration.ir}`;
+    this.out.declared.push({
+      name: declaration.name,
+      kind: "state",
+      state,
+      arity: declaration.arrows,
+      offset: declaration.offset,
+      constants: [...this.out.constants]
+    });
+    return ir;
+  }
+  signature() {
+    const offset = this.offset();
+    const name = this.identifier();
+    this.expect("(");
+    const params = this.list(")", () => this.declaration().ir);
+    this.expect("->");
+    this.expect("success");
+    let success = "#KW_SUCCESS";
+    if (this.accept("(")) {
+      success = `#KW_SUCCESS ( ${this.type().ir} )`;
+      this.expect(")");
+    }
+    const branches = [success];
+    while (this.accept("|")) branches.push(this.failure());
+    this.out.declared.push({
+      name,
+      kind: "action",
+      arity: params.length,
+      offset,
+      constants: [...this.out.constants]
+    });
+    return `${callIr(name, params)} \u2192 ${branches.join(" | ")}`;
+  }
+  allow() {
+    const head = this.call("action");
+    return this.accept("if") ? `${head} #KW_WHERE : ${this.condition()}` : head;
+  }
+  restrict() {
+    if (this.accept("forbid")) {
+      const head2 = this.call("action");
+      return this.accept("if") ? `#KW_FORBID ${head2} #KW_WHERE : ${this.condition()}` : `#KW_FORBID ${head2}`;
+    }
+    const head = this.call("action");
+    this.expect("if");
+    const condition = this.condition();
+    this.expect("->");
+    return `${head} #KW_WHERE : ${condition} \u2192 ${this.failure()}`;
+  }
+  immutable() {
+    let head = "#KW_ALWAYS";
+    if (!this.accept("always")) {
+      this.expect("after");
+      head = `#KW_AFTER ${this.event()}`;
+    }
+    this.expect(":");
+    return `${head} : ${this.condition()}`;
+  }
+  // 1판 `after E1: E2`는 2판 장면 `E1 뒤 E2`와 같은 꼴의 내부 표시다.
+  principle() {
+    this.expect("after");
+    const first = this.event();
+    this.expect(":");
+    return `#KW_AFTER ${first} , ${this.event()}`;
+  }
+};
+function parseNotationV1(kind, text) {
+  const tokens = tokenize(text, 1);
+  const parser = new V1Parser(tokens, text);
+  const ir = parser.parse(kind);
+  return parser.out.result(tokens, ir, []);
+}
+
+// src/concept/notationKeywords.ts
+var WORDS = {
+  ko: {
+    KW_WHERE: "\uC870\uAC74",
+    KW_COMPUTED: "\uACC4\uC0B0",
+    KW_EXTERNAL: "\uC785\uB825",
+    KW_FAILURE: "\uC2E4\uD328",
+    KW_AFTER: "\uB4A4",
+    KW_FORBID: "\uAE08\uC9C0",
+    KW_ALWAYS: "\uD56D\uC0C1",
+    KW_NOT: "\uC544\uB2D8",
+    KW_AND: "\uADF8\uB9AC\uACE0",
+    KW_OR: "\uB610\uB294",
+    KW_FORALL: "\uBAA8\uB4E0",
+    KW_TRUE: "\uCC38",
+    KW_FALSE: "\uAC70\uC9D3",
+    KW_NONE: "\uC5C6\uC74C"
+  },
+  en: {
+    KW_WHERE: "where",
+    KW_COMPUTED: "computed",
+    KW_EXTERNAL: "external",
+    KW_FAILURE: "failure",
+    KW_AFTER: "after",
+    KW_FORBID: "forbid",
+    KW_ALWAYS: "always",
+    KW_NOT: "not",
+    KW_AND: "and",
+    KW_OR: "or",
+    KW_FORALL: "forall",
+    KW_IN: "in",
+    KW_TRUE: "true",
+    KW_FALSE: "false",
+    KW_NONE: "none"
+  }
+};
+var NAMES = {
+  ko: reverse(WORDS.ko),
+  en: reverse(WORDS.en)
+};
+function reverse(table) {
+  return new Map(Object.entries(table).map(([name, word]) => [word, name]));
+}
+var otherLanguage = (language) => language === "ko" ? "en" : "ko";
+function keywordWord(language, name) {
+  return WORDS[language][name];
+}
+function keywordName(language, word) {
+  return NAMES[language].get(word);
+}
+function keywordSpelling(language, name) {
+  return keywordWord(language, name) ?? (name === "KW_IN" ? "\u2208" : name);
+}
+var LEGACY_REPLACEMENT = {
+  if: { ko: "\uC870\uAC74:", en: "where:" },
+  null: { ko: "\uC5C6\uC74C", en: "none" },
+  success: { ko: "\uC644\uB8CC", en: "done" }
+};
+function legacyReplacement(word, language) {
+  return Object.prototype.hasOwnProperty.call(LEGACY_REPLACEMENT, word) ? LEGACY_REPLACEMENT[word][language] : void 0;
+}
+
+// src/concept/notationV2.ts
+var STATE_HEADS = [
+  ["KW_COMPUTED", "computed"],
+  ["KW_EXTERNAL", "external"]
+];
+var CONSTANTS = ["KW_TRUE", "KW_FALSE", "KW_NONE"];
+function lookahead(tokens, language) {
+  const other = otherLanguage(language);
+  for (const { value: value2, offset } of tokens) {
+    if (value2.startsWith("@")) throw new NotationError(offset, value2, "E_AT_REFERENCE");
+    const replacement = legacyReplacement(value2, language);
+    if (replacement) throw new NotationError(offset, value2, "E_LEGACY_WORD", [value2, replacement]);
+    const foreign = keywordName(other, value2);
+    if (foreign)
+      throw new NotationError(offset, value2, "E_KEYWORD_LANGUAGE", [
+        value2,
+        keywordSpelling(language, foreign),
+        other,
+        language
+      ]);
+  }
+}
+var V2Parser = class extends TokenParser {
+  constructor(tokens, text, language, mode) {
+    super(tokens, text);
+    this.language = language;
+    this.mode = mode;
+  }
+  branches;
+  parse(kind) {
+    const ir = this.field(kind);
+    this.finish();
+    if (this.branches) checkBranches(this.branches);
+    return ir;
+  }
+  // 띄어 쓴 이름은 일반 문법 오류 대신 뒤 이름 자리에 알린다.
+  fail(expected) {
+    const token = this.token();
+    const previous = this.tokens[this.index - 1];
+    if (token && previous && this.isPlainName(token.value) && this.isPlainName(previous.value))
+      throw new NotationError(token.offset, expected, "E_SPACE_IN_NAME");
+    throw new NotationError(this.offset(), expected);
+  }
+  field(kind) {
+    switch (kind) {
+      case "managed":
+        return this.managed();
+      case "typeParameters":
+        return this.name().name;
+      case "signatures":
+        return this.signature();
+      case "allow":
+        return this.where(this.call("action"));
+      case "restrict":
+        return this.restrict();
+      case "immutableRules":
+        return this.immutable();
+      case "operationalPrinciple":
+        return this.scene();
+      case "when":
+        return this.event().ir;
+      case "where":
+        return this.condition();
+      case "then":
+        return this.call("action");
+    }
+  }
+  isPlainName(value2) {
+    return NAME.test(value2) && !keywordName(this.language, value2);
+  }
+  isKw(name) {
+    const word = keywordWord(this.language, name);
+    return word !== void 0 && this.peek() === word;
+  }
+  acceptKw(name) {
+    if (!this.isKw(name)) return false;
+    this.index++;
+    return true;
+  }
+  expectKw(name) {
+    if (!this.acceptKw(name)) this.fail(keywordSpelling(this.language, name));
+  }
+  acceptArrow() {
+    return this.accept("\u2192") || this.accept("->");
+  }
+  name() {
+    const token = this.token();
+    if (!token || !NAME.test(token.value)) this.fail("identifier");
+    if (keywordName(this.language, token.value))
+      throw new NotationError(token.offset, "identifier", "E_RESERVED_AS_NAME", [token.value]);
+    this.index++;
+    if (this.mode === "concept" && this.peek() === ".") {
+      const member = this.peek(1);
+      throw new NotationError(token.offset, "identifier", "E_DOTTED_NAME", [
+        token.value,
+        NAME.test(member) ? member : ""
+      ]);
+    }
+    return { name: token.value, offset: token.offset };
+  }
+  target() {
+    const first = this.name();
+    const plain = { ir: first.name, name: first.name, offset: first.offset };
+    if (this.mode !== "feature" || !this.accept(".")) return { ...plain, nameOffset: first.offset };
+    const member = this.name();
+    return {
+      ir: `${first.name} . ${member.name}`,
+      name: member.name,
+      target: first.name,
+      offset: first.offset,
+      nameOffset: member.offset
+    };
+  }
+  call(role) {
+    return this.callFrom(this.target(), role);
+  }
+  callFrom(head, role) {
+    this.expect("(");
+    const args = this.nested(() => this.list(")", () => this.argument()));
+    this.out.calls.push({
+      name: head.name,
+      target: head.target,
+      arity: args.length,
+      offset: head.offset,
+      nameOffset: head.nameOffset,
+      role
+    });
+    return callIr(head.ir, args);
+  }
+  argument() {
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "argument");
+    return value2.ir;
+  }
+  operand() {
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "operand");
+    return value2.ir;
+  }
+  expression() {
+    const value2 = this.peek();
+    const offset = this.offset();
+    if (value2.startsWith('"') || /^-?\d/.test(value2)) {
+      this.index++;
+      return { ir: value2.startsWith('"') ? stringIr(value2) : value2, offset, literal: true };
+    }
+    const constant = CONSTANTS.find((name) => this.acceptKw(name));
+    if (constant) return { ir: `#${constant}`, offset, literal: constant === "KW_NONE" };
+    const head = this.target();
+    if (this.peek() === "(") return { ir: this.callFrom(head, "read"), offset, literal: false };
+    if (head.target !== void 0) this.fail("(");
+    return { ir: head.name, name: head.name, offset, literal: false };
+  }
+  condition() {
+    const parts = [this.conjunction()];
+    while (this.acceptKw("KW_OR")) parts.push(this.conjunction());
+    return parts.join(" #KW_OR ");
+  }
+  conjunction() {
+    const parts = [this.negation()];
+    while (this.acceptKw("KW_AND")) parts.push(this.negation());
+    return parts.join(" #KW_AND ");
+  }
+  negation() {
+    let not = "";
+    while (this.acceptKw("KW_NOT")) not += "#KW_NOT ";
+    return not + this.atomCondition();
+  }
+  atomCondition() {
+    if (this.acceptKw("KW_FORALL")) return this.forall();
+    if (this.accept("(")) {
+      const inner = this.nested(() => this.condition());
+      this.expect(")");
+      return `( ${inner} )`;
+    }
+    const left = this.expression();
+    const op = this.comparison();
+    if (op) {
+      const right = this.expression();
+      this.out.name(left.name, left.offset, "operand");
+      this.out.name(right.name, right.offset, "operand");
+      return `${left.ir} ${op} ${right.ir}`;
+    }
+    if (left.literal) this.fail("comparison");
+    this.out.name(left.name, left.offset, "predicate");
+    return left.ir;
+  }
+  forall() {
+    const variable = this.name();
+    this.out.name(variable.name, variable.offset, "forall");
+    if (!this.accept("\u2208") && !this.acceptKw("KW_IN"))
+      this.fail(keywordSpelling(this.language, "KW_IN"));
+    const domain = this.operand();
+    this.expect(":");
+    return `#KW_FORALL ${variable.name} #KW_IN ${domain} : ${this.nested(() => this.condition())}`;
+  }
+  comparison() {
+    if (this.acceptKw("KW_IN")) return "#KW_IN";
+    const op = comparisonIr(this.peek());
+    if (op) this.index++;
+    return op;
+  }
+  type() {
+    const parts = [this.typeAtom()];
+    while (this.acceptArrow()) parts.push(this.typeAtom());
+    return { ir: parts.join(" \u2192 "), arrows: parts.length - 1 };
+  }
+  typeAtom() {
+    let atom;
+    if (this.accept("(")) {
+      const inner = this.nested(() => this.type().ir);
+      this.expect(")");
+      atom = `( ${inner} )`;
+    } else if (this.accept("{")) {
+      const names2 = [this.name().name];
+      while (this.accept(",")) names2.push(this.name().name);
+      this.expect("}");
+      this.out.constants.push(...names2);
+      atom = `{ ${names2.join(" , ")} }`;
+    } else atom = this.name().name;
+    while (this.peek() === "[" || this.peek() === "?") {
+      if (this.accept("[")) {
+        this.expect("]");
+        atom += " [ ]";
+      } else {
+        this.index++;
+        atom += " ?";
+      }
+    }
+    return atom;
+  }
+  failure() {
+    this.expectKw("KW_FAILURE");
+    const reason = this.peek();
+    if (!reason.startsWith('"') || !JSON.parse(reason).trim()) this.fail("reason");
+    this.index++;
+    return `#KW_FAILURE ${stringIr(reason)}`;
+  }
+  // 결과를 적지 않은 사건은 실패가 아닌 결과 아무것이나다.
+  event() {
+    const head = this.call("action");
+    if (!this.acceptArrow()) return { ir: head, outcome: false };
+    return { ir: `${head} \u2192 ${this.outcome()}`, outcome: true };
+  }
+  outcome() {
+    if (this.isKw("KW_FAILURE")) return this.failure();
+    const result = this.name();
+    if (!this.accept("(")) return result.name;
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "result");
+    this.expect(")");
+    return `${result.name} ( ${value2.ir} )`;
+  }
+  stateKind() {
+    for (const [keyword, state] of STATE_HEADS) {
+      if (!this.isKw(keyword)) continue;
+      if (this.peek(1) === ":")
+        throw new NotationError(this.offset(), "identifier", "E_RESERVED_AS_NAME", [this.peek()]);
+      this.index++;
+      return state;
+    }
+    return "owned";
+  }
+  managed() {
+    const state = this.stateKind();
+    this.out.owned = state === "owned";
+    const name = this.name();
+    this.expect(":");
+    const type = this.type();
+    let ir = `${name.name} : ${type.ir}`;
+    if (state === "computed") {
+      this.expect("=");
+      ir = `#KW_COMPUTED ${ir} = ${this.operand()}`;
+    } else if (state === "external") ir = `#KW_EXTERNAL ${ir}`;
+    this.out.declared.push({
+      name: name.name,
+      kind: "state",
+      state,
+      arity: type.arrows,
+      offset: name.offset,
+      constants: [...this.out.constants]
+    });
+    return ir;
+  }
+  signature() {
+    const name = this.name();
+    this.expect("(");
+    const params = this.list(")", () => this.parameter());
+    if (!this.acceptArrow()) this.fail("\u2192");
+    const branches = [this.branch()];
+    while (this.accept("|")) branches.push(this.branch());
+    this.branches = branches;
+    this.out.declared.push({
+      name: name.name,
+      kind: "action",
+      arity: params.length,
+      offset: name.offset,
+      constants: [...this.out.constants]
+    });
+    return `${callIr(name.name, params)} \u2192 ${branches.map((b) => b.ir).join(" | ")}`;
+  }
+  // 이름 다음이 `:`이면 `이름: 타입`, 아니면 타입만 쓴 매개변수다.
+  parameter() {
+    if (!NAME.test(this.peek()) || this.peek(1) !== ":") return this.type().ir;
+    const name = this.name();
+    this.expect(":");
+    return `${name.name} : ${this.type().ir}`;
+  }
+  branch() {
+    const offset = this.offset();
+    if (this.isKw("KW_FAILURE")) {
+      const ir2 = this.failure();
+      const reason = JSON.parse(this.tokens[this.index - 1].value);
+      return { ir: ir2, failure: true, key: `failure:${reason.normalize("NFC")}`, offset };
+    }
+    const result = this.name();
+    let ir = result.name;
+    if (this.accept("(")) {
+      ir = `${result.name} ( ${this.type().ir} )`;
+      this.expect(")");
+    }
+    return { ir, failure: false, key: `result:${result.name}`, offset };
+  }
+  where(head) {
+    if (!this.acceptKw("KW_WHERE")) return head;
+    this.expect(":");
+    return `${head} #KW_WHERE : ${this.condition()}`;
+  }
+  restrict() {
+    if (this.acceptKw("KW_FORBID")) return this.where(`#KW_FORBID ${this.call("action")}`);
+    const head = this.call("action");
+    this.expectKw("KW_WHERE");
+    this.expect(":");
+    const condition = this.condition();
+    if (!this.acceptArrow()) this.fail("\u2192");
+    return `${head} #KW_WHERE : ${condition} \u2192 ${this.failure()}`;
+  }
+  // ko는 사건 뒤에 `뒤`, en은 사건 앞에 `after`를 둔다. 내부 표시는 같다.
+  immutable() {
+    if (this.acceptKw("KW_ALWAYS")) {
+      this.expect(":");
+      return `#KW_ALWAYS : ${this.condition()}`;
+    }
+    const event = this.afterEvent();
+    this.expect(":");
+    return `#KW_AFTER ${event} : ${this.condition()}`;
+  }
+  afterEvent() {
+    if (this.language === "en") {
+      this.expectKw("KW_AFTER");
+      return this.event().ir;
+    }
+    const event = this.event().ir;
+    this.expectKw("KW_AFTER");
+    return event;
+  }
+  // 앞 사건들이 적힌 순서대로 먼저 일어나고 마지막 사건이 지켜보는 장면이다 — 마지막 사건은 결과를 꼭 적는다.
+  scene() {
+    const events = this.language === "en" ? this.sceneEn() : this.sceneKo();
+    if (!events[events.length - 1].outcome) this.fail("\u2192");
+    const last = events.length - 1;
+    return events.map((e, i) => i < last ? `#KW_AFTER ${e.ir}` : e.ir).join(" , ");
+  }
+  sceneKo() {
+    const events = [this.event()];
+    while (this.acceptKw("KW_AFTER")) events.push(this.event());
+    return events;
+  }
+  sceneEn() {
+    const events = [];
+    while (this.acceptKw("KW_AFTER")) {
+      events.push(this.event());
+      this.expect(",");
+    }
+    return [...events, this.event()];
+  }
+};
+function checkBranches(branches) {
+  if (!branches.some((b) => !b.failure))
+    throw new NotationError(branches[0].offset, "branch", "E_NO_SUCCESS_BRANCH");
+  const seen = /* @__PURE__ */ new Set();
+  for (const branch of branches) {
+    if (seen.has(branch.key))
+      throw new NotationError(branch.offset, "branch", "E_DUPLICATE_BRANCH");
+    seen.add(branch.key);
+  }
+}
+function boundNames(kind, mode, names2) {
+  if (mode !== "feature") return [];
+  if (kind === "when") return uniqueNames(names2, ["argument", "result"]);
+  if (kind === "where") return uniqueNames(names2, ["argument", "operand", "forall"]);
+  return [];
+}
+function parseNotationV2(kind, text, language, mode) {
+  const tokens = tokenize(text, 2);
+  lookahead(tokens, language);
+  const parser = new V2Parser(tokens, text, language, mode);
+  const parsed = parser.out.result(tokens, parser.parse(kind), []);
+  return { ...parsed, bound: boundNames(kind, mode, parsed.names) };
+}
+
+// src/concept/notationParser.ts
+function parseNotation(kind, text, options = {}) {
+  if (options.version === 2)
+    return parseNotationV2(kind, text, options.language ?? "ko", options.mode ?? "concept");
+  return parseNotationV1(kind, text);
+}
+
+// src/concept/notationMessages.ts
+function particle(word, withFinal, withoutFinal) {
+  const code = word.charCodeAt(word.length - 1);
+  const hangul = code >= 44032 && code <= 55203;
+  return word + (hangul && (code - 44032) % 28 !== 0 ? withFinal : withoutFinal);
+}
+var withTopic = (word) => particle(word, "\uC740", "\uB294");
+var withObject = (word) => particle(word, "\uC744", "\uB97C");
+var LABELS = {
+  identifier: ["\uC2DD\uBCC4\uC790", "identifier"],
+  end: ["\uC785\uB825 \uB05D", "end"],
+  comparison: ["\uBE44\uAD50 \uC5F0\uC0B0\uC790", "comparison"]
+};
+var label = (expected, ko3) => {
+  const pair2 = Object.prototype.hasOwnProperty.call(LABELS, expected) ? LABELS[expected] : void 0;
+  return pair2 ? pair2[ko3 ? 0 : 1] : expected;
+};
+var KO = {
+  E_TOKEN: () => "\uC62C\uBC14\uB978 \uD1A0\uD070 \uD544\uC694",
+  E_SYNTAX: ([x]) => `${label(x, true)} \uD544\uC694`,
+  E_NESTING: () => "\uC911\uCCA9\uC774 \uB108\uBB34 \uAE4A\uC2B5\uB2C8\uB2E4",
+  E_EMPTY_REASON: () => "\uC0AC\uC720 \uBB38\uC790\uC5F4 \uD544\uC694",
+  E_RESERVED_AS_NAME: ([x]) => `\uC608\uC57D\uC5B4 ${withTopic(x)} \uC774\uB984\uC73C\uB85C \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4`,
+  E_KEYWORD_LANGUAGE: ([x, y, table, doc]) => `${withTopic(x)} ${table} \uD45C\uC758 \uC608\uC57D\uC5B4\uC785\uB2C8\uB2E4 \u2014 \uC774 \uBB38\uC11C(${doc})\uB294 ${y}`,
+  E_LEGACY_WORD: ([x, y]) => `1\uD310 \uB0B1\uB9D0 ${x} \u2014 2\uD310\uC740 ${x === "success" ? `\uACB0\uACFC \uC774\uB984(\uC608: ${y})` : y}`,
+  E_AT_REFERENCE: () => "2\uD310\uC5D0\uB294 @\uC774\uB984\uD45C\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4",
+  E_LEGACY_PREFIX: () => "2\uD310\uC5D0\uB294 formal: \uC811\uB450\uC5B4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4",
+  E_DOTTED_NAME: ([x, y]) => `\uAC1C\uB150 \uBB38\uC11C\uC5D0\uB294 \uC810 \uBD99\uC740 \uC774\uB984(${x}.${y})\uC744 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4`,
+  E_SPACE_IN_NAME: () => "\uC774\uB984\uC5D0\uB294 \uB744\uC5B4\uC4F0\uAE30\uB97C \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uBD99\uC5EC \uC501\uB2C8\uB2E4",
+  E_NO_SUCCESS_BRANCH: () => "\uC2E4\uD328\uAC00 \uC544\uB2CC \uACB0\uACFC\uAC00 \uD558\uB098 \uC774\uC0C1 \uD544\uC694\uD569\uB2C8\uB2E4",
+  E_DUPLICATE_BRANCH: () => "\uAC19\uC740 \uACB0\uACFC \uAC08\uB798\uAC00 \uB450 \uBC88 \uC788\uC2B5\uB2C8\uB2E4",
+  E_PLAIN_NOT_CRITERION: () => "2\uD310 \uADDC\uCE59 \uCE78\uC758 \uD3C9\uBB38\uC740 \uD310\uC815 \uC774\uB984\uC758 \uAE30\uC900 \uC904(plain: \uC774\uB984: \uBB38\uC7A5)\uBFD0\uC785\uB2C8\uB2E4",
+  E_VERSION: ([x]) => `\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uD45C\uAE30 \uD310 ${x}\uC785\uB2C8\uB2E4 \u2014 notationVersion\uC740 1 \uB610\uB294 2\uC785\uB2C8\uB2E4`,
+  E_LANGUAGE: () => '2\uD310 \uBB38\uC11C\uC5D0\uB294 notationLanguage("ko" \uB610\uB294 "en")\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4',
+  E_V1_FIELD: () => "1\uD310 \uBB38\uC11C\uC5D0\uB294 notationLanguage\xB7\uC5EC\uB7EC \uC904 \uC791\uB3D9 \uC6D0\uB9AC\uB97C \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4",
+  E_ATOMIC_V2: () => "2\uD310 \uAC1C\uB150\uC5D0\uB294 atomic\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uBAA8\uB4E0 \uAC1C\uB150\uC740 \uB3C5\uB9BD\uC785\uB2C8\uB2E4",
+  E_SYNC_IN_CONCEPT: () => "2\uD310 \uAC1C\uB150\uC5D0\uB294 \uB9DE\uBB3C\uB9BC(sync) \uCE78\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4",
+  E_CATEGORY_FEATURE: () => "2\uD310 \uAC1C\uB150\uC740 \uBD84\uB958 feature\uB97C \uC4F0\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4 \u2014 behavior\uB85C \uC501\uB2C8\uB2E4",
+  E_DUPLICATE_NAME: () => "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4",
+  E_DUPLICATE_DECLARATION: ([x]) => `\uAC19\uC740 \uC774\uB984\uC758 \uC0C1\uD0DC\xB7\uD589\uB3D9\uC774 \uC774\uBBF8 \uC788\uC2B5\uB2C8\uB2E4: ${x}`,
+  E_CRITERION_MISSING: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 plain: ${x}: \uD55C \uBB38\uC7A5`,
+  E_CRITERION_UNUSED: ([x]) => `\uAE30\uC900 \uC904 ${withObject(x)} \uBD80\uB974\uB294 \uD615\uC2DD \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4`,
+  E_CRITERION_DUPLICATE: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC774\uBBF8 \uC788\uC2B5\uB2C8\uB2E4`,
+  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4`,
+  W_ARITY: ([x, n, m]) => `${withTopic(x)} \uC778\uC790 ${n}\uAC1C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4 (${m}\uAC1C)`,
+  W_V1_REFERENCE: ([x]) => `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`
+};
+var EN = {
+  E_TOKEN: () => "Expected token",
+  E_SYNTAX: ([x]) => `Expected ${label(x, false)}`,
+  E_NESTING: () => "Nesting is too deep",
+  E_EMPTY_REASON: () => "Expected reason",
+  E_RESERVED_AS_NAME: ([x]) => `Reserved word ${x} cannot be a name`,
+  E_KEYWORD_LANGUAGE: ([x, y, table, doc]) => `${x} is a reserved word of the ${table} table \u2014 this document (${doc}) uses ${y}`,
+  E_LEGACY_WORD: ([x, y]) => `Version 1 word ${x} \u2014 use ${x === "success" ? `a result name (e.g. ${y})` : y}`,
+  E_AT_REFERENCE: () => "Version 2 has no @slug \u2014 connections between concepts belong in a feature's sync",
+  E_LEGACY_PREFIX: () => "Version 2 has no formal: prefix",
+  E_DOTTED_NAME: ([x, y]) => `A concept cannot use a dotted name (${x}.${y}) \u2014 connections between concepts belong in a feature's sync`,
+  E_SPACE_IN_NAME: () => "Names cannot contain spaces",
+  E_NO_SUCCESS_BRANCH: () => "Expected at least one non-failure result",
+  E_DUPLICATE_BRANCH: () => "Duplicate result branch",
+  E_PLAIN_NOT_CRITERION: () => "Plain entries in version 2 rule fields must be criterion lines (plain: name: sentence)",
+  E_VERSION: ([x]) => `Unsupported notationVersion ${x} \u2014 use 1 or 2`,
+  E_LANGUAGE: () => 'Version 2 documents require notationLanguage ("ko" or "en")',
+  E_V1_FIELD: () => "Version 1 documents cannot use notationLanguage or a multi-line principle",
+  E_ATOMIC_V2: () => "Version 2 concepts have no atomic flag",
+  E_SYNC_IN_CONCEPT: () => "Version 2 concepts have no sync \u2014 put it in a feature",
+  E_CATEGORY_FEATURE: () => "Version 2 concepts cannot use category feature \u2014 use behavior",
+  E_DUPLICATE_NAME: () => "Empty or duplicate name",
+  E_DUPLICATE_DECLARATION: ([x]) => `Duplicate state or action name: ${x}`,
+  E_CRITERION_MISSING: ([x]) => `Judgment ${x} has no criterion line \u2014 plain: ${x}: one sentence`,
+  E_CRITERION_UNUSED: ([x]) => `No formal entry uses criterion ${x}`,
+  E_CRITERION_DUPLICATE: ([x]) => `Duplicate criterion line for ${x}`,
+  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync`,
+  W_ARITY: ([x, n, m]) => `${x} takes ${n} arguments (got ${m})`,
+  W_V1_REFERENCE: ([x]) => `Move the reference to ${x} into a feature's sync when upgrading to version 2`
+};
+function notationMessage(code, detail, locale) {
+  return (locale === "ko" ? KO : EN)[code](detail);
+}
+
+// src/concept/notationV2Checks.ts
+var RULE_KINDS = /* @__PURE__ */ new Set([
+  "managed",
+  "allow",
+  "restrict",
+  "immutableRules",
+  "operationalPrinciple"
+]);
+var CRITERION = /^(\s*)([\p{L}_][\p{L}\p{M}\p{N}_]*)\s*:([\s\S]*)$/u;
+var at = (field, code, detail = []) => ({
+  field,
+  position: 1,
+  code,
+  detail
+});
+function parseCriterion(text, language) {
+  const match = CRITERION.exec(text);
+  const sentence = match?.[3].trim() ?? "";
+  if (!match || !sentence || /[\r\n]/.test(sentence))
+    throw new NotationError(0, "criterion", "E_PLAIN_NOT_CRITERION");
+  const offset = match[1].length;
+  const name = match[2].normalize("NFC");
+  checkCriterionName(name, offset, language);
   return {
-    owned,
-    normalized: tokens.map((t) => t.value).join(" "),
-    references: tokens.filter((t) => t.value.startsWith("@")).map((t) => ({ slug: t.value.slice(1), offset: t.offset })),
-    literals: tokens.filter((t) => t.value.startsWith('"')).map((t) => JSON.parse(t.value))
+    name,
+    offset,
+    text: sentence,
+    ir: `#KW_CRITERION ${name} : ${JSON.stringify(sentence.normalize("NFC"))}`
   };
+}
+function checkCriterionName(name, offset, language) {
+  const replacement = legacyReplacement(name, language);
+  if (replacement) throw new NotationError(offset, name, "E_LEGACY_WORD", [name, replacement]);
+  const other = otherLanguage(language);
+  const foreign = keywordName(other, name);
+  if (foreign)
+    throw new NotationError(offset, name, "E_KEYWORD_LANGUAGE", [
+      name,
+      keywordSpelling(language, foreign),
+      other,
+      language
+    ]);
+  if (keywordName(language, name))
+    throw new NotationError(offset, name, "E_RESERVED_AS_NAME", [name]);
+}
+function duplicateIndexes(names2) {
+  const seen = /* @__PURE__ */ new Set();
+  return names2.flatMap((name, i) => {
+    const key = name.trim().normalize("NFC");
+    const duplicate = !key || seen.has(key);
+    seen.add(key);
+    return duplicate ? [i] : [];
+  });
+}
+function documentIssuesV2(c) {
+  const language = c.notationLanguage;
+  return [
+    ...language === "ko" || language === "en" ? [] : [at("notationLanguage", "E_LANGUAGE")],
+    ...c.atomic === void 0 ? [] : [at("atomic", "E_ATOMIC_V2")],
+    ...c.sync === void 0 ? [] : [at("sync", "E_SYNC_IN_CONCEPT")],
+    ...c.category.flatMap(
+      (category, i) => category === "feature" ? [at(`category[${i}]`, "E_CATEGORY_FEATURE")] : []
+    ),
+    ...duplicateIndexes(c.typeParameters ?? []).map(
+      (i) => at(`typeParameters[${i}]`, "E_DUPLICATE_NAME")
+    )
+  ];
+}
+function v1FieldIssues(c) {
+  return [
+    ...c.notationLanguage === void 0 ? [] : [at("notationLanguage", "E_V1_FIELD")],
+    ...Array.isArray(c.principle.operationalPrinciple) ? [at("principle.operationalPrinciple", "E_V1_FIELD")] : []
+  ];
+}
+var position = (entry2, offset) => 1 + entry2.prefixLength + offset;
+function declarationIssues(entries) {
+  const seen = /* @__PURE__ */ new Set();
+  return entries.flatMap(
+    (entry2) => (entry2.parsed?.declared ?? []).flatMap((declaration) => {
+      const duplicate = seen.has(declaration.name);
+      seen.add(declaration.name);
+      return duplicate ? [
+        {
+          field: entry2.field,
+          position: position(entry2, declaration.offset),
+          code: "E_DUPLICATE_DECLARATION",
+          detail: [declaration.name]
+        }
+      ] : [];
+    })
+  );
+}
+var declarations = (entries) => entries.flatMap((e) => e.parsed?.declared ?? []);
+var declaredOf = (entries) => ({
+  names: new Set(declarations(entries).map((d) => d.name)),
+  states: new Set(
+    declarations(entries).filter((d) => d.kind === "state").map((d) => d.name)
+  )
+});
+function judgmentsOf(entry2, declared) {
+  const parsed = entry2.parsed;
+  if (!parsed) return [];
+  const placeholders = new Set(
+    parsed.names.filter((n) => n.slot !== "operand" && n.slot !== "predicate").map((n) => n.name)
+  );
+  return [
+    ...parsed.calls.filter((call) => call.target === void 0 && !declared.names.has(call.name)),
+    ...parsed.predicates.filter((p) => !declared.states.has(p.name) && !placeholders.has(p.name))
+  ].sort((a, b) => a.offset - b.offset).map(({ name, offset }) => ({ name, field: entry2.field, position: position(entry2, offset) }));
+}
+function firstJudgments(entries, declared) {
+  const first = /* @__PURE__ */ new Map();
+  for (const entry2 of entries.filter((e) => RULE_KINDS.has(e.kind)))
+    for (const judgment of judgmentsOf(entry2, declared))
+      if (!first.has(judgment.name)) first.set(judgment.name, judgment);
+  return first;
+}
+function criterionIssues(entries) {
+  const declared = declaredOf(entries);
+  const judgments = firstJudgments(entries, declared);
+  const criteria = entries.filter((e) => RULE_KINDS.has(e.kind) && e.criterion);
+  const named = new Set(criteria.map((e) => e.criterion?.name));
+  const missing = [...judgments.values()].filter((j) => !named.has(j.name)).map((j) => ({
+    field: j.field,
+    position: j.position,
+    code: "E_CRITERION_MISSING",
+    detail: [j.name]
+  }));
+  const seen = /* @__PURE__ */ new Set();
+  const lines = criteria.flatMap((entry2) => {
+    const { name, offset } = entry2.criterion;
+    const duplicate = seen.has(name);
+    seen.add(name);
+    if (!duplicate && judgments.has(name) && !declared.names.has(name)) return [];
+    const code = duplicate ? "E_CRITERION_DUPLICATE" : "E_CRITERION_UNUSED";
+    return [{ field: entry2.field, position: position(entry2, offset), code, detail: [name] }];
+  });
+  return [...missing, ...lines];
+}
+function arityWarnings(entries) {
+  const declared = /* @__PURE__ */ new Map();
+  for (const d of entries.flatMap((e) => e.parsed?.declared ?? []))
+    if (!declared.has(d.name)) declared.set(d.name, d.arity);
+  return entries.filter((e) => RULE_KINDS.has(e.kind)).flatMap(
+    (entry2) => (entry2.parsed?.calls ?? []).flatMap((call) => {
+      const arity = call.target === void 0 ? declared.get(call.name) : void 0;
+      return arity === void 0 || arity === call.arity ? [] : [
+        {
+          field: entry2.field,
+          position: position(entry2, call.offset),
+          code: "W_ARITY",
+          detail: [call.name, String(arity), String(call.arity)]
+        }
+      ];
+    })
+  );
 }
 
 // src/concept/notation.ts
 var FORMAL = "formal: ";
 var PLAIN = "plain: ";
 function ruleValue(c, raw) {
+  if (c.notationVersion === 2)
+    return raw.startsWith(PLAIN) ? { formal: false, text: raw.slice(PLAIN.length) } : { formal: true, text: raw };
   if (c.notationVersion === 1) {
     if (raw.startsWith(FORMAL)) return { formal: true, text: raw.slice(FORMAL.length) };
     if (raw.startsWith(PLAIN)) return { formal: false, text: raw.slice(PLAIN.length) };
   }
   return { formal: false, text: raw };
 }
-function entry(field, kind, raw, c) {
-  const value2 = c ? ruleValue(c, raw) : { formal: true, text: raw };
+function notationLanguageOf(c, fallback = "ko") {
+  return c.notationLanguage === "ko" || c.notationLanguage === "en" ? c.notationLanguage : fallback;
+}
+var V1_CONTEXT = { version: 1, language: "ko" };
+var formalValue = (raw) => ({ formal: true, text: raw });
+var contextOf = (c, locale) => ({
+  version: c.notationVersion,
+  language: notationLanguageOf(c, locale)
+});
+function read(item, ctx) {
+  if (ctx.version !== 2) return item.formal ? { parsed: parseNotation(item.kind, item.text) } : {};
+  if (!item.formal) return { criterion: parseCriterion(item.text, ctx.language) };
+  if (item.text.startsWith(FORMAL)) throw new NotationError(0, FORMAL, "E_LEGACY_PREFIX");
+  return {
+    parsed: parseNotation(item.kind, item.text, {
+      version: 2,
+      language: ctx.language,
+      mode: "concept"
+    })
+  };
+}
+function entry(field, kind, raw, value2, ctx) {
   const item = {
     field,
     kind,
     ...value2,
     prefixLength: raw.length - value2.text.length
   };
-  if (value2.formal) {
-    try {
-      item.parsed = parseNotation(kind, value2.text);
-    } catch (error) {
-      if (!(error instanceof NotationError)) throw error;
-      item.error = error;
-    }
+  try {
+    return { ...item, ...read(item, ctx) };
+  } catch (error) {
+    if (!(error instanceof NotationError)) throw error;
+    return { ...item, error };
   }
-  return item;
 }
-function ruleEntries(c) {
-  const list = (section, kind, items) => items.map((s, i) => entry(`${section}.${kind}[${i}]`, kind, s, c));
+function ruleEntries(c, locale = "ko") {
+  const ctx = contextOf(c, locale);
+  const rule = (field, kind, raw) => entry(field, kind, raw, ruleValue(c, raw), ctx);
+  const list = (section, kind, items) => items.map((s, i) => rule(`${section}.${kind}[${i}]`, kind, s));
   return [
     ...list("state", "managed", c.state.managed),
     ...list("actions", "allow", c.actions.allow),
     ...list("actions", "restrict", c.actions.restrict),
     ...list("principle", "immutableRules", c.principle.immutableRules),
-    entry(
-      "principle.operationalPrinciple",
-      "operationalPrinciple",
-      c.principle.operationalPrinciple,
-      c
-    )
+    ...principleEntries(c, (field, raw) => rule(field, "operationalPrinciple", raw))
   ];
 }
+function principleEntries(c, rule) {
+  const principle = c.principle.operationalPrinciple;
+  const field = "principle.operationalPrinciple";
+  if (typeof principle !== "string") return principle.map((s, i) => rule(`${field}[${i}]`, s));
+  if (c.notationVersion === 2 && !principle.trim()) return [];
+  return [rule(field, principle)];
+}
 function syncEntries(c) {
+  if (c.notationVersion === 2) return [];
+  const formal = (field, kind, raw) => entry(field, kind, raw, formalValue(raw), V1_CONTEXT);
   return (c.sync ?? []).flatMap(({ when, where, then }, i) => [
-    entry(`sync[${i}].when`, "when", when),
-    ...where === void 0 ? [] : [entry(`sync[${i}].where`, "where", where)],
-    ...then.map((s, j) => entry(`sync[${i}].then[${j}]`, "then", s))
+    formal(`sync[${i}].when`, "when", when),
+    ...where === void 0 ? [] : [formal(`sync[${i}].where`, "where", where)],
+    ...then.map((s, j) => formal(`sync[${i}].then[${j}]`, "then", s))
   ]);
 }
-function notationEntries(c) {
+function notationEntries(c, locale = "ko") {
+  const ctx = contextOf(c, locale);
   return [
-    ...ruleEntries(c),
+    ...ruleEntries(c, locale),
     ...(c.actions.signatures ?? []).map(
-      (s, i) => entry(`actions.signatures[${i}]`, "signatures", s)
+      (s, i) => entry(`actions.signatures[${i}]`, "signatures", s, formalValue(s), ctx)
     ),
     ...syncEntries(c)
   ];
 }
-var KO = new Map(
+function typeParameterEntries(c, locale) {
+  const ctx = contextOf(c, locale);
+  return (c.typeParameters ?? []).map(
+    (p, i) => entry(`typeParameters[${i}]`, "typeParameters", p, formalValue(p), ctx)
+  );
+}
+var KO2 = new Map(
   Object.entries({
     token: "\uC62C\uBC14\uB978 \uD1A0\uD070",
     identifier: "\uC2DD\uBCC4\uC790",
@@ -4538,22 +5467,56 @@ var KO = new Map(
     comparison: "\uBE44\uAD50 \uC5F0\uC0B0\uC790"
   })
 );
+var toIssue = (raw, locale) => ({
+  field: raw.field,
+  position: raw.position,
+  message: notationMessage(raw.code, raw.detail, locale),
+  code: raw.code
+});
+var errorIssues = (entries) => entries.flatMap(
+  ({ field, error, prefixLength }) => error ? [
+    {
+      field,
+      position: 1 + prefixLength + error.offset,
+      code: error.code,
+      detail: error.detail
+    }
+  ] : []
+);
+function notationIssuesV2(c, locale) {
+  const entries = notationEntries(c, locale);
+  return [
+    ...documentIssuesV2(c),
+    ...errorIssues([...entries, ...typeParameterEntries(c, locale)]),
+    ...declarationIssues(entries),
+    ...entries.some((e) => e.error) ? [] : criterionIssues(entries)
+  ];
+}
 function notationIssues(c, knownSlugs, locale = "ko") {
+  const version = c.notationVersion;
+  const coded = (issues) => issues.map((issue) => toIssue(issue, locale));
+  if (version !== void 0 && version !== 1 && version !== 2)
+    return coded([
+      { field: "notationVersion", position: 1, code: "E_VERSION", detail: [String(version)] }
+    ]);
+  if (version === 2) return coded(notationIssuesV2(c, locale));
+  return [...coded(v1FieldIssues(c)), ...legacyIssues(c, knownSlugs, locale)];
+}
+function notationWarnings(c, locale = "ko") {
+  if (c.notationVersion !== 2) return [];
+  return arityWarnings(notationEntries(c, locale)).map((issue) => toIssue(issue, locale));
+}
+function legacyIssues(c, knownSlugs, locale) {
   const issues = [];
   const ko3 = locale === "ko";
   const known = knownSlugs && /* @__PURE__ */ new Set([c.slug, ...knownSlugs]);
   function unique(field, names2, suffix = "") {
-    const seen = /* @__PURE__ */ new Set();
-    names2.forEach((name, i) => {
-      const key = name.trim().normalize("NFC");
-      if (!key || seen.has(key))
-        issues.push({
-          field: `${field}[${i}]${suffix}`,
-          position: 1,
-          message: ko3 ? "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4" : "Empty or duplicate name"
-        });
-      seen.add(key);
-    });
+    for (const i of duplicateIndexes(names2))
+      issues.push({
+        field: `${field}[${i}]${suffix}`,
+        position: 1,
+        message: ko3 ? "\uBE44\uC5B4 \uC788\uAC70\uB098 \uC911\uBCF5\uB41C \uC774\uB984\uC785\uB2C8\uB2E4" : "Empty or duplicate name"
+      });
   }
   const parameters = c.typeParameters ?? [];
   unique("typeParameters", parameters);
@@ -4579,13 +5542,10 @@ function notationIssues(c, knownSlugs, locale = "ko") {
       });
     return issues;
   }
-  for (const item of [
-    ...notationEntries(c),
-    ...parameters.map((p, i) => entry(`typeParameters[${i}]`, "typeParameters", p))
-  ]) {
+  for (const item of [...notationEntries(c), ...typeParameterEntries(c, locale)]) {
     const { field, error, prefixLength, parsed } = item;
     if (error) {
-      const message = error.expected === "nesting" ? ko3 ? "\uC911\uCCA9\uC774 \uB108\uBB34 \uAE4A\uC2B5\uB2C8\uB2E4" : "Nesting is too deep" : ko3 ? `${KO.get(error.expected) ?? error.expected} \uD544\uC694` : `Expected ${error.expected}`;
+      const message = error.expected === "nesting" ? ko3 ? "\uC911\uCCA9\uC774 \uB108\uBB34 \uAE4A\uC2B5\uB2C8\uB2E4" : "Nesting is too deep" : ko3 ? `${KO2.get(error.expected) ?? error.expected} \uD544\uC694` : `Expected ${error.expected}`;
       issues.push({ field, position: 1 + prefixLength + error.offset, message });
     }
     if (known)
@@ -4714,7 +5674,10 @@ var ConceptSource = external_exports.object({
 });
 var StoredConcept = external_exports.object({
   atomic: external_exports.boolean().optional(),
-  notationVersion: external_exports.literal(1).optional(),
+  // 모르는 판(3 이상 등)도 읽는다 — 그 문서 하나의 결격(notationIssues)으로 알리고 개념 목록 읽기는 무너지지 않게.
+  notationVersion: external_exports.number().optional(),
+  // 2판 문서를 쓸 때의 프로젝트 언어(ko·en). 틀린 값도 읽고 검사는 notationIssues가 한다.
+  notationLanguage: external_exports.string().optional(),
   typeParameters: external_exports.array(external_exports.string()).optional(),
   sync: external_exports.array(
     external_exports.object({
@@ -4758,9 +5721,10 @@ var StoredConcept = external_exports.object({
   }),
   principle: external_exports.object({
     immutableRules: external_exports.array(external_exports.string()).default([]),
-    // 작동 원리 — 이 개념이 목적을 이루는 전형적인 한 장면("이렇게 하면 이렇게 된다").
-    // 규칙 목록이 아니라 시나리오 한 문장이다. 옛 본문에는 없던 칸이라 기본값은 빈 문자열이다.
-    operationalPrinciple: external_exports.string().default(""),
+    // 작동 원리 — 이 개념이 목적을 이루는 전형적인 장면("이렇게 하면 이렇게 된다").
+    // 1판은 시나리오 한 문장, 2판은 한 줄에 장면 하나인 배열(첫 줄이 목적 장면)이다.
+    // 옛 본문에는 없던 칸이라 기본값은 빈 문자열이다. 1판 문서의 배열은 notationIssues가 결격으로 알린다.
+    operationalPrinciple: external_exports.union([external_exports.string(), external_exports.array(external_exports.string())]).default(""),
     tradeoffs: external_exports.string().default(""),
     lifecycle: external_exports.array(external_exports.string()).default([])
   }),
@@ -4823,7 +5787,7 @@ function readPendingConflictsStrict(root) {
 
 // src/concept/implementationLeak.ts
 var CODE_EXTENSIONS = "ts|tsx|js|jsx|mjs|cjs|json|md|css|scss|html|py|go|rs|java|kt|rb|php|sql|ya?ml|sh|toml";
-var PATTERNS = [
+var PATTERNS2 = [
   // 파일 경로 — 확장자로 끝난다 (앞에 폴더가 붙어도 통째로 잡는다)
   new RegExp(`(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\\.(?:${CODE_EXTENSIONS})\\b`, "g"),
   // 폴더 경로 — 확장자가 없으므로 슬래시 두 개 이상일 때만 경로로 본다
@@ -4840,7 +5804,7 @@ function overlaps(spans, start, end) {
   return spans.some((s) => start < s.end && end > s.start);
 }
 function scanText(text) {
-  const spans = PATTERNS.reduce((claimed, pattern) => {
+  const spans = PATTERNS2.reduce((claimed, pattern) => {
     const found = [...text.matchAll(pattern)].reduce((acc, m) => {
       const start = m.index ?? 0;
       const end = start + m[0].length;
@@ -4855,21 +5819,29 @@ function scanText(text) {
 function scanField(field, text) {
   return scanText(text).map((token) => ({ field, token }));
 }
+function scannedTexts({ parsed, criterion, text }) {
+  if (parsed) return parsed.literals;
+  if (criterion) return [criterion.text];
+  return [text];
+}
 function scanList(field, items) {
   return items.flatMap((text, i) => scanField(`${field}[${i}]`, text));
 }
-function findImplementationLeaks(concept) {
+function findImplementationLeaks(concept, locale = "ko") {
   const { description: d, purpose: p, actions: a, principle: r } = concept;
   return [
     ...scanField("description.definition", d.definition),
     ...scanField("description.analogy", d.analogy),
     ...scanList("description.components", d.components),
     ...scanField("description.example", d.example),
-    // 검증된 도메인 호출과 참조는 구현 표기가 아니다. 사유·문자열과 평문은 기존처럼 검사한다.
-    ...notationEntries(concept).flatMap(
-      ({ field, parsed, text }) => (parsed?.literals ?? [text]).flatMap((value2) => scanField(field, value2))
+    // 검증된 도메인 호출과 참조, 기준 줄의 판정 이름은 구현 표기가 아니다. 사유·문자열·문장과 평문은 검사한다.
+    ...notationEntries(concept, locale).flatMap(
+      (entry2) => scannedTexts(entry2).flatMap((value2) => scanField(entry2.field, value2))
     ),
-    ...(concept.sync ?? []).flatMap((s, i) => scanField(`sync[${i}].name`, s.name)),
+    // 맞물림 이름은 1판 전용이다 — 2판 개념의 sync 칸은 그 자체가 표기 결격이다.
+    ...(concept.notationVersion === 2 ? [] : concept.sync ?? []).flatMap(
+      (s, i) => scanField(`sync[${i}].name`, s.name)
+    ),
     ...scanField("purpose.reason", p.reason),
     ...scanList("purpose.benefits", p.benefits),
     ...scanField("purpose.vision", p.vision),
@@ -4887,26 +5859,102 @@ function describeLeak(leak, locale = "ko") {
 
 // src/concept/conceptReference.ts
 var slugOf = (c) => typeof c === "string" ? c : c.slug;
-function mentions(text, slug3) {
+function mentionAt(text, slug3) {
   const escaped = slug3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-])`).test(text);
+  const match = new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-])`).exec(text);
+  return match ? match.index : -1;
 }
-function ruleReferences(c, knownSlugs) {
+function mentions(text, slug3) {
+  return mentionAt(text, slug3) >= 0;
+}
+function ruleReferences(c, knownSlugs, locale = "ko") {
   const others = knownSlugs.filter((s) => s !== c.slug).sort((a, b) => b.length - a.length);
-  return ruleEntries(c).flatMap(
+  return ruleEntries(c, locale).flatMap(
     ({ field, text, formal, parsed }) => others.filter(
       (slug3) => formal ? parsed?.references.some((ref) => ref.slug === slug3) : mentions(text, slug3)
     ).map((slug3) => ({ field, slug: slug3 }))
   );
 }
-function findConceptReferences(c, known) {
+var isV1 = (c) => c.notationVersion === void 0 || c.notationVersion === 1;
+function findConceptReferences(c, known, locale = "ko") {
+  if (!isV1(c)) return [];
   const restricted = known.filter(
     (target) => c.atomic || typeof target === "string" || !target.atomic
   );
-  return ruleReferences(c, restricted.map(slugOf));
+  return ruleReferences(c, restricted.map(slugOf), locale);
 }
 function describeConceptReference(f, locale = "ko") {
   return locale === "ko" ? `${f.field} \u2014 "${f.slug}" \uCC38\uC870\uB294 \uBE44\uC6D0\uC790 \uAC1C\uB150\uC5D0\uC11C \uC6D0\uC790 \uAC1C\uB150\uC744 \uAC00\uB9AC\uD0AC \uB54C\uB9CC \uD5C8\uC6A9\uB429\uB2C8\uB2E4. \uC5ED\uD560 \uACBD\uACC4\uB294 actions.interaction\uC5D0, \uC0AC\uAC74 \uC5F0\uACB0\uC740 sync\uC5D0 \uC801\uC73C\uC138\uC694.` : `${f.field} \u2014 a rule may reference another concept ("${f.slug}") only from a non-atomic concept to an atomic one. Describe boundaries in actions.interaction and event connections in sync.`;
+}
+var listFields = (field, items) => items.map((text, i) => ({ field: `${field}[${i}]`, text }));
+function plainFields(c) {
+  const { description: d, purpose: p } = c;
+  return [
+    { field: "description.definition", text: d.definition },
+    ...listFields("description.components", d.components),
+    { field: "description.analogy", text: d.analogy },
+    { field: "description.example", text: d.example },
+    { field: "purpose.reason", text: p.reason },
+    ...listFields("purpose.benefits", p.benefits),
+    { field: "purpose.vision", text: p.vision },
+    ...listFields("purpose.painPoints", p.painPoints)
+  ];
+}
+var relationFields = (c) => [
+  { field: "actions.interaction", text: c.actions.interaction },
+  ...listFields("relations.related", c.relations.related)
+];
+function textMentions(field, text, start, others) {
+  return others.flatMap((slug3) => {
+    const at2 = mentionAt(text, slug3);
+    return at2 < 0 ? [] : [{ field, slug: slug3, position: 1 + start + at2, text }];
+  }).sort((a, b) => a.position - b.position);
+}
+var fieldMentions = (fields, others) => fields.flatMap(({ field, text }) => textMentions(field, text, 0, others));
+function criterionMentions(entry2, others) {
+  if (!entry2.criterion) return [];
+  const start = entry2.text.indexOf(":") + 1;
+  return textMentions(entry2.field, entry2.text.slice(start), entry2.prefixLength + start, others);
+}
+function entryMentions(entry2, others) {
+  const { field, text, prefixLength } = entry2;
+  if (!entry2.formal) return textMentions(field, text, prefixLength, others);
+  const refs = entry2.parsed?.references ?? [];
+  return others.flatMap((slug3) => {
+    const ref = refs.find((r) => r.slug === slug3);
+    return ref ? [{ field, slug: slug3, position: 1 + prefixLength + ref.offset, text }] : [];
+  }).sort((a, b) => a.position - b.position);
+}
+var otherSlugs = (c, known) => [...new Set(known.map(slugOf))].filter((s) => s !== c.slug).sort((a, b) => b.length - a.length);
+var toIssue2 = (code, locale) => ({ field, slug: slug3, position: position2 }) => ({
+  field,
+  position: position2,
+  code,
+  message: notationMessage(code, [slug3], locale)
+});
+function conceptReferenceIssues(c, known, locale = "ko") {
+  if (c.notationVersion !== 2) return [];
+  const others = otherSlugs(c, known);
+  return [
+    ...fieldMentions(plainFields(c), others),
+    ...notationEntries(c, locale).flatMap((entry2) => criterionMentions(entry2, others)),
+    ...fieldMentions(relationFields(c), others)
+  ].map(toIssue2("E_CONCEPT_REFERENCE", locale));
+}
+function v1ReferenceSpots(c, known, locale = "ko") {
+  if (!isV1(c)) return [];
+  const others = otherSlugs(c, known);
+  return [
+    ...fieldMentions(plainFields(c), others),
+    ...notationEntries(c, locale).flatMap((entry2) => entryMentions(entry2, others)),
+    ...fieldMentions(relationFields(c), others)
+  ];
+}
+function v1ReferenceWarnings(c, known, locale = "ko") {
+  const key = (f) => `${f.field}
+${f.slug}`;
+  const blocked = new Set(findConceptReferences(c, known, locale).map(key));
+  return v1ReferenceSpots(c, known, locale).filter((spot) => !blocked.has(key(spot))).map(toIssue2("W_V1_REFERENCE", locale));
 }
 
 // src/i18n/conceptTools.ts
@@ -4985,7 +6033,8 @@ function framesOf(c) {
   return {
     term: c.category.some((k) => TERM_FRAME.has(k)),
     behavior: c.category.some((k) => BEHAVIOR_FRAME.has(k)),
-    hasTerm: c.category.includes("term")
+    hasTerm: c.category.includes("term"),
+    v2: c.notationVersion === 2
   };
 }
 var filledText = (s) => s.trim() !== "";
@@ -4996,7 +6045,8 @@ var FIELD_RULES = [
     filled: (c) => filledList(c.actions.signatures ?? []),
     allowed: (f) => f.behavior
   },
-  { field: "sync", filled: (c) => !!c.sync?.length, allowed: (f) => f.behavior },
+  // 2판 개념의 맞물림은 기능에 둔다 — 칸이 있으면 표기 결격(E_SYNC_IN_CONCEPT)이고 여기서도 분류 밖 칸이다.
+  { field: "sync", filled: (c) => !!c.sync?.length, allowed: (f) => f.behavior && !f.v2 },
   {
     field: "description.components",
     filled: (c) => filledList(c.description.components),
@@ -5027,15 +6077,17 @@ function fieldWarnings(c, frames, t) {
   );
   return [...actionWarnings, ...outside];
 }
-function ruleSentences(c) {
-  return notationEntries(c).filter((e) => e.formal || e.kind !== "managed" && e.kind !== "operationalPrinciple").map(({ field, text }) => ({ field, text }));
+function ruleSentences(c, locale = "ko") {
+  return notationEntries(c, locale).filter(
+    (e) => e.formal || c.notationVersion === 2 || e.kind !== "managed" && e.kind !== "operationalPrinciple"
+  ).map(({ field, text }) => ({ field, text }));
 }
 function conceptBodyChars(c) {
   const { sources: _sources, codeLinks: _codeLinks, ...body } = c;
   return JSON.stringify(body, null, 2).length;
 }
-function lengthWarnings(c, t) {
-  const rules = ruleSentences(c).filter((r) => r.text.trim().length > RULE_MAX_CHARS).map((r) => t.shapeRuleTooLong(r.field, r.text.trim().length, RULE_MAX_CHARS));
+function lengthWarnings(c, t, locale) {
+  const rules = ruleSentences(c, locale).filter((r) => r.text.trim().length > RULE_MAX_CHARS).map((r) => t.shapeRuleTooLong(r.field, r.text.trim().length, RULE_MAX_CHARS));
   const definition = c.description.definition.trim().length;
   const body = conceptBodyChars(c);
   return [
@@ -5060,57 +6112,82 @@ function findRuleHistory(text) {
   }
   return null;
 }
-function historyWarnings(c, t) {
-  return ruleSentences(c).flatMap((r) => {
+function historyWarnings(c, t, locale) {
+  return ruleSentences(c, locale).flatMap((r) => {
     const token = findRuleHistory(r.text);
     return token ? [t.shapeRuleHistory(r.field, token)] : [];
   });
 }
 function findShapeWarnings(c, locale = "ko") {
   const t = conceptToolText[locale];
-  return [...fieldWarnings(c, framesOf(c), t), ...lengthWarnings(c, t), ...historyWarnings(c, t)];
+  return [
+    ...fieldWarnings(c, framesOf(c), t),
+    ...lengthWarnings(c, t, locale),
+    ...historyWarnings(c, t, locale)
+  ];
 }
 
 // src/concept/quality.ts
 var MIN_RULE_LENGTH = 10;
+var ENFORCEABLE = /* @__PURE__ */ new Set(["allow", "restrict", "immutableRules"]);
 function checkTermConcept(c) {
   return c.description.example.trim() === "" ? [
     "term concept requires a non-empty description.example (a term's contract is definition + example)"
   ] : [];
 }
-function checkFullConcept(c, rules) {
-  const managed = ruleEntries(c).filter(
-    (m) => m.kind === "managed" && (m.formal ? m.parsed?.owned : m.text.trim())
-  );
-  const principle = ruleValue(c, c.principle.operationalPrinciple);
+function hasPrinciple(c, entries) {
+  if (c.notationVersion === 2)
+    return entries.some((e) => e.kind === "operationalPrinciple" && e.formal);
+  const lines = c.principle.operationalPrinciple;
+  const principle = ruleValue(c, typeof lines === "string" ? lines : lines[0] ?? "");
+  return principle.formal || principle.text.trim().length >= MIN_RULE_LENGTH;
+}
+var countsAsRule = (c, e) => e.formal || c.notationVersion !== 2;
+function ownsState(c, e) {
+  if (e.kind !== "managed" || !countsAsRule(c, e)) return false;
+  return e.formal ? !!e.parsed?.owned : e.text.trim() !== "";
+}
+var enforceableRules = (c, entries) => entries.filter((e) => ENFORCEABLE.has(e.kind) && countsAsRule(c, e));
+var noPrinciple = (c) => c.notationVersion === 2 ? "no operational principle: principle.operationalPrinciple must have at least one formal scene line (criterion lines do not count)" : `no operational principle: principle.operationalPrinciple must describe one archetypal scenario (>= ${MIN_RULE_LENGTH} chars after trim)`;
+function checkFullConcept(c, entries) {
   return [
-    ...managed.length === 0 ? [
+    ...!entries.some((e) => ownsState(c, e)) ? [
       "no managed state: state.managed must name at least 1 thing this concept owns and its actions change"
     ] : [],
-    ...rules.length === 0 ? [
+    ...enforceableRules(c, entries).length === 0 ? [
       "no enforceable rule: actions.allow / actions.restrict / principle.immutableRules must contain at least 1 item in total"
     ] : [],
-    ...!principle.formal && principle.text.trim().length < MIN_RULE_LENGTH ? [
-      `no operational principle: principle.operationalPrinciple must describe one archetypal scenario (>= ${MIN_RULE_LENGTH} chars after trim)`
-    ] : []
+    ...!hasPrinciple(c, entries) ? [noPrinciple(c)] : []
   ];
 }
 function checkSources(c) {
   return c.sources.length === 0 ? ["no source: sources must name at least 1 origin (code / reference / decision)"] : [];
 }
+function shortRules(c, entries) {
+  if (c.notationVersion === 2) return [];
+  return enforceableRules(c, entries).filter((rule) => !rule.formal && rule.text.trim().length < MIN_RULE_LENGTH).map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`);
+}
+function referenceDeficiencies(c, known, locale) {
+  return [
+    ...findConceptReferences(c, known, locale).map((f) => describeConceptReference(f, locale)),
+    ...conceptReferenceIssues(c, known, locale).map(describeNotationIssue)
+  ];
+}
 function checkConceptQuality(c, known = [], locale = "ko") {
-  const rules = [...c.actions.allow, ...c.actions.restrict, ...c.principle.immutableRules];
+  const entries = ruleEntries(c, locale);
   const termOnly = c.category.length === 1 && c.category[0] === "term";
   const deficiencies = [
-    ...termOnly ? checkTermConcept(c) : checkFullConcept(c, rules),
+    ...termOnly ? checkTermConcept(c) : checkFullConcept(c, entries),
     ...checkSources(c),
     ...notationIssues(c, known.map(slugOf), locale).map(describeNotationIssue),
-    ...rules.map((rule) => ruleValue(c, rule)).filter((rule) => !rule.formal && rule.text.trim().length < MIN_RULE_LENGTH).map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`),
-    ...findConceptReferences(c, known).map((f) => describeConceptReference(f, locale))
+    ...shortRules(c, entries),
+    ...referenceDeficiencies(c, known, locale)
   ];
   const warnings = [
-    ...findImplementationLeaks(c).map((leak) => describeLeak(leak, locale)),
-    ...findShapeWarnings(c, locale)
+    ...findImplementationLeaks(c, locale).map((leak) => describeLeak(leak, locale)),
+    ...findShapeWarnings(c, locale),
+    ...notationWarnings(c, locale).map(describeNotationIssue),
+    ...v1ReferenceWarnings(c, known, locale).map(describeNotationIssue)
   ];
   return { ok: deficiencies.length === 0, deficiencies, warnings };
 }
@@ -5204,7 +6281,8 @@ function contractHash(c) {
     allow: list("allow"),
     restrict: list("restrict"),
     immutableRules: list("immutableRules"),
-    operationalPrinciple: list("operationalPrinciple")[0],
+    // 1판·판 표시 없는 문서는 4판 값 그대로 한 줄, 2판은 여러 줄 전체(호환 약속 없음).
+    operationalPrinciple: c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
     lifecycle: c.principle.lifecycle,
     reason: c.purpose.reason,
     atomic: c.atomic || void 0,
@@ -5570,14 +6648,14 @@ var ko2 = {
   referenceForcedAdvice: (list) => `${list}\uB294 \uC774\uBBF8 .gitignore\uC5D0 \uAC78\uB9B0 \uD30C\uC77C\uC744 \uAC15\uC81C \uCD94\uAC00\uB85C \uB2F4\uB294 \uAC83\uC785\uB2C8\uB2E4 \u2014 \uB85C\uCEEC \uC804\uC6A9\uC73C\uB85C \uB450\uB824\uBA74 \uAC15\uC81C \uCD94\uAC00(-f)\uB97C \uBE7C\uC138\uC694.`,
   referenceDocs: (list, advice) => `[WARNING] reference \uBB38\uC11C \uCEE4\uBC0B \u2014 ${list}. \uCC38\uACE0\uC790\uB8CC\uC5D0\uB294 \uAE30\uBC00 \uBB38\uC11C\uAC00 \uD3EC\uD568\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC800\uC7A5\uC18C\uC5D0 \uC62C\uB824\uB3C4 \uB418\uB294 \uBB38\uC11C\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694. ${advice}`,
   driftNoTaggedLabel: "@concept \uD0DC\uADF8\uAC00 \uBD99\uC740 \uC2A4\uD14C\uC774\uC9D5 \uD30C\uC77C",
-  driftDocLabel: (slug3, docPath, label) => `${slug3}(\uBB38\uC11C: ${docPath}) <- ${label}`,
+  driftDocLabel: (slug3, docPath, label2) => `${slug3}(\uBB38\uC11C: ${docPath}) <- ${label2}`,
   driftMissingDoc: (detail, more) => `[CONCEPT DRIFT] \uC218\uC815\uB41C \uAC1C\uB150\uACFC \uB9F5\uD551\uB41C \uCF54\uB4DC\uAC00 \uCEE4\uBC0B\uC5D0 \uB4E4\uC5B4\uC654\uB294\uB370 \uAC1C\uB150 \uBB38\uC11C\uAC00 \uD568\uAED8 \uC624\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 \u2014 ${detail}${more}. \uD45C\uC2DC\uB41C \uAC1C\uB150 \uBB38\uC11C\uB97C \uAC19\uC740 \uCEE4\uBC0B\uC5D0 \uC2A4\uD14C\uC774\uC9D5\uD558\uC138\uC694.`,
   driftMissingCode: (detail, more) => `[CONCEPT DRIFT] ${detail}${more}. \uAC1C\uB150 \uBB38\uC11C\uAC00 \uCEE4\uBC0B\uC5D0 \uB4E4\uC5B4\uC654\uB294\uB370 \uC5F0\uACB0\uB41C \uCF54\uB4DC\uAC00 \uD558\uB098\uB3C4 \uC548 \uB530\uB77C\uC654\uC2B5\uB2C8\uB2E4. \uAC1C\uB150 \uBCC0\uACBD\uC5D0 \uB9DE\uCDB0 \uACE0\uCE5C \uCF54\uB4DC\uB97C \uD568\uAED8 \uC2A4\uD14C\uC774\uC9D5\uD558\uC138\uC694 \u2014 \uC5F0\uACB0 \uCF54\uB4DC \uC804\uBD80\uAC00 \uC544\uB2C8\uB77C \uC2E4\uC81C\uB85C \uACE0\uCE5C \uD30C\uC77C\uC774\uBA74 \uB429\uB2C8\uB2E4. \uCF54\uB4DC \uBCC0\uACBD\uC774 \uC815\uB9D0 \uD544\uC694 \uC5C6\uB294 \uAC1C\uB150 \uC218\uC815\uC774\uBA74 \uC0AC\uC6A9\uC790 \uD655\uC778 \uD6C4 \uAE30\uB85D\uD558\uACE0 \uB2E4\uC2DC \uCEE4\uBC0B\uD558\uC138\uC694: attest-no-code \uC2AC\uB7EC\uADF8 --note "\uC0AC\uC720" (\uAC1C\uB150\uC758 \uD604\uC7AC \uC9C0\uBB38\uC5D0 \uBB36\uC774\uBA70, \uACB0\uC0B0 \uC774\uB825\uC5D0 \uC0AC\uC720\uAC00 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4).`,
   // --- 거버넌스 파일 -------------------------------------------------------------------
   govConfigCommit: (rel, removed) => `[GOVERNANCE CONFIG] \uAC70\uBC84\uB10C\uC2A4 \uC124\uC815(${rel})\uC774 ${removed ? "\uC0AD\uC81C\uB429\uB2C8\uB2E4" : "\uBC14\uB00C\uC5B4 \uCEE4\uBC0B\uC5D0 \uB4E4\uC5B4\uC635\uB2C8\uB2E4"} \u2014 \uBB38\uC9C0\uAE30 \uAC15\uB3C4\xB7\uAC80\uC0AC \uBC94\uC704\xB7\uBB34\uC2DC \uBAA9\uB85D\xB7\uD45C\uC2DD \uC0DD\uB7B5 \uD5C8\uC6A9\uC744 \uC815\uD558\uB294 \uD30C\uC77C\uC785\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC2B9\uC778\uD55C \uBCC0\uACBD\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.`,
   govConceptDelete: (list) => `[CONCEPT DELETE] \uAC1C\uB150 \uBB38\uC11C \uC0AD\uC81C \u2014 ${list}. \uAC1C\uB150\uC744 \uC9C0\uC6B0\uBA74 \uADF8 \uADDC\uCE59\uACFC \uC99D\uBE59\xB7\uAE30\uC900\uC120 \uAE30\uB85D\uC774 \uD568\uAED8 \uC0AC\uB77C\uC9C0\uACE0, \uADF8 \uAC1C\uB150\uC744 \uAC00\uB9AC\uD0A4\uB358 \uCF54\uB4DC \uD45C\uC2DD\uC740 \uBBF8\uC9C0 \uD45C\uC2DD\uC774 \uB429\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC694\uCCAD\uD55C \uC0AD\uC81C\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.`,
   govRecordDelete: (list) => `[GOVERNANCE RECORD] \uC99D\uBE59\xB7\uAE30\uC900\uC120 \uAE30\uB85D \uD30C\uC77C \uC0AD\uC81C \u2014 ${list}. \uAE30\uB85D\uC744 \uC9C0\uC6B0\uBA74 \uC9C0\uB09C \uD310\uC815\uC758 \uADFC\uAC70\uAC00 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uC694\uCCAD\uD55C \uC0AD\uC81C\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.`,
-  govUnreadable: (label) => `${label}(\uC77D\uC744 \uC218 \uC5C6\uC74C)`,
+  govUnreadable: (label2) => `${label2}(\uC77D\uC744 \uC218 \uC5C6\uC74C)`,
   govHumanRecord: (list) => `[HUMAN RECORD] \uBC14\uB010 \uAC1C\uB150\uC744 \uCF54\uB4DC \uBCC0\uACBD \uC5C6\uC774(no-code) \uB610\uB294 \uAC80\uC0AC \uAC80\uD1A0\uB85C(test-review) \uD1B5\uACFC\uC2DC\uD0A4\uB294 \uD310\uB2E8 \uAE30\uB85D\uC774 \uCEE4\uBC0B\uC5D0 \uB4E4\uC5B4\uC635\uB2C8\uB2E4 \u2014 ${list}. \uC0AC\uB78C\uC758 \uD655\uC778\uC744 \uAC70\uCE5C \uAE30\uB85D\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.`,
   govAutoSettleOff: (list) => `[HUMAN RECORD] \uC790\uB3D9 \uC2B9\uC778\uC774 \uAEBC\uC838 \uC788\uB294\uB370 \uC790\uB3D9 \uC2B9\uC778\uC73C\uB85C \uC815\uCC29\uD588\uB2E4\uB294 \uC0C8 \uAE30\uB85D\uC774 \uCEE4\uBC0B\uC5D0 \uB4E4\uC5B4\uC635\uB2C8\uB2E4 \u2014 ${list}. \uC790\uB3D9 \uC2B9\uC778\uC740 \uC0AC\uC6A9\uC790\uB9CC \uCF1C\uACE0 \uB055\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uAC00 \uC774 \uC815\uCC29\uC744 \uD655\uC778\uD588\uB294\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694.`,
   govConfigUncommitted: (rel) => `[GOVERNANCE CONFIG] \uAC70\uBC84\uB10C\uC2A4 \uC124\uC815(${rel})\uC774 \uB9C8\uC9C0\uB9C9 \uCEE4\uBC0B\uACFC \uB2E4\uB978\uB370 \uC774\uBC88 \uCEE4\uBC0B\uC5D0 \uB4E4\uC5B4\uC624\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4 \u2014 \uBB38\uC9C0\uAE30\uB294 \uC774 \uCEE4\uBC0B\uB418\uC9C0 \uC54A\uC740 \uC124\uC815(\uAC15\uB3C4\xB7\uAC80\uC0AC \uBC94\uC704\xB7\uBB34\uC2DC \uBAA9\uB85D\xB7\uD45C\uC2DD \uC0DD\uB7B5 \uD5C8\uC6A9)\uC73C\uB85C \uD310\uC815\uD569\uB2C8\uB2E4. \uC0AC\uC6A9\uC790\uAC00 \uC9C1\uC811 \uBC14\uAFBC \uC124\uC815\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.`,
@@ -5626,13 +6704,13 @@ var en2 = {
   referenceForcedAdvice: (list) => `${list} is already ignored by .gitignore and enters the commit only through a force-add \u2014 to keep it local, drop the force-add (-f).`,
   referenceDocs: (list, advice) => `[WARNING] Reference documents commit \u2014 ${list}. Reference material may include confidential documents. Check that these are safe to push to the repository. ${advice}`,
   driftNoTaggedLabel: "staged files tagged with @concept",
-  driftDocLabel: (slug3, docPath, label) => `${slug3} (doc: ${docPath}) <- ${label}`,
+  driftDocLabel: (slug3, docPath, label2) => `${slug3} (doc: ${docPath}) <- ${label2}`,
   driftMissingDoc: (detail, more) => `[CONCEPT DRIFT] Code mapped to a modified concept is in this commit, but the concept document did not come along \u2014 ${detail}${more}. Stage the listed concept documents in the same commit.`,
   driftMissingCode: (detail, more) => `[CONCEPT DRIFT] ${detail}${more}. The concept document is in this commit, but none of its linked code came along. Stage the code you changed for the concept change \u2014 the files you actually edited, not every linked file. If the concept edit truly needs no code change, confirm with the user, record it, and commit again: attest-no-code <slug> --note "<reason>" (bound to the concept's current fingerprint; the reason is kept in the reconcile history).`,
   govConfigCommit: (rel, removed) => `[GOVERNANCE CONFIG] The governance settings (${rel}) ${removed ? "will be deleted" : "changed and are part of this commit"} \u2014 this file sets the gate strength, check scope, ignore list and untagged-code allowance. Confirm the change was approved by the user.`,
   govConceptDelete: (list) => `[CONCEPT DELETE] Concept documents deleted \u2014 ${list}. Deleting a concept removes its rules along with its evidence and baseline records, and code markers pointing at it become unknown markers. Confirm the user asked for this deletion.`,
   govRecordDelete: (list) => `[GOVERNANCE RECORD] Evidence/baseline record files deleted \u2014 ${list}. Deleting records removes the basis of past judgments. Confirm the user asked for this deletion.`,
-  govUnreadable: (label) => `${label} (unreadable)`,
+  govUnreadable: (label2) => `${label2} (unreadable)`,
   govHumanRecord: (list) => `[HUMAN RECORD] Judgment records that let a changed concept pass without code changes (no-code) or via test review (test-review) are in this commit \u2014 ${list}. Confirm they were recorded with a person's confirmation.`,
   govAutoSettleOff: (list) => `[HUMAN RECORD] Auto-approval is off, yet new records saying a concept was settled by the auto-approver are in this commit \u2014 ${list}. Only the user turns auto-approval on or off. Ask whether the user confirmed these settlements.`,
   govConfigUncommitted: (rel) => `[GOVERNANCE CONFIG] The governance settings (${rel}) differ from the last commit but are not part of this commit \u2014 the gate judges by these uncommitted settings (strength, check scope, ignore list, untagged-code allowance). Confirm the user changed them.`,
@@ -5757,7 +6835,7 @@ function effectiveTestGlobs(cfg) {
 function isCodeFile(rel) {
   return CODE_EXT.has(extname(rel).toLowerCase());
 }
-async function findConceptlessFiles(root, files, ignoreGlobs, noConceptGlobs = [], read = diskReader(root), allowUntagged = false, testGlobs = []) {
+async function findConceptlessFiles(root, files, ignoreGlobs, noConceptGlobs = [], read2 = diskReader(root), allowUntagged = false, testGlobs = []) {
   const conceptless = [];
   for (const rel of files) {
     if (!isCodeFile(rel)) continue;
@@ -5765,19 +6843,19 @@ async function findConceptlessFiles(root, files, ignoreGlobs, noConceptGlobs = [
     if (allowUntagged && !matchesAny(rel, testGlobs)) {
       continue;
     }
-    const content = await read(rel);
+    const content = await read2(rel);
     if (content === null) continue;
     if (conceptTagSlugs(leadingCommentBlock(content)).length === 0) conceptless.push(rel);
   }
   return conceptless;
 }
-async function findNoConceptFiles(root, files, ignoreGlobs, noConceptGlobs = [], read = diskReader(root), allowUntagged = false, testGlobs = []) {
+async function findNoConceptFiles(root, files, ignoreGlobs, noConceptGlobs = [], read2 = diskReader(root), allowUntagged = false, testGlobs = []) {
   const none = [];
   let total = 0;
   for (const rel of files) {
     if (!isCodeFile(rel)) continue;
     if (matchesAny(rel, ignoreGlobs) || matchesAny(rel, noConceptGlobs)) continue;
-    const content = await read(rel);
+    const content = await read2(rel);
     if (content === null) continue;
     const slugs = conceptTagSlugs(leadingCommentBlock(content));
     if (allowUntagged && slugs.length === 0 && !matchesAny(rel, testGlobs)) continue;
@@ -5955,18 +7033,18 @@ async function presentTagSlugs(root, present, ignoreGlobs) {
     return /* @__PURE__ */ new Set();
   }
 }
-async function presentWithCode(root, present, read = diskReader(root)) {
+async function presentWithCode(root, present, read2 = diskReader(root)) {
   const files = [...new Set([...present].map(normalizeRel))];
-  const contents = await Promise.all(files.map((rel) => read(rel)));
+  const contents = await Promise.all(files.map((rel) => read2(rel)));
   return new Set(
     files.filter((_, i) => contents[i] === null || hasCodeAfterLeadingComment(contents[i]))
   );
 }
-async function relatedPresentWithCode(root, present, drift, read) {
+async function relatedPresentWithCode(root, present, drift, read2) {
   if (drift.length === 0) return /* @__PURE__ */ new Set();
   const related = new Set(drift.flatMap((d) => d.relatedPaths.map(normalizeRel)));
   const candidates = [...present].map(normalizeRel).filter((p) => related.has(p));
-  return presentWithCode(root, candidates, read);
+  return presentWithCode(root, candidates, read2);
 }
 function hasFollowedCode(d, present, taggedSlugs) {
   const paths = d.relatedPaths.map(normalizeRel);
@@ -6127,8 +7205,8 @@ var checkDrift = async (input) => {
     const detail = shown.map(({ d, stagedRelated }) => {
       const paths = stagedRelated.slice(0, MAX_LISTED_PATHS).map((p) => sanitizeText(p));
       const pathsMore = stagedRelated.length > paths.length ? t.andMore(stagedRelated.length - paths.length) : "";
-      const label = paths.length > 0 ? `${paths.join(", ")}${pathsMore}` : t.driftNoTaggedLabel;
-      return t.driftDocLabel(sanitizeText(d.slug), sanitizeText(d.docPath), label);
+      const label2 = paths.length > 0 ? `${paths.join(", ")}${pathsMore}` : t.driftNoTaggedLabel;
+      return t.driftDocLabel(sanitizeText(d.slug), sanitizeText(d.docPath), label2);
     }).join(" / ");
     reasons.push(t.driftMissingDoc(detail, more));
     contexts.push(
@@ -6226,19 +7304,19 @@ var checkTestFollow = async (input) => {
 // src/hooks/gates/testScopeGate.ts
 var MAX_LISTED_PATHS3 = 8;
 var defaultTestGlobs2 = () => InitConfigSchema.shape.testGlobs.parse(void 0);
-async function pointsAtConcept(read, rel) {
-  const content = await read(rel);
+async function pointsAtConcept(read2, rel) {
+  const content = await read2(rel);
   if (content === null) return null;
   return conceptTagSlugs(leadingCommentBlock(content)).some((slug3) => slug3 !== NO_CONCEPT_TAG);
 }
 var checkTestScope = async ({ root, files, cfg, locale, commit }) => {
-  const read = commitReader(commit) ?? diskReader(root);
+  const read2 = commitReader(commit) ?? diskReader(root);
   if (cfg?.conceptDrivenTests === false) return null;
   const testGlobs = cfg?.testGlobs?.length ? cfg.testGlobs : defaultTestGlobs2();
   const ignoreGlobs = cfg?.ignoreGlobs ?? [];
   const candidates = files.map(normalizeRel).filter((p) => matchesAny(p, testGlobs) && !matchesAny(p, ignoreGlobs));
   if (candidates.length === 0) return null;
-  const checks = await Promise.all(candidates.map((p) => pointsAtConcept(read, p)));
+  const checks = await Promise.all(candidates.map((p) => pointsAtConcept(read2, p)));
   const orphans = candidates.filter((_, i) => checks[i] === false);
   if (orphans.length === 0) return null;
   const shown = orphans.slice(0, MAX_LISTED_PATHS3).map((p) => sanitizeText(p));
@@ -6504,14 +7582,14 @@ function entryNeedsAsk(file, entry2, autoApprove) {
   return file === SETTLED_FILE ? byAutoApprover(entry2) : true;
 }
 async function changedRecordEntries(root, file, content, locale, opts = {}) {
-  const label = basename2(file, ".json");
+  const label2 = basename2(file, ".json");
   const next = parseRecord(await content.read(file));
-  if (next === null) return [gateText[locale].govUnreadable(label)];
+  if (next === null) return [gateText[locale].govUnreadable(label2)];
   const prev = parseRecord(await headContent(root).read(file)) ?? {};
   return Object.entries(next).filter(([slug3, entry2]) => {
     const before = Object.prototype.hasOwnProperty.call(prev, slug3) ? prev[slug3] : void 0;
     return canonicalJson(entry2) !== canonicalJson(before);
-  }).filter(([, entry2]) => entryNeedsAsk(file, entry2, opts.autoApprove === true)).map(([slug3]) => `${slug3}(${label})`);
+  }).filter(([, entry2]) => entryNeedsAsk(file, entry2, opts.autoApprove === true)).map(([slug3]) => `${slug3}(${label2})`);
 }
 function humanRecordFinding(changed, locale) {
   if (changed.length === 0) return null;
@@ -7208,8 +8286,8 @@ function editsSkillText(command, cwd) {
     if (write && (assignment || !paths.has(write[1]))) return false;
     const body = (write?.[2] ?? expression).trim().replace(/,\s*encoding\s*=\s*#\d+$/, "");
     const first = body.replace(/(?:\.replace\(\s*#\d+\s*,\s*#\d+\s*\))+$/, "");
-    const read = /^(\w+)\.read_text\(\s*(?:encoding\s*=\s*#\d+\s*)?\)$/.exec(first);
-    if (read ? !paths.has(read[1]) : !text.has(first) && !/^#\d+$/.test(first)) return false;
+    const read2 = /^(\w+)\.read_text\(\s*(?:encoding\s*=\s*#\d+\s*)?\)$/.exec(first);
+    if (read2 ? !paths.has(read2[1]) : !text.has(first) && !/^#\d+$/.test(first)) return false;
     if (write) writesDocument = true;
     else if (assignment && !paths.has(assignment[1])) text.add(assignment[1]);
     else return false;
@@ -7672,8 +8750,8 @@ function globalEffect(e, o) {
   return o.arg === "-c" || name === "--config-env" ? configEffect(e, o) : e;
 }
 function gitGlobalEffects(args, dyn) {
-  const { options, at } = splitGitGlobals(args, dyn);
-  return options.reduce(globalEffect, { ...NO_EFFECTS, at });
+  const { options, at: at2 } = splitGitGlobals(args, dyn);
+  return options.reduce(globalEffect, { ...NO_EFFECTS, at: at2 });
 }
 var GIT_PATHSPEC_ENV = /^GIT_(ICASE|GLOB|NOGLOB|LITERAL)_PATHSPECS(=|$)/;
 var GIT_BUILTINS = new Set(
@@ -7858,8 +8936,8 @@ var deeper = (ctx, dynamic = ctx.dynamic) => ({
 });
 function looksLikeCommit(text) {
   const plain = text.replace(/["'\\]/g, "");
-  const at = plain.search(/\bgit\b/);
-  return at >= 0 && /\bcommit\b/.test(plain.slice(at));
+  const at2 = plain.search(/\bgit\b/);
+  return at2 >= 0 && /\bcommit\b/.test(plain.slice(at2));
 }
 function markImpure(state, why, repoSafe = false) {
   state.impure ??= why;
@@ -8100,9 +9178,9 @@ function moveDirectory(state, args, argsDyn, effect = { kind: "apply" }) {
   state.atTop = false;
 }
 function cdTarget(args, argsDyn) {
-  const at = args.findIndex((a) => !a.startsWith("-") || a === "-");
-  const target = at >= 0 ? args[at] : void 0;
-  if (target === void 0 || argsDyn[at] || target === "-" || target.startsWith("~")) return null;
+  const at2 = args.findIndex((a) => !a.startsWith("-") || a === "-");
+  const target = at2 >= 0 ? args[at2] : void 0;
+  if (target === void 0 || argsDyn[at2] || target === "-" || target.startsWith("~")) return null;
   return target;
 }
 async function visitShell(seg, args, argsDyn, ctx) {
@@ -8125,10 +9203,10 @@ async function visitShell(seg, args, argsDyn, ctx) {
 }
 function readGitGlobals(args, dyn, cmd, state, aliases) {
   const e = gitGlobalEffects(args, dyn);
-  const at = gitDirs(state, e.dirs);
+  const at2 = gitDirs(state, e.dirs);
   return {
-    ...at,
-    unknownLocation: e.unknownLocation || cmd.relocated || at.unknownLocation,
+    ...at2,
+    unknownLocation: e.unknownLocation || cmd.relocated || at2.unknownLocation,
     repo: cmd.repoEnv || state.repoEnv || e.repo,
     configInjected: cmd.configEnv || state.configChanged || e.configInjected,
     pathspecMode: cmd.pathspecEnv || state.pathspecEnv || e.pathspecMode,
@@ -8203,9 +9281,9 @@ function commitDoubt(commit, g, state) {
   return null;
 }
 function deferCommit(ctx, g, why) {
-  const at = commitLocation(ctx, g);
-  if (typeof at === "function") return unresolved(why);
-  ctx.state.locations.push(at);
+  const at2 = commitLocation(ctx, g);
+  if (typeof at2 === "function") return unresolved(why);
+  ctx.state.locations.push(at2);
   ctx.state.pending ??= why;
   return null;
 }
@@ -8213,9 +9291,9 @@ function visitCommit(rest, restDyn, g, ctx) {
   const { state } = ctx;
   const commit = analyzeCommitArgs(rest, restDyn);
   if (commit.dryRun) return null;
-  const at = commitLocation(ctx, g);
-  if (typeof at === "function") return unresolved(at);
-  state.locations.push(at);
+  const at2 = commitLocation(ctx, g);
+  if (typeof at2 === "function") return unresolved(at2);
+  state.locations.push(at2);
   const doubt = commitDoubt(commit, g, state);
   if (doubt) {
     state.pending ??= doubt;
@@ -8225,8 +9303,8 @@ function visitCommit(rest, restDyn, g, ctx) {
     kind: "commit",
     scope: commit.scope,
     pathspecs: commit.pathspecs,
-    ...at.cwd ? { cwd: at.cwd } : {},
-    ...at.top ? { top: true } : {}
+    ...at2.cwd ? { cwd: at2.cwd } : {},
+    ...at2.top ? { top: true } : {}
   };
   return null;
 }
@@ -8351,12 +9429,12 @@ var VALUE_OPTIONS = /* @__PURE__ */ new Set(["--by", "--root", "--note", "--test
 var FLAG_OPTIONS = /* @__PURE__ */ new Set(["--reviewed"]);
 var HELP_FLAGS = /* @__PURE__ */ new Set(["--help", "-h"]);
 var splitsFrom = (seg, from, plain) => seg.splitWords.slice(from).some((split, n) => split && !isPlainVariable(seg.words[from + n], plain));
-function isHelpCall(seg, at, plain = /* @__PURE__ */ new Set()) {
+function isHelpCall(seg, at2, plain = /* @__PURE__ */ new Set()) {
   const { words } = seg;
   const targetAt = (j) => j >= 0 && (isCliTarget(seg, j) || isVariableTarget(seg, j));
-  if (words[at - 1] === "help" && targetAt(at - 2)) return !splitsFrom(seg, at - 2, plain);
-  if (!targetAt(at - 1) || splitsFrom(seg, at - 1, plain)) return false;
-  for (let i = at + 1; i < words.length; i++) {
+  if (words[at2 - 1] === "help" && targetAt(at2 - 2)) return !splitsFrom(seg, at2 - 2, plain);
+  if (!targetAt(at2 - 1) || splitsFrom(seg, at2 - 1, plain)) return false;
+  for (let i = at2 + 1; i < words.length; i++) {
     const word = words[i];
     if (HELP_FLAGS.has(word)) return true;
     if (!word.startsWith("-")) continue;
@@ -8368,12 +9446,12 @@ function isHelpCall(seg, at, plain = /* @__PURE__ */ new Set()) {
   }
   return false;
 }
-function signsAsAutoApprover(seg, at, plain = /* @__PURE__ */ new Set()) {
+function signsAsAutoApprover(seg, at2, plain = /* @__PURE__ */ new Set()) {
   const { words } = seg;
-  if (splitsFrom(seg, Math.max(0, at - 1), plain)) return false;
+  if (splitsFrom(seg, Math.max(0, at2 - 1), plain)) return false;
   const approvers = [];
   let concepts = 0;
-  for (let i = at + 1; i < words.length; i++) {
+  for (let i = at2 + 1; i < words.length; i++) {
     const word = words[i];
     if (!word.startsWith("-")) {
       concepts++;
@@ -8398,9 +9476,9 @@ var wordsFrom = (seg, from) => ({
   dynamicWords: seg.dynamicWords.slice(from),
   splitWords: seg.splitWords.slice(from)
 });
-var fixedName = (seg, at) => {
-  const word = seg.words[at];
-  return word !== void 0 && !seg.dynamicWords[at] && NAME2.test(word) ? word : null;
+var fixedName = (seg, at2) => {
+  const word = seg.words[at2];
+  return word !== void 0 && !seg.dynamicWords[at2] && NAME2.test(word) ? word : null;
 };
 function headerAt(segments, i) {
   const seg = segments[i];
@@ -8409,8 +9487,8 @@ function headerAt(segments, i) {
     const name2 = fixedName(seg, 1);
     return name2 ? { name: name2, start: i, first: wordsFrom(seg, 2) } : null;
   }
-  const at = words.length === 1 ? 0 : words.length === 2 && words[0] === "function" ? 1 : -1;
-  const name = at < 0 ? null : fixedName(seg, at);
+  const at2 = words.length === 1 ? 0 : words.length === 2 && words[0] === "function" ? 1 : -1;
+  const name = at2 < 0 ? null : fixedName(seg, at2);
   const next = segments[i + 1];
   if (!name || seg.connector !== "(" || next?.words[0] !== "{" || next.depth !== seg.depth) {
     return null;
@@ -8452,8 +9530,8 @@ function bindArgs(seg, args) {
     if (ALL_ARGS.test(word)) return args.words.map((_, a) => wordAt(args, a));
     const one = ONE_ARG.exec(word);
     if (!one) return [wordAt(seg, n)];
-    const at = Number(one[1] ?? one[2]) - 1;
-    return at < args.words.length ? [wordAt(args, at)] : [];
+    const at2 = Number(one[1] ?? one[2]) - 1;
+    return at2 < args.words.length ? [wordAt(args, at2)] : [];
   });
   return {
     words: bound.map(([w]) => w),
@@ -8463,12 +9541,12 @@ function bindArgs(seg, args) {
 }
 function expandCall(seg, fns) {
   const names2 = new Set(fns.map((f) => f.name));
-  const at = seg.words.findIndex(
+  const at2 = seg.words.findIndex(
     (w, k) => names2.has(w) && !seg.dynamicWords[k] && atLead(seg.words, k)
   );
-  if (at < 0) return null;
-  const name = seg.words[at];
-  const args = wordsFrom(seg, at + 1);
+  if (at2 < 0) return null;
+  const name = seg.words[at2];
+  const args = wordsFrom(seg, at2 + 1);
   const runs = fns.filter((f) => f.name === name).flatMap((f) => f.body.map((b) => bindArgs(b, args)));
   return { name, runs };
 }
@@ -8498,7 +9576,7 @@ var unresolved2 = (mayBeHumanOnly) => ({
   byAutoApprover: false,
   mayBeHumanOnly
 });
-var isCommandSlot = (words, target, at) => at > target && words.slice(target + 1, at).every((w) => w === "--");
+var isCommandSlot = (words, target, at2) => at2 > target && words.slice(target + 1, at2).every((w) => w === "--");
 function callsIn(seg, assigned, plain) {
   const { words, dynamicWords, splitWords } = seg;
   const calls = [];
@@ -8709,10 +9787,10 @@ function mayNameConfig(arg) {
   const rel = trimRel(posix.normalize(arg));
   if (rel === "" || escapes(rel)) return true;
   const parts = foldCase(rel).split("/");
-  const at = INIT_PARTS.indexOf(parts[parts.length - 1]);
-  if (at === -1) return false;
-  const tail = parts.slice(Math.max(0, parts.length - 1 - at));
-  return tail.every((p, k) => p === INIT_PARTS[at - (tail.length - 1) + k]);
+  const at2 = INIT_PARTS.indexOf(parts[parts.length - 1]);
+  if (at2 === -1) return false;
+  const tail = parts.slice(Math.max(0, parts.length - 1 - at2));
+  return tail.every((p, k) => p === INIT_PARTS[at2 - (tail.length - 1) + k]);
 }
 function patternReach(root, call, arg, force) {
   const fixed = arg.slice(0, arg.search(/[*?[{]/)).replace(/[^/]*$/, "");
@@ -8832,35 +9910,35 @@ function gitStep(seg, cmd, place, ctx, env) {
     return wide(args.some(hasForceTrace));
   }
   const icase = cmd.pathspecEnv || env.pathspec || e.icase;
-  const at = { seg, place: moved, icase, ctx };
+  const at2 = { seg, place: moved, icase, ctx };
   const rest = args.slice(e.at + 1);
   const restDyn = dyn.slice(e.at + 1);
-  if (value2 === void 0) return gitReach(ctx.root, callOf(at, sub, rest, restDyn));
-  return aliasStep(at, value2, rest, restDyn, args);
+  if (value2 === void 0) return gitReach(ctx.root, callOf(at2, sub, rest, restDyn));
+  return aliasStep(at2, value2, rest, restDyn, args);
 }
-function aliasStep(at, value2, rest, restDyn, args) {
+function aliasStep(at2, value2, rest, restDyn, args) {
   const expanded = expandGitAlias(value2, rest, restDyn);
   if (expanded.kind === "undecidable") return wide(args.some(hasForceTrace));
-  if (expanded.kind === "shell") return aliasShellReach(expanded.command, at.ctx);
+  if (expanded.kind === "shell") return aliasShellReach(expanded.command, at2.ctx);
   const [head, ...extra] = expanded.words;
   if (head === void 0) return NONE2;
   const wordsDyn = [...expanded.dynamic.slice(1), ...restDyn];
-  return gitReach(at.ctx.root, callOf(at, head, [...extra, ...rest], wordsDyn));
+  return gitReach(at2.ctx.root, callOf(at2, head, [...extra, ...rest], wordsDyn));
 }
 function aliasShellReach(command, ctx) {
   if (ctx.depth >= MAX_ALIAS_DEPTH) return null;
   return walkCommand(command, { ...ctx, depth: ctx.depth + 1 }, null);
 }
-function callOf(at, sub, args, dynamic) {
+function callOf(at2, sub, args, dynamic) {
   return {
     sub,
     args,
     dynamic,
-    place: at.place,
-    icase: at.icase,
-    uncertain: at.seg.substitutions.length > 0 || at.seg.dynamicWords.some(Boolean),
-    substitutions: at.seg.substitutions,
-    forceVars: at.ctx.forceVars
+    place: at2.place,
+    icase: at2.icase,
+    uncertain: at2.seg.substitutions.length > 0 || at2.seg.dynamicWords.some(Boolean),
+    substitutions: at2.seg.substitutions,
+    forceVars: at2.ctx.forceVars
   };
 }
 var withEnv = (env, cmd) => ({
@@ -8868,8 +9946,8 @@ var withEnv = (env, cmd) => ({
   config: env.config || cmd.configEnv,
   pathspec: env.pathspec || cmd.pathspecEnv
 });
-function segmentStep(seg, ctx, at) {
-  const { place, env } = at;
+function segmentStep(seg, ctx, at2) {
+  const { place, env } = at2;
   const texts = [...seg.words, ...seg.substitutions];
   const uncertain = seg.substitutions.length > 0 || seg.dynamicWords.some(Boolean);
   const cmd = unwrap(seg);
@@ -8879,7 +9957,7 @@ function segmentStep(seg, ctx, at) {
   const name = cmd.dynamic[0] ? "" : commandName(cmd.words[0]);
   if (DIR_COMMANDS.has(name)) {
     const reach2 = seg.substitutions.length > 0 ? unknownReach(texts, true) : NONE2;
-    return { reach: reach2, place: movePlace(place, name, cmd, at.effect), env };
+    return { reach: reach2, place: movePlace(place, name, cmd, at2.effect), env };
   }
   const reach = isGitName(name) ? gitStep(seg, cmd, place, ctx, env) : null;
   if (reach) return { reach, place, env };

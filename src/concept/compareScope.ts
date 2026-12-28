@@ -3,11 +3,13 @@
 // 정합성 검사가 견줄 비교 대상(settled-status) — 고치기 전이나 후의 어느 판에서든
 //  1) 관련 목록·상호작용, 규칙에서 허용된 참조 또는 sync의 명시 참조로 어느 한쪽이 가리키는 개념,
 //  2) 코드 연결 목록이나 코드 첫머리 표식으로 같은 코드 파일에 함께 연결된 개념,
-//  3) 묶음이 똑같은 개념.
+//  3) 묶음이 똑같은 개념,
+//  4) 2판 개념끼리는 같은 기능에 함께 쓰인 개념(2판 개념은 서로를 가리키지 않는다).
 // 비교 대상이 하나도 없거나 개념 문서의 중복 정리를 실행할 때는 다른 모든 개념과 견준다(requiresAll).
 import { mentions, ruleReferences } from './conceptReference.js';
 import { syncEntries } from './notation.js';
 import { listConceptEntries } from '../store/conceptStore.js';
+import { listFeatures } from '../store/featureStore.js';
 import { readApprovedSnapshot } from '../store/approvedSnapshot.js';
 import { readConceptsAtRef } from '../store/conceptAtRef.js';
 import { currentCodeTags } from '../mapping/currentTags.js';
@@ -16,7 +18,18 @@ import type { Mapping } from '../mapping/scan.js';
 import { normalizeRel } from '../drift/safe.js';
 import type { Concept } from '../schema/concept.js';
 
-export type ScopeReason = 'names' | 'named-by' | 'shared-code' | 'same-group';
+export type ScopeReason = 'names' | 'named-by' | 'shared-code' | 'same-group' | 'same-feature';
+
+/** 기능이 쓰는 개념 묶음 — 같은 기능에 함께 쓰인 2판 개념끼리 견준다 */
+export interface FeatureUse {
+  slug: string;
+  concepts: readonly string[];
+}
+
+export interface CompareScopeOptions {
+  forDedupe?: boolean;
+  features?: readonly FeatureUse[];
+}
 
 export interface CompareScope {
   slug: string;
@@ -67,6 +80,24 @@ function groupsOf(versions: readonly Concept[]): Set<string> {
   return new Set(versions.map((v) => v.group).filter((g) => g !== ''));
 }
 
+const isV2 = (versions: readonly Concept[]): boolean =>
+  versions.some((v) => v.notationVersion === 2);
+
+// 어느 판에서든 2판인 개념끼리만 — 1판 문서는 지금처럼 가리킴으로 견준다.
+function sameFeature(
+  a: string,
+  mine: readonly Concept[],
+  b: string,
+  theirs: readonly Concept[],
+  features: readonly FeatureUse[]
+): boolean {
+  return (
+    isV2(mine) &&
+    isV2(theirs) &&
+    features.some((f) => f.concepts.includes(a) && f.concepts.includes(b))
+  );
+}
+
 function addReason(reasons: Map<string, ScopeReason[]>, slug: string, reason: ScopeReason): void {
   const list = reasons.get(slug) ?? [];
   if (!list.includes(reason)) reasons.set(slug, [...list, reason]);
@@ -77,7 +108,7 @@ export function computeCompareScopeFrom(
   slug: string,
   versions: ConceptVersions,
   tags: Mapping,
-  opts: { forDedupe?: boolean } = {}
+  opts: CompareScopeOptions = {}
 ): CompareScope {
   const mine = versions.get(slug) ?? [];
   const myFiles = codeFilesOf(mine, slug, tags);
@@ -90,6 +121,8 @@ export function computeCompareScopeFrom(
     const theirFiles = codeFilesOf(theirs, other, tags);
     if ([...theirFiles].some((f) => myFiles.has(f))) addReason(reasons, other, 'shared-code');
     if ([...groupsOf(theirs)].some((g) => myGroups.has(g))) addReason(reasons, other, 'same-group');
+    if (sameFeature(slug, mine, other, theirs, opts.features ?? []))
+      addReason(reasons, other, 'same-feature');
   }
   const related = [...reasons.keys()].sort();
   const all = [...versions.keys()].filter((s) => s !== slug).sort();
@@ -127,7 +160,10 @@ export async function computeCompareScope(
 ): Promise<CompareScope> {
   const [versions, tags] = await Promise.all([collectVersions(root), currentCodeTags(root)]);
   if (!versions.has(slug)) throw new Error(`Concept not found: ${slug}`);
-  return computeCompareScopeFrom(slug, versions, tags, opts);
+  // 기능 기록은 대상 개념이 어느 판에서든 2판일 때만 읽는다 — same-feature는 2판 대상에만 붙으므로,
+  // 1판·판 표시 없는 대상의 비교 대상과 실패 경로는 프로젝트에 2판 개념이 있어도 그대로다.
+  const features = isV2(versions.get(slug) ?? []) ? await listFeatures(root) : [];
+  return computeCompareScopeFrom(slug, versions, tags, { ...opts, features });
 }
 
 /**

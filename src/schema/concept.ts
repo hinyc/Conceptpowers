@@ -44,7 +44,10 @@ export type ConceptSource = z.infer<typeof ConceptSource>;
 
 const StoredConcept = z.object({
   atomic: z.boolean().optional(),
-  notationVersion: z.literal(1).optional(),
+  // 모르는 판(3 이상 등)도 읽는다 — 그 문서 하나의 결격(notationIssues)으로 알리고 개념 목록 읽기는 무너지지 않게.
+  notationVersion: z.number().optional(),
+  // 2판 문서를 쓸 때의 프로젝트 언어(ko·en). 틀린 값도 읽고 검사는 notationIssues가 한다.
+  notationLanguage: z.string().optional(),
   typeParameters: z.array(z.string()).optional(),
   sync: z
     .array(
@@ -96,9 +99,10 @@ const StoredConcept = z.object({
   }),
   principle: z.object({
     immutableRules: z.array(z.string()).default([]),
-    // 작동 원리 — 이 개념이 목적을 이루는 전형적인 한 장면("이렇게 하면 이렇게 된다").
-    // 규칙 목록이 아니라 시나리오 한 문장이다. 옛 본문에는 없던 칸이라 기본값은 빈 문자열이다.
-    operationalPrinciple: z.string().default(''),
+    // 작동 원리 — 이 개념이 목적을 이루는 전형적인 장면("이렇게 하면 이렇게 된다").
+    // 1판은 시나리오 한 문장, 2판은 한 줄에 장면 하나인 배열(첫 줄이 목적 장면)이다.
+    // 옛 본문에는 없던 칸이라 기본값은 빈 문자열이다. 1판 문서의 배열은 notationIssues가 결격으로 알린다.
+    operationalPrinciple: z.union([z.string(), z.array(z.string())]).default(''),
     tradeoffs: z.string().default(''),
     lifecycle: z.array(z.string()).default([]),
   }),
