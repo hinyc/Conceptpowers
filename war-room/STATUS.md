@@ -10,7 +10,9 @@
 
 ## 다음 할 일
 
-- 형식 표기 2판 Phase 7을 시작하기 전에 모든 작업 환경에서 플러그인을 1.29.0 이상으로 갱신하고 세션을 다시 연다. 실행 중인 훅과 설치판이 같고 지문 5판을 지원하는지 확인한 뒤 `migrate`로 개념 29개와 기능 21개를 옮긴다. [계획과 선행 조건](../docs/specs/2026-12-18-formal-notation-and-followup-plan.md)
+- 형식 표기 2판 [Phase 8 마감 검증](../docs/specs/2026-12-18-formal-notation-and-followup-plan.md)을 진행한다. Phase 7 이전 범위는 `c7ee829..9e44295`다. 개념·기능 데이터와 문서만 바뀌어 배포 대상 변경은 없다.
+- skill-author · 이전 초안의 저장 후 알림 조건은 편집 개념에 배정돼 있어 상태 개념을 기능에 추가하고 조건의 주인을 바로잡았다. 묶음별로 새 기능이 들어오면 앞 묶음 문서의 비교 범위도 다시 확인한다. 첫 결산은 약속이 바뀌지 않은 문서의 지문도 함께 갱신하므로 묶음 크기와 갱신 건수가 다를 수 있다.
+- engine · 기존 개념의 별칭과 같은 이름표를 나중에 등록하면 `src/store/conceptStore.ts`의 `assertAliasesFree`가 충돌을 놓친다. `tests/concept/aliases.test.ts`에서 등록 순서 양쪽을 검증하고 중복을 막는다.
 - 사용자 판단(선택) · 참고 논문의 개선 후보 10개 중 ‘맞물림 규칙 계약화’는 형식 표기 2판에 반영했다. 나머지 후보에서 후속 항목 선택. 색 구분의 접근성 규칙(pending-diff i2)을 지식 그래프 등에도 적용할지 검토.
 - 승인 범위 · 참고자료와 green 개념의 충돌은 사용자 결정 전까지 사람이 처리한다. concept-steward는 allowUntagged에도 autoApprove처럼 커밋 기준을 적용할지 사용자 확인 후 진행한다.
 - 개념 29개 정비와 자동 승인 기본값 변경은 `node dist/cli.js changed --since a967af1`로 확인하고, 지적이 있으면 update-concepts로 고친다.
