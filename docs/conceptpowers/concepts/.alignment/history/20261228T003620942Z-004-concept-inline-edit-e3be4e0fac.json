@@ -1,0 +1,11 @@
+{
+  "slug": "concept-inline-edit",
+  "hash": "4:9aa668aca262",
+  "prevHash": "4:9aa668aca262",
+  "reason": "형식 표기 새 판에서 원자 여부와 개념 안 사건 연결이 없어지므로 뷰어에서 고칠 수 있는 칸을 새 판 칸으로 맞추고, 옛 판 문서는 그 칸도 계속 고칠 수 있게 둔다 — 계획 docs/specs/2026-12-18-formal-notation-and-followup-plan.md 5절·Phase 4·6절 Q3",
+  "at": "2026-12-28T00:36:20.942Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

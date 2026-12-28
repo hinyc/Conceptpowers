@@ -1,0 +1,11 @@
+{
+  "slug": "globally-unique-slug",
+  "hash": "4:1fead3c8a0c2",
+  "prevHash": "4:1fead3c8a0c2",
+  "reason": "개념과 기능의 이름표를 종류별로 찾는 행동과 개념의 별칭 목록을 형식으로 적는다.",
+  "at": "2026-12-28T00:36:20.942Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

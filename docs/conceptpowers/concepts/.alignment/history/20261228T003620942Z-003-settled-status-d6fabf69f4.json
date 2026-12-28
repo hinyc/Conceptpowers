@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "4:0928492c79c2",
+  "prevHash": "4:0928492c79c2",
+  "reason": "형식 표기 새 판 결정(모든 개념은 독립)에 맞춰 품질 최소치의 참조 조건을 '다른 개념을 가리키지 않음'으로 바꾸고, 옛 표기 판 문서는 그 판의 기준으로 따져 새 판 기준만으로는 승격을 막지 않게 한다 — 계획 docs/specs/2026-12-18-formal-notation-and-followup-plan.md 5절(불변 1)·3-5·3-7·6절 Q4",
+  "at": "2026-12-28T00:36:20.942Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
