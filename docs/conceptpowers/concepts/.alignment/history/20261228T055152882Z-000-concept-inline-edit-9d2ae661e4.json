@@ -1,0 +1,11 @@
+{
+  "slug": "concept-inline-edit",
+  "hash": "5:6e0fdc254eec",
+  "prevHash": "5:6e0fdc254eec",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:51:52.882Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "현재 편집 화면과 서버는 허용 항목과 입력 형식, 로컬 요청과 경로·본문 제한을 검사하고 저장 결과가 초록에서 노랑으로 바뀐 경우에만 알린다."
+}

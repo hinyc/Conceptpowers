@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-readability",
+  "hash": "5:ff13484afdc9",
+  "prevHash": "5:ff13484afdc9",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:51:52.882Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "항목 정보의 일관성, 색 외 상태 이름과 범례, 원문을 보존한 요약과 좁은 화면 목록 접근을 현재 뷰어가 제공한다."
+}

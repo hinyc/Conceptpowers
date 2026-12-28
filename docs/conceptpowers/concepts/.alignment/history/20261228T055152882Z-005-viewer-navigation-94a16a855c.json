@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-navigation",
+  "hash": "5:bee49615b8e0",
+  "prevHash": "5:bee49615b8e0",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:51:52.882Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "곁 목록의 기본 여닫이 값과 사용자가 직접 고른 값의 우선순위는 현행 탐색 동작을 유지한다."
+}

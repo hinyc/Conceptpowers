@@ -1,0 +1,11 @@
+{
+  "slug": "knowledge-graph-view",
+  "hash": "5:7018a0cfaa86",
+  "prevHash": "5:7018a0cfaa86",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:51:52.882Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "기능에서 개념을 거쳐 파일로 이어지는 연결과 초점에 따른 축소, 이웃 강조·상세 이동과 경로 복사는 기존 그래프 동작이다."
+}
