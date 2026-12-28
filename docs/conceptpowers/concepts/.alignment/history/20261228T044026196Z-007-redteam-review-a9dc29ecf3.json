@@ -1,0 +1,11 @@
+{
+  "slug": "redteam-review",
+  "hash": "4:da5fd6abbd68",
+  "prevHash": "4:da5fd6abbd68",
+  "reason": "점검마다 사람이 확인한 목적·범위와 사람이 고른 지적의 수정을 형식으로 적는다.",
+  "at": "2026-12-28T04:40:26.196Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "list-filter",
+  "hash": "4:1937c5833b82",
+  "prevHash": "4:1937c5833b82",
+  "reason": "기존 좁히기 입력·숨겨진 목록과 입력 저장 금지, 입력 삭제 뒤 목록 복원을 형식 표기 1판으로 옮긴다.",
+  "at": "2026-12-28T04:40:26.196Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}
