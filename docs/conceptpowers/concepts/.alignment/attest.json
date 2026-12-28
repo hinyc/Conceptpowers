@@ -2,7 +2,7 @@
   "human-owns-contract": {
     "hash": "5:693c79356a55",
     "result": "pass",
-    "at": "2026-12-28T05:46:04.382Z",
+    "at": "2026-12-28T05:50:05.376Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -13,7 +13,10 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:auto-guided-setup",
+      "feature:concept-definition",
       "feature:concept-status-governance",
+      "feature:notation-migration",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -34,7 +37,7 @@
   "settled-status": {
     "hash": "5:c24d2f0d7825",
     "result": "pass",
-    "at": "2026-12-28T05:45:52.382Z",
+    "at": "2026-12-28T05:50:04.441Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -46,6 +49,8 @@
       "drift-reconcile",
       "feature-spec-bridge",
       "feature:concept-status-governance",
+      "feature:consistency-check",
+      "feature:notation-migration",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -61,6 +66,7 @@
       "reference-first-duty",
       "reference-privacy",
       "reference-sync",
+      "skill-surface",
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
@@ -130,7 +136,7 @@
   "drift-reconcile": {
     "hash": "5:65da2731ca45",
     "result": "pass",
-    "at": "2026-12-28T05:45:57.701Z",
+    "at": "2026-12-28T05:50:04.952Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -140,6 +146,7 @@
       "concept-shape",
       "feature-spec-bridge",
       "feature:drift-detection",
+      "feature:notation-migration",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -153,13 +160,14 @@
       "reference-privacy",
       "reference-sync",
       "settled-status",
+      "skill-surface",
       "untrusted-text-sanitization"
     ]
   },
   "concept-code-mapping": {
     "hash": "5:01147b0cf496",
     "result": "pass",
-    "at": "2026-12-28T05:46:10.853Z",
+    "at": "2026-12-28T05:50:06.410Z",
     "compared": [
       "concept-code-binding",
       "concept-driven-tests",
@@ -168,6 +176,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:concept-audit",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -222,7 +231,7 @@
   "globally-unique-slug": {
     "hash": "5:b48172def04a",
     "result": "pass",
-    "at": "2026-12-28T05:46:08.760Z",
+    "at": "2026-12-28T05:50:05.920Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -233,6 +242,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:concept-definition",
       "feature:feature-registry",
       "generated-not-hand-edited",
       "governance-mode",
@@ -254,7 +264,7 @@
   "reference-first-duty": {
     "hash": "5:63b5ebe84e29",
     "result": "pass",
-    "at": "2026-12-28T05:47:59.519Z",
+    "at": "2026-12-28T05:50:06.826Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -265,6 +275,7 @@
       "drift-reconcile",
       "feature-spec-bridge",
       "feature:consistency-check",
+      "feature:reference-materials",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -314,15 +325,16 @@
     ]
   },
   "untrusted-text-sanitization": {
-    "hash": "4:a61320d53958",
+    "hash": "5:9a92058070cf",
     "result": "pass",
-    "at": "2026-12-21T00:33:19.998Z",
+    "at": "2026-12-28T05:49:55.928Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
       "concept-inline-edit",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:prompt-injection-defense",
       "generated-not-hand-edited",
       "governance-mode",
       "init-gate",
@@ -333,9 +345,9 @@
     ]
   },
   "generated-not-hand-edited": {
-    "hash": "4:686e8f274f1a",
+    "hash": "5:e05d18f7104f",
     "result": "pass",
-    "at": "2026-12-21T00:33:15.503Z",
+    "at": "2026-12-28T05:49:37.827Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -343,6 +355,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:plugin-lifecycle",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
@@ -357,9 +370,9 @@
     ]
   },
   "plugin-version-sync": {
-    "hash": "4:886d68c09024",
+    "hash": "5:876ab0b814db",
     "result": "pass",
-    "at": "2026-12-28T04:01:00.307Z",
+    "at": "2026-12-28T05:49:48.768Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -368,6 +381,8 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:notation-migration",
+      "feature:plugin-lifecycle",
       "generated-not-hand-edited",
       "governance-mode",
       "human-owns-contract",
@@ -380,13 +395,12 @@
       "settled-status",
       "skill-surface",
       "untrusted-text-sanitization"
-    ],
-    "note": "세션의 옛 판 알림과 설치 버전 확인을 대조했다. 생성물 자동 동기화와 사용자가 선택하는 문서 이전은 분리되고 승인 절차를 보존한다."
+    ]
   },
   "init-gate": {
-    "hash": "4:6dc3d854d8fd",
+    "hash": "5:46d99508f8a6",
     "result": "pass",
-    "at": "2026-12-21T00:33:16.152Z",
+    "at": "2026-12-28T05:49:44.443Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
@@ -395,6 +409,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:plugin-lifecycle",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -410,17 +425,17 @@
     ]
   },
   "reference-privacy": {
-    "hash": "4:7c04251a9ce9",
+    "hash": "5:519ac87b50ba",
     "result": "pass",
-    "at": "2026-12-21T00:33:18.270Z",
+    "at": "2026-12-28T05:49:51.607Z",
     "compared": [
       "concept-code-mapping",
       "concept-driven-tests",
-      "concept-provenance",
       "concept-scope",
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:reference-materials",
       "generated-not-hand-edited",
       "governance-mode",
       "human-owns-contract",
@@ -494,7 +509,7 @@
   "concept-scope": {
     "hash": "5:cfeb5bb86163",
     "result": "pass",
-    "at": "2026-12-28T05:45:41.571Z",
+    "at": "2026-12-28T05:50:03.519Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -503,6 +518,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:concept-definition",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -636,7 +652,7 @@
   "reference-sync": {
     "hash": "5:0568cb28903d",
     "result": "pass",
-    "at": "2026-12-28T05:48:01.389Z",
+    "at": "2026-12-28T05:50:07.242Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -646,6 +662,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:reference-materials",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
@@ -659,21 +676,22 @@
     ]
   },
   "skill-surface": {
-    "hash": "4:416e7cf68ef1",
+    "hash": "5:842be66dd104",
     "result": "pass",
-    "at": "2026-12-28T04:01:00.965Z",
+    "at": "2026-12-28T05:49:53.894Z",
     "compared": [
       "concept-code-binding",
+      "drift-reconcile",
+      "feature:notation-migration",
       "generated-not-hand-edited",
       "human-owns-contract",
       "init-gate",
       "output-locale",
       "plugin-version-sync",
-      "redteam-review",
       "reference-privacy",
+      "settled-status",
       "untrusted-text-sanitization"
-    ],
-    "note": "판 맞추기 스킬의 폴더명, 호출 이름, 설명문, 설치 갱신과의 경계 및 본문에서 가리키는 명령 13개를 확인했다."
+    ]
   },
   "redteam-review": {
     "hash": "5:437a4edbed88",
@@ -726,7 +744,7 @@
   "concept-shape": {
     "hash": "5:d9becf1bc27e",
     "result": "pass",
-    "at": "2026-12-28T05:45:45.524Z",
+    "at": "2026-12-28T05:50:03.970Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -736,6 +754,7 @@
       "concept-scope",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:concept-definition",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -870,6 +889,55 @@
     "at": "2026-12-28T05:48:08.419Z",
     "compared": [
       "redteam-review"
+    ]
+  },
+  "feature:notation-migration": {
+    "hash": "5:93a9f1696eaf",
+    "result": "pass",
+    "at": "2026-12-28T05:49:57.912Z",
+    "compared": [
+      "drift-reconcile",
+      "feature:auto-guided-setup",
+      "feature:concept-definition",
+      "feature:concept-status-governance",
+      "feature:consistency-check",
+      "feature:drift-detection",
+      "feature:plugin-lifecycle",
+      "feature:viewer-concept-list",
+      "human-owns-contract",
+      "plugin-version-sync",
+      "settled-status",
+      "skill-surface"
+    ]
+  },
+  "feature:plugin-lifecycle": {
+    "hash": "5:f92283a366ef",
+    "result": "pass",
+    "at": "2026-12-28T05:49:58.793Z",
+    "compared": [
+      "feature:notation-migration",
+      "generated-not-hand-edited",
+      "init-gate",
+      "plugin-version-sync"
+    ]
+  },
+  "feature:prompt-injection-defense": {
+    "hash": "5:a4095b7a2c9a",
+    "result": "pass",
+    "at": "2026-12-28T05:49:59.569Z",
+    "compared": [
+      "untrusted-text-sanitization"
+    ]
+  },
+  "feature:reference-materials": {
+    "hash": "5:87b10e1c44c0",
+    "result": "pass",
+    "at": "2026-12-28T05:50:00.355Z",
+    "compared": [
+      "feature:consistency-check",
+      "reference-first-duty",
+      "reference-privacy",
+      "reference-sync"
     ]
   }
 }

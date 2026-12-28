@@ -96,40 +96,40 @@
     "at": "2026-12-28T05:45:56.112Z"
   },
   "generated-not-hand-edited": {
-    "hash": "4:686e8f274f1a",
+    "hash": "5:e05d18f7104f",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:15.690Z"
+    "at": "2026-12-28T05:49:42.884Z"
   },
   "init-gate": {
-    "hash": "4:6dc3d854d8fd",
+    "hash": "5:46d99508f8a6",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:16.367Z"
+    "at": "2026-12-28T05:49:47.239Z"
   },
   "plugin-version-sync": {
-    "hash": "4:886d68c09024",
+    "hash": "5:876ab0b814db",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T04:01:00.601Z"
+    "at": "2026-12-28T05:49:51.005Z"
   },
   "reference-privacy": {
-    "hash": "4:7c04251a9ce9",
+    "hash": "5:519ac87b50ba",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:18.608Z"
+    "at": "2026-12-28T05:49:53.244Z"
   },
   "skill-surface": {
-    "hash": "4:416e7cf68ef1",
+    "hash": "5:842be66dd104",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T04:01:01.191Z"
+    "at": "2026-12-28T05:49:55.311Z"
   },
   "untrusted-text-sanitization": {
-    "hash": "4:a61320d53958",
+    "hash": "5:9a92058070cf",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:20.437Z"
+    "at": "2026-12-28T05:49:57.498Z"
   },
   "home-search": {
     "hash": "4:aee0ff29b921",
@@ -238,5 +238,29 @@
     "by": "auto-approver",
     "from": "red",
     "at": "2026-12-28T05:48:08.772Z"
+  },
+  "feature:notation-migration": {
+    "hash": "5:93a9f1696eaf",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:49:58.408Z"
+  },
+  "feature:plugin-lifecycle": {
+    "hash": "5:f92283a366ef",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:49:59.207Z"
+  },
+  "feature:prompt-injection-defense": {
+    "hash": "5:a4095b7a2c9a",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:49:59.962Z"
+  },
+  "feature:reference-materials": {
+    "hash": "5:87b10e1c44c0",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:50:00.738Z"
   }
 }

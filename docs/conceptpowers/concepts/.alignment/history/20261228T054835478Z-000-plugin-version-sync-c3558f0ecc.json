@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "5:876ab0b814db",
+  "prevHash": "4:886d68c09024",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:35.478Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

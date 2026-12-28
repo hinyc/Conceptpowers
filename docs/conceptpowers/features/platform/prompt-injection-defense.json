@@ -8,5 +8,17 @@
   ],
   "codePaths": [
     "src/drift/safe.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "사람이 쓴 글을 정제하고 비신뢰 입력임을 표시해 글 속 문장이 도구에 대한 지시로 실행되지 않게 한다.",
+  "conceptNames": {
+    "비신뢰입력처리": "untrusted-text-sanitization"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "비신뢰입력처리.정제하기(글) → 완료(정제한글) 뒤 비신뢰입력처리.인공지능에넘기기(정제한글) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

@@ -12,5 +12,24 @@
   ],
   "codePaths": [
     "skills/migrate/SKILL.md"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "도구와 실행 환경의 호환성을 확인한 뒤 사용자의 요청에 따라 기존 약속을 새 표기로 옮겨 검토하고 결산한다.",
+  "conceptNames": {
+    "버전동기화": "plugin-version-sync",
+    "개념상태": "settled-status",
+    "소유권원칙": "human-owns-contract",
+    "결산기준": "drift-reconcile",
+    "스킬표면": "skill-surface"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "버전동기화.도구올리기(환경) 뒤 버전동기화.작업시작(환경) → 완료",
+    "스킬표면.스킬열기(이전요청) → 완료(이전스킬) 뒤 버전동기화.문서판맞추기(환경) → 완료",
+    "소유권원칙.확인하기(문서, 확인자) 뒤 개념상태.정착(문서, 확인자) 뒤 결산기준.결산(문서) → 완료(결과)",
+    "소유권원칙.확인하기(새기능명세, 확인자) 뒤 개념상태.승인(새기능명세, 확인자) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

@@ -21,5 +21,23 @@
     "src/reference/diff.ts",
     "src/reference/sessionBlock.ts",
     "src/reference/canonical.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "자료 원문은 로컬에 보호하면서 자료 변경으로 다시 검토할 개념을 알린다.",
+  "conceptNames": {
+    "참고자료보호": "reference-privacy",
+    "참고자료확인의무": "reference-first-duty",
+    "참고자료변경추적": "reference-sync"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "참고자료보호.읽어개념작업에반영(자료) → 완료",
+    "참고자료변경추적.기준점과비교(자료) → 완료(변경) 뒤 참고자료변경추적.세션시작알림(변경, 영향) → 완료",
+    "참고자료확인의무.개념다듬기제안(개념, 사유) → 완료",
+    "참고자료확인의무.자료확인(개념편집) 뒤 참고자료보호.읽어개념작업에반영(자료) → 완료",
+    "참고자료변경추적.기준점찍기(자료) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

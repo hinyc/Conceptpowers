@@ -1412,7 +1412,26 @@
       ],
       "codePaths": [
         "skills/migrate/SKILL.md"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "도구와 실행 환경의 호환성을 확인한 뒤 사용자의 요청에 따라 기존 약속을 새 표기로 옮겨 검토하고 결산한다.",
+      "conceptNames": {
+        "버전동기화": "plugin-version-sync",
+        "개념상태": "settled-status",
+        "소유권원칙": "human-owns-contract",
+        "결산기준": "drift-reconcile",
+        "스킬표면": "skill-surface"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "버전동기화.도구올리기(환경) 뒤 버전동기화.작업시작(환경) → 완료",
+        "스킬표면.스킬열기(이전요청) → 완료(이전스킬) 뒤 버전동기화.문서판맞추기(환경) → 완료",
+        "소유권원칙.확인하기(문서, 확인자) 뒤 개념상태.정착(문서, 확인자) 뒤 결산기준.결산(문서) → 완료(결과)",
+        "소유권원칙.확인하기(새기능명세, 확인자) 뒤 개념상태.승인(새기능명세, 확인자) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "plugin-lifecycle",
@@ -1431,6 +1450,37 @@
         "src/version/checkUpdate.ts",
         "src/viewer/render.ts",
         "src/hooks/sessionStart.ts"
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "초기화한 프로젝트에서 도구 버전이 바뀌어도 사용자 문서와 기존 설정을 보존하며 생성물을 맞춘다.",
+      "conceptNames": {
+        "초기화관문": "init-gate",
+        "버전동기화": "plugin-version-sync",
+        "생성물취급원칙": "generated-not-hand-edited"
+      },
+      "syncs": [
+        {
+          "name": "버전이달라진생성물갱신",
+          "when": "버전동기화.버전맞추기(대상, 환경) → 완료",
+          "then": [
+            "생성물취급원칙.다시만들기(대상)"
+          ]
+        }
+      ],
+      "operationalPrinciple": [
+        "초기화관문.명령실행(시작전프로젝트, 일반명령) → 실패 \"초기화 필요\"",
+        "초기화관문.명령실행(초기화된프로젝트, 명령) → 완료",
+        "버전동기화.버전맞추기(대상, 환경) 뒤 생성물취급원칙.다시만들기(대상) 뒤 생성물취급원칙.다시만든결과비교(대상) → 완료(변경여부)"
+      ],
+      "status": "green",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "src/init/syncGenerated.ts",
+          "locator": "syncGenerated",
+          "supports": "버전 맞춤 대상으로 정한 생성물은 원본에서 다시 만든다."
+        }
       ]
     },
     {
@@ -1443,7 +1493,19 @@
       ],
       "codePaths": [
         "src/drift/safe.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "사람이 쓴 글을 정제하고 비신뢰 입력임을 표시해 글 속 문장이 도구에 대한 지시로 실행되지 않게 한다.",
+      "conceptNames": {
+        "비신뢰입력처리": "untrusted-text-sanitization"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "비신뢰입력처리.정제하기(글) → 완료(정제한글) 뒤 비신뢰입력처리.인공지능에넘기기(정제한글) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "reference-materials",
@@ -1468,7 +1530,25 @@
         "src/reference/diff.ts",
         "src/reference/sessionBlock.ts",
         "src/reference/canonical.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "자료 원문은 로컬에 보호하면서 자료 변경으로 다시 검토할 개념을 알린다.",
+      "conceptNames": {
+        "참고자료보호": "reference-privacy",
+        "참고자료확인의무": "reference-first-duty",
+        "참고자료변경추적": "reference-sync"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "참고자료보호.읽어개념작업에반영(자료) → 완료",
+        "참고자료변경추적.기준점과비교(자료) → 완료(변경) 뒤 참고자료변경추적.세션시작알림(변경, 영향) → 완료",
+        "참고자료확인의무.개념다듬기제안(개념, 사유) → 완료",
+        "참고자료확인의무.자료확인(개념편집) 뒤 참고자료보호.읽어개념작업에반영(자료) → 완료",
+        "참고자료변경추적.기준점찍기(자료) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "viewer-concept-detail",

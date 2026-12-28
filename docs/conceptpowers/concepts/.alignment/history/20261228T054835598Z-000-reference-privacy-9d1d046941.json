@@ -1,0 +1,11 @@
+{
+  "slug": "reference-privacy",
+  "hash": "5:519ac87b50ba",
+  "prevHash": "4:7c04251a9ce9",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:35.598Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

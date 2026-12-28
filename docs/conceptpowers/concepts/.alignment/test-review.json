@@ -135,120 +135,65 @@
     "by": "auto-approver"
   },
   "generated-not-hand-edited": {
-    "hash": "4:686e8f274f1a",
+    "hash": "5:e05d18f7104f",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:15.973Z",
+    "at": "2026-12-28T05:49:40.853Z",
     "tests": [
-      "tests/hooks/preToolUse.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/init/packageScript.test.ts",
-      "tests/init/scaffold.test.ts",
       "tests/init/syncGenerated.test.ts",
-      "tests/integration/smoke.test.ts",
-      "tests/scripts/release.test.ts",
-      "tests/scripts/releaseDeploy.test.ts",
-      "tests/scripts/releaseFlow.test.ts",
-      "tests/version/autoSync.test.ts",
-      "tests/viewer/i18n.test.ts",
-      "tests/viewer/manifest.test.ts",
-      "tests/viewer/renderDisk.test.ts"
+      "tests/viewer/renderDisk.test.ts",
+      "tests/viewer/manifest.test.ts"
     ],
-    "note": "생성물 동기화와 렌더링, 배포 검사를 검토했다. 다시 만든 결과의 차이를 확인하고 갱신하는 기준은 그대로다.",
+    "note": "재생성할 파일과 개념·기능 목록의 내용, 도장 처리와 원본 보존에 대한 기대값이 달라지지 않는다.",
     "by": "auto-approver"
   },
   "init-gate": {
-    "hash": "4:6dc3d854d8fd",
+    "hash": "5:46d99508f8a6",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:16.650Z",
+    "at": "2026-12-28T05:49:46.039Z",
     "tests": [
-      "tests/cli/attestScope.test.ts",
-      "tests/cli/audit.test.ts",
-      "tests/cli/cli.test.ts",
-      "tests/cli/feature.test.ts",
-      "tests/cli/noCode.test.ts",
-      "tests/cli/quality.test.ts",
-      "tests/cli/reference.test.ts",
-      "tests/cli/referenceSync.test.ts",
       "tests/cli/requireInit.test.ts",
-      "tests/cli/testReview.test.ts",
-      "tests/concept/approve.test.ts",
-      "tests/concept/pendingConflicts.test.ts",
-      "tests/hooks/gateFailure.test.ts",
-      "tests/hooks/gates.modes.test.ts",
-      "tests/hooks/hookRoot.test.ts",
-      "tests/hooks/postToolUse.test.ts",
-      "tests/hooks/preToolUse.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/init/alignmentGitignore.test.ts",
-      "tests/init/readConfig.test.ts",
-      "tests/init/reference.test.ts",
-      "tests/init/referenceGitignore.test.ts",
-      "tests/init/scaffold.test.ts",
-      "tests/init/syncGenerated.test.ts",
-      "tests/integration/smoke.test.ts",
-      "tests/paths.test.ts",
-      "tests/version/autoSync.test.ts"
+      "tests/init/scaffold.test.ts"
     ],
-    "note": "초기화 여부를 확인하는 명령과 세션 훅, 프로젝트 생성 검사를 검토했다. 표시가 없을 때 허용되는 명령과 중단 조건이 같다.",
+    "note": "표시가 없을 때 일반 명령의 거절, 상태 진단 허용, 처음 초기화와 다시 실행할 때의 설정 보존이 동일하다.",
     "by": "auto-approver"
   },
   "plugin-version-sync": {
-    "hash": "4:069047f4dbdf",
+    "hash": "5:876ab0b814db",
     "result": "no-impact",
-    "at": "2026-12-21T00:42:14.686Z",
+    "at": "2026-12-28T05:49:50.283Z",
     "tests": [
-      "tests/cli/cli.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/init/ensureConfigDefaults.test.ts",
-      "tests/init/packageScript.test.ts",
-      "tests/init/syncGenerated.test.ts",
-      "tests/schema/initConfig.test.ts",
-      "tests/scripts/releaseFlow.test.ts",
       "tests/version/autoSync.test.ts",
       "tests/version/checkUpdate.test.ts",
-      "tests/version/compareSemver.test.ts",
-      "tests/viewer/renderStamp.test.ts",
-      "tests/viewer/serve.test.ts"
+      "tests/init/ensureConfigDefaults.test.ts",
+      "tests/init/syncGenerated.test.ts",
+      "tests/cli/notationStatus.test.ts"
     ],
-    "note": "생성물 동기화와 기존 설정 보존, 세션 시작 시 업데이트 안내 검사를 다시 검토했다. 두 환경의 절차와 사람의 확인, 세션 재시작 안내를 포함한 기존 기대 결과가 유지된다.",
+    "note": "자동 맞춤이 필요한 경우, 문서와 기존 설정 보호, 새 릴리스 확인 및 표기 판 조회의 기대 결과가 같다.",
     "by": "auto-approver"
   },
   "reference-privacy": {
-    "hash": "4:7c04251a9ce9",
+    "hash": "5:519ac87b50ba",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:18.913Z",
+    "at": "2026-12-28T05:49:52.546Z",
     "tests": [
-      "tests/cli/reference.test.ts",
-      "tests/hooks/pendingReach.test.ts",
-      "tests/hooks/preToolUse.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/hooks/sessionStartReference.test.ts",
-      "tests/i18n/messages.test.ts",
-      "tests/init/addReferencePath.test.ts",
-      "tests/init/reference.test.ts",
       "tests/init/referenceGitignore.test.ts",
       "tests/init/referenceLockIgnore.test.ts",
-      "tests/init/referencePaths.test.ts",
-      "tests/init/referenceWalk.test.ts",
-      "tests/init/scaffold.test.ts",
-      "tests/init/syncGenerated.test.ts",
-      "tests/reference/fingerprint.test.ts",
-      "tests/reference/lock.test.ts",
-      "tests/schema/initConfig.test.ts"
+      "tests/init/addReferencePath.test.ts",
+      "tests/hooks/sessionStartReference.test.ts"
     ],
-    "note": "참고자료 등록과 경로 탐색, 추적 제외 및 기준점 검사를 검토했다. 바깥 경로 등록 조건과 자료 보호 방식이 같다.",
+    "note": "안내 파일 보존, 경로 추가, 기준점 공개 범위와 알림에서 원문을 제외하는 동작이 유지된다.",
     "by": "auto-approver"
   },
   "untrusted-text-sanitization": {
-    "hash": "4:a61320d53958",
+    "hash": "5:9a92058070cf",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:20.706Z",
+    "at": "2026-12-28T05:49:56.875Z",
     "tests": [
       "tests/drift/safe.test.ts",
       "tests/hooks/preToolUse.test.ts",
       "tests/hooks/testScopeGate.test.ts"
     ],
-    "note": "문자 제거와 훅의 입력 처리 검사를 검토했다. 전달 전에 실제로 제거할 문자와 믿을 수 없는 입력을 구별하는 방식은 같다.",
+    "note": "별도 검토와 원문 대조 결과 제어 문자·비가시 문자와 구분 기호 제거, 경로·사유 정제와 비신뢰 안내의 기대값이 같다.",
     "by": "auto-approver"
   },
   "concept-inline-edit": {
@@ -377,14 +322,14 @@
     "by": "auto-approver"
   },
   "skill-surface": {
-    "hash": "4:416e7cf68ef1",
+    "hash": "5:842be66dd104",
     "result": "no-impact",
-    "at": "2026-12-21T00:42:15.220Z",
+    "at": "2026-12-28T05:49:54.748Z",
     "tests": [
-      "tests/compat/skillFrontmatter.test.ts",
-      "tests/compat/skillNames.test.ts"
+      "tests/compat/skillNames.test.ts",
+      "tests/compat/skillFrontmatter.test.ts"
     ],
-    "note": "스킬 머리말과 이름 검사를 다시 검토했다. 폴더 이름 일치 및 conceptpowers-update 허용, 일반 낱말이 아닌 이름의 접두사 금지는 기존 검사와 일치한다.",
+    "note": "실제 스킬 이름과 접두사, 한 줄 설명, 원본과 번역본, 절차와 명령 참조의 호환성 검사 기준이 같다.",
     "by": "auto-approver"
   },
   "concept-provenance": {

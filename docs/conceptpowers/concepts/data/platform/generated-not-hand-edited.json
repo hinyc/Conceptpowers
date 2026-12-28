@@ -1,5 +1,6 @@
 {
-  "notationVersion": 1,
+  "notationVersion": 2,
+  "notationLanguage": "ko",
   "slug": "generated-not-hand-edited",
   "group": "platform",
   "category": [
@@ -16,7 +17,7 @@
   },
   "state": {
     "managed": [
-      "formal: 구분: 대상 -> {원본, 생성물}"
+      "구분: 대상 → {원본, 생성물}"
     ]
   },
   "purpose": {
@@ -27,29 +28,37 @@
   },
   "actions": {
     "signatures": [
-      "다시만든결과비교(대상: 생성물) -> success(변경여부)"
+      "다시만든결과비교(대상: 생성물) → 완료(변경여부)",
+      "다시만들기(대상: 생성물) → 완료",
+      "직접수정(대상: 파일) → 완료"
     ],
     "allow": [
-      "formal: 다시만든결과비교(대상)"
+      "다시만든결과비교(대상)",
+      "다시만들기(대상) 조건: 구분(대상) = 생성물",
+      "직접수정(대상) 조건: 구분(대상) = 원본"
     ],
-    "restrict": [],
-    "interaction": "버전 동기화(plugin-version-sync)가 생성물만 골라 갱신하는 것도 같은 원칙에서 나온다."
+    "restrict": [
+      "금지 직접수정(대상) 조건: 구분(대상) = 생성물"
+    ],
+    "interaction": "버전이 달라진 경우에도 생성물에만 다시 만들기를 적용한다. 갱신 시점과 대상 선택은 별도로 정한다."
   },
   "principle": {
     "immutableRules": [
-      "생성물은 직접 고치지 않고 원본을 고쳐 다시 만드는 방식으로만 바꾼다",
-      "원본을 고쳤으면 같은 작업 안에서 다시 만들기까지 마쳐 생성물을 맞춰 둔다"
+      "다시만들기(대상) 뒤: 원본에서생성(대상)",
+      "plain: 원본에서생성: 생성물은 직접 고치지 않고 원본을 고쳐 다시 만드는 방식으로만 바꾼다",
+      "직접수정(대상) 뒤: 같은작업에서맞춤(대상)",
+      "plain: 같은작업에서맞춤: 원본을 고쳤으면 같은 작업 안에서 다시 만들기까지 마쳐 생성물을 맞춰 둔다"
     ],
-    "operationalPrinciple": "생성물을 바꾸고 싶으면 원본을 고쳐 다시 만들고, 같은 작업 안에서 다시 만들기까지 마쳐 원본과 생성물을 맞춰 둔다.",
+    "operationalPrinciple": [
+      "직접수정(원본파일) 뒤 다시만들기(결과파일) 뒤 다시만든결과비교(결과파일) → 완료(변경여부)"
+    ],
     "tradeoffs": "",
     "lifecycle": []
   },
   "relations": {
     "prev": "",
     "next": "",
-    "related": [
-      "plugin-version-sync"
-    ]
+    "related": []
   },
   "codeLinks": [
     "src/viewer/render.ts",

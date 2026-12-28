@@ -15,5 +15,36 @@
     "src/version/checkUpdate.ts",
     "src/viewer/render.ts",
     "src/hooks/sessionStart.ts"
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "초기화한 프로젝트에서 도구 버전이 바뀌어도 사용자 문서와 기존 설정을 보존하며 생성물을 맞춘다.",
+  "conceptNames": {
+    "초기화관문": "init-gate",
+    "버전동기화": "plugin-version-sync",
+    "생성물취급원칙": "generated-not-hand-edited"
+  },
+  "syncs": [
+    {
+      "name": "버전이달라진생성물갱신",
+      "when": "버전동기화.버전맞추기(대상, 환경) → 완료",
+      "then": [
+        "생성물취급원칙.다시만들기(대상)"
+      ]
+    }
+  ],
+  "operationalPrinciple": [
+    "초기화관문.명령실행(시작전프로젝트, 일반명령) → 실패 \"초기화 필요\"",
+    "초기화관문.명령실행(초기화된프로젝트, 명령) → 완료",
+    "버전동기화.버전맞추기(대상, 환경) 뒤 생성물취급원칙.다시만들기(대상) 뒤 생성물취급원칙.다시만든결과비교(대상) → 완료(변경여부)"
+  ],
+  "status": "green",
+  "sources": [
+    {
+      "kind": "code",
+      "path": "src/init/syncGenerated.ts",
+      "locator": "syncGenerated",
+      "supports": "버전 맞춤 대상으로 정한 생성물은 원본에서 다시 만든다."
+    }
   ]
 }
