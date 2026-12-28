@@ -13,5 +13,18 @@
     "src/drift/lock.ts",
     "src/drift/note.ts",
     "src/drift/history.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "약속의 변경을 찾아내고 코드가 이를 따르는지 확인한 결과를 다음 비교의 기준으로 남긴다.",
+  "conceptNames": {
+    "결산기준": "drift-reconcile"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "결산기준.어긋남판정(대상) → 완료(판정)",
+    "결산기준.코드무관기록하기(대상, 사유) 뒤 결산기준.결산(대상) → 완료(결산결과)"
+  ],
+  "status": "green",
+  "sources": []
 }

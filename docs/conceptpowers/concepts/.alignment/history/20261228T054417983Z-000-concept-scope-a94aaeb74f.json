@@ -1,0 +1,11 @@
+{
+  "slug": "concept-scope",
+  "hash": "5:cfeb5bb86163",
+  "prevHash": "4:1340f4615e09",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:44:17.983Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

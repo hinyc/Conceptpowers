@@ -1,8 +1,8 @@
 {
   "human-owns-contract": {
-    "hash": "4:eddfcc54ae61",
+    "hash": "5:693c79356a55",
     "result": "pass",
-    "at": "2026-12-28T01:06:36.295Z",
+    "at": "2026-12-28T05:46:04.382Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -13,6 +13,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:concept-status-governance",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -28,13 +29,12 @@
       "skill-surface",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "작성자와 승인자의 분리 및 사람의 권한, 개념과 2판 기능의 승인 범위가 근거·정착 규칙과 일치한다. 조사 수정도 확인했다."
+    ]
   },
   "settled-status": {
-    "hash": "4:9af860704266",
+    "hash": "5:c24d2f0d7825",
     "result": "pass",
-    "at": "2026-12-28T01:06:36.805Z",
+    "at": "2026-12-28T05:45:52.382Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -45,6 +45,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:concept-status-governance",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -63,8 +64,7 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "1판·판 표시 없는 개념의 참조 및 2판 개념과 기능의 비교 범위를 대조했다. 개념의 독립성과 승인·근거·비교 규칙에 충돌이 없다."
+    ]
   },
   "home-search": {
     "hash": "4:aee0ff29b921",
@@ -128,9 +128,9 @@
     "note": "기능과 개념 상세 이동은 기존 점의 이웃과 초점 규칙을 지키며, 맞물림은 기능 상세에서 확인하므로 그래프가 편집 권한을 얻지 않는다."
   },
   "drift-reconcile": {
-    "hash": "4:e7e0ef9c1726",
+    "hash": "5:65da2731ca45",
     "result": "pass",
-    "at": "2026-12-28T02:17:13.194Z",
+    "at": "2026-12-28T05:45:57.701Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -139,6 +139,7 @@
       "concept-scope",
       "concept-shape",
       "feature-spec-bridge",
+      "feature:drift-detection",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -153,13 +154,12 @@
       "reference-sync",
       "settled-status",
       "untrusted-text-sanitization"
-    ],
-    "note": "위임 결정과 대조했다. 5판 지문은 개념과 기능을 구분하며 언어 차이만으로 약속을 바꾸지 않는다. 열린 3·4판 어긋남과 유효한 4판 증빙 보존은 승인·문지기 규칙과 양립한다."
+    ]
   },
   "concept-code-mapping": {
-    "hash": "4:163d94f7424d",
+    "hash": "5:01147b0cf496",
     "result": "pass",
-    "at": "2026-12-28T02:17:13.720Z",
+    "at": "2026-12-28T05:46:10.853Z",
     "compared": [
       "concept-code-binding",
       "concept-driven-tests",
@@ -182,13 +182,12 @@
       "reference-sync",
       "settled-status",
       "untrusted-text-sanitization"
-    ],
-    "note": "개념은 표식과 기능 명세에서 연결 코드를 찾고 2판 기능의 어긋남은 해당 기능의 코드 경로만 쓴다. 기능·이름표·검사 파일의 연결 및 걸림 규칙과 충돌하지 않는다."
+    ]
   },
   "feature-spec-bridge": {
-    "hash": "4:2b52dcf4d489",
+    "hash": "5:656ecea83554",
     "result": "pass",
-    "at": "2026-12-28T04:18:38.577Z",
+    "at": "2026-12-28T05:45:49.031Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -198,6 +197,7 @@
       "concept-scope",
       "concept-shape",
       "drift-reconcile",
+      "feature:feature-registry",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -217,13 +217,12 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "맞물림의 조건과 행동 수, 순서가 약속일 때 기능의 작동 원리에 밝히는 규칙을 확인했다. 개념의 독립성과 지문·승인본 비교에 충돌이 없다."
+    ]
   },
   "globally-unique-slug": {
-    "hash": "4:1a00740bbed0",
+    "hash": "5:b48172def04a",
     "result": "pass",
-    "at": "2026-12-28T01:04:47.194Z",
+    "at": "2026-12-28T05:46:08.760Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -234,6 +233,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:feature-registry",
       "generated-not-hand-edited",
       "governance-mode",
       "home-search",
@@ -249,8 +249,7 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "기능 안의 부르는 이름과 검색 별칭을 구분하고 종류별 승인 기록을 분리해 이름표 유일성 및 기존 연결을 유지한다."
+    ]
   },
   "reference-first-duty": {
     "hash": "4:33fdd82b5413",
@@ -504,9 +503,9 @@
     ]
   },
   "concept-scope": {
-    "hash": "4:1340f4615e09",
+    "hash": "5:cfeb5bb86163",
     "result": "pass",
-    "at": "2026-12-24T10:09:47.417Z",
+    "at": "2026-12-28T05:45:41.571Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -529,8 +528,7 @@
       "reference-sync",
       "settled-status",
       "viewer-readability"
-    ],
-    "note": "독립 기준·참조 제한 전 칸 적용·작동 원리 여러 줄은 계획 FS-5·Q3·Q4(a)·Q8(a) 그대로. 근거 칸 제외는 개념의 근거 불변 4와 맞음. 초록 개념과 규칙 충돌 없음. 개념 문서 모양 불변 2의 '나머지는 담당을 참조'와의 어긋남은 검토 중인 그쪽이 고칠 몫"
+    ]
   },
   "viewer-readability": {
     "hash": "4:92feae5f6025",
@@ -736,9 +734,9 @@
     "note": "언어 변경 표시와 장면별 승인본 비교는 언어에 독립적인 계약 지문 계산과 구별된다. 검토 중 상태 및 기능의 맞물림 표시 기준을 지킨다."
   },
   "concept-shape": {
-    "hash": "4:222549507608",
+    "hash": "5:d9becf1bc27e",
     "result": "pass",
-    "at": "2026-12-28T04:18:38.029Z",
+    "at": "2026-12-28T05:45:45.524Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -762,7 +760,41 @@
       "reference-sync",
       "settled-status",
       "viewer-readability"
-    ],
-    "note": "옛 판의 기능 분류와 행동 개념의 칸을 구분하고 2판 이전 경고가 옛 판의 저장·승격을 막지 않음을 확인했다. 맞물림의 구성과 순서는 기능 명세에서 다룬다."
+    ]
+  },
+  "feature:concept-status-governance": {
+    "hash": "5:259c2b5afe0f",
+    "result": "pass",
+    "at": "2026-12-28T05:46:12.616Z",
+    "compared": [
+      "feature:auto-guided-setup",
+      "feature:concept-definition",
+      "feature:consistency-check",
+      "feature:notation-migration",
+      "feature:viewer-concept-list",
+      "human-owns-contract",
+      "settled-status"
+    ]
+  },
+  "feature:drift-detection": {
+    "hash": "5:02c168a1a93e",
+    "result": "pass",
+    "at": "2026-12-28T05:46:13.426Z",
+    "compared": [
+      "drift-reconcile",
+      "feature:notation-migration"
+    ]
+  },
+  "feature:feature-registry": {
+    "hash": "5:40a993a3cd11",
+    "result": "pass",
+    "at": "2026-12-28T05:46:14.285Z",
+    "compared": [
+      "feature-spec-bridge",
+      "feature:concept-definition",
+      "feature:viewer-concept-list",
+      "feature:viewer-search",
+      "globally-unique-slug"
+    ]
   }
 }

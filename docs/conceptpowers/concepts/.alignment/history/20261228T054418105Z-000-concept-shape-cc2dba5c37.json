@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "5:d9becf1bc27e",
+  "prevHash": "4:222549507608",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:44:18.105Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

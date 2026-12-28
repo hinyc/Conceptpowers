@@ -2,7 +2,7 @@
   "slug": "concept-status-governance",
   "group": "governance",
   "title": "개념 신호등 관리",
-  "description": "개념의 상태(초록·노랑·빨강)를 관리한다. 확정 상태는 함부로 못 바꾸고, 초록 승격은 품질 최소치와 충돌 검사 기록을 요구한다. 저장된 개념의 확정을 물을 때는 그 개념의 링크를 함께 보여주고, 사람의 답만 확인으로 친다. 뷰어를 열 수 없으면 이유를 알리고 글로 이어 간다.",
+  "description": "개념의 상태(초록·노랑·빨강)를 관리한다. 확정 상태는 함부로 못 바꾸고, 초록 승격은 품질 최소치와 충돌 검사 기록을 요구한다. 자동 승인이 켜져 있으면 작성자와 다른 승인 담당자가 검사 결과와 내용을 확인한다. 사람에게 저장된 개념의 확정을 물을 때는 그 개념의 링크를 함께 보여주고, 사람의 답만 확인으로 친다. 뷰어를 열 수 없으면 이유를 알리고 글로 이어 간다.",
   "concepts": [
     "settled-status",
     "human-owns-contract"
@@ -16,5 +16,21 @@
     "skills/update-concepts/references/settle.md",
     "src/concept/viewerLink.ts",
     "src/cli.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "검토 중인 약속과 확정된 약속을 구별하고 권한 있는 확인자가 검사를 통과한 변경만 확정한다.",
+  "conceptNames": {
+    "개념상태": "settled-status",
+    "소유권원칙": "human-owns-contract"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "소유권원칙.초안보여주기(작성자, 대상, 사람) 뒤 소유권원칙.확인하기(대상, 사람) 뒤 개념상태.정착(대상, 사람) → 완료",
+    "소유권원칙.확인하기(거부된문서, 승인담당자) 뒤 개념상태.승인(거부된문서, 승인담당자) → 완료",
+    "개념상태.내용수정(대상) 뒤 개념상태.정착(대상, 확인자) → 완료",
+    "개념상태.거부(대상) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

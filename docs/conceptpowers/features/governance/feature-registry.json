@@ -13,5 +13,19 @@
     "src/schema/concept.ts",
     "src/store/conceptStore.ts",
     "src/viewer/manifest.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "각 기능이 따르는 개념과 구현 위치를 고유한 이름표로 찾아가도록 한다.",
+  "conceptNames": {
+    "기능명세": "feature-spec-bridge",
+    "개념이름": "globally-unique-slug"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "개념이름.이름표로찾기(개념, 이름) → 완료(대상)",
+    "기능명세.기능기록만들기(기록, 개념목록, 경로, 목적, 이름목록, 맞물림목록, 장면) 뒤 개념이름.이름표로찾기(기능, 이름) → 완료(기록)"
+  ],
+  "status": "green",
+  "sources": []
 }

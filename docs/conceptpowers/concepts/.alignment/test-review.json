@@ -1,27 +1,16 @@
 {
   "concept-code-mapping": {
-    "hash": "3:03199c4b74cc",
+    "hash": "5:01147b0cf496",
     "result": "no-impact",
-    "at": "2026-12-16T08:09:37.387Z",
+    "at": "2026-12-28T05:46:11.758Z",
     "tests": [
-      "tests/audit/audit.test.ts",
+      "tests/mapping/scan.test.ts",
       "tests/audit/gaps.test.ts",
       "tests/audit/unlinked.test.ts",
-      "tests/cli/audit.test.ts",
-      "tests/cli/cli.test.ts",
-      "tests/hooks/gates.modes.test.ts",
-      "tests/hooks/noConceptNote.test.ts",
-      "tests/hooks/preToolUse.test.ts",
       "tests/hooks/unknownTagsGate.test.ts",
-      "tests/integration/smoke.test.ts",
-      "tests/mapping/leadingComment.test.ts",
-      "tests/mapping/scan.test.ts",
-      "tests/paths.test.ts",
-      "tests/schema/initConfig.test.ts",
-      "tests/util/glob.test.ts",
-      "tests/viewer/renderDisk.test.ts"
+      "tests/hooks/noConceptNote.test.ts"
     ],
-    "note": "구성요소 '보관본'(구현 방식) 정의만 뺐고 결과 규칙은 그대로 — 동작 요구 변화 없음, 전체 검사 통과",
+    "note": "본문 표식 제외, 표식 생략 허용 시 테스트 파일 예외, 미지 표식과 연결 없는 확정 개념의 지적 조건이 같다.",
     "by": "auto-approver"
   },
   "concept-driven-tests": {
@@ -42,81 +31,46 @@
     "by": "auto-approver"
   },
   "drift-reconcile": {
-    "hash": "3:1d84e5f2dda9",
+    "hash": "5:65da2731ca45",
     "result": "no-impact",
-    "at": "2026-12-16T08:09:37.654Z",
+    "at": "2026-12-28T05:46:00.106Z",
     "tests": [
-      "tests/cli/cli.test.ts",
-      "tests/cli/noCode.test.ts",
-      "tests/concept/aliases.test.ts",
-      "tests/drift/detect.test.ts",
-      "tests/drift/follow.test.ts",
       "tests/drift/hash.test.ts",
-      "tests/drift/history.test.ts",
-      "tests/drift/historyMerge.test.ts",
-      "tests/drift/lock.test.ts",
-      "tests/drift/noCode.test.ts",
+      "tests/drift/follow.test.ts",
+      "tests/drift/featureDrift.test.ts",
       "tests/drift/reconcile.test.ts",
-      "tests/drift/reconcileApproved.test.ts",
       "tests/drift/reconcileCommitted.test.ts",
-      "tests/hooks/commitFiles.test.ts",
-      "tests/hooks/commitGate.test.ts",
-      "tests/hooks/entrypoint.e2e.test.ts",
-      "tests/hooks/headWatch.test.ts",
-      "tests/hooks/postToolUse.test.ts",
-      "tests/hooks/preToolUse.test.ts",
-      "tests/hooks/recordCommands.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/mapping/leadingComment.test.ts",
-      "tests/schema/alignment.test.ts"
+      "tests/drift/noCode.test.ts"
     ],
-    "note": "구성요소 '지문'의 판 설명을 덜고 출처 문구를 지금 규칙에 맞춤 — 계산 규칙 변경 처리는 남은 불변 규칙이 그대로 요구하므로 동작 요구 변화 없음, 전체 검사 통과",
+    "note": "옛 지문의 열린 차이 보존, 표식뿐인 파일 제외, 미커밋 문서 결산 보류와 코드무관 사유 기록의 기대값이 같다.",
     "by": "auto-approver"
   },
   "feature-spec-bridge": {
-    "hash": "4:336eab9aed06",
+    "hash": "5:656ecea83554",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:11.835Z",
+    "at": "2026-12-28T05:45:50.459Z",
     "tests": [
-      "tests/cli/feature.test.ts",
-      "tests/drift/detect.test.ts",
-      "tests/drift/reconcile.test.ts",
-      "tests/hooks/postToolUse.test.ts",
-      "tests/hooks/preToolUse.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/integration/smoke.test.ts",
-      "tests/schema/feature.test.ts",
+      "tests/feature/check.test.ts",
       "tests/store/featureStore.test.ts",
-      "tests/viewer/conceptDetail.test.ts",
-      "tests/viewer/featureRoute.test.ts",
-      "tests/viewer/graph.test.ts",
-      "tests/viewer/listLayout.test.ts",
-      "tests/viewer/manifest.test.ts",
-      "tests/viewer/renderDisk.test.ts"
+      "tests/viewer/featureRoute.test.ts"
     ],
-    "note": "기능 스키마와 저장·조회, 그래프·상세 화면 검사를 검토했다. 연결 목록의 저장 형태와 역방향 조회 결과는 그대로다.",
+    "note": "미선언 이름·인자 수·역할 오류, 기능 간 중복 경고 및 관련 개념과 맞물림 탐색의 기대값이 같다.",
     "by": "auto-approver"
   },
   "globally-unique-slug": {
-    "hash": "4:1fead3c8a0c2",
+    "hash": "5:b48172def04a",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:12.461Z",
+    "at": "2026-12-28T05:46:09.831Z",
     "tests": [
-      "tests/audit/audit.test.ts",
-      "tests/cli/feature.test.ts",
       "tests/concept/aliases.test.ts",
-      "tests/schema/concept.test.ts",
-      "tests/schema/feature.test.ts",
       "tests/store/conceptStore.test.ts",
       "tests/store/featureStore.test.ts",
-      "tests/store/movedConcept.test.ts",
-      "tests/viewer/graph.test.ts",
       "tests/viewer/heroAliases.test.ts",
-      "tests/viewer/manifest.test.ts",
-      "tests/viewer/search.test.ts",
-      "tests/viewer/subgraph.test.ts"
+      "tests/feature/approval.test.ts",
+      "tests/schema/feature.test.ts",
+      "tests/schema/concept.test.ts"
     ],
-    "note": "이름표와 별칭 충돌, 이동한 개념의 조회와 뷰어 검색 검사를 검토했다. 중복 판단과 별칭으로 찾는 결과가 같다.",
+    "note": "묶음 간 이름표 중복, 예약어, 별칭 등록과 표시, 종류별 증빙의 기대값이 유지된다. 기존 별칭과 같은 이름표를 나중에 만드는 역순은 기존 테스트에 없다.",
     "by": "auto-approver"
   },
   "governance-mode": {
@@ -133,42 +87,17 @@
     "by": "auto-approver"
   },
   "human-owns-contract": {
-    "hash": "4:9f9ed8f70a19",
+    "hash": "5:693c79356a55",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:13.057Z",
+    "at": "2026-12-28T05:46:05.744Z",
     "tests": [
-      "tests/cli/approverGuards.test.ts",
-      "tests/cli/autoApproveCommitted.test.ts",
-      "tests/cli/cli.test.ts",
-      "tests/cli/locale.test.ts",
-      "tests/cli/settle.test.ts",
-      "tests/concept/changed.test.ts",
-      "tests/concept/changedStatus.test.ts",
-      "tests/concept/settle.test.ts",
-      "tests/concept/settleGuards.test.ts",
-      "tests/concept/viewerLink.test.ts",
-      "tests/hooks/autoApprove.test.ts",
-      "tests/hooks/autoApproveCommitted.test.ts",
-      "tests/hooks/autoApproveGates.test.ts",
-      "tests/hooks/configShellWrite.test.ts",
-      "tests/hooks/entrypoint.e2e.test.ts",
-      "tests/hooks/governanceFiles.test.ts",
-      "tests/hooks/recordCommandBypass.test.ts",
-      "tests/hooks/recordHelpCall.test.ts",
-      "tests/hooks/recordLoopVariable.test.ts",
-      "tests/hooks/recordShellFunction.test.ts",
-      "tests/hooks/recordUnsignedAuto.test.ts",
-      "tests/hooks/sessionStartAutoApprove.test.ts",
-      "tests/hooks/stopAutoApproved.test.ts",
-      "tests/init/autoApproveConfig.test.ts",
       "tests/init/committedAutoApprove.test.ts",
-      "tests/init/scaffold.test.ts",
-      "tests/store/approvedSnapshot.test.ts",
-      "tests/store/conceptEdit.test.ts",
-      "tests/store/conceptStore.test.ts",
-      "tests/viewer/serve.test.ts"
+      "tests/cli/approverGuards.test.ts",
+      "tests/hooks/autoApprove.test.ts",
+      "tests/hooks/stopAutoApproved.test.ts",
+      "tests/feature/approval.test.ts"
     ],
-    "note": "자동 승인 설정과 기록 서명, 정착 조건, 종료 보고 검사를 검토했다. 자동 승인이 허용되는 조건과 거부될 때의 결과가 같다.",
+    "note": "작업 트리와 마지막 커밋 동시 확인, 손대지 않은 대상 거절, 서명 구분과 작업 종료 보고 시나리오에 변경이 없다.",
     "by": "auto-approver"
   },
   "output-locale": {
@@ -211,50 +140,17 @@
     "by": "auto-approver"
   },
   "settled-status": {
-    "hash": "3:93760e367420",
+    "hash": "5:c24d2f0d7825",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:09.347Z",
+    "at": "2026-12-28T05:45:54.371Z",
     "tests": [
-      "tests/audit/audit.test.ts",
-      "tests/cli/attestScope.test.ts",
-      "tests/cli/cli.test.ts",
-      "tests/cli/quality.test.ts",
-      "tests/cli/settle.test.ts",
       "tests/concept/approve.test.ts",
-      "tests/concept/attest.test.ts",
-      "tests/concept/compareScope.test.ts",
-      "tests/concept/pendingConflicts.test.ts",
-      "tests/concept/quality-gate.test.ts",
-      "tests/concept/quality.test.ts",
       "tests/concept/settle.test.ts",
-      "tests/concept/settleGuards.test.ts",
-      "tests/drift/detect.test.ts",
-      "tests/drift/history.test.ts",
-      "tests/drift/reconcile.test.ts",
-      "tests/hooks/attestGate.test.ts",
-      "tests/hooks/autoApproveGates.test.ts",
-      "tests/hooks/conflictedPendingGate.test.ts",
-      "tests/hooks/evidenceGate.test.ts",
-      "tests/hooks/postToolUse.test.ts",
-      "tests/hooks/preToolUse.test.ts",
-      "tests/hooks/recordCommandBypass.test.ts",
-      "tests/hooks/recordCommands.test.ts",
-      "tests/hooks/recordLoopVariable.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/hooks/sessionStartAutoApprove.test.ts",
-      "tests/integration/smoke.test.ts",
-      "tests/schema/alignment.test.ts",
-      "tests/schema/concept.test.ts",
-      "tests/store/approvedSnapshot.test.ts",
-      "tests/store/conceptEdit.test.ts",
+      "tests/concept/compareScope.test.ts",
       "tests/store/conceptStore.test.ts",
-      "tests/store/movedConcept.test.ts",
-      "tests/viewer/conceptDetail.test.ts",
-      "tests/viewer/renderDisk.test.ts",
-      "tests/viewer/serve.test.ts",
-      "tests/viewer/statusApi.test.ts"
+      "tests/feature/approval.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 작업 시작 안내 빨강·노랑 목록 상한 검사(tests/hooks/sessionStart.test.ts — 이제 아키텍처가 맡음) — 정리 방식은 사람이 정한다",
+    "note": "빨강 승인과 노랑 정착의 구분, 비교 누락·낡은 증빙 거부, 기능에 쓰인 모든 개념의 초록 조건이 그대로다.",
     "by": "auto-approver"
   },
   "generated-not-hand-edited": {
@@ -444,16 +340,16 @@
     "by": "auto-approver"
   },
   "concept-scope": {
-    "hash": "3:2ed30d0df9ff",
+    "hash": "5:cfeb5bb86163",
     "result": "no-impact",
-    "at": "2026-12-18T06:43:19.322Z",
+    "at": "2026-12-28T05:45:43.137Z",
     "tests": [
-      "tests/cli/quality.test.ts",
-      "tests/concept/implementationLeak.test.ts",
+      "tests/concept/quality.test.ts",
       "tests/concept/conceptReference.test.ts",
-      "tests/hooks/sessionStart.test.ts"
+      "tests/concept/implementationLeak.test.ts",
+      "tests/concept/notationV2.test.ts"
     ],
-    "note": "매핑 테스트 4개는 품질 최소치·코드 표기 누출·개념 이름 참조·작업 시작 안내를 검사할 뿐 '일부 동작 분리 금지/원자 기준 분리'를 검증하지 않음 — 이번 변경은 개념 작성 판단 기준이라 기계 검사 대상 아님",
+    "note": "소유 상태·장면 누락, 용어 단독 예외, 자기 참조와 근거 칸 예외, 코드 표기 경고의 기대 결과가 같다.",
     "by": "auto-approver"
   },
   "list-filter": {
@@ -550,6 +446,18 @@
       "tests/viewer/serve.test.ts"
     ],
     "note": "승인본 저장과 복구, 차이 계산과 표시 검사를 검토했다. 검토 중에만 비교하는 조건과 이전 승인본이 없을 때의 동작은 같다.",
+    "by": "auto-approver"
+  },
+  "concept-shape": {
+    "hash": "5:d9becf1bc27e",
+    "result": "no-impact",
+    "at": "2026-12-28T05:45:46.858Z",
+    "tests": [
+      "tests/concept/shape.test.ts",
+      "tests/concept/dedupe.test.ts",
+      "tests/concept/notationV2.test.ts"
+    ],
+    "note": "분류별 칸과 길이 경고, 중복 탐색, 2판 판정 기준과 옛 표기 호환의 통과·실패 조건이 유지된다.",
     "by": "auto-approver"
   }
 }
