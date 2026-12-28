@@ -7,6 +7,22 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-28
+
+### 추가
+
+- 뷰어에서 개념의 목적을 첫 문장과 보충 설명으로 나눠 볼 수 있다. 편집할 때 첫 줄에 핵심을 쓰고 필요에 따라 문제·위험·기대 효과를 한 줄씩 덧붙인다. 기존 평문은 그대로 표시한다.
+- `edit-concept`로 홈 검색용 별칭을 바꿀 수 있다. 패치에 `aliases` 목록 전체를 넣고, 모두 지우려면 빈 배열을 넣는다. 별칭만 바꿔도 확정된 개념은 다시 승인을 받아야 한다.
+
+### 변경
+
+- 홈 검색과 곁 목록 검색의 규칙을 ‘범위별 검색’으로 통합했다. 홈에서는 개념·기능·파일 경로를 찾고, 곁 목록에서는 읽던 본문을 유지한 채 모든 묶음의 개념을 찾는다.
+- 코드 검토와 레드팀의 위반 판정, 테스트 시나리오 작성에 승인된 개념 규칙과 승인된 2판 기능의 맞물림을 근거로 쓴다. 맞물림을 검사할 때도 테스트 파일에 대상 개념의 `@concept` 표식을 남긴다.
+
+### 업그레이드 안내
+
+- 새 세션 안내와 커밋 검사 메시지를 적용하려면 플러그인을 업데이트하고 세션을 다시 연다. Codex에서는 `/hooks`에서 변경된 훅의 신뢰 상태를 확인한다.
+
 ## [1.29.0] - 2026-12-28
 
 ### 추가
@@ -287,7 +303,8 @@ Versions before 1.14.0 are not summarized here; see the git history and tags.
 
 - Skills were consolidated from 11 to 5 (`init`, `auto`, `scan`, `review`, `update-concepts`).
 
-[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.29.0...HEAD
+[Unreleased]: https://github.com/hinyc/Conceptpowers/compare/v1.30.0...HEAD
+[1.30.0]: https://github.com/hinyc/Conceptpowers/compare/v1.29.0...v1.30.0
 [1.29.0]: https://github.com/hinyc/Conceptpowers/compare/v1.28.0...v1.29.0
 [1.28.0]: https://github.com/hinyc/Conceptpowers/compare/v1.27.1...v1.28.0
 [1.27.1]: https://github.com/hinyc/Conceptpowers/compare/v1.27.0...v1.27.1
