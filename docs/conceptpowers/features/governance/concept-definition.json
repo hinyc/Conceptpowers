@@ -2,7 +2,7 @@
   "slug": "concept-definition",
   "group": "governance",
   "title": "개념 정의",
-  "description": "새 개념을 정의하는 자리. 무엇이 개념이 될 수 있는지 자격을 따지고, 정식 이름과 별칭을 사람이 적는다. 초안 전체를 보여주고 저장 승인을 받은 뒤 검토 중으로 저장하며, 검사를 통과하면 그 개념의 링크와 함께 확정을 묻는다.",
+  "description": "새 개념을 정의하는 자리. 무엇이 개념이 될 수 있는지 자격을 따지고, 정식 이름과 별칭을 사람이 적는다. 초안 전체를 보여주고 저장 승인을 받은 뒤 검토 중으로 저장하며, 검사를 통과하면 그 개념의 링크와 함께 확정을 묻는다. 자동 승인에서는 작성자가 근거와 경계를 밝히고 별도 승인 담당자가 내용을 확인한다.",
   "concepts": [
     "concept-scope",
     "globally-unique-slug",
@@ -17,5 +17,26 @@
     "src/store/conceptStore.ts",
     "skills/update-concepts/SKILL.md",
     "src/concept/viewerLink.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "개념 자격을 갖춘 약속만 이름과 근거를 갖춘 초안으로 만들어 검토할 수 있게 한다.",
+  "conceptNames": {
+    "개념자격기준": "concept-scope",
+    "개념이름": "globally-unique-slug",
+    "소유권원칙": "human-owns-contract",
+    "개념의근거": "concept-provenance",
+    "개념문서모양": "concept-shape"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "개념자격기준.개념으로세우기(후보) → 완료",
+    "개념이름.별칭으로찾기(별칭) → 완료(개념)",
+    "개념의근거.코드자리확인(자리) → 완료(존재여부)",
+    "개념문서모양.훑기(문서목록) → 완료(문제목록)",
+    "소유권원칙.초안보여주기(작성자, 초안, 사용자) → 완료",
+    "개념자격기준.개념으로세우기(후보) 뒤 개념이름.이름표등록(개념, 이름) 뒤 개념의근거.근거남기기(후보, 근거들) 뒤 소유권원칙.초안저장(후보) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

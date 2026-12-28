@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-binding",
+  "hash": "5:2532f56eef06",
+  "prevHash": "4:b97c859919b6",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:47:09.632Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

@@ -9,5 +9,20 @@
   ],
   "codePaths": [
     "skills/auto/SKILL.md"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "프로젝트의 준비 상태에 맞는 다음 작업을 알려 주고 단계별 진행 여부는 사용자가 결정하게 한다.",
+  "conceptNames": {
+    "소유권원칙": "human-owns-contract",
+    "커밋게이트강도": "governance-mode"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "커밋게이트강도.강도선택(사용자, 강도) → 완료",
+    "소유권원칙.초안보여주기(작성자, 초안, 사용자) → 완료",
+    "소유권원칙.초안저장(문서) 뒤 소유권원칙.확인하기(문서, 승인담당자) 뒤 소유권원칙.사후확인목록보여주기(목록, 사용자) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

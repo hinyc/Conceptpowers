@@ -1077,7 +1077,22 @@
       ],
       "codePaths": [
         "skills/auto/SKILL.md"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "프로젝트의 준비 상태에 맞는 다음 작업을 알려 주고 단계별 진행 여부는 사용자가 결정하게 한다.",
+      "conceptNames": {
+        "소유권원칙": "human-owns-contract",
+        "커밋게이트강도": "governance-mode"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "커밋게이트강도.강도선택(사용자, 강도) → 완료",
+        "소유권원칙.초안보여주기(작성자, 초안, 사용자) → 완료",
+        "소유권원칙.초안저장(문서) 뒤 소유권원칙.확인하기(문서, 승인담당자) 뒤 소유권원칙.사후확인목록보여주기(목록, 사용자) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "commit-gate",
@@ -1090,7 +1105,19 @@
       "codePaths": [
         "src/hooks/preToolUse.ts",
         "src/hooks/postToolUse.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "실제 커밋에 들어가는 변경을 검사하고 문제가 있을 때 사용자가 고른 강도에 맞게 대응한다.",
+      "conceptNames": {
+        "커밋게이트강도": "governance-mode"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "커밋게이트강도.강도선택(사용자, 강도) 뒤 커밋게이트강도.커밋검사(커밋) → 완료(대응)"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "concept-audit",
@@ -1106,13 +1133,30 @@
         "src/audit/audit.ts",
         "src/mapping/scan.ts",
         "src/util/glob.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "빠진 표식과 잘못된 연결을 찾아 개념별 구현 위치를 확인할 수 있게 한다.",
+      "conceptNames": {
+        "코드지도": "concept-code-mapping",
+        "개념별코드자리": "concept-code-binding"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "코드지도.지도만들기(대상) → 완료(연결목록)",
+        "코드지도.미정의표식검사(파일) → 완료(검사결과)",
+        "개념별코드자리.분리검토(파일, 둘째개념) → 완료(결론)",
+        "코드지도.지도만들기(대상) 뒤 코드지도.격차안내(표식없는파일) → 완료",
+        "개념별코드자리.결속판정(파일) → 완료(갈래)"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "concept-definition",
       "group": "governance",
       "title": "개념 정의",
-      "description": "새 개념을 정의하는 자리. 무엇이 개념이 될 수 있는지 자격을 따지고, 정식 이름과 별칭을 사람이 적는다. 초안 전체를 보여주고 저장 승인을 받은 뒤 검토 중으로 저장하며, 검사를 통과하면 그 개념의 링크와 함께 확정을 묻는다.",
+      "description": "새 개념을 정의하는 자리. 무엇이 개념이 될 수 있는지 자격을 따지고, 정식 이름과 별칭을 사람이 적는다. 초안 전체를 보여주고 저장 승인을 받은 뒤 검토 중으로 저장하며, 검사를 통과하면 그 개념의 링크와 함께 확정을 묻는다. 자동 승인에서는 작성자가 근거와 경계를 밝히고 별도 승인 담당자가 내용을 확인한다.",
       "concepts": [
         "concept-scope",
         "globally-unique-slug",
@@ -1127,7 +1171,28 @@
         "src/store/conceptStore.ts",
         "skills/update-concepts/SKILL.md",
         "src/concept/viewerLink.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "개념 자격을 갖춘 약속만 이름과 근거를 갖춘 초안으로 만들어 검토할 수 있게 한다.",
+      "conceptNames": {
+        "개념자격기준": "concept-scope",
+        "개념이름": "globally-unique-slug",
+        "소유권원칙": "human-owns-contract",
+        "개념의근거": "concept-provenance",
+        "개념문서모양": "concept-shape"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "개념자격기준.개념으로세우기(후보) → 완료",
+        "개념이름.별칭으로찾기(별칭) → 완료(개념)",
+        "개념의근거.코드자리확인(자리) → 완료(존재여부)",
+        "개념문서모양.훑기(문서목록) → 완료(문제목록)",
+        "소유권원칙.초안보여주기(작성자, 초안, 사용자) → 완료",
+        "개념자격기준.개념으로세우기(후보) 뒤 개념이름.이름표등록(개념, 이름) 뒤 개념의근거.근거남기기(후보, 근거들) 뒤 소유권원칙.초안저장(후보) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "concept-driven-testing",
@@ -1140,7 +1205,19 @@
       "codePaths": [
         "src/schema/initConfig.ts",
         "src/hooks/sessionStart.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "테스트할 시나리오와 변경 후의 검토 결과를 같은 개념에서 추적할 수 있게 한다.",
+      "conceptNames": {
+        "개념기반테스트": "concept-driven-tests"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "개념기반테스트.시나리오도출(대상) 뒤 개념기반테스트.검토기록남기기(대상, 결과, 사유) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "concept-status-governance",
@@ -1190,7 +1267,22 @@
       "codePaths": [
         "src/concept/pendingConflicts.ts",
         "src/concept/attest.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "기존 약속과 충돌하는 초안의 확정을 보류하고 충돌이 해소된 뒤에만 재검토한다.",
+      "conceptNames": {
+        "개념상태": "settled-status",
+        "참고자료확인의무": "reference-first-duty"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "참고자료확인의무.개념에반영(자료) → 완료",
+        "개념상태.정착(충돌하는초안, 확인자) → 실패 \"승격 요건 미달\"",
+        "개념상태.내용수정(초안) 뒤 개념상태.정착(초안, 확인자) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "drift-detection",
@@ -1265,7 +1357,19 @@
         "src/i18n/messages.ts",
         "src/schema/initConfig.ts",
         "src/init/readConfig.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "사람이 새로 받는 문서와 안내를 프로젝트에서 선택한 언어로 통일한다.",
+      "conceptNames": {
+        "출력언어": "output-locale"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "출력언어.산출물작성(프로젝트, 산출물) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "redteam-review",
@@ -1279,7 +1383,20 @@
         "skills/redteam/SKILL.md",
         "skills/redteam/references/axes.md",
         "skills/redteam/references/modes.md"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "반박을 거친 지적과 미검증 지적을 구별하고 사람이 선택한 문제만 수정한다.",
+      "conceptNames": {
+        "비판적점검": "redteam-review"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "비판적점검.지적사항수정(선택한지적) → 완료",
+        "비판적점검.점검시작(작업) 뒤 비판적점검.지적보고(반박을견딘지적) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "notation-migration",

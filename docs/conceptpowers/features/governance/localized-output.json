@@ -10,5 +10,17 @@
     "src/i18n/messages.ts",
     "src/schema/initConfig.ts",
     "src/init/readConfig.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "사람이 새로 받는 문서와 안내를 프로젝트에서 선택한 언어로 통일한다.",
+  "conceptNames": {
+    "출력언어": "output-locale"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "출력언어.산출물작성(프로젝트, 산출물) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

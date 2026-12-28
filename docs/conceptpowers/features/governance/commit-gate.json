@@ -9,5 +9,17 @@
   "codePaths": [
     "src/hooks/preToolUse.ts",
     "src/hooks/postToolUse.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "실제 커밋에 들어가는 변경을 검사하고 문제가 있을 때 사용자가 고른 강도에 맞게 대응한다.",
+  "conceptNames": {
+    "커밋게이트강도": "governance-mode"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "커밋게이트강도.강도선택(사용자, 강도) 뒤 커밋게이트강도.커밋검사(커밋) → 완료(대응)"
+  ],
+  "status": "green",
+  "sources": []
 }

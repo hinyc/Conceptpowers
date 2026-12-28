@@ -12,5 +12,22 @@
     "src/audit/audit.ts",
     "src/mapping/scan.ts",
     "src/util/glob.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "빠진 표식과 잘못된 연결을 찾아 개념별 구현 위치를 확인할 수 있게 한다.",
+  "conceptNames": {
+    "코드지도": "concept-code-mapping",
+    "개념별코드자리": "concept-code-binding"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "코드지도.지도만들기(대상) → 완료(연결목록)",
+    "코드지도.미정의표식검사(파일) → 완료(검사결과)",
+    "개념별코드자리.분리검토(파일, 둘째개념) → 완료(결론)",
+    "코드지도.지도만들기(대상) 뒤 코드지도.격차안내(표식없는파일) → 완료",
+    "개념별코드자리.결속판정(파일) → 완료(갈래)"
+  ],
+  "status": "green",
+  "sources": []
 }

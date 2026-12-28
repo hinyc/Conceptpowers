@@ -10,5 +10,20 @@
   "codePaths": [
     "src/concept/pendingConflicts.ts",
     "src/concept/attest.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "기존 약속과 충돌하는 초안의 확정을 보류하고 충돌이 해소된 뒤에만 재검토한다.",
+  "conceptNames": {
+    "개념상태": "settled-status",
+    "참고자료확인의무": "reference-first-duty"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "참고자료확인의무.개념에반영(자료) → 완료",
+    "개념상태.정착(충돌하는초안, 확인자) → 실패 \"승격 요건 미달\"",
+    "개념상태.내용수정(초안) 뒤 개념상태.정착(초안, 확인자) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

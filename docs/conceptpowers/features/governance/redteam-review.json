@@ -10,5 +10,18 @@
     "skills/redteam/SKILL.md",
     "skills/redteam/references/axes.md",
     "skills/redteam/references/modes.md"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "반박을 거친 지적과 미검증 지적을 구별하고 사람이 선택한 문제만 수정한다.",
+  "conceptNames": {
+    "비판적점검": "redteam-review"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "비판적점검.지적사항수정(선택한지적) → 완료",
+    "비판적점검.점검시작(작업) 뒤 비판적점검.지적보고(반박을견딘지적) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

@@ -14,20 +14,15 @@
     "by": "auto-approver"
   },
   "concept-driven-tests": {
-    "hash": "3:90bca4e4c44d",
+    "hash": "5:2ca05caf1252",
     "result": "no-impact",
-    "at": "2026-12-16T07:43:48.610Z",
+    "at": "2026-12-28T05:47:52.038Z",
     "tests": [
-      "tests/cli/testReview.test.ts",
       "tests/concept/testReview.test.ts",
-      "tests/hooks/recordCommands.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/hooks/testFollowGate.test.ts",
       "tests/hooks/testScopeGate.test.ts",
-      "tests/init/scaffold.test.ts",
-      "tests/schema/initConfig.test.ts"
+      "tests/hooks/testFollowGate.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 동작 요구 변화 없음. 범위 밖 검사 남음: 작업 시작 안내 규칙 주입(tests/hooks/sessionStart.test.ts), 이름 규칙 기본값(tests/hooks/testFollowGate.test.ts, tests/schema/initConfig.test.ts) — 정리 방식은 사람이 정한다",
+    "note": "설정이 꺼진 경우, 표식만 있는 파일, 검사 미동반과 새 지문에 맞지 않는 증빙의 판정이 그대로다.",
     "by": "auto-approver"
   },
   "drift-reconcile": {
@@ -74,16 +69,16 @@
     "by": "auto-approver"
   },
   "governance-mode": {
-    "hash": "3:6d397555542e",
-    "result": "updated",
-    "at": "2026-12-16T09:01:24.343Z",
+    "hash": "5:c5d1cce9c13f",
+    "result": "no-impact",
+    "at": "2026-12-28T05:47:55.283Z",
     "tests": [
-      "tests/hooks/governanceFiles.test.ts",
-      "tests/hooks/pendingReach.test.ts",
-      "tests/hooks/autoApprove.test.ts",
-      "tests/hooks/autoApproveGates.test.ts"
+      "tests/hooks/gates.modes.test.ts",
+      "tests/hooks/gateFailure.test.ts",
+      "tests/hooks/evidenceGate.test.ts",
+      "tests/hooks/governanceFiles.test.ts"
     ],
-    "note": "켜짐이면 누가 남긴 판단 기록이든 커밋 때 묻지 않고 꺼짐이면 묻는 것, 검사 항목(증빙 동반·지금 내용 묶임)은 그대로인 것을 검사로 고침·확인(전체 2389 통과)",
+    "note": "세 강도의 대응과 검사 실패 처리, 설정 변경·기록 삭제 질문, 커밋에 포함될 증빙 대조 결과가 같다.",
     "by": "auto-approver"
   },
   "human-owns-contract": {
@@ -101,42 +96,28 @@
     "by": "auto-approver"
   },
   "output-locale": {
-    "hash": "4:023e8e2203a7",
+    "hash": "5:c2427e6a32cc",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:13.648Z",
+    "at": "2026-12-28T05:47:56.945Z",
     "tests": [
-      "tests/cli/cli.test.ts",
-      "tests/cli/locale.test.ts",
-      "tests/hooks/evidenceGate.test.ts",
       "tests/hooks/gateLocale.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/i18n/gateMessages.test.ts",
-      "tests/i18n/messages.test.ts",
+      "tests/cli/locale.test.ts",
       "tests/init/readConfig.test.ts",
-      "tests/init/scaffold.test.ts",
-      "tests/schema/initConfig.test.ts",
-      "tests/viewer/i18n.test.ts",
-      "tests/viewer/sidebarState.test.ts",
-      "tests/viewer/sources.test.ts"
+      "tests/i18n/messages.test.ts"
     ],
-    "note": "설정 읽기와 CLI·훅·뷰어 메시지의 언어 검사를 검토했다. 한국어와 영어 선택, 기본 언어 적용 결과가 같다.",
+    "note": "설정 누락·오류 시 언어 선택, 한국어·영어 명령 안내와 커밋 차단·질문 사유의 언어가 그대로다.",
     "by": "auto-approver"
   },
   "reference-first-duty": {
-    "hash": "4:33fdd82b5413",
+    "hash": "5:63b5ebe84e29",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:14.739Z",
+    "at": "2026-12-28T05:48:00.304Z",
     "tests": [
-      "tests/cli/reference.test.ts",
-      "tests/hooks/sessionStart.test.ts",
-      "tests/hooks/sessionStartReference.test.ts",
-      "tests/init/reference.test.ts",
       "tests/init/referencePaths.test.ts",
-      "tests/init/referenceWalk.test.ts",
-      "tests/reference/diff.test.ts",
-      "tests/reference/enumerate.test.ts"
+      "tests/init/reference.test.ts",
+      "tests/hooks/sessionStartReference.test.ts"
     ],
-    "note": "참고자료 경로 등록·열거와 세션 시작 점검을 검토했다. 읽을 자료를 찾는 방식과 자료가 바뀔 때 안내하는 조건은 같다.",
+    "note": "등록 경로 판독과 참고자료 열거, 세션의 변경 알림 조건이 유지된다. 읽는 단계의 구분은 검토·작성 지침으로 확인했다.",
     "by": "auto-approver"
   },
   "settled-status": {
@@ -365,45 +346,34 @@
     "by": "auto-approver"
   },
   "concept-code-binding": {
-    "hash": "4:b97c859919b6",
+    "hash": "5:2532f56eef06",
     "result": "no-tests",
-    "at": "2026-12-21T00:33:07.823Z",
-    "note": "기능 명세의 코드 경로와 개념 매핑, 검사 파일 첫머리의 개념 표식을 대조했다. 이 개념을 직접 가리키는 검사 파일은 없다.",
+    "at": "2026-12-28T05:47:50.479Z",
+    "note": "표식과 기능별 코드 경로 및 테스트 본문을 확인했다. 이름표를 늘리기 전 사람과 결속 갈래를 판단하는 절차를 직접 검증하는 테스트는 없다.",
     "by": "auto-approver"
   },
   "reference-sync": {
-    "hash": "4:a96193ee027d",
+    "hash": "5:0568cb28903d",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:15.329Z",
+    "at": "2026-12-28T05:48:02.220Z",
     "tests": [
-      "tests/cli/referenceSync.test.ts",
-      "tests/hooks/sessionStartLookups.test.ts",
-      "tests/hooks/sessionStartReference.test.ts",
-      "tests/init/referenceLockIgnore.test.ts",
-      "tests/paths.test.ts",
-      "tests/reference/affected.test.ts",
-      "tests/reference/canonical.test.ts",
-      "tests/reference/canonicalEdge.test.ts",
-      "tests/reference/canonicalFinal.test.ts",
-      "tests/reference/canonicalSymlink.test.ts",
       "tests/reference/diff.test.ts",
-      "tests/reference/enumerate.test.ts",
-      "tests/reference/fingerprint.test.ts",
+      "tests/reference/affected.test.ts",
       "tests/reference/lock.test.ts",
-      "tests/schema/alignment.test.ts",
-      "tests/util/mapLimit.test.ts"
+      "tests/hooks/sessionStartReference.test.ts",
+      "tests/cli/referenceSync.test.ts"
     ],
-    "note": "기준점 저장과 자료 변경 탐지, 영향 개념 계산, 세션 시작 알림 검사를 검토했다. 변경 판정과 알림 실패 시 세션을 계속하는 조건은 그대로다.",
+    "note": "기준점 부재, 새 자료와 영향 개념, 등록 위치 접근 불가 및 검토 전 기준점 갱신 거부의 결과가 같다.",
     "by": "auto-approver"
   },
   "redteam-review": {
-    "hash": "4:da5fd6abbd68",
+    "hash": "5:437a4edbed88",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:14.195Z",
+    "at": "2026-12-28T05:47:58.605Z",
     "tests": [
       "tests/compat/redteamSkill.test.ts"
     ],
-    "note": "레드팀 스킬 호환성 검사와 스킬 절차를 대조했다. 목적과 범위 확인, 수정할 지적을 사람이 고르는 순서가 그대로다.",
+    "note": "스킬 문서 검사에서 확인하는 기각·미검증 구분, 사용자 선택과 수정 후 재점검의 기대값이 같다.",
     "by": "auto-approver"
   },
   "skill-surface": {
@@ -418,19 +388,17 @@
     "by": "auto-approver"
   },
   "concept-provenance": {
-    "hash": "4:c93d02e089f4",
+    "hash": "5:936cf55b22d5",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:11.172Z",
+    "at": "2026-12-28T05:47:53.670Z",
     "tests": [
       "tests/audit/codeCoordinates.test.ts",
-      "tests/cli/audit.test.ts",
-      "tests/concept/quality.test.ts",
-      "tests/reference/affected.test.ts",
+      "tests/viewer/sources.test.ts",
       "tests/schema/concept.test.ts",
-      "tests/store/conceptStore.test.ts",
-      "tests/viewer/sources.test.ts"
+      "tests/concept/quality.test.ts",
+      "tests/feature/approval.test.ts"
     ],
-    "note": "코드 좌표 감사와 근거 스키마, 출처 표시 검사를 검토했다. 파일·줄·기호가 존재하는지와 근거가 갖춰졌는지 판단하는 기준은 그대로다.",
+    "note": "근거 누락과 잘못된 코드 좌표, 맞물림 근거 누락의 판정 및 화면 입력 변환에 변화가 없다.",
     "by": "auto-approver"
   },
   "pending-diff": {
