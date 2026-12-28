@@ -17,12 +17,16 @@ time (a user who wants each one asked sets the switch to `false`).
    grounds and mark it "new rule written", asking only when there is no ground at all, as "Settlement paths" of
    `SKILL.md` says; the approver's pass there replaces the user's approval of the finished sentence):
    - Build a patch JSON holding only changed fields. Replace arrays and top-level sections in full.
-     In v1, `state`, `actions` and `principle` merge by field.
+     In v1 and v2, `state`, `actions` and `principle` merge by field.
      Keep to the "Concept shape" section of `SKILL.md`: no allow / restrict fields on a
-     term / role concept, one owner per rule (point to it by name in `actions.interaction`), no history inside a rule
+     term / role concept, one owner per rule (only in v1 or unversioned prose, name it in `actions.interaction`), no history inside a rule
      sentence. Follow [notation v1](notation.md). Preserve untouched signatures and rules within a
      replaced section and all entries in a changed `sync` array. When enabling v1 escape literal
      prefixes across all five fields. Recheck incoming references when changing `atomic`.
+   - For an explicit v2 migration, run `node "<cli>" notation-draft <slug> --root .` for a read-only preview.
+     Review omitted items and incoming references. Rework the draft as an independent concept before editing.
+     Set existing `atomic` and `sync` fields to `null` in the conversion patch so `edit-concept` removes them.
+     Omitting an existing field retains its value and fails v2 validation.
    - **Results-only check**: if a new or changed rule carries an implementation method, an interaction method
      (including the look, placement or wording of the screen), something derivable from another rule, or a
      cross-cutting policy, it does not belong in a concept — apply "Results only" in the quality self-check of

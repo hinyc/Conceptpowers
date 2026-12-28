@@ -61,10 +61,11 @@
 ## 판정 (모든 모드 공통)
 
 green 개념의 `actions.allow`, `actions.restrict`, `principle.immutableRules`를 읽는다.
-[형식 표기 1판](../update-concepts/references/notation.md)이면 소유 상태, 시그니처별 성공·실패 결과와
-`principle.operationalPrinciple`의 장면도 추적한다. `sync`마다 `when` 사건에 `where`가 성립할 때 모든
+[형식 표기](../update-concepts/references/notation.md) 1·2판 모두 소유 상태, 시그니처별 성공·실패 결과와
+`principle.operationalPrinciple`의 각 장면도 추적한다. 2판은 개념 안에서 판정과 그 이름에 해당하는 기준을 대조한다.
+1판은 `sync`마다 `when` 사건에 `where`가 성립할 때 모든
 `then` 호출이 이어지는지 확인한다. 조건이 거짓이면 그 의무가 사라진다. 그것만으로 호출이 금지되지는 않는다.
-판정에 필요한 참조만 따라간다. 비원자 규칙은 원자 개념을 쓸 수 있다. 호출에서 내부 알고리즘을 추측하지 않는다.
+판정에 필요한 참조만 따라간다. 1판의 비원자 규칙은 원자 개념을 쓸 수 있다. 호출에서 내부 알고리즘을 추측하지 않는다.
 규칙 우선순위, 판단 기준 또는 필요한 결과가 모호하면 ③으로 판정한다.
 
 파일이나 계획한 변경마다 판정 하나를 내린다.

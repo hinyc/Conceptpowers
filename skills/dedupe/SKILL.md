@@ -13,7 +13,7 @@ templates to render in that language.
 
 A concept keeps one rule in one place — its **owner** (concept `concept-shape`). When the same rule or term is written
 into several concepts, every copy has to be edited and re-checked together, and nobody can tell which one is the real
-promise. This skill finds that repetition, decides the owner, and removes the copies by pointing at the owner by name.
+promise. This skill finds that repetition, decides the owner, and removes the copies while preserving the promise.
 It only **moves and merges** rules; it never deletes a rule or changes its meaning.
 
 ## Boundaries with other skills
@@ -58,10 +58,10 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    and let the user cut or change it before anything is edited. Switch on: continue, and the end-of-task `changed` list
    is where the user looks.
 6. **Edit through update-concepts.** For each non-owner concept, remove the repeated rule (or rewrite the sentence so
-   it no longer explains the term). Apply [notation v1](../update-concepts/references/notation.md).
+   it no longer explains the term). Respect each concept’s [notation](../update-concepts/references/notation.md).
    Compare meaning across formal entries and prose. Preserve distinct outcomes, conditions and `sync`
-   calls. Using an atomic concept in a non-atomic rule does not duplicate it. Name the owner in
-   `actions.interaction` for a boundary. If the owner's wording needs a tidy-up, edit the owner
+   calls. In v1, using an atomic concept in a non-atomic rule does not duplicate it. In v1 or unversioned prose, name the owner in
+   `actions.interaction` for a boundary. In v2, leave other slugs out. If the owner's wording needs a tidy-up, edit the owner
    too. Follow the "Concept shape" section of `conceptpowers:update-concepts` and apply with
    `edit-concept <slug> --file <patch.json> --reason "<rule> is owned by <owner>" --root .`. If the edit would leave a
    concept with no rule at all, stop and ask the user — that is a merge or a deletion, which is the user's call.

@@ -55,7 +55,7 @@ concept — this is not discarding it but **moving it to a different place**.
 4. **Promise / technique** — is it a **promise** to the user, or a **method** of keeping that promise (storage
    scheme, checking procedure, computation technique)? A method is not a concept.
 5. **References** — do the rules stand alone or, for a non-atomic concept, refer only to atomic peers?
-   Check both owner and target under [notation v1](notation.md).
+   Check both owner and target under [notation v1](notation.md). In v2, keep each concept independent.
 6. **Notation** — with code notation (paths, function names, how to call things) erased from the body, is the rule
    still decidable as is?
 
@@ -88,7 +88,7 @@ paths" of `SKILL.md`):
 | A rule carries a cross-cutting policy              | The single document or concept that owns that policy                       |
 | Q1 (purpose) — it is merely a user surface         | A feature spec (the "Recording a feature spec" of `conceptpowers:scan`)    |
 | Duplicate — a concept with the same purpose exists | An edit widening that concept (`references/edit.md`)                       |
-| Q5 — disallowed dependency                         | `actions.interaction` for boundaries, `sync` for event links               |
+| Q5 — disallowed dependency                         | v1 only — `actions.interaction` for boundaries, `sync` for event links     |
 
 **Report** the gate result to the user — whether to set up or move down a concept is the human's call each time a
 case is borderline (concept `human-owns-contract`). With the switch on, the writer calls a borderline case by the six
@@ -104,6 +104,7 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
    slug is decided (step 5), add it to that feature's `concepts` so the _feature → concept_ graph edge
    exists — a concept with no feature pointing at it is an orphan in the knowledge graph.
 2. Decide the concept's **category**: feature | behavior | role | permission | term (multiple allowed).
+   Exclude `feature` in v2.
    - **Title (concept `viewer-readability`):** write `title` as a short, plain name label in the project's output
      language (e.g. "Concept-less code audit"). Do not invent a separate metaphorical subtitle to put on top — there
      is no field to hold one. The viewer heading is composed as `slug + " | " + title`, so one title is enough.
@@ -165,8 +166,8 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
        find affected concepts — write the document name, or the relative path under a registered path, matching
        the actual file name.
 4. **Shape self-check (concept `concept-shape`):** follow the "Concept shape" section of `SKILL.md` — fill only the
-   fields that fit the category; one rule has one owning concept, so a rule another concept already owns is pointed
-   to by name in `actions.interaction`, never written again; no history in a rule sentence. If the same rule already
+   fields that fit the category. Give each rule one owner. Only in v1 or unversioned prose, point
+   to the owner in `actions.interaction`. Keep no history in a rule sentence. If the same rule already
    lives in another concept, that is the duplicate check above — widen the owner instead.
    **Quality self-check (before saving anything):** for each rule in
    `actions.allow` / `actions.restrict` / `principle.immutableRules`, verify it is a
@@ -232,7 +233,8 @@ A redefinition (sharpening an existing concept after an undecidable report or a 
      Machine check: the `warnings` of `node "<cli>" quality <slug> --root .` (omit the slug to check every concept).
      Warnings never block a commit — they only gather candidates for a human to judge.
 
-   - **Reference and quality check.** Follow [notation v1](notation.md). In the five rule fields, check
+   - **Reference and quality check.** Follow the [notation guide](notation.md). In v2, check local declarations
+     and matching criteria. In v1, check the five rule fields for
      both prose and formal references. Only a non-atomic owner may use a different atomic concept.
      Put role boundaries in `actions.interaction` and event links in `sync`.
      Require owned state, a rule and one typical scene (a term alone needs a definition and example).

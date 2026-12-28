@@ -118,7 +118,13 @@ judgment records as a system message. Still give the full closing report above.
 Keep a concept short — concept `concept-shape`. Whoever writes or edits a concept body (B, C, F, and `dedupe`) follows
 it; the concept text itself is read-only here.
 
-- Use [notation v1](references/notation.md) to express state, action signatures and outcomes,
+- Preserve the current [notation](references/notation.md). Adopt v2 only when explicitly requested.
+  Set `notationLanguage` to `ko` or `en` and use its keywords. Exclude the `feature` category.
+  New v2 concepts omit `atomic` and `sync`. To remove existing fields during conversion, explicitly set
+  each of those fields to `null` in the patch.
+  Keep v2 concepts independent. Do not name other slugs even in `actions.interaction` or `relations.related`.
+  Check v2 with the CLI. The viewer in 1.28.0 lacks v2 support.
+- Use v1 to express state, action signatures and outcomes,
   rules, one operational scene and event links (`sync`). Keep prose for purpose and boundaries.
   A non-atomic concept may use an atomic concept in a rule. Atomic concepts stand alone.
   Existing prose remains valid. Never add implementation steps.
@@ -126,8 +132,8 @@ it; the concept text itself is read-only here.
   a component list and immutable rules are enough. A behavior / feature / permission concept fills one-line function,
   reason, allow and restrict (immutable rules are allowed there too). A concept with several categories may use both
   sets of fields.
-- **One rule, one owning concept.** Never repeat a rule another concept already owns — point to the owner by name in
-  `actions.interaction` instead. Repetition across concepts is waste: every copy must be edited and re-checked
+- **One rule, one owning concept.** Never repeat a rule another concept already owns. Only in v1 or unversioned
+  prose, name the owner in `actions.interaction`. Repetition across concepts is waste: every copy must be edited and re-checked
   together.
 - No history in a rule sentence (when, why it was decided, issue numbers) — that belongs in the change record.
 - **Results only** (concept `concept-scope`): a rule says the purpose, who can and cannot do what, and what must or
@@ -257,7 +263,8 @@ This section is the only authority for preparing the viewer and showing its link
 procedure documents point here. Use it **every time you ask the user to confirm a saved concept** (settling a pending
 concept with the switch off, or a red approval the user requested through D) and as the last step after `render`
 (with the switch on, show the viewer link next to the `changed` list). The last step need not
-repeat a link this flow already showed for the same concept.
+repeat a link this flow already showed for the same concept. For v2, also show the saved content in text
+when requesting confirmation, even if the viewer link works.
 
 1. **Prepare the link.** For each concept in question, run:
    ```

@@ -70,11 +70,12 @@ through ② or ③.
 ## Judgment (common to all modes)
 
 Read the green concept's `actions.allow`, `actions.restrict` and `principle.immutableRules`.
-For [notation v1](../update-concepts/references/notation.md), also trace owned state, each
-signature's success and failure outcomes and the scene in `principle.operationalPrinciple`. For each
+For both [notation versions](../update-concepts/references/notation.md), also trace owned state, each
+signature's success and failure outcomes and each scene in `principle.operationalPrinciple`.
+In v2, check judgments against their named criteria within the concept. In v1, for each
 `sync`, check whether `when` under `where` leads to every `then` call. A false condition removes
 that obligation. It does not by itself prohibit the call. Follow only references needed here.
-A non-atomic rule may use an atomic concept. Never infer an internal algorithm from a call.
+In v1 a non-atomic rule may use an atomic concept. Never infer an internal algorithm from a call.
 If precedence, a predicate or a required outcome is unclear, use verdict ③.
 
 Give each file or planned change one verdict.

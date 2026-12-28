@@ -61,6 +61,7 @@ below are templates to render in the user's language.
 
 Use [notation v1](../update-concepts/references/notation.md) for new drafts when useful, including
 atomic references and `sync`. No project setting or conversion of existing prose is required.
+Use v2 only when explicitly selected for a concept. Keep its rules independent and set `notationLanguage`.
 
 Run only after warning the user about time/token cost. Goal: build the full **concept · feature · code**
 knowledge graph — enumerate features, infer concepts, and wire all three links so the `#/graph` view is connected.

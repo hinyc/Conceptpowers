@@ -94,7 +94,7 @@ surface — what becomes a concept is not the button but **the promise the butto
 - Fail: "the choice is saved only when Confirm is pressed" → which button and flow is interaction method, so it goes
   to a feature spec; the promise behind it, if any, is written as a result.
 
-For each draft apply [notation v1](notation.md) individually. Check that proposed atomic concepts
+Keep each draft’s [notation](notation.md). In v1, check that proposed atomic concepts
 stand alone. Resolve slug targets across the batch before checking rules and `sync`. Preserve existing prose.
 
 When writing a concept that passed:
@@ -103,7 +103,7 @@ When writing a concept that passed:
 - Rules: **one decidable line clears the quality floor** — one of a visibility condition / an enablement
   condition / a behavior guarantee.
 - Leave fields that do not fit (analogy, vision, lifecycle) empty — empty optional fields are normal.
-- category is usually `feature` (+ `permission` if the rule is about who can see or use it).
+- In v2, omit the `feature` category, other slugs, `atomic` and `sync`. In v1, category is usually `feature` (+ `permission` if the rule is about who can see or use it).
 
 Never let a surface slip by silently — if it does not become a concept, record **where it went** (feature spec /
 top-level baseline document / absorbed into an existing concept) on the candidate line and let the user confirm it at the

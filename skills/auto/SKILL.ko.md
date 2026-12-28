@@ -66,8 +66,8 @@ architecture.md / infra.md가 아직 템플릿이면:
 
 ## Stage 2 — 개념 업데이트
 
-모든 단계에서 개념별 평문 또는 [형식 표기 1판](../update-concepts/references/notation.md)을 `atomic`과
-`sync`까지 유지해 넘긴다. 개념 수정은 `conceptpowers:update-concepts`에 맡긴다.
+모든 단계에서 개념별 평문과 [형식 표기](../update-concepts/references/notation.md)를 그대로 넘긴다.
+1판의 `atomic`·`sync`와 2판의 `notationLanguage`·`typeParameters`도 유지한다. 개념 수정은 `conceptpowers:update-concepts`에 맡긴다.
 
 `conceptpowers:update-concepts` 호출. 진단 결과에 따라 계기가 정해진다:
 

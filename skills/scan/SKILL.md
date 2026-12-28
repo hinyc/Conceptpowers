@@ -108,7 +108,10 @@ needed, hand off to `conceptpowers:update-concepts`.
    - Use [notation v1](../update-concepts/references/notation.md) to flag illegal references in prose
      and formal rules. Propose a split only for a part with its own purpose and independent rules.
      A non-atomic concept may refer directly to that atomic concept. Suggest `sync` for event links
-     and `actions.interaction` for boundaries. Prose alone is never a finding.
+     and `actions.interaction` for boundaries. Prose alone is never a finding in v1.
+     Treat `W_V1_REFERENCE` as a warning. Report any separate errors.
+     In v2 check for other slugs even in descriptions, purposes, criteria, interactions and related concepts.
+     Do not propose `atomic` or `sync` for v2.
    - Show **one line per concept**: slug · which criterion it misses · where the rule sentence is (field and item,
      e.g. `actions.restrict` item 2). For the four kinds, show **one line per rule** under the concept: the rule
      sentence (field and item) · which kind · the result sentence to keep instead, or "delete" when the result is

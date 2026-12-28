@@ -18,10 +18,11 @@
 
 1. 비교 대상을 정한다: `node "<cli>" compare-scope <slug> --root .`는 `{slug, related, reasons, requiresAll, all,
 compared}`를 낸다. `related`는 서로 이름으로 가리키거나, 같은 코드 파일에 연결됐거나, 같은 묶음인 개념이다(고치기
-   전·후 어느 판이든). `compared`는 나중에 증빙해야 할 목록이다. 관련 개념이 없거나 `conceptpowers:dedupe`를 돌릴
+   전·후 어느 판이든). 같은 기능에 쓰이는 2판 개념끼리도 포함한다(`same-feature`).
+   `compared`는 나중에 증빙해야 할 목록이다. 관련 개념이 없거나 `conceptpowers:dedupe`를 돌릴
    때(`--for-dedupe`)는 언제나 다른 모든 개념과 견준다. 그 개념들을 `concepts/data/`에서 불러온다.
 2. 대상(새로 쓰거나 고친) 개념을 그 범위의 개념과 견주어 다음을 확인한다:
-   - [형식 표기 1판](notation.md)에 따라 허용된 규칙 참조와 `sync`의 명시 참조를 편집 전후 모두
+   - [형식 표기 1판](notation.md)에서는 허용된 규칙 참조와 `sync`의 명시 참조를 편집 전후 모두
      양방향(`names`, `named-by`)으로 확인한다. 연결된 사건 사이에서 시그니처, 결과, 불변 규칙이 일치하는지
      `where` 조건과 각 `then` 호출까지 대조한다.
    - **권한·역할 충돌**: 한 개념이 허용한 능력을 다른 개념이 제한하는가?

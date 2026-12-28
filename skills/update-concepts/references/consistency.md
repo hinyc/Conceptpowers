@@ -16,11 +16,12 @@ When adding or modifying a concept, verify there is no conflict or violation aga
 
 1. Fix the comparison set: `node "<cli>" compare-scope <slug> --root .` prints `{slug, related, reasons, requiresAll,
 all, compared}`. `related` are the concepts that name each other, are linked to the same code file, or share a
-   group (read either the version before or after the edit); `compared` is what you must attest later. When there is
+   group (before or after editing). Two v2 concepts used by the same feature also qualify (`same-feature`).
+   `compared` is what you must attest later. When there is
    nothing related — and always when the run is part of `conceptpowers:dedupe` (`--for-dedupe`) — the set is every
    other concept. Load those concepts from `concepts/data/`.
 2. Compare the target (new/modified) concept against the concepts of that set and check for:
-   - Follow [notation v1](notation.md). Check `names` and `named-by` in both the previous and current
+   - For [notation v1](notation.md), check `names` and `named-by` in both the previous and current
      versions for permitted rule references and explicit `sync` references. Compare signatures, outcomes
      and invariants across linked events, including each `where` condition and `then` call.
    - **Permission/role conflict**: does one concept allow a capability that another restricts?

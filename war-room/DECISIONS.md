@@ -1,6 +1,6 @@
 # 결정 로그
 
-> 되돌리기 어렵거나 나중에 "왜 이렇게 했지?"가 나올 결정만 적는다. 지금 상태를 보는 문서다. 이 프로젝트에 실제로 관련 있거나 영향을 주는 내용만 적고, 같은 내용은 최신 것만 남긴다. 이력은 git log에서 본다 (war-room 스킬 references/state-docs.md 0절). 여러 파일에 걸친 방향·한도·하지 않기로 한 것만 적고 (어디에 적는지는 0절 표), 새 항목은 위에 추가한다. 항목은 600바이트·4줄 안쪽, 파일은 8KB 안쪽이다. 쓰기 전에 같은 주제 항목을 grep으로 찾아 같거나 겹치면 옛 항목을 지금 유효한 규칙 전체로 고쳐 쓴다 (`references/state-records.md` 2절). 규칙이 문서·코드에 들어가면 항목을 지운다. `점검할 결정`에 걸린 항목은 점검이 끝날 때까지 지우지 않는다.
+> 지금 유효한 결정만 둔다: 여러 파일에 걸친 방향·한도·하지 않기로 한 것. 새 항목은 위에, 제목에 규칙이 드러나게 쓴다. 같은 주제는 옛 항목을 고치고, 코드·문서에 들어간 결정은 지운다 (이력은 git log). `점검할 결정`에 걸린 항목은 점검까지 남긴다. 통째로 읽지 말고 `grep -n '^## '`로 제목을 본 뒤 필요한 항목만 읽는다. 규칙: war-room 스킬 references/state-docs.md 0절, state-records.md 2절.
 
 <!-- 형식
 ## YYYY-MM-DD · 결정 제목
@@ -34,13 +34,13 @@
 
 ## 2026-12-16 · autoApprove 기본값 켜짐
 - 결정: 새 init은 init.json에 true를 적고, 키가 없어도 켜짐. false·잘못된 값·파일 깨짐·git 없음/첫 커밋 전/HEAD에 파일 없음·커밋 안 된 변경은 꺼짐(작업 트리와 HEAD 둘 다 켜짐이어야 켜짐). 예전 init이 false를 적어 둔 기존 프로젝트는 그대로 둔다(안내·권유 없음)
-- 이유: 사용자 지시("자동승인을 디폴트로", 범위 "둘 다", 기존 false "그대로 둔다"). 도구는 기존 init.json에 스위치를 쓰지 않는다(human-owns-contract)
+- 이유: 사용자 지시로 기본값만 바꾼다. 기존 설정은 덮어쓰지 않는다(human-owns-contract).
 - 정한 사람: 사용자
 - 영향: human-owns-contract, src/schema/initConfig.ts, src/init/scaffold.ts, skills·README
 
 ## 2026-12-16 · 롤별 모델: 판단이 무거운 롤 opus, 나머지 sonnet (effort 모두 high)
 - 결정: concept-steward·engine·redteam-reviewer·skill-author는 opus, viewer·release는 sonnet. 승인(auto-approver) 에이전트는 opus. 임시 작업 에이전트는 sonnet. 특정 일에 사용자가 다른 모델을 말하면 따른다
-- 이유: 사용자 지시("sonnet은 부족할 것 같다, 롤 확인하고 opus가 적절한 것은 opus로"). 개념 규칙 작성·커밋 게이트·적대 검토·스킬 규칙 문구는 해석에 따라 결과가 갈리고, 승인 에이전트는 human-owns-contract가 가장 깊은 추론 등급을 요구함. 화면 구현·릴리스 스크립트는 정형 작업이라 sonnet
+- 이유: 규칙 해석·적대 검토에는 깊은 추론이 필요하다. 승인 등급은 human-owns-contract를 따른다.
 - 정한 사람: 사용자(방향), 매니저(롤별 배분)
 - 영향: war-room/roles/*.md, 승인 단계 (앞 결정 "모두 sonnet high"를 대체)
 
@@ -51,13 +51,13 @@
 
 ## 2026-11-18 · 뷰어 곁 목록 전체 검색과 승인본 보관
 - 결정: 곁 목록은 글자를 넣는 동안만 모든 묶음의 개념에서 걸러낸다. 승인본은 green→pending 편집 때 `docs/conceptpowers/concepts/.approved/<slug>.json`에 보관하고 커밋 대상으로 두며, green 복귀·개념 삭제 때 정리한다
-- 이유: 평소 곁 목록의 짧음은 유지하면서 다른 묶음도 찾게 한다. git 이력 조회 대신 저장 방식을 사용자가 골랐다. `.alignment` 밖에 두어 정리할 때마다 거버넌스 삭제 질문이 뜨지 않게 했다
+- 이유: 평소 목록은 짧게 유지한다. 사용자가 승인본 저장을 선택했고, 정리 시 삭제 확인을 피하려고 `.alignment` 밖에 둔다.
 - 정한 사람: 사용자 (폴더 위치는 매니저 판단)
 - 영향: engine · viewer · concept-steward 롤, list-filter · home-search · pending-diff 개념
 
 ## 2026-11-09 · main은 배포 전용, 개발은 develop
-- 결정: main에는 배포 파일만 둔다(.claude-plugin · .codex-plugin · .agents · hooks · skills · dist(sourcemap 제외) · assets · src · README.md/README.ko.md · LICENSE · CHANGELOG · SECURITY · package.json). 테스트·기획 문서·war-room·이 저장소의 개념 데이터·CLAUDE.md는 develop에만 둔다. 릴리스는 develop에서 빌드해 허용 목록(scripts/releaseSteps.mjs DEPLOY_ALLOWLIST)만 main에 커밋·태그한다. push는 사용자가 요청할 때만 매니저가 한다
-- 이유: marketplace source "./"가 저장소 전체를 사용자 캐시에 복사해 개인·내부 문서가 배포되고, 디렉터리 심사의 파일 수·크기 기준에도 걸린다. src는 디렉터리 보안 스캔이 번들 대신 읽을 원본이라 main에 남긴다
+- 결정: `develop`에서 개발·빌드한다. 릴리스 때만 `scripts/releaseSteps.mjs`의 `DEPLOY_ALLOWLIST`를 따라 `main`에 커밋·태그한다. 매니저는 사용자 요청이 있을 때만 push한다.
+- 이유: `source: "./"`가 저장소 전체를 캐시에 복사하므로 내부 자료를 제외한다. `src`는 보안 검사에 필요하다.
 - 정한 사람: 사용자
 - 영향: release 롤, scripts/release*, plugin-version-sync 관련 개념
 
