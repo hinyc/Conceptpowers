@@ -1,0 +1,11 @@
+{
+  "slug": "redteam-review",
+  "hash": "5:437a4edbed88",
+  "prevHash": "5:437a4edbed88",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.753Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "기존 점검 절차와 축별 반박 지침이 최신 여부·범위 확인, 미검증 구분과 사람이 고른 지적만 수정하는 원칙을 이미 규정한다."
+}

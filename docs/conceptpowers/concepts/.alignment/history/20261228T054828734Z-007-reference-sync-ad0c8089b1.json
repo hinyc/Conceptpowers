@@ -1,0 +1,11 @@
+{
+  "slug": "reference-sync",
+  "hash": "5:0568cb28903d",
+  "prevHash": "5:0568cb28903d",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.734Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "근거에 연결된 영향 개념만 찾고 닿지 않는 위치를 삭제와 구분하는 비교 절차 및 기준점에 필요한 사람의 확인 조건이 같다."
+}

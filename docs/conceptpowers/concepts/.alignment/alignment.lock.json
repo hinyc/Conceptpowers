@@ -24,12 +24,12 @@
     "at": "2026-12-28T05:46:49.460Z"
   },
   "output-locale": {
-    "hash": "5:67ece7961763",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:c2427e6a32cc",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "reference-first-duty": {
-    "hash": "5:b21ea0bd98a2",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:63b5ebe84e29",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "generated-not-hand-edited": {
     "hash": "5:b5d53046dcb0",
@@ -64,12 +64,12 @@
     "at": "2026-12-28T05:46:49.460Z"
   },
   "concept-driven-tests": {
-    "hash": "5:6f0ddfa19403",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:2ca05caf1252",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "governance-mode": {
-    "hash": "5:74a310ea720e",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:c5d1cce9c13f",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "concept-scope": {
     "hash": "5:cfeb5bb86163",
@@ -88,24 +88,24 @@
     "at": "2026-12-28T05:46:49.460Z"
   },
   "concept-code-binding": {
-    "hash": "5:56134cb1af08",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:2532f56eef06",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "concept-provenance": {
-    "hash": "5:30b8fdf0ddaa",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:936cf55b22d5",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "reference-sync": {
-    "hash": "5:092078320900",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:0568cb28903d",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "skill-surface": {
     "hash": "5:f06f80e06cb4",
     "at": "2026-12-28T05:46:49.460Z"
   },
   "redteam-review": {
-    "hash": "5:595549abb64b",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:437a4edbed88",
+    "at": "2026-12-28T05:48:28.753Z"
   },
   "pending-diff": {
     "hash": "5:e07a2848109d",
@@ -126,5 +126,37 @@
   "feature:feature-registry": {
     "hash": "5:40a993a3cd11",
     "at": "2026-12-28T05:46:49.460Z"
+  },
+  "feature:auto-guided-setup": {
+    "hash": "5:38c34cc20115",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:commit-gate": {
+    "hash": "5:d061c93c10af",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:concept-audit": {
+    "hash": "5:45ec10f36130",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:concept-definition": {
+    "hash": "5:7bb3654929e0",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:concept-driven-testing": {
+    "hash": "5:c450bda651e3",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:consistency-check": {
+    "hash": "5:d093cdc71456",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:localized-output": {
+    "hash": "5:076f0cbb6e98",
+    "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:redteam-review": {
+    "hash": "5:4cfa25fd8789",
+    "at": "2026-12-28T05:48:28.753Z"
   }
 }

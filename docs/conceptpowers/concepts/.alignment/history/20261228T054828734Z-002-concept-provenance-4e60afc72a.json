@@ -1,0 +1,11 @@
+{
+  "slug": "concept-provenance",
+  "hash": "5:936cf55b22d5",
+  "prevHash": "5:936cf55b22d5",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.734Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "근거 종류와 위치 기록, 좌표 감사, 맞물림이 있는 기능의 근거 요구는 기존 스키마와 품질·승격 검사를 따른다."
+}

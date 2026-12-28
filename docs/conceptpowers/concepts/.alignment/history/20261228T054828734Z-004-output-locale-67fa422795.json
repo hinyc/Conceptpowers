@@ -1,0 +1,11 @@
+{
+  "slug": "output-locale",
+  "hash": "5:c2427e6a32cc",
+  "prevHash": "5:c2427e6a32cc",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.734Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "프로젝트 언어는 사람이 읽을 산출물에 적용되고 내부 지시문은 제외한다. 설정 판독과 안내 문구 선택이 달라지지 않는다."
+}

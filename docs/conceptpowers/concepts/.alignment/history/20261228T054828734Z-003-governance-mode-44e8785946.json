@@ -1,0 +1,11 @@
+{
+  "slug": "governance-mode",
+  "hash": "5:c5d1cce9c13f",
+  "prevHash": "5:c5d1cce9c13f",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.734Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "강도별 대응과 모든 강도에서 사람이 확인하는 사안, 실제 커밋 내용 및 증빙 대조를 기존 문지기가 처리한다."
+}

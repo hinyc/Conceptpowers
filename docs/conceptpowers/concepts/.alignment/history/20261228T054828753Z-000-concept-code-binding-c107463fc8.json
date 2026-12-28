@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-binding",
+  "hash": "5:2532f56eef06",
+  "prevHash": "5:2532f56eef06",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.753Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "한 개념 파일과 조합 자리·동반 표기·도구 코드의 구분 및 사람의 분리 검토는 기존 감사·검토 지침에 따른다. 문지기 검사 항목은 바뀌지 않는다."
+}

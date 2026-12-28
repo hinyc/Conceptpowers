@@ -1,0 +1,11 @@
+{
+  "slug": "reference-first-duty",
+  "hash": "5:63b5ebe84e29",
+  "prevHash": "5:63b5ebe84e29",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:48:28.734Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "개념 작성과 정합성 검사에서는 등록 자료를 확인하고 코드 검토에서는 확정 규칙만 읽는 기존 역할 구분을 유지한다."
+}
