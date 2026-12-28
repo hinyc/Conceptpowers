@@ -10,17 +10,21 @@
 //  - "자기 자신만 견준 기록이나 비교 대상 일부를 뺀 기록으로는 성립하지 않는다"
 //    → attest-consistency가 비교 대상을 모두 담은 좁은 목록은 받고, 일부를 뺀 목록은 거부한다 / all은 언제나 받는다
 //    → --for-dedupe면 다른 모든 개념을 요구한다
+//  - 2판 개념은 서로를 가리키지 않는다(concept-scope) → 2판 개념끼리는 같은 기능에 함께 쓰인 개념이 비교 대상이다
+//    (same-feature, 계획 Phase 1). 1판 문서와의 짝은 지금 규칙(가리킴) 그대로다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { computeCompareScopeFrom } from '../../src/concept/compareScope.js';
+import { computeCompareScopeFrom, uncoveredScope } from '../../src/concept/compareScope.js';
 import { parseConcept, type Concept } from '../../src/schema/concept.js';
 import { runCli } from '../../src/cli.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 import { writeConcept } from '../../src/store/conceptStore.js';
 import { saveApprovedSnapshot } from '../../src/store/approvedSnapshot.js';
 import { readAttestLog } from '../../src/concept/attest.js';
+import { writeFeature } from '../../src/store/featureStore.js';
+import { commentKo, passwordKo, postKo, readDoc } from './v2Samples.js';
 
 const make = (slug: string, extra: Record<string, unknown> = {}) => ({
   slug,
@@ -228,5 +232,100 @@ describe('cli: compare-scope · attest-consistency 좁힌 목록', () => {
     const { json } = await run('compare-scope', 'far-x');
     expect(json.related).toEqual(['far-y']);
     expect(json.reasons['far-y']).toEqual(['shared-code']);
+  });
+});
+
+describe('2판 개념끼리의 비교 대상 (same-feature)', () => {
+  const password = readDoc(passwordKo);
+  const comment = readDoc(commentKo);
+  const post = readDoc(postKo);
+  const features = [
+    { slug: 'login', concepts: ['password', 'comment', 'legacy'] },
+    { slug: 'board', concepts: ['post'] },
+  ];
+
+  it('같은 기능에 함께 쓰인 2판 개념은 비교 대상이고, 1판 개념과는 기능으로 잇지 않는다', () => {
+    const scope = computeCompareScopeFrom(
+      'password',
+      versions([password], [comment], [post], [c('legacy', { notationVersion: 1 })]),
+      {},
+      { features }
+    );
+    expect(scope.related).toEqual(['comment']);
+    expect(scope.reasons).toEqual({ comment: ['same-feature'] });
+    expect(scope.requiresAll).toBe(false);
+  });
+
+  it('고치기 전이나 후의 어느 판에서든 2판이면 2판으로 본다', () => {
+    const upgrading = [password, c('password', { notationVersion: 1 })];
+    const scope = computeCompareScopeFrom(
+      'password',
+      versions(upgrading, [comment]),
+      {},
+      { features }
+    );
+    expect(scope.reasons).toEqual({ comment: ['same-feature'] });
+  });
+
+  it('기능 기록이 없으면 2판 개념끼리도 이을 것이 없어 다른 모든 개념과 견준다', () => {
+    const scope = computeCompareScopeFrom('password', versions([password], [comment]), {});
+    expect(scope).toMatchObject({ related: [], requiresAll: true, all: ['comment'] });
+  });
+
+  it('대상이 1판이면 2판 개념이 있어도 기능 기록을 읽지 않는다 — 깨진 기능 파일이 1판 개념의 비교 대상을 막지 않는다', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'cp-scope-v1-broken-'));
+    await scaffoldInit(root, { locale: 'ko' });
+    await writeConcept(root, passwordKo);
+    await writeConcept(root, make('near', { notationVersion: 1 }));
+    await writeConcept(
+      root,
+      make('legacy', { notationVersion: 1, relations: { related: ['near'] } })
+    );
+    const dir = join(root, 'docs/conceptpowers/features');
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'broken.json'), '{ not json');
+    const run = async (...args: string[]) => {
+      let output = '';
+      const code = await runCli([...args, '--root', root], (s) => {
+        output += s;
+      });
+      return { code, json: JSON.parse(output) };
+    };
+
+    const legacy = await run('compare-scope', 'legacy');
+    expect(legacy.code).toBe(0);
+    expect(legacy.json).toMatchObject({ related: ['near'], compared: 'near' });
+    expect(await uncoveredScope(root, 'legacy', ['near'])).toEqual([]);
+    const attest = await run(
+      'attest-consistency',
+      'legacy',
+      '--result',
+      'pass',
+      '--compared',
+      'near'
+    );
+    expect(attest.code).toBe(0);
+    // 2판 대상은 기능 기록을 읽어야 하므로 깨진 기능 파일을 그대로 알린다.
+    const v2 = await run('compare-scope', 'password');
+    expect(v2.code).toBe(1);
+    expect(v2.json.error).toContain('Failed to parse feature file');
+  });
+
+  it('compare-scope 명령은 2판 개념이 있으면 기능 기록을 읽어 same-feature를 낸다', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'cp-scope-v2-'));
+    await scaffoldInit(root, { locale: 'ko' });
+    await writeConcept(root, passwordKo);
+    await writeConcept(root, commentKo);
+    await writeFeature(root, { slug: 'login', title: '로그인', concepts: ['password', 'comment'] });
+    let output = '';
+    const code = await runCli(['compare-scope', 'password', '--root', root], (s) => {
+      output += s;
+    });
+    expect(code).toBe(0);
+    expect(JSON.parse(output)).toMatchObject({
+      related: ['comment'],
+      reasons: { comment: ['same-feature'] },
+      compared: 'comment',
+    });
   });
 });

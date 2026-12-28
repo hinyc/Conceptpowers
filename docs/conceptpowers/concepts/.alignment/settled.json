@@ -6,10 +6,10 @@
     "at": "2026-12-21T00:33:12.814Z"
   },
   "concept-scope": {
-    "hash": "4:cf1d8ac8b326",
+    "hash": "4:1340f4615e09",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-18T09:45:03.292Z"
+    "at": "2026-12-24T10:21:10.662Z"
   },
   "knowledge-graph-view": {
     "hash": "4:c7f27d81cf16",
@@ -90,10 +90,10 @@
     "at": "2026-12-21T00:33:15.060Z"
   },
   "settled-status": {
-    "hash": "4:e8a587fafaf3",
+    "hash": "4:0928492c79c2",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-18T09:46:40.418Z"
+    "at": "2026-12-24T10:09:56.355Z"
   },
   "generated-not-hand-edited": {
     "hash": "4:686e8f274f1a",
@@ -162,15 +162,15 @@
     "at": "2026-12-21T00:33:25.725Z"
   },
   "concept-inline-edit": {
-    "hash": "4:e0b627abdd26",
+    "hash": "4:9aa668aca262",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-18T09:46:40.768Z"
+    "at": "2026-12-24T10:10:00.917Z"
   },
   "concept-shape": {
-    "hash": "4:bf4f2ad610de",
+    "hash": "4:96e8d49ba979",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-18T09:45:55.685Z"
+    "at": "2026-12-24T10:21:06.157Z"
   }
 }

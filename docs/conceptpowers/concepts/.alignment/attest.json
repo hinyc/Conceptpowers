@@ -31,39 +31,39 @@
     ]
   },
   "settled-status": {
-    "hash": "4:e8a587fafaf3",
+    "hash": "4:0928492c79c2",
     "result": "pass",
-    "at": "2026-12-18T09:46:40.172Z",
+    "at": "2026-12-24T10:09:56.181Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
       "concept-driven-tests",
+      "concept-inline-edit",
       "concept-provenance",
       "concept-scope",
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
-      "human-owns-contract",
-      "output-locale",
-      "redteam-review",
-      "reference-first-duty",
-      "reference-sync",
-      "generated-not-hand-edited",
-      "init-gate",
-      "plugin-version-sync",
-      "reference-privacy",
-      "skill-surface",
-      "untrusted-text-sanitization",
-      "concept-inline-edit",
       "home-search",
+      "human-owns-contract",
+      "init-gate",
       "knowledge-graph-view",
       "list-filter",
+      "output-locale",
       "pending-diff",
+      "plugin-version-sync",
+      "redteam-review",
+      "reference-first-duty",
+      "reference-privacy",
+      "reference-sync",
+      "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "불변 1만 바뀜: 품질 최소치의 참조 조건을 '다른 개념을 가리키지 않음'으로, 옛 판 문서는 그 판 기준·새 판 기준 위반은 승격을 막지 않음(계획 3-5·3-7). 옛 판의 명시 참조 규칙은 '그 판의 기준'에 남아 약해진 규칙 없음. 초록 개념과 규칙 충돌 없음"
   },
   "home-search": {
     "hash": "4:aee0ff29b921",
@@ -84,9 +84,9 @@
     ]
   },
   "concept-inline-edit": {
-    "hash": "4:e0b627abdd26",
+    "hash": "4:9aa668aca262",
     "result": "pass",
-    "at": "2026-12-18T09:46:40.582Z",
+    "at": "2026-12-24T10:10:00.737Z",
     "compared": [
       "concept-provenance",
       "concept-shape",
@@ -103,7 +103,8 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "허용 1만 바뀜: 고칠 수 있는 칸을 새 판 칸으로 맞추고 옛 판 문서는 원자 여부·개념 안 사건 연결도 계속 고칠 수 있음(계획 5절·Phase 4 '1판은 지금처럼', 개념 문서 모양의 옛 판 허용과 맞음). 초록 개념과 규칙 충돌 없음"
   },
   "knowledge-graph-view": {
     "hash": "4:c7f27d81cf16",
@@ -510,9 +511,9 @@
     ]
   },
   "concept-scope": {
-    "hash": "4:cf1d8ac8b326",
+    "hash": "4:1340f4615e09",
     "result": "pass",
-    "at": "2026-12-18T09:45:03.119Z",
+    "at": "2026-12-24T10:09:47.417Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -527,6 +528,7 @@
       "human-owns-contract",
       "init-gate",
       "output-locale",
+      "pending-diff",
       "plugin-version-sync",
       "redteam-review",
       "reference-first-duty",
@@ -534,7 +536,8 @@
       "reference-sync",
       "settled-status",
       "viewer-readability"
-    ]
+    ],
+    "note": "독립 기준·참조 제한 전 칸 적용·작동 원리 여러 줄은 계획 FS-5·Q3·Q4(a)·Q8(a) 그대로. 근거 칸 제외는 개념의 근거 불변 4와 맞음. 초록 개념과 규칙 충돌 없음. 개념 문서 모양 불변 2의 '나머지는 담당을 참조'와의 어긋남은 검토 중인 그쪽이 고칠 몫"
   },
   "viewer-readability": {
     "hash": "4:92feae5f6025",
@@ -735,38 +738,33 @@
     ]
   },
   "concept-shape": {
-    "hash": "4:bf4f2ad610de",
+    "hash": "4:96e8d49ba979",
     "result": "pass",
-    "at": "2026-12-18T09:45:55.391Z",
+    "at": "2026-12-24T10:21:03.327Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
       "concept-driven-tests",
+      "concept-inline-edit",
       "concept-provenance",
       "concept-scope",
       "drift-reconcile",
       "feature-spec-bridge",
+      "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
       "human-owns-contract",
+      "init-gate",
       "output-locale",
+      "pending-diff",
+      "plugin-version-sync",
       "redteam-review",
       "reference-first-duty",
+      "reference-privacy",
       "reference-sync",
       "settled-status",
-      "generated-not-hand-edited",
-      "init-gate",
-      "plugin-version-sync",
-      "reference-privacy",
-      "skill-surface",
-      "untrusted-text-sanitization",
-      "concept-inline-edit",
-      "home-search",
-      "knowledge-graph-view",
-      "list-filter",
-      "pending-diff",
-      "viewer-navigation",
       "viewer-readability"
-    ]
+    ],
+    "note": "불변 2 사후 조건을 '다른개념에는남지않음'(모은 규칙의 사본이 담당 밖 개념에 남지 않음)으로 바꿔, 다른 개념이 담당을 가리키게 하던 '나머지는담당을참조'와 새 판 기준(개념 자격 기준 불변 4·제한 7, 개념 상태 불변 1)의 충돌이 풀림. 제한 7(정리는 옮기고 합칠 뿐)·제한 5(같은 규칙을 여러 개념에 적기 금지)와 맞고, 함께 지킬 연결은 허용 6(기능의 맞물림)이 맡음. 제한 2 끝 '관련 개념 목록은 비워 둔다' 삭제는 공통 칸 목록 제외와 개념 자격 기준 불변 4에서 따라 나오므로 뜻이 줄지 않음. 근거 위치 §1, p.2는 원문과 맞음. 판정 이름 기준 줄 없음은 1판 문서라 불변 7·개념 상태 불변 1대로. 초록 개념과 규칙 충돌 없음, 품질 통과"
   }
 }

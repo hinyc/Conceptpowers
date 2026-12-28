@@ -1,0 +1,11 @@
+{
+  "slug": "concept-scope",
+  "hash": "4:1340f4615e09",
+  "prevHash": "4:cf1d8ac8b326",
+  "reason": "형식 표기 새 판 결정(모든 개념은 독립, 개념 사이 연결은 기능의 맞물림)에 맞춰 원자 기준을 독립 기준으로 바꾸고, 다른 개념을 가리키지 않는다는 제한을 관계 칸까지 넓히며, 작동 원리를 여러 줄(첫 줄은 목적 장면)로 연다 — 계획 docs/specs/2026-12-18-formal-notation-and-followup-plan.md 1절·5절·6절 Q3·Q4·Q8",
+  "at": "2026-12-24T09:58:25.537Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

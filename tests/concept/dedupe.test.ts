@@ -9,6 +9,8 @@
 //    → 여러 개념의 규칙에 반복 등장하는 용어를 정의한 개념과 함께 알린다
 //  - 제한 "정리하면서 규칙을 지우거나 뜻을 바꾸는 것" → 탐지는 개념 문서를 바꾸지 않는다
 //  - 결과를 사람이 읽는 표와 --json 두 가지로 낸다
+//  - 2판 행동 선언은 결과 이름이 자유롭다 → 행동 이름을 파서의 선언에서 읽어, 결과 이름이 달라도 같은 행동끼리
+//    견주고 이름이 다른 행동끼리는 쌍으로 잡지 않는다
 import { describe, it, expect } from 'vitest';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -18,6 +20,7 @@ import { parseConcept, type Concept } from '../../src/schema/concept.js';
 import { runCli } from '../../src/cli.js';
 import { scaffoldInit } from '../../src/init/scaffold.js';
 import { writeConcept } from '../../src/store/conceptStore.js';
+import { passwordKo, readDoc } from './v2Samples.js';
 
 const raw = (slug: string, rules: string[], extra: Record<string, unknown> = {}) => ({
   slug,
@@ -126,5 +129,22 @@ describe('cli: dedupe-scan', () => {
     expect(json.pairs).toHaveLength(1);
     expect(json.concepts).toBe(2);
     expect(await readFile(file, 'utf8')).toBe(before);
+  });
+});
+
+describe('2판 행동 선언의 중복 후보', () => {
+  const signed = (slug: string, signatures: string[]) =>
+    readDoc({ ...passwordKo, slug, actions: { signatures } });
+
+  it('행동 이름은 선언에서 읽어 결과 이름이 달라도 같은 행동끼리 견주고, 다른 행동끼리는 견주지 않는다', () => {
+    const report = scanDuplicates([
+      signed('login-a', ['설정(사용자, 비밀번호) → 완료 | 실패 "이미 있음"']),
+      signed('login-b', ['설정 (사용자, 비밀번호) → 맞음 | 실패 "이미 있음"']),
+      signed('login-c', ['확인(사용자, 비밀번호) → 완료 | 실패 "이미 있음"']),
+    ]);
+    const pairs = report.pairs
+      .filter((p) => p.a.field.startsWith('actions.signatures'))
+      .map((p) => `${p.a.slug}-${p.b.slug}`);
+    expect(pairs).toEqual(['login-a-login-b']);
   });
 });

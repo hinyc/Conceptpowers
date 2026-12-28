@@ -12,10 +12,13 @@
 //  - concept-scope 허용[8] "규칙 문장에 괄호로 코드 위치를 참고 표기하는 것 — 그 표기를 지워도 문장이 그대로
 //    성립할 때에 한한다"
 //    → 찾아낸 것은 사람이 판단할 후보이므로 품질 통과 여부를 바꾸지 않는다(경고에 그친다)
+//  - concept-shape 불변 "개념 사이의 사건 연결은 개념 문서가 아니라 … 기능의 맞물림에 둔다" → 맞물림 이름 훑기는
+//    1판 전용이다(2판 개념의 sync 칸은 그 자체가 표기 결격). 2판 본문의 평문·기준 줄·사유는 그대로 훑는다
 import { describe, it, expect } from 'vitest';
 import { findImplementationLeaks } from '../../src/concept/implementationLeak.js';
 import { checkConceptQuality } from '../../src/concept/quality.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { passwordKo, readDoc, withSection } from './v2Samples.js';
 
 function makeConcept(over: Record<string, unknown> = {}) {
   return parseConcept({
@@ -133,6 +136,51 @@ describe('findImplementationLeaks', () => {
     expect(leaks.map((l) => l.field)).toEqual([
       'state.managed[0]',
       'principle.operationalPrinciple',
+    ]);
+  });
+});
+
+describe('표기 2판 개념의 코드 표기', () => {
+  const SYNC = [{ name: 'notifyUser 알림', when: '설정(u, p)', then: ['확인(u, p)'] }];
+
+  it('맞물림 이름은 1판 문서에서만 훑는다', () => {
+    const v1 = makeConcept({ notationVersion: 1, sync: SYNC });
+    expect(findImplementationLeaks(v1)).toEqual([{ field: 'sync[0].name', token: 'notifyUser' }]);
+    expect(findImplementationLeaks(readDoc({ ...passwordKo, sync: SYNC }))).toEqual([]);
+  });
+
+  it('2판 개념의 기준 줄 글과 형식 항목의 사유는 그대로 훑는다', () => {
+    const doc = withSection(passwordKo, 'actions', {
+      allow: ['설정(u, p) 조건: 충분히강함(p)', 'plain: 충분히강함: checkStrength(p)가 참이다'],
+      restrict: ['설정(u, p) 조건: 비밀번호(u) ≠ 없음 → 실패 "src/auth.ts 참고"'],
+    });
+    expect(findImplementationLeaks(readDoc(doc))).toEqual([
+      { field: 'actions.allow[1]', token: 'checkStrength(p)' },
+      { field: 'actions.restrict[0]', token: 'src/auth.ts' },
+    ]);
+  });
+
+  it('2판 기준 줄의 판정 이름은 형식 항목이 부르는 이름이라 훑지 않는다 — en 문서의 붙여쓴 판정 이름', () => {
+    const passwordEn = {
+      ...passwordKo,
+      notationLanguage: 'en',
+      state: { managed: ['password: user → text'] },
+      actions: {
+        signatures: ['set(user, password) → done | failure "exists"'],
+        allow: ['set(u, p) where: strongEnough(p)', 'plain: strongEnough: at least 8 characters'],
+      },
+      principle: {
+        immutableRules: ['after set(u, p): password(u) = p'],
+        operationalPrinciple: ['after set(u, p), set(u, p) → failure "exists"'],
+      },
+    };
+    expect(findImplementationLeaks(readDoc(passwordEn), 'en')).toEqual([]);
+    // 문장 쪽에 붙은 코드 표기는 그대로 잡는다.
+    const leaky = withSection(passwordEn, 'actions', {
+      allow: ['set(u, p) where: strongEnough(p)', 'plain: strongEnough: passes checkStrength'],
+    });
+    expect(findImplementationLeaks(readDoc(leaky), 'en')).toEqual([
+      { field: 'actions.allow[1]', token: 'checkStrength' },
     ]);
   });
 });

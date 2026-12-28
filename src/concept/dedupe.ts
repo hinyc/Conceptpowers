@@ -5,7 +5,8 @@
 //  (b) 여러 개념의 규칙에 반복 등장하는 이름·용어 — 개념이 정의한 용어(제목·별칭·구성 항목 머리말)와
 //      정의되지 않은 채 여러 개념에 되풀이되는 두 낱말 묶음
 import type { Concept } from '../schema/concept.js';
-import { ruleValue } from './notation.js';
+import type { Locale } from '../schema/initConfig.js';
+import { notationEntries, ruleValue } from './notation.js';
 import { ruleSentences } from './shape.js';
 import {
   DEDUPE_MAX_PHRASES,
@@ -123,19 +124,34 @@ interface PreparedRule extends RuleRef {
   grams: Set<string>;
 }
 
-function prepareRules(concepts: readonly Concept[]): PreparedRule[] {
-  return concepts.flatMap((c) =>
-    ruleSentences(c)
+// 2판 행동 이름은 파서의 선언에서 읽는다 — 결과 이름을 자유롭게 적어도 행동 머리는 같다.
+function declaredActions(c: Concept, locale: Locale): ReadonlyMap<string, string> {
+  if (c.notationVersion !== 2) return new Map();
+  return new Map(
+    notationEntries(c, locale).flatMap((e): [string, string][] => {
+      const declared = e.kind === 'signatures' ? (e.parsed?.declared ?? []) : [];
+      const action = declared.find((d) => d.kind === 'action');
+      return action ? [[e.field, action.name]] : [];
+    })
+  );
+}
+
+const signatureHead = (text: string): string => text.split('(', 1)[0].trim().normalize('NFC');
+
+function prepareRules(concepts: readonly Concept[], locale: Locale): PreparedRule[] {
+  return concepts.flatMap((c) => {
+    const actions = declaredActions(c, locale);
+    return ruleSentences(c, locale)
       .map((r) => ({ slug: c.slug, field: r.field, text: r.text }))
       .filter((r) => normalizeForCompare(r.text).length >= DEDUPE_MIN_RULE_CHARS)
       .map((r) => ({
         ...r,
         grams: bigrams(normalizeForCompare(r.text)),
         signatureName: r.field.startsWith('actions.signatures[')
-          ? r.text.split('(', 1)[0].trim().normalize('NFC')
+          ? (actions.get(r.field) ?? signatureHead(r.text))
           : undefined,
-      }))
-  );
+      }));
+  });
 }
 
 function findSimilarPairs(
@@ -266,10 +282,10 @@ function findPhraseRepeats(rules: readonly RuleRef[], known: ReadonlySet<string>
     .slice(0, DEDUPE_MAX_PHRASES);
 }
 
-export function scanDuplicates(concepts: readonly Concept[]): DedupeReport {
-  const prepared = prepareRules(concepts);
+export function scanDuplicates(concepts: readonly Concept[], locale: Locale = 'ko'): DedupeReport {
+  const prepared = prepareRules(concepts, locale);
   const allRules: RuleRef[] = concepts.flatMap((c) =>
-    ruleSentences(c).map((r) => ({ slug: c.slug, field: r.field, text: r.text }))
+    ruleSentences(c, locale).map((r) => ({ slug: c.slug, field: r.field, text: r.text }))
   );
   const defined = findDefinedTermRepeats(concepts, allRules);
   const known = new Set(definedTerms(concepts).keys());

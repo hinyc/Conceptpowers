@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "4:511d301ebe93",
+  "prevHash": "4:bf4f2ad610de",
+  "reason": "형식 표기 새 판 결정에 맞춰 개념 문서 모양을 고친다 — 규칙 칸은 모두 형식(평문은 판정 이름의 기준 한 줄뿐), 언어별 예약어 표와 쓴 언어 기록, 실패 아닌 결과 갈래 하나 이상, 개념 사이 사건 연결은 기능의 맞물림으로, 원자 여부·관련 개념 목록 삭제와 상호작용은 다루지 않는 것만, 분류 '기능'은 새 판에서 쓰지 않음, 옛 판 문서는 계속 읽고 새 판 위반은 알리기만 함 — 계획 docs/specs/2026-12-18-formal-notation-and-followup-plan.md 1절·3절·5절·6절 Q1~Q4·Q7·Q8",
+  "at": "2026-12-24T09:58:33.043Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

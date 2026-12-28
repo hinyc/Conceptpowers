@@ -11,9 +11,17 @@
 //    → sources가 비면 결격 / 사람의 결정(decision) 하나만 있어도 근거 결격은 없다
 //    → term 단독 개념도 근거를 요구한다 (용어도 어디선가 왔다)
 //  - "입력 개념 객체를 변경하지 않는다"는 개념 규칙이 아니라 이 함수가 순수 함수라는 계약이다.
+//  - concept-shape 불변 "규칙 칸은 모두 형식 표기로 쓴다. 형식 항목이 … 판정 이름을 부르면 … 판단 기준을 평문 한
+//    줄로 적고, 규칙 칸의 평문은 이 기준 줄뿐이다" + concept-scope 불변 "개념에는 자기가 관리하는 대상과 그 대상을
+//    바꾸는 행동이 각각 하나 이상 있다"
+//    → 2판 기준 줄은 관리 대상·강제 규칙으로 세지 않고 짧아도 "rule too short"가 아니다
+//    → 명세 11-1 비밀번호 견본은 품질 하한을 통과한다, 같은 문서에 글.삭제(글)을 넣으면 맞물림 안내와 함께 결격
+//  - settled-status 불변 "… 새 판 기준에만 어긋난 것으로는 승격을 막지 않는다" + 결격과 경고를 나눔
+//    → 표기 경고(인자 개수)는 quality 경고로 싣고 통과 여부를 바꾸지 않는다
 import { describe, it, expect } from 'vitest';
 import { checkConceptQuality } from '../../src/concept/quality.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { passwordKo, readDoc, withSection } from './v2Samples.js';
 
 // 기본 픽스처에 근거 하나를 둔다 — 근거 규칙은 아래 전용 시나리오에서만 검증하고,
 // 나머지 시나리오는 각자의 규칙 하나만 결격으로 잡히게 한다.
@@ -188,5 +196,81 @@ describe('checkConceptQuality', () => {
     );
     expect(r.ok).toBe(false);
     expect(r.deficiencies.join(' ')).toContain('sources');
+  });
+});
+
+describe('2판 개념의 품질 하한', () => {
+  const quality = (doc: Record<string, unknown>) => checkConceptQuality(readDoc(doc));
+  const has = (list: readonly string[], prefix: string) => list.some((d) => d.startsWith(prefix));
+
+  it('명세 11-1 ko 비밀번호 견본은 품질 하한을 통과한다 (결격 0, 경고 0)', () => {
+    expect(quality(passwordKo)).toEqual({ ok: true, deficiencies: [], warnings: [] });
+  });
+
+  it('같은 문서에 글.삭제(글)을 넣으면 "개념 사이 연결은 기능의 맞물림에" 결격이다', () => {
+    const r = quality(withSection(passwordKo, 'actions', { allow: ['글.삭제(글)'] }));
+    expect(r.ok).toBe(false);
+    const dotted = r.deficiencies.find((d) => d.startsWith('actions.allow[0]:1 — '));
+    expect(dotted).toContain('글.삭제');
+    expect(dotted).toContain('개념 사이 연결은 기능의 맞물림에');
+  });
+
+  it('기준 줄만 있는 관리 대상은 관리 대상으로 세지 않는다', () => {
+    const doc = withSection(passwordKo, 'state', {
+      managed: ['plain: 비밀번호: 사용자마다 정한 글자열이다'],
+    });
+    expect(has(quality(doc).deficiencies, 'no managed state')).toBe(true);
+    expect(has(quality(passwordKo).deficiencies, 'no managed state')).toBe(false);
+  });
+
+  it('기준 줄만 있는 규칙 칸은 강제 규칙으로 세지 않는다', () => {
+    const doc = {
+      ...withSection(passwordKo, 'actions', {
+        restrict: [],
+        allow: ['plain: 충분히강함: 여덟 글자 이상이고 글자 종류가 둘 이상이다'],
+      }),
+      principle: { ...(passwordKo.principle as object), immutableRules: [] },
+    };
+    expect(has(quality(doc).deficiencies, 'no enforceable rule')).toBe(true);
+  });
+
+  it('작동 원리 결격 문구는 판의 기준을 말한다 — 2판은 형식 장면 한 줄, 1판은 글자 수', () => {
+    const principle = (r: { deficiencies: readonly string[] }) =>
+      r.deficiencies.filter((d) => d.startsWith('no operational principle'));
+    const v2 = quality(withSection(passwordKo, 'principle', { operationalPrinciple: [] }));
+    expect(principle(v2)).toEqual([
+      'no operational principle: principle.operationalPrinciple must have at least one formal scene line (criterion lines do not count)',
+    ]);
+    const v1 = checkConceptQuality(
+      makeConcept({
+        principle: { immutableRules: ['결제 완료 후 가격 칸은 바꾸지 못한다'] },
+      })
+    );
+    expect(principle(v1)).toEqual([
+      'no operational principle: principle.operationalPrinciple must describe one archetypal scenario (>= 10 chars after trim)',
+    ]);
+  });
+
+  it('짧은 기준 줄에 "rule too short"를 걸지 않는다', () => {
+    const doc = withSection(passwordKo, 'actions', {
+      allow: ['확인(u, p) 조건: 잠김(u)', 'plain: 잠김: 잠긴다'],
+    });
+    const r = quality(doc);
+    expect(has(r.deficiencies, 'rule too short')).toBe(false);
+    expect(r.ok).toBe(true);
+  });
+
+  it('표기 경고(인자 개수)는 quality 경고로 싣고 통과 여부를 바꾸지 않는다', () => {
+    const doc = withSection(passwordKo, 'principle', {
+      immutableRules: ['설정(u) 뒤: 비밀번호(u) = p'],
+    });
+    const r = quality(doc);
+    expect(r.ok).toBe(true);
+    expect(r.warnings).toEqual([
+      'principle.immutableRules[0]:1 — 설정은 인자 2개를 받습니다 (1개)',
+    ]);
+    expect(checkConceptQuality(readDoc(doc), [], 'en').warnings).toEqual([
+      'principle.immutableRules[0]:1 — 설정 takes 2 arguments (got 1)',
+    ]);
   });
 });

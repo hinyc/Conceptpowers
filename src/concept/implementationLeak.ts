@@ -3,7 +3,7 @@
 // 개념 본문에 남은 코드 표기(파일 경로·폴더 경로·함수 호출·붙여쓴 식별자)를 찾아낸다.
 // 사람이 판단할 후보를 모으는 것이 목적이므로 결격이 아니라 경고로만 쓰인다 —
 // 품질 최소치(quality.ts)의 통과 여부는 이 결과에 영향받지 않는다.
-import { notationEntries } from './notation.js';
+import { notationEntries, type NotationEntry } from './notation.js';
 import type { Locale } from '../schema/initConfig.js';
 import type { Concept } from '../schema/concept.js';
 
@@ -64,6 +64,14 @@ function scanField(field: string, text: string): readonly LeakFinding[] {
   return scanText(text).map((token) => ({ field, token }));
 }
 
+// 형식 항목은 사유·문자열만, 2판 기준 줄은 문장만 훑는다 — 판정 이름은 형식 항목이 부르는 이름이라 코드 표기가 아니다.
+// 읽지 못한 항목과 그 밖의 평문은 글 전체를 훑는다.
+function scannedTexts({ parsed, criterion, text }: NotationEntry): readonly string[] {
+  if (parsed) return parsed.literals;
+  if (criterion) return [criterion.text];
+  return [text];
+}
+
 /** 여러 줄짜리 칸은 줄마다 자리 이름에 번호를 붙인다. */
 function scanList(field: string, items: readonly string[]): readonly LeakFinding[] {
   return items.flatMap((text, i) => scanField(`${field}[${i}]`, text));
@@ -73,18 +81,24 @@ function scanList(field: string, items: readonly string[]): readonly LeakFinding
  * 개념 본문(설명·목적·행동·원칙)에서 코드 표기를 찾아낸다.
  * 코드 연결 목록·이름표·제목·별칭·관계는 코드를 가리키라고 있는 자리이므로 검사하지 않는다.
  */
-export function findImplementationLeaks(concept: Concept): readonly LeakFinding[] {
+export function findImplementationLeaks(
+  concept: Concept,
+  locale: Locale = 'ko'
+): readonly LeakFinding[] {
   const { description: d, purpose: p, actions: a, principle: r } = concept;
   return [
     ...scanField('description.definition', d.definition),
     ...scanField('description.analogy', d.analogy),
     ...scanList('description.components', d.components),
     ...scanField('description.example', d.example),
-    // 검증된 도메인 호출과 참조는 구현 표기가 아니다. 사유·문자열과 평문은 기존처럼 검사한다.
-    ...notationEntries(concept).flatMap(({ field, parsed, text }) =>
-      (parsed?.literals ?? [text]).flatMap((value) => scanField(field, value))
+    // 검증된 도메인 호출과 참조, 기준 줄의 판정 이름은 구현 표기가 아니다. 사유·문자열·문장과 평문은 검사한다.
+    ...notationEntries(concept, locale).flatMap((entry) =>
+      scannedTexts(entry).flatMap((value) => scanField(entry.field, value))
     ),
-    ...(concept.sync ?? []).flatMap((s, i) => scanField(`sync[${i}].name`, s.name)),
+    // 맞물림 이름은 1판 전용이다 — 2판 개념의 sync 칸은 그 자체가 표기 결격이다.
+    ...(concept.notationVersion === 2 ? [] : (concept.sync ?? [])).flatMap((s, i) =>
+      scanField(`sync[${i}].name`, s.name)
+    ),
     ...scanField('purpose.reason', p.reason),
     ...scanList('purpose.benefits', p.benefits),
     ...scanField('purpose.vision', p.vision),

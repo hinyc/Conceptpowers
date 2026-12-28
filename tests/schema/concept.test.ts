@@ -28,7 +28,7 @@
 //    개념 본문이 갖춰야 할 형식으로, settled-status 불변 "지킬 수 있는 규칙이 실제로 적혀 있을 것"의
 //    형식 쪽 최소치에 해당한다.
 import { describe, it, expect } from 'vitest';
-import { ConceptSchema, parseConcept } from '../../src/schema/concept.js';
+import { ConceptSchema, parseConcept, parseStoredConcept } from '../../src/schema/concept.js';
 
 const valid = {
   slug: 'admin-role',
@@ -165,6 +165,9 @@ describe('형식 표기 구조 [규칙: 형식 칸의 판·이름·sync]', () =>
   });
   it.each([
     { notationVersion: 2 },
+    { notationVersion: 3 },
+    { notationVersion: 1, notationLanguage: 'ko' },
+    { notationVersion: 1, principle: { immutableRules: ['규칙'], operationalPrinciple: ['a'] } },
     { atomic: 1 },
     { typeParameters: ['T'] },
     { actions: { signatures: ['A() -> success'] } },
@@ -174,5 +177,33 @@ describe('형식 표기 구조 [규칙: 형식 칸의 판·이름·sync]', () =>
     { notationVersion: 1, sync: [{ ...sync, then: [] }] },
   ])('미지원 판, 판 누락, 중복 이름과 빈 호출 목록을 거부한다 %o', (over) => {
     expect(ConceptSchema.safeParse({ ...valid, ...over }).success).toBe(false);
+  });
+});
+
+describe('형식 표기 2판 칸 [규칙: 판·언어·여러 줄 작동 원리]', () => {
+  const v2 = {
+    ...valid,
+    notationVersion: 2,
+    notationLanguage: 'ko',
+    typeParameters: [],
+    state: { managed: ['역할: 사용자 → 이름'] },
+    actions: {
+      signatures: [],
+      allow: ['지정(u)', 'plain: 지정: 관리자만 역할을 정할 수 있다'],
+      restrict: [],
+    },
+    principle: { immutableRules: [], operationalPrinciple: ['지정(u) → 완료', '지정(u) → 완료'] },
+  };
+  it('2판 문서의 언어와 여러 줄 작동 원리를 받고 빈 선택 배열은 쓰지 않는다', () => {
+    const c = parseConcept(v2);
+    expect(c.notationLanguage).toBe('ko');
+    expect(c.principle.operationalPrinciple).toEqual(['지정(u) → 완료', '지정(u) → 완료']);
+    expect(JSON.stringify(c)).not.toMatch(/signatures|typeParameters/);
+  });
+  it('모르는 판·틀린 언어도 읽기는 되고 쓰기는 거부한다', () => {
+    for (const over of [{ notationVersion: 3 }, { notationLanguage: 'jp' }]) {
+      expect(parseStoredConcept({ ...v2, ...over })).toMatchObject(over);
+      expect(ConceptSchema.safeParse({ ...v2, ...over }).success).toBe(false);
+    }
   });
 });

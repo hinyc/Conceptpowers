@@ -3,9 +3,12 @@
 // 문서 모양의 형식 문법·분류·길이·중복 → 필드별 유효·무효 표기와 위치, sync·시그니처도 확인.
 // 독립성의 다섯 칸·코드 표기 예외 → 원자 여부 4가지, 문자열·평문·자기 참조, 구현 누출.
 // 정착 품질·정합성 비교 범위 → 소유 상태, 형식 참조 등록 여부, 이전 판과 양방향 참조.
+// concept-shape 불변 "옛 표기 판 문서는 계속 읽고 옛 판의 표기 규칙을 따른다" → 옵션 없는 파서는 1판 그대로 읽고
+//   2판과 같은 꼴의 언어 무관 내부 표시·호출·선언을 함께 낸다(정규화 문자열은 그대로).
 import { describe, expect, it } from 'vitest';
 import { parseConcept, parseStoredConcept } from '../../src/schema/concept.js';
 import { notationIssues, explicitReferences } from '../../src/concept/notation.js';
+import { parseNotation } from '../../src/concept/notationParser.js';
 import { findImplementationLeaks } from '../../src/concept/implementationLeak.js';
 import { checkConceptQuality } from '../../src/concept/quality.js';
 import { findConceptReferences } from '../../src/concept/conceptReference.js';
@@ -64,7 +67,15 @@ describe('형식 표기 1판', () => {
   it('상태·규칙·시그니처·sync 문법과 리터럴 참조 예외를 함께 적용한다', () => {
     const c = concept();
     expect(explicitReferences(c)).toEqual(['delete', 'notify']);
-    expect(checkConceptQuality(c, known)).toEqual({ ok: true, deficiencies: [], warnings: [] });
+    // 허용되던 비원자→원자 참조와 sync의 @이름표는 결격이 아니고, 2판으로 옮길 곳으로만 경고한다(명세 8-3).
+    expect(checkConceptQuality(c, known)).toEqual({
+      ok: true,
+      deficiencies: [],
+      warnings: [
+        'actions.allow[0]:9 — 2판으로 옮길 때 delete 참조를 기능의 맞물림으로 뺍니다',
+        'sync[0].then[0]:1 — 2판으로 옮길 때 notify 참조를 기능의 맞물림으로 뺍니다',
+      ],
+    });
   });
   it.each([
     ['state.managed[0]', { state: { managed: ['formal: computed 개수: 수'] } }],
@@ -192,5 +203,63 @@ describe('형식 표기 1판', () => {
       expect(
         pairs.some((p) => p.a.field === field && p.b.field === field && p.similarity === 1)
       ).toBe(true);
+  });
+});
+
+describe('형식 표기 1판의 내부 표시', () => {
+  it.each([
+    ['managed', 'computed 개수: 수 = count(보관)', '#KW_COMPUTED 개수 : 수 = count ( 보관 )'],
+    ['managed', 'external 용량: (수 -> 수?)[]', '#KW_EXTERNAL 용량 : ( 수 → 수 ? ) [ ]'],
+    ['managed', '저장: @delete', '저장 : @delete'],
+    [
+      'signatures',
+      'emptyBin(대상: 항목) -> success(항목[]) | failure "실패"',
+      'emptyBin ( 대상 : 항목 ) → #KW_SUCCESS ( 항목 [ ] ) | #KW_FAILURE "실패"',
+    ],
+    ['signatures', '비우기() -> success', '비우기 ( ) → #KW_SUCCESS'],
+    [
+      'allow',
+      '@delete.삭제(대상) if not 보관(대상) in 목록',
+      '@delete . 삭제 ( 대상 ) #KW_WHERE : #KW_NOT 보관 ( 대상 ) #KW_IN 목록',
+    ],
+    ['restrict', 'forbid 숨기기() if a >= 1', '#KW_FORBID 숨기기 ( ) #KW_WHERE : a ≥ 1'],
+    ['restrict', 'forbid 숨기기()', '#KW_FORBID 숨기기 ( )'],
+    [
+      'immutableRules',
+      'always: forall x in xs: (x <= 1 or x = true)',
+      '#KW_ALWAYS : #KW_FORALL x #KW_IN xs : ( x ≤ 1 #KW_OR x = #KW_TRUE )',
+    ],
+    [
+      'operationalPrinciple',
+      'after 넣기(x) -> success(x): 비우기(x) -> failure "\\u0041"',
+      '#KW_AFTER 넣기 ( x ) → #KW_SUCCESS ( x ) , 비우기 ( x ) → #KW_FAILURE "A"',
+    ],
+    ['when', 'emptyBin(대상) -> success', 'emptyBin ( 대상 )'],
+    ['where', '결과 != null and 대상 < "a"', '결과 ≠ #KW_NONE #KW_AND 대상 < "a"'],
+    ['then', '@notify.sendNotice(대상, -1.5e-2)', '@notify . sendNotice ( 대상 , -1.5e-2 )'],
+    ['typeParameters', '항목', '항목'],
+  ] as const)('%s "%s"', (kind, text, ir) => {
+    expect(parseNotation(kind, text).ir).toBe(ir);
+  });
+  it('호출·선언·자리 표시를 함께 내고 정규화 문자열은 토큰을 그대로 잇는다', () => {
+    const allow = parseNotation('allow', '@delete.삭제(대상) if 잠김 and f(x)');
+    expect(allow.normalized).toBe('@delete . 삭제 ( 대상 ) if 잠김 and f ( x )');
+    expect(allow.calls.map((c) => [c.target, c.name, c.arity, c.offset, c.role])).toEqual([
+      ['@delete', '삭제', 1, 0, 'action'],
+      [undefined, 'f', 1, 25, 'read'],
+    ]);
+    expect(allow.predicates).toEqual([{ name: '잠김', offset: 18, slot: 'predicate' }]);
+    const state = parseNotation('managed', '보관: 문서 -> 사용자 -> {있음, 없음}');
+    expect(state.declared).toEqual([
+      {
+        name: '보관',
+        kind: 'state',
+        state: 'owned',
+        arity: 2,
+        offset: 0,
+        constants: ['있음', '없음'],
+      },
+    ]);
+    expect(parseNotation('then', 'f(x)', { version: 1 }).bound).toEqual([]);
   });
 });

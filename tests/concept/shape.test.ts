@@ -17,11 +17,16 @@
 //  - 제한[3] "규칙 문장에 그 규칙을 정한 경위·날짜·이슈 번호 같은 이력을 넣는 것" → 근거 표기·날짜·이슈 번호에
 //    경고
 //  - 경고는 품질 통과(ok)를 바꾸지 않고 quality 전수 검사의 warned 수에 잡힌다
+//  - 불변 "개념 사이의 사건 연결은 개념 문서가 아니라 … 기능의 맞물림에 둔다" + 제한 "분류에 없는 칸을 쓰는 것"
+//    → 2판 개념의 sync 칸은 표기 결격이고 모양 검사도 분류 밖 칸으로 알린다(1판 행동 개념의 sync는 그대로)
+//  - 불변 "훑을 때마다 지금 문서를 기준으로 반복된 규칙 … 길이 초과 칸 … 을 알린다" → 2판 작동 원리 여러 줄과
+//    기준 줄을 모두 규칙 문장으로 읽는다
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { findShapeWarnings, findRuleHistory } from '../../src/concept/shape.js';
+import { findShapeWarnings, findRuleHistory, ruleSentences } from '../../src/concept/shape.js';
+import { passwordKo, readDoc, withSection } from './v2Samples.js';
 import { checkConceptQuality } from '../../src/concept/quality.js';
 import {
   CONCEPT_MAX_CHARS,
@@ -212,5 +217,51 @@ describe('품질 보고와의 관계', () => {
     expect(code).toBe(0);
     expect(report.failed).toBe(0);
     expect(report.warned).toBe(1);
+  });
+});
+
+describe('2판 개념의 모양', () => {
+  const SYNC = [{ name: 'x', when: '설정(u, p)', then: ['확인(u, p)'] }];
+
+  it('2판 개념의 sync 칸은 결격이고 모양 검사도 분류 밖 칸으로 알린다', () => {
+    const c = readDoc({ ...passwordKo, sync: SYNC });
+    const r = checkConceptQuality(c);
+    expect(r.ok).toBe(false);
+    expect(r.deficiencies).toContain(
+      'sync:1 — 2판 개념에는 맞물림(sync) 칸이 없습니다 — 기능의 맞물림에 적습니다'
+    );
+    expect(findShapeWarnings(c)).toContain(
+      '[모양] 분류에 정해진 칸 밖의 칸을 씁니다 — sync. 공통 칸이나 분류에 맞는 칸으로 옮기거나 지우는 것을 검토하세요.'
+    );
+  });
+
+  it('1판 행동 개념의 sync 칸은 그대로 분류 안의 칸이다', () => {
+    const c = parseConcept(
+      base({ notationVersion: 1, sync: [{ name: 'x', when: '가(a)', then: ['나(a)'] }] })
+    );
+    expect(findShapeWarnings(c).some((w) => w.includes('— sync.'))).toBe(false);
+  });
+
+  it('2판 작동 원리 여러 줄과 기준 줄을 모두 규칙 문장으로 읽는다', () => {
+    const doc = {
+      ...withSection(passwordKo, 'actions', { allow: ['설정(u, p) 조건: 충분히강함(p)'] }),
+      state: { managed: ['비밀번호: 사용자 → 문자열', 'plain: 충분히강함: 여덟 글자 이상이다'] },
+    };
+    const fields = ruleSentences(readDoc(doc)).map((r) => r.field);
+    expect(fields).toEqual(
+      expect.arrayContaining([
+        'principle.operationalPrinciple[0]',
+        'principle.operationalPrinciple[1]',
+        'state.managed[1]',
+        'actions.signatures[1]',
+      ])
+    );
+    const long = '확인(u, p) → 맞음 '.repeat(20).trim();
+    const warnings = findShapeWarnings(
+      readDoc(
+        withSection(passwordKo, 'principle', { operationalPrinciple: ['확인(u, p) → 맞음', long] })
+      )
+    );
+    expect(warnings.some((w) => w.includes('principle.operationalPrinciple[1]'))).toBe(true);
   });
 });

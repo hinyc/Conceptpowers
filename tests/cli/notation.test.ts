@@ -1,8 +1,13 @@
 // @concept:concept-shape @concept:concept-scope @concept:settled-status @concept:pending-diff @concept:drift-reconcile
 // 규칙 → 형식과 평문을 보존하며 편집하고 문법·등록 오류면 저장하지 않는다.
 // 확정본은 검토 직전의 판을 유지한다. 승격과 문지기가 원자 참조의 같은 품질 기준을 따른다.
+// notation-draft — human-owns-contract "개념은 개념 쓰기 흐름으로만 바뀐다"에 따라 2판 초안을 출력만 하고 파일을 쓰지
+//   않는다. concept-shape "예약어는 프로젝트 언어의 예약어 표로" → 형식 항목을 ko·en 표로 옮기고 결과 이름이 필요한
+//   자리에 기본 이름(ko 완료 · en done)을 쓴다. concept-shape "새 판 문서에 분류 '기능'을 쓰지 않는다·개념 사이 연결은
+//   기능의 맞물림에" + concept-scope "다른 개념을 가리키지 않는다" → 분류 feature는 behavior로, sync는 기능 맞물림
+//   초안으로, 다른 개념 이름표가 나온 자리와 평문 항목은 목록으로 돌려준다.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runCli } from '../../src/cli.js';
@@ -14,6 +19,7 @@ import { contractHash } from '../../src/drift/hash.js';
 import { readSettleLog } from '../../src/concept/settleLog.js';
 import { readHistory } from '../../src/drift/history.js';
 import { auditIntegrity } from '../../src/audit/audit.js';
+import { parseNotation } from '../../src/concept/notationParser.js';
 
 const base = {
   slug: 'trash',
@@ -142,5 +148,136 @@ describe('형식 표기 편집과 승격', () => {
     expect(result.output).toContain('actions.allow[0]:12');
     expect(await readSettleLog(root)).toEqual({});
     expect((await readConcept(root, 'trash'))?.status).toBe('pending');
+  });
+});
+
+describe('notation-draft — 1판 개념의 2판 초안 (출력만)', () => {
+  const legacy = {
+    slug: 'trash',
+    category: ['feature'],
+    title: '휴지통',
+    notationVersion: 1,
+    typeParameters: ['항목'],
+    description: { definition: '복구 가능한 항목을 관리한다' },
+    purpose: { reason: '잘못 지운 항목을 복원한다' },
+    state: { managed: ['formal: 보관: 항목 -> 참거짓', '보관한 항목은 지운 사람만 본다'] },
+    actions: {
+      signatures: [
+        '비우기(대상: 항목) -> success | failure "빈 휴지통"',
+        '꺼내기(대상: 항목) -> success(항목)',
+      ],
+      allow: ['formal: @delete.삭제(대상)'],
+      restrict: ['formal: 비우기(대상) if 보관(대상) = false -> failure "빈 휴지통"'],
+      interaction: '지우기는 delete가 맡는다',
+    },
+    principle: {
+      immutableRules: ['formal: after 비우기(대상) -> success: not 보관(대상)'],
+      operationalPrinciple: 'formal: after 비우기(대상): 꺼내기(대상) -> failure "없는 항목"',
+    },
+    sync: [
+      { name: '비운 항목 알림', when: '비우기(대상) -> success', then: ['@delete.삭제(대상)'] },
+    ],
+    relations: { related: ['delete'] },
+    sources: [{ kind: 'decision', supports: '시범' }],
+  };
+  const file = 'docs/conceptpowers/concepts/data/trash.json';
+
+  async function draft(locale: 'ko' | 'en', slug = 'trash') {
+    const root = await mkdtemp(join(tmpdir(), 'cp-draft-'));
+    await scaffoldInit(root, { locale });
+    await writeConcept(root, { ...base, slug: 'delete', atomic: true });
+    await writeConcept(root, legacy);
+    const before = await readFile(join(root, file), 'utf8');
+    const listing = await readdir(join(root, 'docs/conceptpowers'), { recursive: true });
+    let output = '';
+    const code = await runCli(['notation-draft', slug, '--root', root], (s) => {
+      output += s;
+    });
+    expect(await readFile(join(root, file), 'utf8')).toBe(before);
+    expect(await readdir(join(root, 'docs/conceptpowers'), { recursive: true })).toEqual(listing);
+    return { code, out: JSON.parse(output) };
+  }
+
+  it('ko 프로젝트는 ko 표로 옮기고 결과 이름 자리에 완료를 쓴다 — 파일은 쓰지 않는다', async () => {
+    const { code, out } = await draft('ko');
+    expect(code).toBe(0);
+    expect(out).toMatchObject({ slug: 'trash', from: 1, language: 'ko', resultName: '완료' });
+    expect(out.draft).toMatchObject({
+      notationVersion: 2,
+      notationLanguage: 'ko',
+      category: ['behavior'],
+      typeParameters: ['항목'],
+      state: { managed: ['보관: 항목 → 참거짓', 'plain: 보관한 항목은 지운 사람만 본다'] },
+      actions: {
+        signatures: [
+          '비우기(대상: 항목) → 완료 | 실패 "빈 휴지통"',
+          '꺼내기(대상: 항목) → 완료(항목)',
+        ],
+        allow: ['@delete.삭제(대상)'],
+        restrict: ['비우기(대상) 조건: 보관(대상) = 거짓 → 실패 "빈 휴지통"'],
+      },
+      principle: {
+        immutableRules: ['비우기(대상) 뒤: 아님 보관(대상)'],
+        operationalPrinciple: ['비우기(대상) 뒤 꺼내기(대상) → 실패 "없는 항목"'],
+      },
+      relations: { related: [] },
+    });
+    expect('atomic' in out.draft || 'sync' in out.draft).toBe(false);
+    expect(out.removed).toEqual(['sync', 'category', 'relations.related']);
+    // 초안을 그대로 쓰면 걸릴 결격 — 기준 줄 모양이 아닌 평문, @이름표, 상호작용의 다른 개념 이름표.
+    expect(out.issues.map((i: { code: string; field: string }) => `${i.code} ${i.field}`)).toEqual([
+      'E_PLAIN_NOT_CRITERION state.managed[1]',
+      'E_AT_REFERENCE actions.allow[0]',
+      'E_CONCEPT_REFERENCE actions.interaction',
+    ]);
+    expect(out.plain).toEqual([
+      { field: 'state.managed[1]', text: '보관한 항목은 지운 사람만 본다' },
+    ]);
+    expect(out.untranslated).toEqual([
+      { field: 'actions.allow[0]', text: '@delete.삭제(대상)', code: 'E_AT_REFERENCE' },
+    ]);
+    expect(out.syncs).toEqual([
+      { name: '비운 항목 알림', when: '비우기(대상)', then: ['@delete.삭제(대상)'] },
+    ]);
+    expect(
+      out.references.map((r: { field: string; position: number }) => `${r.field}:${r.position}`)
+    ).toEqual([
+      'actions.allow[0]:9',
+      'sync[0].then[0]:1',
+      'actions.interaction:6',
+      'relations.related[0]:1',
+    ]);
+  });
+
+  it('옮긴 형식 항목은 뜻이 같은 1판 항목과 내부 표시가 같다', async () => {
+    const { out } = await draft('ko');
+    const v1 = parseNotation('restrict', legacy.actions.restrict[0].slice('formal: '.length));
+    const v2 = parseNotation('restrict', out.draft.actions.restrict[0], {
+      version: 2,
+      language: 'ko',
+    });
+    expect(v2.ir).toBe(v1.ir);
+  });
+
+  it('en 프로젝트는 en 표로 옮기고 결과 이름 자리에 done을 쓴다', async () => {
+    const { out } = await draft('en');
+    expect(out).toMatchObject({ language: 'en', resultName: 'done' });
+    expect(out.draft.actions.signatures).toEqual([
+      '비우기(대상: 항목) → done | failure "빈 휴지통"',
+      '꺼내기(대상: 항목) → done(항목)',
+    ]);
+    expect(out.draft.actions.restrict).toEqual([
+      '비우기(대상) where: 보관(대상) = false → failure "빈 휴지통"',
+    ]);
+    expect(out.draft.principle).toMatchObject({
+      immutableRules: ['after 비우기(대상): not 보관(대상)'],
+      operationalPrinciple: ['after 비우기(대상), 꺼내기(대상) → failure "없는 항목"'],
+    });
+  });
+
+  it('없는 개념은 오류로 알리고 아무것도 쓰지 않는다', async () => {
+    const { code, out } = await draft('en', 'ghost');
+    expect(code).toBe(1);
+    expect(out.error).toContain('ghost');
   });
 });

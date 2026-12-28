@@ -502,6 +502,16 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
   - 3-4 예시를 임시 프로젝트에 `node dist/cli.js feature --file <예시> --root <임시>` → `{"ok":true…}`; `conceptNames`에서 `댓글`을 지우면 → "선언되지 않은 이름 댓글" 결격
   - `node dist/cli.js notation-draft --feature feature-registry --root . && git status --porcelain` → 초안이 나오고 작업 트리는 그대로 빈 출력
   - `node dist/cli.js compare-scope <이름표> --root .` → 같은 기능을 쓰는 개념에 `same-feature` 이유가 붙는다
+- **Phase 1에서 넘어온 것**:
+  - 명세 `docs/specs/2026-12-24-formal-notation-v2-grammar.md`의 F1~F5 검사와 기능 결격 코드를 만든다.
+  - 개념 `human-owns-contract`의 상호작용 항목을 고친다.
+  - 개념 `globally-unique-slug` 불변 8을 고친다.
+  - 개념 `settled-status` 불변 9를 고친다.
+  - 개념 `feature-spec-bridge`의 정의와 불변 3을 고친다. 맞물림 모양 규칙을 개념 쪽에서 넘겨받는다.
+  - `compare-scope`의 `same-feature` 이유는 Phase 1에서 2판 개념끼리만 붙였다. 기능 쪽 갈래(`--feature`)와 이어 붙인다.
+  - `notation-draft`의 `syncs` 후보(1판 `@이름표 .` 그대로)를 `notation-draft --feature`에서 기능 맞물림 문법(명세 7-1)으로 다시 읽는다.
+  - `src/schema/concept.ts` 122줄 주석 "지원 판은 읽을 때도 검증한다"를 고친다. 이제 읽기는 판 숫자를 가리지 않는다(48줄).
+  - 테스트를 더한다: green 1판 문서를 2판으로 올리면 고치기 직전 1판 승인본이 남는다. 지금 "표기 2판 쓰기" 테스트는 red 문서로만 쓴다.
 
 ### Phase 3. 계약 지문 5판 · 기능 어긋남 · "걸림" 이름
 
@@ -521,6 +531,10 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
   - `grep -rn "맞물" src/drift src/hooks src/i18n/gateMessages.ts | grep -v "기능의 맞물림"` → 0건 (지금은 이 세 곳에 18곳. 기능 어긋남을 말하는 새 문구는 "기능의 맞물림"으로 쓴다)
   - 빌드 뒤 `node dist/cli.js drift --root .` → 지문 판만 바뀐 개념은 어긋남으로 나오지 않는다
   - `diff <(node dist/cli.js drift --root . | grep -o '"slug":"[^"]*"') <(node ~/.claude/plugins/cache/conceptpowers-dev/conceptpowers/1.27.1/dist/cli.js drift --root . | grep -o '"slug":"[^"]*"')` → 차이 없음 (5판 엔진이 4판·3판 기준선의 열린 어긋남을 그대로 본다)
+- **Phase 1에서 넘어온 것**:
+  - 개념 `drift-reconcile`의 원자·sync 항목을 고친다.
+  - 명세 13절 1번: 문서를 2판으로 옮기면 지문의 `ir`이 바뀐다.
+  - 지문은 언어 무관 `ir`로 정규화한다. 프로젝트 언어 설정은 넘기지 않는다(`war-room/DECISIONS.md` 2026-12-24 "지문 5판 계약 항목").
 
 ### Phase 4. 뷰어
 
@@ -533,6 +547,13 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
 - **완료 기준**
   - `pnpm vitest run tests/viewer` → 모두 통과, `pnpm build` → 성공(`assets/serve.mjs` 재생성)
   - 2판 견본을 담은 **저장소 밖 임시 프로젝트**로 연 화면에서 2판 개념에 `sync`·`atomic` 표시가 없고, 기능 화면에 맞물림 블록이 보인다(사람 확인 또는 Playwright 캡처). 중간 배포 전에는 이 저장소에 2판 견본을 두지 않는다(4-0 규칙 1)
+- **Phase 1에서 넘어온 것**:
+  - `assets/viewer.js` 339줄 `ruleContent`는 작동 원리가 배열이면 TypeError를 낸다.
+  - `src/viewer/manifest.ts`의 `notationIssues` 항목에 `code` 키가 새로 붙는다.
+  - 뷰어가 2판 문서에 `sync: []` 패치를 보내면 저장이 거부된다(2판 문서에는 atomic·sync를 쓸 수 없다).
+  - `assets/conceptDiff.js`(12~27·111~114줄)는 `notationLanguage`를 견주지 않는다. 언어만 바꾼 편집도 "승인본과 내용이 같습니다"로 보인다. 표시 낱말이 언어를 따르게 되면 결함이 된다.
+  - `assets/conceptDiff.js`는 2판 작동 원리 배열을 쉼표로 이어 붙여 한 글로 견준다. 줄 경계가 사라지므로 줄 단위로 견준다.
+  - `assets/viewer.js` 1527~1533줄은 2판 작동 원리 배열을 한 `<p>`에 줄 구분 없이 이어 붙인다. 줄마다 나눠 보인다.
 
 ### Phase 5. 스킬 · 세션 안내 (FS-4: 모든 프로젝트)
 
@@ -565,6 +586,12 @@ JSON (기존 칸은 그대로, 새 칸은 선택이며 `notationVersion: 2`일 �
   - `grep -c "conceptpowers:migrate" skills/conceptpowers-update/SKILL.md` → 1 이상
   - `grep -l "migrate" README.md README.ko.md` → 두 파일
   - 빌드 뒤 1판 개념이 든 임시 프로젝트에서 `(cd <임시> && env -u CLAUDE_PROJECT_DIR CONCEPTPOWERS_NO_VERSION_CHECK=1 node <저장소>/dist/hooks/sessionStart.js) | grep -c "conceptpowers:migrate"` → 1, 개념이 모두 2판인 임시 프로젝트에서는 0
+- **Phase 1에서 넘어온 것**:
+  - 개념 `concept-code-binding`의 "sync" 문구를 고친다.
+  - 스킬 문구를 고친다: `skills/update-concepts/SKILL.md` 129줄, `skills/dedupe/SKILL.md` 16줄과 `SKILL.ko.md` 13줄, define.md의 "atomic criterion", notation.md.
+  - 커밋 게이트 `qualityGate`의 context 안내문이 아직 1판 기준이다.
+  - `migrate` 스킬은 `notation-draft <slug>`의 JSON 출력을 쓴다. 칸 목록은 `src/concept/notationDraft.ts`를 기준으로 한다(`issues` 칸 포함).
+  - 명세 12절은 `notation-draft` 출력을 보이는 모습(들여쓴 표시)으로 적는데, 지금은 JSON만 낸다. 스킬에서 보여 줄 방식을 정한다.
 
 ### Phase 6. 규칙을 정하는 개념과 기준 문서 정리
 
@@ -575,6 +602,11 @@ Phase 1~5에서 각 코드·스킬과 함께 내용을 고친 개념들(5절 표
 - **완료 기준**
   - `node dist/cli.js changed --since <Phase 1 시작 커밋> --root .` → 5절의 "Phase 1~5" 개념이 모두 정착으로 나온다
   - `grep -n "원자 개념\|\`sync\`\|atomic" docs/concepts-vs-specs.md README.md README.ko.md` → 0건 (지금 3건)
+- **Phase 1에서 넘어온 것**:
+  - "행동·기능 개념" 용어를 정리한다.
+  - 1판 문서에 있는 다른 새 판 위반(평문 규칙·atomic·분류 feature)을 알리는 경고가 없다.
+  - `W_V1_REFERENCE` 경고는 명세 8-3보다 넓다. 설명·목적·행동 선언의 `@`까지 본다. 문구 "기능의 맞물림으로 뺍니다"는 설명·관련 목록에는 맞지 않는다. 명세를 넓히거나 칸 종류에 따라 문구를 나눈다.
+  - 설계 위험: 2판 `E_CONCEPT_REFERENCE`는 평문 칸을 이름표 경계로 찾는다. 그래서 en 프로젝트에 `user`·`post` 같은 한 낱말 이름표가 있으면 평범한 설명도 결격이 된다.
 
 ### Phase 6.5. 중간 배포 · 설치판 갱신 · 재시작 (Phase 7의 선행)
 
@@ -687,12 +719,20 @@ Phase 1~6으로 엔진(2판 읽기·쓰기·검사, 기능 2판, 5판 지문)·�
 - `grep -c '"feature:' docs/conceptpowers/concepts/.alignment/alignment.lock.json` → 2판 기능 수 (결산이 기능 기준선을 지우지 않는다 — 4-0)
 - `node -e 'const fs=require("fs"),p=require("path");const w=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):e.name.endsWith(".json")?[p.join(d,e.name)]:[]);console.log(w("docs/conceptpowers/concepts/data").filter(f=>JSON.parse(fs.readFileSync(f,"utf8")).category.includes("feature")).length)'` → 0 (Q7 (a). 지금 5)
 - `node dist/cli.js changed --since <Phase 7 시작 커밋> --root .` → 개념 29개와 2판 기능이 정착으로 나온다
+- **Phase 1에서 넘어온 것**:
+  - 옮기기 전 `node dist/cli.js quality --root .`의 `W_V1_REFERENCE` 경고는 176개다(상호작용 88, 관련 목록 88 등). 옮긴 뒤 0이 되는지 완료 확인에 쓴다.
 
 ### Phase 8. 마감 검증과 배포
 
 - `pnpm typecheck` → 오류 0 · `pnpm build` → 성공 · `pnpm test` → 모두 통과(커버리지 80% 이상) · `pnpm format:check` → 통과 · `pnpm vitest run tests/compat` → 통과
 - 2판 기능은 Phase 6.5에서 이미 배포됐다. Phase 7에서 코드·스킬·뷰어가 바뀌었으면(Phase 7의 "스킬에 되먹이기"로 고친 `skills/migrate` 포함) patch 배포를 한다 — 판 번호와 시점은 release 롤이 사용자에게 묻고, 절차는 Phase 6.5의 1~6단계(push는 사용자 승인, `claude plugin marketplace update conceptpowers-dev` → `claude plugin update conceptpowers@conceptpowers-dev` → 재시작)를 그대로 따른다. 바뀐 것이 개념·기능 데이터와 문서뿐이면 배포하지 않는다.
 - CHANGELOG에는 1판 데이터를 가진 외부 프로젝트를 위해 "읽기 호환, 옮기기는 선택, 2판 문서 전에 함께 일하는 사람의 플러그인 갱신"이 적혀 있는지 확인한다(Phase 6).
+- **Phase 1에서 넘어온 것**:
+  - 다듬기 항목
+    - `E_SPACE_IN_NAME` 안내 문구가 실제 원인과 엇나간다.
+    - `src/cli.ts`가 802줄이다(Phase 1 전부터).
+    - `conceptReference.ts`의 `mentionAt`이 칸과 이름표마다 정규식을 새로 만든다. 또 한 번의 품질 검사에서 `findConceptReferences`를 두 번 돈다.
+    - `validateWrite`의 `escapeLegacyMarkers`는 입력을 직접 바꾼다(가변 패턴).
 
 ---
 

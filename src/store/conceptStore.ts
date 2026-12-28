@@ -5,7 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { cpPaths } from '../paths.js';
 import { writeFileAtomic } from '../util/atomicWrite.js';
 import { readProjectLocale } from '../init/readConfig.js';
-import { escapeLegacyMarkers } from '../concept/notation.js';
+import { escapeLegacyMarkers, flipMarkersToV2 } from '../concept/notation.js';
 import {
   parseStoredConcept,
   conceptSchemaForWrite,
@@ -133,8 +133,10 @@ async function validateWrite(
   input: unknown,
   entries: ConceptEntry[]
 ): Promise<Concept> {
-  const next = parseStoredConcept(input);
-  const before = entries.find((e) => e.concept.slug === next.slug)?.concept;
+  const parsed = parseStoredConcept(input);
+  const before = entries.find((e) => e.concept.slug === parsed.slug)?.concept;
+  // 2판으로 올릴 때는 손대지 않은 규칙 항목의 접두어를 뒤집고, 1판으로 켤 때는 옛 접두어를 이스케이프한다.
+  const next = before ? flipMarkersToV2(before, parsed) : parsed;
   if (before) escapeLegacyMarkers(before, next);
   const locale = await readProjectLocale(root);
   return conceptSchemaForWrite(
@@ -263,6 +265,7 @@ export async function setConceptStatus(
 const EDITABLE_FIELDS = [
   'atomic',
   'notationVersion',
+  'notationLanguage',
   'typeParameters',
   'sync',
   'category',
@@ -279,9 +282,65 @@ const EDITABLE_FIELDS = [
 ] as const;
 type EditableField = (typeof EDITABLE_FIELDS)[number];
 type RuleSection = 'actions' | 'state' | 'principle';
-export type ConceptContentPatch = Partial<Pick<Concept, Exclude<EditableField, RuleSection>>> & {
+// 옛 판에만 있는 칸 — 2판에는 쓸 수 없고, null을 보내면 칸을 지운다(2판으로 올릴 때).
+const V1_ONLY_FIELDS = ['atomic', 'sync'] as const;
+type V1OnlyField = (typeof V1_ONLY_FIELDS)[number];
+export type ConceptContentPatch = Partial<
+  Pick<Concept, Exclude<EditableField, RuleSection | V1OnlyField>>
+> & {
   [K in RuleSection]?: Partial<Concept[K]>;
+} & {
+  [K in V1OnlyField]?: Concept[K] | null;
 };
+
+// 화이트리스트에 든 칸만 고른다. undefined는 "고치지 않음"이다.
+function editableFields(patch: ConceptContentPatch): Record<string, unknown> {
+  const source = patch as Record<string, unknown>;
+  return Object.fromEntries(
+    EDITABLE_FIELDS.filter(
+      (key) => Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined
+    ).map((key) => [key, source[key]])
+  );
+}
+
+// 이번 쓰기의 결과가 2판인가 — 보낸 판이 있으면 그것, 없으면 지금 판.
+const writesV2 = (concept: Concept, safe: Record<string, unknown>): boolean =>
+  (safe.notationVersion ?? concept.notationVersion) === 2;
+
+// 2판 개념에는 원자 여부와 개념 안 맞물림이 없다 — 값을 쓰면 거부한다(null로 지우는 것은 된다).
+function assertNoV1OnlyFields(concept: Concept, safe: Record<string, unknown>): void {
+  const written = V1_ONLY_FIELDS.filter((key) => key in safe && safe[key] !== null);
+  if (writesV2(concept, safe) && written.length > 0)
+    throw new Error(
+      `Version 2 concepts have no ${written.join(' or ')} field — connections between concepts belong in a feature's sync`
+    );
+}
+
+const isRemoval = ([key, value]: [string, unknown]): boolean =>
+  value === null && (V1_ONLY_FIELDS as readonly string[]).includes(key);
+
+// null로 칸을 지우는 것은 2판으로 쓰는 편집에서만 받는다. 1판·판 표시 없는 문서로 남으면 null을 그대로 두어
+// 쓰기 검증이 거부한다 — 옛 판에서는 원자 여부·맞물림을 값으로 고친다.
+function withRemovals(
+  concept: Concept,
+  safe: Record<string, unknown>,
+  merged: Record<string, unknown>
+): Record<string, unknown> {
+  if (!writesV2(concept, safe)) return merged;
+  return Object.fromEntries(Object.entries(merged).filter((field) => !isRemoval(field)));
+}
+
+// 규칙 섹션은 일부만 보내도 다른 규칙을 보존하도록 원래 섹션 위에 합친다(표기를 쓰는 문서만).
+function mergeSections(concept: Concept, safe: Record<string, unknown>): Record<string, unknown> {
+  if (!concept.notationVersion && !safe.notationVersion) return safe;
+  const merged = { ...safe };
+  for (const key of ['actions', 'state', 'principle'] as const) {
+    const section = safe[key];
+    if (section && typeof section === 'object' && !Array.isArray(section))
+      merged[key] = { ...concept[key], ...section };
+  }
+  return merged;
+}
 
 // 개념 본문을 불변으로 편집한다(읽기 → 화이트리스트 병합 → 검증 → 쓰기).
 // 최상위 필드 단위 교체. 형식 표기 도입·편집 시 규칙 섹션은 일부만 보내도 다른 규칙을 보존한다.
@@ -302,31 +361,14 @@ export async function editConceptContent(
   const found = await readSingleEntry(root, slug);
   if (!found) throw new Error(`Concept not found: ${slug}`);
   const concept = found.entry.concept;
-  const safe: Partial<Concept> = {};
-  for (const key of EDITABLE_FIELDS) {
-    if (Object.prototype.hasOwnProperty.call(patch, key) && patch[key] !== undefined) {
-      (safe as Record<string, unknown>)[key] = patch[key];
-    }
-  }
+  const safe = editableFields(patch);
+  assertNoV1OnlyFields(concept, safe);
   const downgradedToPending = concept.status === 'green';
   const nextStatus: ConceptStatus = downgradedToPending ? 'pending' : concept.status;
-  if (concept.notationVersion || safe.notationVersion) {
-    for (const key of ['actions', 'state', 'principle'] as const) {
-      const section = safe[key];
-      if (section && typeof section === 'object' && !Array.isArray(section)) {
-        Object.assign(safe, { [key]: { ...concept[key], ...section } });
-      }
-    }
-  }
+  const merged = withRemovals(concept, safe, { ...concept, ...mergeSections(concept, safe) });
   const next = await validateWrite(
     root,
-    {
-      ...concept,
-      ...safe,
-      slug: concept.slug,
-      group: concept.group,
-      status: nextStatus,
-    },
+    { ...merged, slug: concept.slug, group: concept.group, status: nextStatus },
     found.entries
   );
   const target = resolve(root, found.entry.rel);

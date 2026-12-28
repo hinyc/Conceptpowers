@@ -36,8 +36,23 @@
 //    초록 개념의 내용을 고치면 어느 통로로 고치든 예외 없이 검토 중으로 내려간다"가 그대로 적용된다(특례 없음 —
 //    concept-provenance interaction "근거를 고치는 것도 다른 본문 편집과 똑같이 다뤄진다")
 //  - "없는 개념은 에러를 던진다"는 대응하는 개념 규칙이 없다 — 방어적 처리다.
+//  - concept-shape 허용 "새 개념을 새 표기 판으로 쓰고, 옛 표기 판 문서를 … 고칠 때 옛 판을 유지하거나 새 판으로
+//    올리는 것" + concept-inline-edit 불변 "편집하지 않은 항목은 형식 표기까지 그대로 보존한다"
+//    → 2판으로 올릴 때 손대지 않은 규칙 항목은 접두어만 뒤집어 뜻을 보존하고, 새로 쓴 항목은 쓴 그대로 둔다
+//  - concept-shape 불변 "문서에는 쓸 때의 언어를 남기고 그 언어의 표로 읽는다" → 표기 언어도 고칠 수 있는 칸이다
+//  - concept-inline-edit 허용 "… 옛 표기 판 문서는 그 판에만 있는 원자 여부와 개념 안 사건 연결도 고칠 수 있다"
+//    + concept-shape 불변 "새 판에서 바뀐 규칙(… 원자 여부·개념 안 사건 연결 … 없음)"
+//    → 2판 개념에 atomic·sync를 쓰면 거부한다, 옛 판에서 올릴 때는 null로 그 칸을 지울 수 있다
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtempSync, lstatSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  lstatSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs';
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -51,6 +66,7 @@ import {
 } from '../../src/store/conceptStore.js';
 import { recordAttest } from '../../src/concept/attest.js';
 import { parseConcept } from '../../src/schema/concept.js';
+import { passwordKo } from '../concept/v2Samples.js';
 
 const base = {
   slug: 'admin-role',
@@ -269,5 +285,142 @@ describe('editConceptContent', () => {
       sources: [{ kind: 'decision', locator: '2026-09-12', supports: '테스트 근거' }],
     });
     expect(updated.status).toBe('pending');
+  });
+});
+
+describe('표기 2판 쓰기', () => {
+  const SOURCES = [{ kind: 'decision', supports: '시범' }];
+  const passwordV1 = {
+    slug: 'password',
+    category: ['behavior'],
+    title: '비밀번호',
+    notationVersion: 1,
+    description: { definition: '사용자를 비밀번호로 확인한다' },
+    purpose: { reason: '비밀번호를 아는 사람만 그 사용자로 인정해야 한다' },
+    state: { managed: ['formal: 비밀번호: 사용자 -> 문자열'] },
+    actions: {
+      signatures: ['설정(u: 사용자, p: 문자열) -> success | failure "이미 있음"'],
+      allow: [
+        'formal: 설정(u, p) if 충분히강함(p)',
+        '충분히강함: 여덟 글자 이상이고 글자 종류가 둘 이상이다',
+      ],
+      restrict: ['formal: 설정(u, p) if 비밀번호(u) != null -> failure "이미 있음"'],
+    },
+    principle: {
+      immutableRules: ['formal: after 설정(u, p) -> success: 비밀번호(u) = p'],
+      operationalPrinciple: 'formal: after 설정(u, p): 설정(u, p) -> failure "이미 있음"',
+    },
+    sources: SOURCES,
+  };
+  const upgrade = {
+    notationVersion: 2,
+    notationLanguage: 'ko',
+    actions: {
+      signatures: ['설정(u: 사용자, p: 문자열) → 완료 | 실패 "이미 있음"'],
+      allow: [
+        '설정(u, p) 조건: 충분히강함(p)',
+        '충분히강함: 여덟 글자 이상이고 글자 종류가 둘 이상이다',
+      ],
+      restrict: ['설정(u, p) 조건: 비밀번호(u) ≠ 없음 → 실패 "이미 있음"'],
+    },
+    principle: {
+      immutableRules: ['설정(u, p) 뒤: 비밀번호(u) = p'],
+      operationalPrinciple: ['설정(u, p) 뒤 설정(u, p) → 실패 "이미 있음"'],
+    },
+  };
+
+  it('2판으로 올릴 때 손대지 않은 규칙 항목만 접두어를 뒤집는다 (validateWrite)', async () => {
+    await writeConcept(root, passwordV1);
+    const { concept } = await editConceptContent(root, 'password', upgrade as never);
+    expect(concept.notationVersion).toBe(2);
+    expect(concept.state.managed).toEqual(['비밀번호: 사용자 -> 문자열']);
+    expect(concept.actions.allow).toEqual([
+      '설정(u, p) 조건: 충분히강함(p)',
+      'plain: 충분히강함: 여덟 글자 이상이고 글자 종류가 둘 이상이다',
+    ]);
+    expect(concept.principle.operationalPrinciple).toEqual(upgrade.principle.operationalPrinciple);
+    expect(await readConcept(root, 'password')).toEqual(concept);
+  });
+
+  it('표기 언어(notationLanguage)는 고칠 수 있는 칸이다', async () => {
+    await writeConcept(root, passwordV1);
+    await editConceptContent(root, 'password', upgrade as never);
+    const { concept } = await editConceptContent(root, 'password', {
+      notationLanguage: 'en',
+      actions: {
+        signatures: ['설정(u: 사용자, p: 문자열) -> 완료 | failure "이미 있음"'],
+        allow: ['설정(u, p) where: 충분히강함(p)'],
+        restrict: ['설정(u, p) where: 비밀번호(u) != none → failure "이미 있음"'],
+      },
+      principle: {
+        immutableRules: [
+          'after 설정(u, p): 비밀번호(u) = p',
+          'plain: 충분히강함: 여덟 글자 이상이고 글자 종류가 둘 이상이다',
+        ],
+        operationalPrinciple: ['after 설정(u, p), 설정(u, p) → failure "이미 있음"'],
+      },
+    });
+    expect(concept.notationLanguage).toBe('en');
+    expect((await readConcept(root, 'password'))?.notationLanguage).toBe('en');
+  });
+
+  it('2판 개념에 atomic·sync를 쓰면 거부하고 파일을 바꾸지 않는다', async () => {
+    await writeConcept(root, passwordV1);
+    const upgraded = (await editConceptContent(root, 'password', upgrade as never)).concept;
+    await expect(editConceptContent(root, 'password', { atomic: true })).rejects.toThrow(
+      /Version 2 concepts have no atomic field/
+    );
+    const sync = [{ name: 'x', when: '설정(u, p)', then: ['설정(u, p)'] }];
+    await expect(editConceptContent(root, 'password', { sync })).rejects.toThrow(
+      /Version 2 concepts have no sync field/
+    );
+    await expect(writeConcept(root, { ...upgraded, atomic: false })).rejects.toThrow(/atomic/);
+    expect(await readConcept(root, 'password')).toEqual(upgraded);
+  });
+
+  it('옛 판의 atomic·sync는 null로 지워야 2판으로 올라간다', async () => {
+    const sync = [{ name: '알림', when: '설정(u, p)', then: ['설정(u, p)'] }];
+    await writeConcept(root, { ...passwordV1, atomic: true, sync });
+    await expect(editConceptContent(root, 'password', upgrade as never)).rejects.toThrow(/atomic/);
+    const { concept } = await editConceptContent(root, 'password', {
+      ...upgrade,
+      atomic: null,
+      sync: null,
+    } as never);
+    expect(concept.notationVersion).toBe(2);
+    expect('atomic' in concept || 'sync' in concept).toBe(false);
+  });
+
+  it('모르는 판 문서를 2판으로 다시 쓸 때는 접두어를 뒤집지 않고 쓴 그대로 둔다 (validateWrite)', async () => {
+    const dir = join(root, 'docs/conceptpowers/concepts/data');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'password.json'),
+      JSON.stringify({ ...passwordKo, notationVersion: 3 })
+    );
+    const written = await writeConcept(root, passwordKo);
+    expect(written).toMatchObject({
+      notationVersion: 2,
+      state: passwordKo.state,
+      principle: passwordKo.principle,
+    });
+    expect(written.actions.restrict).toEqual(
+      (passwordKo.actions as { restrict: string[] }).restrict
+    );
+  });
+
+  it('1판·판 표시 없는 문서로 남는 편집에서는 atomic·sync를 null로 지울 수 없다', async () => {
+    const sync = [{ name: '알림', when: '설정(u, p)', then: ['설정(u, p)'] }];
+    await writeConcept(root, { ...passwordV1, atomic: true, sync });
+    await writeConcept(root, { ...base, atomic: true });
+    const v1 = await readConcept(root, 'password');
+    const unversioned = await readConcept(root, 'admin-role');
+    await expect(editConceptContent(root, 'password', { atomic: null })).rejects.toThrow(/atomic/);
+    await expect(editConceptContent(root, 'password', { sync: null })).rejects.toThrow(/sync/);
+    await expect(editConceptContent(root, 'admin-role', { atomic: null })).rejects.toThrow(
+      /atomic/
+    );
+    expect(await readConcept(root, 'password')).toEqual(v1);
+    expect(await readConcept(root, 'admin-role')).toEqual(unversioned);
   });
 });
