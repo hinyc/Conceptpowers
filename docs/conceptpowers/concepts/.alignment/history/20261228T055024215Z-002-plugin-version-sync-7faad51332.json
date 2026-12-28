@@ -1,0 +1,11 @@
+{
+  "slug": "plugin-version-sync",
+  "hash": "5:876ab0b814db",
+  "prevHash": "5:876ab0b814db",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:24.215Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "도구와 생성물의 버전 확인, 설정 보존, 사용자가 선택한 갱신과 별도 문서 이전 절차를 기존 동기화 및 안내 기준으로 표현했다."
+}

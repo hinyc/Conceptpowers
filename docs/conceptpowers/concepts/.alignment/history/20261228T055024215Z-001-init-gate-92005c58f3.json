@@ -1,0 +1,11 @@
+{
+  "slug": "init-gate",
+  "hash": "5:46d99508f8a6",
+  "prevHash": "5:46d99508f8a6",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:24.215Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "초기화 표시를 먼저 확인하고 시작과 상태 확인만 예외로 두는 기존 명령 실행 조건이 그대로다."
+}

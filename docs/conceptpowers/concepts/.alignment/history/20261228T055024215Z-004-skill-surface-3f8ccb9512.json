@@ -1,0 +1,11 @@
+{
+  "slug": "skill-surface",
+  "hash": "5:842be66dd104",
+  "prevHash": "5:842be66dd104",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:24.215Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "스킬 이름·폴더·설명문과 절차 문서·번역본의 역할 구분은 현재 배포 문서 구조를 유지한다."
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "reference-privacy",
+  "hash": "5:519ac87b50ba",
+  "prevHash": "5:519ac87b50ba",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:24.215Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "원문 비공개와 경로 목록·기준점 공유 범위, 등록 경로 취급을 기존 참고자료 폴더와 추적 제외 설정이 처리한다."
+}

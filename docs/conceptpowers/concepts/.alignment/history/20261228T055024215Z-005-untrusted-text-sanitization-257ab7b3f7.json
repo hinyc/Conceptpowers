@@ -1,0 +1,11 @@
+{
+  "slug": "untrusted-text-sanitization",
+  "hash": "5:9a92058070cf",
+  "prevHash": "5:9a92058070cf",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:24.215Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "이전 전 열린 어긋남은 별도 conceptpowers:review에서 준수로 판정했다. src/drift/safe.ts 18~57행이 비가시 문자와 구분 기호를 정제하고 driftGate·testScopeGate·sessionStart가 정제한 글에 비신뢰 표시를 덧붙인다."
+}

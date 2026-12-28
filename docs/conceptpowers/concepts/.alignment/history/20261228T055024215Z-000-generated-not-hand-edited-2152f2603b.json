@@ -1,0 +1,11 @@
+{
+  "slug": "generated-not-hand-edited",
+  "hash": "5:e05d18f7104f",
+  "prevHash": "5:e05d18f7104f",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:24.215Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "뷰어 자료와 목록은 현재도 원본을 바탕으로 다시 만든다. 생성물을 손으로 고치지 않는 기존 원칙을 형식으로 표현했다."
+}

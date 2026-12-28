@@ -32,24 +32,24 @@
     "at": "2026-12-28T05:48:28.753Z"
   },
   "generated-not-hand-edited": {
-    "hash": "5:b5d53046dcb0",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:e05d18f7104f",
+    "at": "2026-12-28T05:50:24.215Z"
   },
   "init-gate": {
-    "hash": "5:a09b71638e38",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:46d99508f8a6",
+    "at": "2026-12-28T05:50:24.215Z"
   },
   "plugin-version-sync": {
-    "hash": "5:1bc661322ef4",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:876ab0b814db",
+    "at": "2026-12-28T05:50:24.215Z"
   },
   "reference-privacy": {
-    "hash": "5:364eebc50281",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:519ac87b50ba",
+    "at": "2026-12-28T05:50:24.215Z"
   },
   "untrusted-text-sanitization": {
-    "hash": "3:43f33d45b2fe",
-    "at": "2026-12-16T05:01:18.551Z"
+    "hash": "5:9a92058070cf",
+    "at": "2026-12-28T05:50:24.215Z"
   },
   "concept-inline-edit": {
     "hash": "5:c2a36e259d81",
@@ -100,8 +100,8 @@
     "at": "2026-12-28T05:48:28.753Z"
   },
   "skill-surface": {
-    "hash": "5:f06f80e06cb4",
-    "at": "2026-12-28T05:46:49.460Z"
+    "hash": "5:842be66dd104",
+    "at": "2026-12-28T05:50:24.215Z"
   },
   "redteam-review": {
     "hash": "5:437a4edbed88",
@@ -158,5 +158,21 @@
   "feature:redteam-review": {
     "hash": "5:4cfa25fd8789",
     "at": "2026-12-28T05:48:28.753Z"
+  },
+  "feature:notation-migration": {
+    "hash": "5:93a9f1696eaf",
+    "at": "2026-12-28T05:50:24.215Z"
+  },
+  "feature:plugin-lifecycle": {
+    "hash": "5:f92283a366ef",
+    "at": "2026-12-28T05:50:24.215Z"
+  },
+  "feature:prompt-injection-defense": {
+    "hash": "5:a4095b7a2c9a",
+    "at": "2026-12-28T05:50:24.215Z"
+  },
+  "feature:reference-materials": {
+    "hash": "5:87b10e1c44c0",
+    "at": "2026-12-28T05:50:24.215Z"
   }
 }
