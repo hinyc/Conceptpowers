@@ -12,5 +12,22 @@
   "codePaths": [
     "assets/viewer.js",
     "assets/sidebar.js"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "쓰던 이름으로 전체 자료를 찾거나 읽던 화면을 유지한 채 개념 목록만 좁힐 수 있게 한다.",
+  "conceptNames": {
+    "찾아오기": "home-search",
+    "목록좁히기": "list-filter",
+    "개념이름": "globally-unique-slug",
+    "누구나같은품으로읽기": "viewer-readability"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "개념이름.별칭으로찾기(별칭) → 완료(개념)",
+    "찾아오기.찾아오기(검색어) → 완료(결과) 뒤 찾아오기.검색어지우기() → 완료",
+    "목록좁히기.좁히기(말) 뒤 누구나같은품으로읽기.항목보기(개념) → 완료(요약)"
+  ],
+  "status": "green",
+  "sources": []
 }

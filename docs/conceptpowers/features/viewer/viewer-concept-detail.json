@@ -15,5 +15,19 @@
     "assets/conceptDiff.js",
     "src/store/approvedSnapshot.ts",
     "src/viewer/approvedApi.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "개념의 요점과 마지막 승인본에서 바뀐 내용을 항목별로 읽을 수 있게 한다.",
+  "conceptNames": {
+    "누구나같은품으로읽기": "viewer-readability",
+    "승인본과달라진점": "pending-diff"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "누구나같은품으로읽기.항목보기(대상) → 완료(요약)",
+    "승인본과달라진점.차이보기(대상, 검토중) → 완료(비교결과)"
+  ],
+  "status": "green",
+  "sources": []
 }

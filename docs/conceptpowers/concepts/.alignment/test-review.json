@@ -197,72 +197,66 @@
     "by": "auto-approver"
   },
   "concept-inline-edit": {
-    "hash": "3:1fc4013f2b16",
+    "hash": "5:6e0fdc254eec",
     "result": "no-impact",
-    "at": "2026-12-16T07:45:32.791Z",
+    "at": "2026-12-28T05:51:04.192Z",
     "tests": [
-      "tests/store/approvedSnapshot.test.ts",
-      "tests/store/conceptEdit.test.ts",
+      "tests/viewer/conceptDetail.test.ts",
+      "tests/viewer/serve.test.ts",
       "tests/store/conceptStore.test.ts",
-      "tests/viewer/pendingDiffView.test.ts",
-      "tests/viewer/projectIdentity.test.ts",
-      "tests/viewer/serve.test.ts"
+      "tests/store/conceptEdit.test.ts"
     ],
-    "note": "연결 검사 모두 통과, 고칠 수 있는 항목과 내려감 알림의 결과는 그대로라 동작 요구 변화 없음",
+    "note": "수정되지 않은 형식 항목 보존, 잘못된 입력과 외부 요청 거절, 저장 뒤 전이 여부에 따른 알림 조건이 같다.",
     "by": "auto-approver"
   },
   "home-search": {
-    "hash": "4:aee0ff29b921",
+    "hash": "5:11666e3d927c",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:21.446Z",
+    "at": "2026-12-28T05:51:06.110Z",
     "tests": [
-      "tests/viewer/listLayout.test.ts",
-      "tests/viewer/search.test.ts"
+      "tests/viewer/search.test.ts",
+      "tests/viewer/listLayout.test.ts"
     ],
-    "note": "검색과 목록 배치 검사를 검토했다. 별칭과 경로 등 검색 대상, 검색어를 비웠을 때의 화면 동작이 같다.",
+    "note": "별칭으로도 정식 개념을 찾는 부분 일치 검색과 목록 표시 방식이 그대로다.",
     "by": "auto-approver"
   },
   "knowledge-graph-view": {
-    "hash": "4:c7f27d81cf16",
+    "hash": "5:7018a0cfaa86",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:22.517Z",
+    "at": "2026-12-28T05:51:07.916Z",
     "tests": [
-      "tests/viewer/copyPath.test.ts",
       "tests/viewer/graph.test.ts",
+      "tests/viewer/subgraph.test.ts",
       "tests/viewer/highlight.test.ts",
-      "tests/viewer/subgraph.test.ts"
+      "tests/viewer/copyPath.test.ts"
     ],
-    "note": "그래프 구성과 강조, 부분 그래프와 경로 복사 검사를 검토했다. 초점별 연결과 전체 보기에서 드러날 점과 선의 범위는 같다.",
+    "note": "기능과 파일 사이에 직접 연결을 만들지 않는 조건, 초점별 연결, 이웃 범위 및 경로 복사 결과가 같다.",
     "by": "auto-approver"
   },
   "viewer-readability": {
-    "hash": "4:92feae5f6025",
+    "hash": "5:ff13484afdc9",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:26.048Z",
+    "at": "2026-12-28T05:51:30.549Z",
     "tests": [
-      "tests/store/conceptStore.test.ts",
+      "tests/viewer/listLayout.test.ts",
       "tests/viewer/conceptDetail.test.ts",
       "tests/viewer/detailTitle.test.ts",
       "tests/viewer/heroSummary.test.ts",
-      "tests/viewer/listLayout.test.ts",
-      "tests/viewer/pendingDiffView.test.ts",
-      "tests/viewer/projectBar.test.ts",
-      "tests/viewer/sidebarSearch.test.ts",
       "tests/viewer/topnav.test.ts"
     ],
-    "note": "화면 제목과 요약, 탐색 메뉴와 목록 배치 검사를 검토했다. 항목 표시와 좁은 화면의 목록 접근을 위한 동작은 그대로다.",
+    "note": "제목·목록의 일관성, 상태 이름과 범례, 요약 문장 보존 및 묶음 탐색의 기대값이 같다.",
     "by": "auto-approver"
   },
   "viewer-navigation": {
-    "hash": "4:4f21e53263fe",
+    "hash": "5:bee49615b8e0",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:24.890Z",
+    "at": "2026-12-28T05:51:13.045Z",
     "tests": [
-      "tests/viewer/projectBar.test.ts",
+      "tests/viewer/sidebarState.test.ts",
       "tests/viewer/sidebarSearch.test.ts",
-      "tests/viewer/sidebarState.test.ts"
+      "tests/viewer/topnav.test.ts"
     ],
-    "note": "사이드바의 선택 상태와 검색, 프로젝트 표시줄 검사를 검토했다. 직접 남긴 선택의 복원과 기본값 적용 조건은 그대로다.",
+    "note": "직접 여닫은 경우의 보관과 복원, 선택하지 않은 경우의 기본값, 검색어 지우기와 닫기 구분이 같다.",
     "by": "auto-approver"
   },
   "concept-scope": {
@@ -279,15 +273,15 @@
     "by": "auto-approver"
   },
   "list-filter": {
-    "hash": "4:1937c5833b82",
+    "hash": "5:976b700e984e",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:23.599Z",
+    "at": "2026-12-28T05:51:09.621Z",
     "tests": [
-      "tests/viewer/listLayout.test.ts",
       "tests/viewer/sidebarSearch.test.ts",
-      "tests/viewer/sidebarState.test.ts"
+      "tests/viewer/sidebarState.test.ts",
+      "tests/viewer/listLayout.test.ts"
     ],
-    "note": "목록 배치와 사이드바 검색·선택 상태 검사를 검토했다. 가리는 항목과 묶음, 입력을 비웠을 때 복원하는 범위가 같다.",
+    "note": "다른 묶음 검색, 기능·파일 제외, 입력 초기화와 본문 유지의 기대값이 그대로다.",
     "by": "auto-approver"
   },
   "concept-code-binding": {
@@ -347,18 +341,17 @@
     "by": "auto-approver"
   },
   "pending-diff": {
-    "hash": "4:798fbd8ba25c",
+    "hash": "5:0ecb23db1ef2",
     "result": "no-impact",
-    "at": "2026-12-21T00:33:24.297Z",
+    "at": "2026-12-28T05:51:11.352Z",
     "tests": [
-      "tests/cli/notation.test.ts",
-      "tests/drift/reconcileApproved.test.ts",
       "tests/store/approvedSnapshot.test.ts",
-      "tests/viewer/conceptDiff.test.ts",
+      "tests/store/featureStore.test.ts",
       "tests/viewer/pendingDiffView.test.ts",
-      "tests/viewer/serve.test.ts"
+      "tests/viewer/conceptDiff.test.ts",
+      "tests/viewer/featureRoute.test.ts"
     ],
-    "note": "승인본 저장과 복구, 차이 계산과 표시 검사를 검토했다. 검토 중에만 비교하는 조건과 이전 승인본이 없을 때의 동작은 같다.",
+    "note": "승인본 보존·정리, 비교 실패 안내와 변경 종류별 전후 표시, 2판 기능과 개념 장면별 비교가 같은 결과를 요구한다.",
     "by": "auto-approver"
   },
   "concept-shape": {

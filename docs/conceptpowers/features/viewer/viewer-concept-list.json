@@ -12,5 +12,19 @@
     "assets/viewer.js",
     "assets/sidebar.js",
     "assets/concept.css"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "이름표와 제목으로 항목을 찾고 개념 목록에서는 상태를, 기능 목록에서는 그 기능이 따르는 개념을 확인할 수 있게 한다.",
+  "conceptNames": {
+    "누구나같은품으로읽기": "viewer-readability",
+    "개념상태": "settled-status",
+    "기능명세": "feature-spec-bridge"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "누구나같은품으로읽기.목록보기(좁은화면) 뒤 누구나같은품으로읽기.항목보기(대상) → 완료(요약)"
+  ],
+  "status": "green",
+  "sources": []
 }

@@ -1,0 +1,11 @@
+{
+  "slug": "viewer-navigation",
+  "hash": "5:bee49615b8e0",
+  "prevHash": "4:4f21e53263fe",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:50:30.468Z",
+  "ignored": false,
+  "aligned": false,
+  "noCode": false,
+  "note": ""
+}

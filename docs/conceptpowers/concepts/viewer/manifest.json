@@ -914,7 +914,7 @@
       "title": "뷰어에서 개념 고치기",
       "status": "green",
       "category": [
-        "feature",
+        "behavior",
         "permission"
       ],
       "aliases": [],
@@ -938,7 +938,7 @@
       "title": "찾아오기",
       "status": "green",
       "category": [
-        "feature"
+        "behavior"
       ],
       "aliases": [],
       "url": "../data/viewer/home-search.json",
@@ -954,7 +954,7 @@
       "title": "지식 그래프 화면",
       "status": "green",
       "category": [
-        "feature"
+        "behavior"
       ],
       "aliases": [],
       "url": "../data/viewer/knowledge-graph-view.json",
@@ -974,7 +974,7 @@
       "title": "목록 좁히기",
       "status": "green",
       "category": [
-        "feature"
+        "behavior"
       ],
       "aliases": [],
       "url": "../data/viewer/list-filter.json",
@@ -992,7 +992,7 @@
       "title": "승인본과 달라진 점",
       "status": "green",
       "category": [
-        "feature"
+        "behavior"
       ],
       "aliases": [],
       "url": "../data/viewer/pending-diff.json",
@@ -1567,7 +1567,21 @@
         "assets/conceptDiff.js",
         "src/store/approvedSnapshot.ts",
         "src/viewer/approvedApi.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "개념의 요점과 마지막 승인본에서 바뀐 내용을 항목별로 읽을 수 있게 한다.",
+      "conceptNames": {
+        "누구나같은품으로읽기": "viewer-readability",
+        "승인본과달라진점": "pending-diff"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "누구나같은품으로읽기.항목보기(대상) → 완료(요약)",
+        "승인본과달라진점.차이보기(대상, 검토중) → 완료(비교결과)"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "viewer-concept-editing",
@@ -1575,12 +1589,44 @@
       "title": "뷰어에서 개념 편집",
       "description": "브라우저에서 개념 본문을 고쳐 저장한다. 확정 개념은 저장과 동시에 보류로 내려가며, 쓰기 요청은 로컬에서만 받는다.",
       "concepts": [
-        "concept-inline-edit"
+        "concept-inline-edit",
+        "settled-status"
       ],
       "codePaths": [
         "assets/viewer.js",
         "src/viewer/serve.ts",
         "src/store/conceptStore.ts"
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "로컬에서 저장한 변경을 즉시 보여 주고 확정 상태가 검토 중으로 바뀌면 알린다.",
+      "conceptNames": {
+        "뷰어에서개념고치기": "concept-inline-edit",
+        "개념상태": "settled-status"
+      },
+      "syncs": [
+        {
+          "name": "저장후상태안내",
+          "when": "뷰어에서개념고치기.저장(대상, 변경) → 완료",
+          "where": "개념상태.초록에서노랑으로바뀜(대상)",
+          "then": [
+            "뷰어에서개념고치기.검토중알림(대상)"
+          ]
+        }
+      ],
+      "operationalPrinciple": [
+        "뷰어에서개념고치기.저장(확정개념, 본문변경) → 완료 뒤 뷰어에서개념고치기.검토중알림(확정개념) → 완료",
+        "뷰어에서개념고치기.저장(검토중개념, 변경) → 완료",
+        "뷰어에서개념고치기.저장(대상, 변경) → 실패 \"필수 항목 누락\""
+      ],
+      "status": "green",
+      "sources": [
+        {
+          "kind": "code",
+          "path": "assets/viewer.js",
+          "locator": "result.downgradedToPending",
+          "supports": "저장으로 확정 상태가 검토 중으로 내려갔을 때만 저장 안내에 상태 변경을 함께 알린다."
+        }
       ]
     },
     {
@@ -1597,7 +1643,21 @@
         "assets/viewer.js",
         "assets/sidebar.js",
         "assets/concept.css"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "이름표와 제목으로 항목을 찾고 개념 목록에서는 상태를, 기능 목록에서는 그 기능이 따르는 개념을 확인할 수 있게 한다.",
+      "conceptNames": {
+        "누구나같은품으로읽기": "viewer-readability",
+        "개념상태": "settled-status",
+        "기능명세": "feature-spec-bridge"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "누구나같은품으로읽기.목록보기(좁은화면) 뒤 누구나같은품으로읽기.항목보기(대상) → 완료(요약)"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "viewer-knowledge-graph",
@@ -1610,7 +1670,20 @@
       "codePaths": [
         "assets/viewer.js",
         "src/viewer/graph.ts"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "기능에서 개념을 거쳐 구현 위치까지 이어지는 관계와 전체 구조를 오가며 살펴볼 수 있게 한다.",
+      "conceptNames": {
+        "지식그래프화면": "knowledge-graph-view"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "지식그래프화면.초점맞추기(대상) → 완료(연관그래프) 뒤 지식그래프화면.전체보기로돌아가기() → 완료",
+        "지식그래프화면.경로복사(파일점) → 완료(경로)"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "viewer-navigation",
@@ -1626,7 +1699,22 @@
         "assets/topnav.js",
         "assets/sidebar.js",
         "assets/concept.css"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "화면 크기가 달라져도 직접 고른 여닫이 상태와 목록 진입 경로를 유지한다.",
+      "conceptNames": {
+        "사람선택우선": "viewer-navigation",
+        "누구나같은품으로읽기": "viewer-readability",
+        "목록좁히기": "list-filter"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "사람선택우선.선택기록(선택) 뒤 사람선택우선.선택복원() → 완료(선택)",
+        "목록좁히기.좁히기말지우기() 뒤 누구나같은품으로읽기.목록보기(화면) → 완료"
+      ],
+      "status": "green",
+      "sources": []
     },
     {
       "slug": "viewer-search",
@@ -1642,7 +1730,24 @@
       "codePaths": [
         "assets/viewer.js",
         "assets/sidebar.js"
-      ]
+      ],
+      "notationVersion": 2,
+      "notationLanguage": "ko",
+      "purpose": "쓰던 이름으로 전체 자료를 찾거나 읽던 화면을 유지한 채 개념 목록만 좁힐 수 있게 한다.",
+      "conceptNames": {
+        "찾아오기": "home-search",
+        "목록좁히기": "list-filter",
+        "개념이름": "globally-unique-slug",
+        "누구나같은품으로읽기": "viewer-readability"
+      },
+      "syncs": [],
+      "operationalPrinciple": [
+        "개념이름.별칭으로찾기(별칭) → 완료(개념)",
+        "찾아오기.찾아오기(검색어) → 완료(결과) 뒤 찾아오기.검색어지우기() → 완료",
+        "목록좁히기.좁히기(말) 뒤 누구나같은품으로읽기.항목보기(개념) → 완료(요약)"
+      ],
+      "status": "green",
+      "sources": []
     }
   ],
   "graph": {
@@ -4398,6 +4503,11 @@
       {
         "source": "f:viewer-concept-editing",
         "target": "c:concept-inline-edit",
+        "kind": "feature-concept"
+      },
+      {
+        "source": "f:viewer-concept-editing",
+        "target": "c:settled-status",
         "kind": "feature-concept"
       },
       {

@@ -37,7 +37,7 @@
   "settled-status": {
     "hash": "5:c24d2f0d7825",
     "result": "pass",
-    "at": "2026-12-28T05:50:04.441Z",
+    "at": "2026-12-28T05:51:36.338Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -51,6 +51,8 @@
       "feature:concept-status-governance",
       "feature:consistency-check",
       "feature:notation-migration",
+      "feature:viewer-concept-editing",
+      "feature:viewer-concept-list",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -73,13 +75,14 @@
     ]
   },
   "home-search": {
-    "hash": "4:aee0ff29b921",
+    "hash": "5:11666e3d927c",
     "result": "pass",
-    "at": "2026-12-21T00:33:20.851Z",
+    "at": "2026-12-28T05:51:05.290Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
       "feature-spec-bridge",
+      "feature:viewer-search",
       "globally-unique-slug",
       "knowledge-graph-view",
       "list-filter",
@@ -91,13 +94,14 @@
     ]
   },
   "concept-inline-edit": {
-    "hash": "4:211e47d370c3",
+    "hash": "5:6e0fdc254eec",
     "result": "pass",
-    "at": "2026-12-28T03:39:16.517Z",
+    "at": "2026-12-28T05:51:03.299Z",
     "compared": [
       "concept-provenance",
       "concept-shape",
       "feature-spec-bridge",
+      "feature:viewer-concept-editing",
       "globally-unique-slug",
       "home-search",
       "human-owns-contract",
@@ -110,18 +114,18 @@
       "untrusted-text-sanitization",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "표기 판별 편집 범위와 기능 명세 편집 금지를 대조했다. 저장 후 검토 중 알림, 승인 분리 및 옛 판 호환 기준에 충돌이 없다."
+    ]
   },
   "knowledge-graph-view": {
-    "hash": "4:c7f27d81cf16",
+    "hash": "5:7018a0cfaa86",
     "result": "pass",
-    "at": "2026-12-28T03:39:17.084Z",
+    "at": "2026-12-28T05:51:07.142Z",
     "compared": [
       "concept-code-mapping",
       "concept-inline-edit",
       "concept-provenance",
       "feature-spec-bridge",
+      "feature:viewer-knowledge-graph",
       "globally-unique-slug",
       "home-search",
       "list-filter",
@@ -130,8 +134,7 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "기능과 개념 상세 이동은 기존 점의 이웃과 초점 규칙을 지키며, 맞물림은 기능 상세에서 확인하므로 그래프가 편집 권한을 얻지 않는다."
+    ]
   },
   "drift-reconcile": {
     "hash": "5:65da2731ca45",
@@ -196,7 +199,7 @@
   "feature-spec-bridge": {
     "hash": "5:656ecea83554",
     "result": "pass",
-    "at": "2026-12-28T05:45:49.031Z",
+    "at": "2026-12-28T05:51:35.925Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -207,6 +210,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature:feature-registry",
+      "feature:viewer-concept-list",
       "generated-not-hand-edited",
       "globally-unique-slug",
       "governance-mode",
@@ -231,7 +235,7 @@
   "globally-unique-slug": {
     "hash": "5:b48172def04a",
     "result": "pass",
-    "at": "2026-12-28T05:50:05.920Z",
+    "at": "2026-12-28T05:51:36.749Z",
     "compared": [
       "concept-code-binding",
       "concept-code-mapping",
@@ -244,6 +248,7 @@
       "feature-spec-bridge",
       "feature:concept-definition",
       "feature:feature-registry",
+      "feature:viewer-search",
       "generated-not-hand-edited",
       "governance-mode",
       "home-search",
@@ -536,15 +541,19 @@
     ]
   },
   "viewer-readability": {
-    "hash": "4:92feae5f6025",
+    "hash": "5:ff13484afdc9",
     "result": "pass",
-    "at": "2026-12-21T00:33:25.068Z",
+    "at": "2026-12-28T05:51:29.807Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
       "concept-scope",
       "concept-shape",
       "feature-spec-bridge",
+      "feature:viewer-concept-detail",
+      "feature:viewer-concept-list",
+      "feature:viewer-navigation",
+      "feature:viewer-search",
       "globally-unique-slug",
       "home-search",
       "human-owns-contract",
@@ -557,13 +566,14 @@
     ]
   },
   "viewer-navigation": {
-    "hash": "4:4f21e53263fe",
+    "hash": "5:bee49615b8e0",
     "result": "pass",
-    "at": "2026-12-21T00:33:24.428Z",
+    "at": "2026-12-28T05:51:12.275Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
       "feature-spec-bridge",
+      "feature:viewer-navigation",
       "globally-unique-slug",
       "home-search",
       "human-owns-contract",
@@ -576,13 +586,15 @@
     ]
   },
   "list-filter": {
-    "hash": "4:1937c5833b82",
+    "hash": "5:976b700e984e",
     "result": "pass",
-    "at": "2026-12-21T00:33:22.786Z",
+    "at": "2026-12-28T05:51:08.885Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
       "feature-spec-bridge",
+      "feature:viewer-navigation",
+      "feature:viewer-search",
       "globally-unique-slug",
       "home-search",
       "knowledge-graph-view",
@@ -718,9 +730,9 @@
     ]
   },
   "pending-diff": {
-    "hash": "4:88c77d67b050",
+    "hash": "5:0ecb23db1ef2",
     "result": "pass",
-    "at": "2026-12-28T03:39:17.633Z",
+    "at": "2026-12-28T05:51:10.569Z",
     "compared": [
       "concept-inline-edit",
       "concept-provenance",
@@ -728,6 +740,7 @@
       "concept-shape",
       "drift-reconcile",
       "feature-spec-bridge",
+      "feature:viewer-concept-detail",
       "globally-unique-slug",
       "home-search",
       "human-owns-contract",
@@ -738,8 +751,7 @@
       "settled-status",
       "viewer-navigation",
       "viewer-readability"
-    ],
-    "note": "언어 변경 표시와 장면별 승인본 비교는 언어에 독립적인 계약 지문 계산과 구별된다. 검토 중 상태 및 기능의 맞물림 표시 기준을 지킨다."
+    ]
   },
   "concept-shape": {
     "hash": "5:d9becf1bc27e",
@@ -774,12 +786,13 @@
   "feature:concept-status-governance": {
     "hash": "5:259c2b5afe0f",
     "result": "pass",
-    "at": "2026-12-28T05:46:12.616Z",
+    "at": "2026-12-28T05:51:37.049Z",
     "compared": [
       "feature:auto-guided-setup",
       "feature:concept-definition",
       "feature:consistency-check",
       "feature:notation-migration",
+      "feature:viewer-concept-editing",
       "feature:viewer-concept-list",
       "human-owns-contract",
       "settled-status"
@@ -865,11 +878,12 @@
   "feature:consistency-check": {
     "hash": "5:d093cdc71456",
     "result": "pass",
-    "at": "2026-12-28T05:48:06.698Z",
+    "at": "2026-12-28T05:51:37.351Z",
     "compared": [
       "feature:concept-status-governance",
       "feature:notation-migration",
       "feature:reference-materials",
+      "feature:viewer-concept-editing",
       "feature:viewer-concept-list",
       "reference-first-duty",
       "settled-status"
@@ -894,7 +908,7 @@
   "feature:notation-migration": {
     "hash": "5:93a9f1696eaf",
     "result": "pass",
-    "at": "2026-12-28T05:49:57.912Z",
+    "at": "2026-12-28T05:51:37.649Z",
     "compared": [
       "drift-reconcile",
       "feature:auto-guided-setup",
@@ -903,6 +917,7 @@
       "feature:consistency-check",
       "feature:drift-detection",
       "feature:plugin-lifecycle",
+      "feature:viewer-concept-editing",
       "feature:viewer-concept-list",
       "human-owns-contract",
       "plugin-version-sync",
@@ -938,6 +953,86 @@
       "reference-first-duty",
       "reference-privacy",
       "reference-sync"
+    ]
+  },
+  "feature:viewer-concept-detail": {
+    "hash": "5:d6746a824802",
+    "result": "pass",
+    "at": "2026-12-28T05:51:31.334Z",
+    "compared": [
+      "feature:viewer-concept-list",
+      "feature:viewer-navigation",
+      "feature:viewer-search",
+      "pending-diff",
+      "viewer-readability"
+    ]
+  },
+  "feature:viewer-concept-editing": {
+    "hash": "5:e9bf0b2f7adb",
+    "result": "pass",
+    "at": "2026-12-28T05:51:32.017Z",
+    "compared": [
+      "concept-inline-edit",
+      "feature:concept-status-governance",
+      "feature:consistency-check",
+      "feature:notation-migration",
+      "feature:viewer-concept-list",
+      "settled-status"
+    ]
+  },
+  "feature:viewer-concept-list": {
+    "hash": "5:d3542249f3bd",
+    "result": "pass",
+    "at": "2026-12-28T05:51:32.696Z",
+    "compared": [
+      "feature-spec-bridge",
+      "feature:concept-status-governance",
+      "feature:consistency-check",
+      "feature:feature-registry",
+      "feature:notation-migration",
+      "feature:viewer-concept-detail",
+      "feature:viewer-concept-editing",
+      "feature:viewer-navigation",
+      "feature:viewer-search",
+      "settled-status",
+      "viewer-readability"
+    ]
+  },
+  "feature:viewer-knowledge-graph": {
+    "hash": "5:f58b31dbfc1f",
+    "result": "pass",
+    "at": "2026-12-28T05:51:33.409Z",
+    "compared": [
+      "knowledge-graph-view"
+    ]
+  },
+  "feature:viewer-navigation": {
+    "hash": "5:495fb5a601e1",
+    "result": "pass",
+    "at": "2026-12-28T05:51:34.201Z",
+    "compared": [
+      "feature:viewer-concept-detail",
+      "feature:viewer-concept-list",
+      "feature:viewer-search",
+      "list-filter",
+      "viewer-navigation",
+      "viewer-readability"
+    ]
+  },
+  "feature:viewer-search": {
+    "hash": "5:cf76e532e136",
+    "result": "pass",
+    "at": "2026-12-28T05:51:34.916Z",
+    "compared": [
+      "feature:concept-definition",
+      "feature:feature-registry",
+      "feature:viewer-concept-detail",
+      "feature:viewer-concept-list",
+      "feature:viewer-navigation",
+      "globally-unique-slug",
+      "home-search",
+      "list-filter",
+      "viewer-readability"
     ]
   }
 }

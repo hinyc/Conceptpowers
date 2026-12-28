@@ -12,5 +12,20 @@
     "assets/topnav.js",
     "assets/sidebar.js",
     "assets/concept.css"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "화면 크기가 달라져도 직접 고른 여닫이 상태와 목록 진입 경로를 유지한다.",
+  "conceptNames": {
+    "사람선택우선": "viewer-navigation",
+    "누구나같은품으로읽기": "viewer-readability",
+    "목록좁히기": "list-filter"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "사람선택우선.선택기록(선택) 뒤 사람선택우선.선택복원() → 완료(선택)",
+    "목록좁히기.좁히기말지우기() 뒤 누구나같은품으로읽기.목록보기(화면) → 완료"
+  ],
+  "status": "green",
+  "sources": []
 }

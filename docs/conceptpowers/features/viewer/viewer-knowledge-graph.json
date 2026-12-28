@@ -9,5 +9,18 @@
   "codePaths": [
     "assets/viewer.js",
     "src/viewer/graph.ts"
-  ]
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "기능에서 개념을 거쳐 구현 위치까지 이어지는 관계와 전체 구조를 오가며 살펴볼 수 있게 한다.",
+  "conceptNames": {
+    "지식그래프화면": "knowledge-graph-view"
+  },
+  "syncs": [],
+  "operationalPrinciple": [
+    "지식그래프화면.초점맞추기(대상) → 완료(연관그래프) 뒤 지식그래프화면.전체보기로돌아가기() → 완료",
+    "지식그래프화면.경로복사(파일점) → 완료(경로)"
+  ],
+  "status": "green",
+  "sources": []
 }

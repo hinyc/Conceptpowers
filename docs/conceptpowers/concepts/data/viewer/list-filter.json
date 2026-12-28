@@ -1,9 +1,10 @@
 {
-  "notationVersion": 1,
+  "notationVersion": 2,
+  "notationLanguage": "ko",
   "slug": "list-filter",
   "group": "viewer",
   "category": [
-    "feature"
+    "behavior"
   ],
   "status": "green",
   "title": "목록 좁히기",
@@ -16,8 +17,8 @@
   },
   "state": {
     "managed": [
-      "formal: 좁히기말: 문장",
-      "formal: 숨겨진항목과묶음: 감춘목록"
+      "좁히기말: 문장",
+      "숨겨진항목과묶음: 감춘목록"
     ]
   },
   "purpose": {
@@ -28,34 +29,38 @@
   },
   "actions": {
     "signatures": [
-      "좁히기말지우기() -> success"
+      "좁히기말지우기() → 완료",
+      "좁히기(말: 문장) → 완료"
     ],
     "allow": [
-      "숨기는 동안 보고 있던 화면은 그대로 두는 것"
+      "좁히기(말)",
+      "좁히기말지우기()"
     ],
     "restrict": [
-      "formal: forbid 다음방문까지좁히기말저장하기(입력한말)"
+      "금지 다음방문까지좁히기말저장하기(입력한말)",
+      "plain: 다음방문까지좁히기말저장하기: 이번에 곁 목록에 넣은 말을 다음 방문에도 남겨 둔다."
     ],
-    "interaction": "찾아오기(home-search)는 개념·기능·파일 경로를 가로질러 결과 화면으로 찾고, 이쪽은 보고 있던 화면을 둔 채 곁 목록 안에서 개념만 걸러낸다. 좁히는 동안에도 목록 항목의 생김새는 누구나 같은 품으로 읽기(viewer-readability)를 그대로 따르고, 입력칸에 글자가 남아 있을 때의 손짓 우선순위는 사람 선택 우선(viewer-navigation)이 정한다."
+    "interaction": "현재 화면의 곁 목록에서 개념만 거른다. 별도 결과 화면에서 여러 종류를 찾는 일, 목록 항목의 생김새, 글자가 남아 있을 때의 손짓 우선순위는 다루지 않는다."
   },
   "principle": {
     "immutableRules": [
-      "대소문자를 가리지 않고, 입력한 말이 일부만 맞아도 남는다",
-      "좁히기의 대상은 모든 묶음의 개념이며, 개념이 아닌 기능·파일 경로는 데려오지 않는다",
-      "formal: after 좁히기말지우기() -> success: 숨겼던항목과묶음모두복원됨()"
+      "좁히기(말) 뒤: 좁히기말 = 말 그리고 부분일치(말) 그리고 모든묶음의개념만 그리고 본화면유지",
+      "plain: 부분일치: 대소문자를 가리지 않고, 입력한 말이 일부만 맞아도 남는다",
+      "plain: 모든묶음의개념만: 좁히기의 대상은 모든 묶음의 개념이며, 개념이 아닌 기능·파일 경로는 데려오지 않는다",
+      "plain: 본화면유지: 곁 목록 항목을 숨기는 동안 보고 있던 화면은 바뀌지 않는다.",
+      "좁히기말지우기() 뒤: 숨겼던항목과묶음모두복원됨()",
+      "plain: 숨겼던항목과묶음모두복원됨: 좁히기 전에 보였던 모든 항목과 묶음을 다시 보여 준다."
     ],
-    "operationalPrinciple": "곁에 둔 목록에 몇 글자를 넣으면 모든 묶음의 개념 가운데 맞는 것만 남고 보고 있던 화면은 그대로이며, 지우면 원래 목록으로 되돌아온다.",
+    "operationalPrinciple": [
+      "좁히기(입력한말) 뒤 좁히기말지우기() → 완료"
+    ],
     "tradeoffs": "",
     "lifecycle": []
   },
   "relations": {
     "prev": "",
     "next": "",
-    "related": [
-      "home-search",
-      "viewer-readability",
-      "viewer-navigation"
-    ]
+    "related": []
   },
   "codeLinks": [
     "assets/sidebar.js",

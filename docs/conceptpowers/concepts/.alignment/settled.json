@@ -12,10 +12,10 @@
     "at": "2026-12-28T05:45:44.616Z"
   },
   "knowledge-graph-view": {
-    "hash": "4:c7f27d81cf16",
+    "hash": "5:7018a0cfaa86",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T03:39:17.275Z"
+    "at": "2026-12-28T05:51:08.425Z"
   },
   "concept-code-binding": {
     "hash": "5:2532f56eef06",
@@ -132,40 +132,40 @@
     "at": "2026-12-28T05:49:57.498Z"
   },
   "home-search": {
-    "hash": "4:aee0ff29b921",
+    "hash": "5:11666e3d927c",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:21.106Z"
+    "at": "2026-12-28T05:51:06.687Z"
   },
   "list-filter": {
-    "hash": "4:1937c5833b82",
+    "hash": "5:976b700e984e",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:23.165Z"
+    "at": "2026-12-28T05:51:10.114Z"
   },
   "pending-diff": {
-    "hash": "4:88c77d67b050",
+    "hash": "5:0ecb23db1ef2",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T03:39:17.859Z"
+    "at": "2026-12-28T05:51:11.838Z"
   },
   "viewer-navigation": {
-    "hash": "4:4f21e53263fe",
+    "hash": "5:bee49615b8e0",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:24.636Z"
+    "at": "2026-12-28T05:51:13.540Z"
   },
   "viewer-readability": {
-    "hash": "4:92feae5f6025",
+    "hash": "5:ff13484afdc9",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-21T00:33:25.725Z"
+    "at": "2026-12-28T05:51:31.019Z"
   },
   "concept-inline-edit": {
-    "hash": "4:211e47d370c3",
+    "hash": "5:6e0fdc254eec",
     "by": "auto-approver",
     "from": "pending",
-    "at": "2026-12-28T03:39:16.714Z"
+    "at": "2026-12-28T05:51:04.790Z"
   },
   "concept-shape": {
     "hash": "5:d9becf1bc27e",
@@ -262,5 +262,41 @@
     "by": "auto-approver",
     "from": "red",
     "at": "2026-12-28T05:50:00.738Z"
+  },
+  "feature:viewer-concept-detail": {
+    "hash": "5:d6746a824802",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:51:31.691Z"
+  },
+  "feature:viewer-concept-editing": {
+    "hash": "5:e9bf0b2f7adb",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:51:32.367Z"
+  },
+  "feature:viewer-concept-list": {
+    "hash": "5:d3542249f3bd",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:51:33.065Z"
+  },
+  "feature:viewer-knowledge-graph": {
+    "hash": "5:f58b31dbfc1f",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:51:33.844Z"
+  },
+  "feature:viewer-navigation": {
+    "hash": "5:495fb5a601e1",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:51:34.588Z"
+  },
+  "feature:viewer-search": {
+    "hash": "5:cf76e532e136",
+    "by": "auto-approver",
+    "from": "red",
+    "at": "2026-12-28T05:51:35.313Z"
   }
 }

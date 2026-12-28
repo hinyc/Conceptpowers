@@ -4,11 +4,43 @@
   "title": "뷰어에서 개념 편집",
   "description": "브라우저에서 개념 본문을 고쳐 저장한다. 확정 개념은 저장과 동시에 보류로 내려가며, 쓰기 요청은 로컬에서만 받는다.",
   "concepts": [
-    "concept-inline-edit"
+    "concept-inline-edit",
+    "settled-status"
   ],
   "codePaths": [
     "assets/viewer.js",
     "src/viewer/serve.ts",
     "src/store/conceptStore.ts"
+  ],
+  "notationVersion": 2,
+  "notationLanguage": "ko",
+  "purpose": "로컬에서 저장한 변경을 즉시 보여 주고 확정 상태가 검토 중으로 바뀌면 알린다.",
+  "conceptNames": {
+    "뷰어에서개념고치기": "concept-inline-edit",
+    "개념상태": "settled-status"
+  },
+  "syncs": [
+    {
+      "name": "저장후상태안내",
+      "when": "뷰어에서개념고치기.저장(대상, 변경) → 완료",
+      "where": "개념상태.초록에서노랑으로바뀜(대상)",
+      "then": [
+        "뷰어에서개념고치기.검토중알림(대상)"
+      ]
+    }
+  ],
+  "operationalPrinciple": [
+    "뷰어에서개념고치기.저장(확정개념, 본문변경) → 완료 뒤 뷰어에서개념고치기.검토중알림(확정개념) → 완료",
+    "뷰어에서개념고치기.저장(검토중개념, 변경) → 완료",
+    "뷰어에서개념고치기.저장(대상, 변경) → 실패 \"필수 항목 누락\""
+  ],
+  "status": "green",
+  "sources": [
+    {
+      "kind": "code",
+      "path": "assets/viewer.js",
+      "locator": "result.downgradedToPending",
+      "supports": "저장으로 확정 상태가 검토 중으로 내려갔을 때만 저장 안내에 상태 변경을 함께 알린다."
+    }
   ]
 }
