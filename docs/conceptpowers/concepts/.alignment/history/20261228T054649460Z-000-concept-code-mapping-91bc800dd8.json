@@ -1,0 +1,11 @@
+{
+  "slug": "concept-code-mapping",
+  "hash": "5:01147b0cf496",
+  "prevHash": "5:01147b0cf496",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:46:49.460Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "첫머리 표식과 연결 목록, 표식 생략 허용의 범위 및 격차 판정은 현재 표식 수집·감사·문지기의 구분을 유지한다."
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "concept-shape",
+  "hash": "5:d9becf1bc27e",
+  "prevHash": "5:d9becf1bc27e",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:46:49.460Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "분류별 허용 칸과 길이, 중복 규칙 담당 및 이전 판 호환 기준은 기존 문서 모양 검사와 표기 검사, 중복 탐색에 그대로 적용된다."
+}

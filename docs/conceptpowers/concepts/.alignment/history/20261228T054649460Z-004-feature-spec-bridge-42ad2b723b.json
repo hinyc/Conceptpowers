@@ -1,0 +1,11 @@
+{
+  "slug": "feature-spec-bridge",
+  "hash": "5:656ecea83554",
+  "prevHash": "5:656ecea83554",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:46:49.460Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "기능 명세가 개념과 코드를 연결하는 역할, 맞물림과 장면의 선언 대조 및 상세 화면 연결을 현행 2판 검사와 뷰어가 처리한다."
+}

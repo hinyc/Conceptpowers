@@ -1,0 +1,11 @@
+{
+  "slug": "drift-reconcile",
+  "hash": "5:65da2731ca45",
+  "prevHash": "5:65da2731ca45",
+  "reason": "Phase 7에서 기존 약속을 유지하며 2판 표기로 이전하고 개념 간 연결을 기능에 분리",
+  "at": "2026-12-28T05:46:49.460Z",
+  "ignored": true,
+  "aligned": false,
+  "noCode": true,
+  "note": "계약 지문에 포함하는 항목, 옛 기준선과의 대조, 문서·코드 동반 여부 및 확정된 사유의 결산은 기존 판정대로다."
+}
