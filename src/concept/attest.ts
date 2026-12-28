@@ -38,18 +38,28 @@ export async function recordAttest(
   result: 'pass' | 'conflict',
   evidence: AttestEvidence = {}
 ): Promise<AttestEntry> {
+  return recordAttestFor(root, concept.slug, contractHash(concept), result, evidence);
+}
+
+export async function recordAttestFor(
+  root: string,
+  key: string,
+  hash: string,
+  result: 'pass' | 'conflict',
+  evidence: AttestEvidence
+): Promise<AttestEntry> {
   // 스키마(zod)가 유일한 검문소: 여기서 검증해 통과한 값만 파일에 쓴다.
   // 검증 실패 시 throw로 끝나야 하며, 기존 로그 파일에는 절대 손대지 않는다
   // (검증 없이 쓰면 다음 readAttestLog가 파싱 실패 → {} 폴백 → 다음 recordAttest가
   // 로그 전체를 단일 엔트리로 덮어써 과거 증빙을 파괴한다 — data loss).
   const entry: AttestEntry = AttestEntry.parse({
-    hash: contractHash(concept),
+    hash,
     result,
     at: new Date().toISOString(),
     ...(evidence.compared && evidence.compared.length > 0 ? { compared: evidence.compared } : {}),
     ...(evidence.note ? { note: evidence.note } : {}),
   });
-  const next: AttestLog = { ...(await readAttestLogStrict(root)), [concept.slug]: entry };
+  const next: AttestLog = { ...(await readAttestLogStrict(root)), [key]: entry };
   await writeFileAtomic(cpPaths(root).attestFile, JSON.stringify(next, null, 2) + '\n');
   return entry;
 }
@@ -71,5 +81,9 @@ export async function pruneAttestLog(
 
 export function freshPassAttest(log: AttestLog, concept: Concept): boolean {
   const entry = log[concept.slug];
-  return !!entry && entry.result === 'pass' && sameContractHash(entry.hash, contractHash(concept));
+  return (
+    !!entry &&
+    entry.result === 'pass' &&
+    sameContractHash(entry.hash, contractHash(concept), concept)
+  );
 }

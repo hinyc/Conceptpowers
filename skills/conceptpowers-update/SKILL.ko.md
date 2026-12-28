@@ -71,3 +71,4 @@
      (Claude Code에서는 `/reload-plugins`로도 불러온다.)
    - 생성물(뷰어 자산, `concepts:view` 스크립트)은 다음 세션 시작이나 다음 Conceptpowers CLI 사용 때 자동으로 다시
      맞춰진다. baseline(개념, 기능 명세, architecture, infra)은 건드리지 않는다.
+   - 거버넌스가 켜진 프로젝트라면 세션을 다시 연 뒤 `conceptpowers:migrate`로 옛 판 문서를 새 표기 판에 맞출 수 있다고 안내한다. 옛 판 문서가 없으면 옮길 일도 없다.

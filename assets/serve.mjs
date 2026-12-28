@@ -5170,9 +5170,23 @@ var KO = {
   E_CRITERION_MISSING: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 plain: ${x}: \uD55C \uBB38\uC7A5`,
   E_CRITERION_UNUSED: ([x]) => `\uAE30\uC900 \uC904 ${withObject(x)} \uBD80\uB974\uB294 \uD615\uC2DD \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4`,
   E_CRITERION_DUPLICATE: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC774\uBBF8 \uC788\uC2B5\uB2C8\uB2E4`,
-  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4`,
+  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4. \uC774\uB984\uD45C\uC640 \uACB9\uCE5C \uC77C\uBC18 \uB0B1\uB9D0\uC774\uBA74 \uB73B\uC744 \uC720\uC9C0\uD574 \uBC14\uAFD4 \uC4F0\uC138\uC694`,
   W_ARITY: ([x, n, m]) => `${withTopic(x)} \uC778\uC790 ${n}\uAC1C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4 (${m}\uAC1C)`,
-  W_V1_REFERENCE: ([x]) => `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`
+  W_V1_PLAIN: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uD3C9\uBB38\uC744 \uD615\uC2DD\uC73C\uB85C \uC4F0\uACE0 \uD310\uB2E8 \uAE30\uC900\uB9CC \uC774\uB984\uC744 \uBD99\uC5EC \uD3C9\uBB38\uC73C\uB85C \uB0A8\uAE41\uB2C8\uB2E4",
+  W_V1_ATOMIC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C atomic \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_SYNC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uC0AC\uAC74 \uC5F0\uACB0\uC744 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uACE0 sync \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_CATEGORY_FEATURE: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C feature \uBD84\uB958\uB97C behavior\uB85C \uBC14\uAFC9\uB2C8\uB2E4",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uC9C0\uC6B0\uACE0 \uAD00\uB828 \uAC1C\uB150 \uBAA9\uB85D\uC744 \uBE44\uC6C1\uB2C8\uB2E4`;
+    if (field === "actions.interaction")
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uC5ED\uD560 \uACBD\uACC4\uB9CC \uC801\uC2B5\uB2C8\uB2E4`;
+    if (field.startsWith("actions.signatures["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uB3C5\uB9BD\uB41C \uD0C0\uC785\uC73C\uB85C \uBC14\uAFC9\uB2C8\uB2E4`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uB73B\uC744 \uD480\uC5B4 \uC501\uB2C8\uB2E4`;
+    return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`;
+  }
 };
 var EN = {
   E_TOKEN: () => "Expected token",
@@ -5200,9 +5214,23 @@ var EN = {
   E_CRITERION_MISSING: ([x]) => `Judgment ${x} has no criterion line \u2014 plain: ${x}: one sentence`,
   E_CRITERION_UNUSED: ([x]) => `No formal entry uses criterion ${x}`,
   E_CRITERION_DUPLICATE: ([x]) => `Duplicate criterion line for ${x}`,
-  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync`,
+  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync. If an ordinary word matches the slug, rephrase it without changing its meaning`,
   W_ARITY: ([x, n, m]) => `${x} takes ${n} arguments (got ${m})`,
-  W_V1_REFERENCE: ([x]) => `Move the reference to ${x} into a feature's sync when upgrading to version 2`
+  W_V1_PLAIN: () => "When upgrading to version 2, formalize this entry and keep only named judgment criteria in prose",
+  W_V1_ATOMIC: () => "Remove the atomic field when upgrading to version 2",
+  W_V1_SYNC: () => "Remove the sync field after moving event links to a feature's syncs when upgrading to version 2",
+  W_V1_CATEGORY_FEATURE: () => "Replace category feature with behavior when upgrading to version 2",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `Remove ${x} and clear the related concepts list when upgrading to version 2`;
+    if (field === "actions.interaction")
+      return `Describe the boundary without the slug ${x} when upgrading to version 2`;
+    if (field.startsWith("actions.signatures["))
+      return `Replace the reference to ${x} with an independent type when upgrading to version 2`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `Rephrase without the slug ${x} when upgrading to version 2`;
+    return `Move the reference to ${x} into a feature's sync when upgrading to version 2`;
+  }
 };
 function notationMessage(code, detail, locale) {
   return (locale === "ko" ? KO : EN)[code](detail);
@@ -5893,7 +5921,7 @@ var toIssue2 = (code, locale) => ({ field, slug: slug3, position: position2 }) =
   field,
   position: position2,
   code,
-  message: notationMessage(code, [slug3], locale)
+  message: notationMessage(code, [slug3, field], locale)
 });
 function conceptReferenceIssues(c, known, locale = "ko") {
   if (c.notationVersion !== 2) return [];
@@ -6130,6 +6158,22 @@ function shortRules(c, entries) {
   if (c.notationVersion === 2) return [];
   return enforceableRules(c, entries).filter((rule) => !rule.formal && rule.text.trim().length < MIN_RULE_LENGTH).map((rule) => `rule too short (< ${MIN_RULE_LENGTH} chars after trim): "${rule.text}"`);
 }
+function v1MigrationWarnings(c, entries, locale) {
+  if (c.notationVersion !== 1) return [];
+  const warnings = [];
+  function warn(field, code, position2 = 1) {
+    warnings.push({ field, position: position2, code, message: notationMessage(code, [], locale) });
+  }
+  if (c.atomic !== void 0) warn("atomic", "W_V1_ATOMIC");
+  if (c.sync !== void 0) warn("sync", "W_V1_SYNC");
+  c.category.forEach((category, i) => {
+    if (category === "feature") warn(`category[${i}]`, "W_V1_CATEGORY_FEATURE");
+  });
+  for (const entry2 of entries) {
+    if (!entry2.formal && entry2.text.trim()) warn(entry2.field, "W_V1_PLAIN", entry2.prefixLength + 1);
+  }
+  return warnings;
+}
 function referenceDeficiencies(c, known, locale) {
   return [
     ...findConceptReferences(c, known, locale).map((f) => describeConceptReference(f, locale)),
@@ -6150,7 +6194,8 @@ function checkConceptQuality(c, known = [], locale = "ko") {
     ...findImplementationLeaks(c, locale).map((leak) => describeLeak(leak, locale)),
     ...findShapeWarnings(c, locale),
     ...notationWarnings(c, locale).map(describeNotationIssue),
-    ...v1ReferenceWarnings(c, known, locale).map(describeNotationIssue)
+    ...v1ReferenceWarnings(c, known, locale).map(describeNotationIssue),
+    ...v1MigrationWarnings(c, entries, locale).map(describeNotationIssue)
   ];
   return { ok: deficiencies.length === 0, deficiencies, warnings };
 }
@@ -6226,16 +6271,20 @@ var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
 import { createHash } from "node:crypto";
-var CONTRACT_HASH_VERSION = 4;
-function value(entry2) {
-  if (!entry2.formal) return entry2.text;
-  return entry2.parsed ? { formal: entry2.parsed.normalized } : { invalid: entry2.text };
+var CONTRACT_HASH_VERSION = 5;
+function fingerprint(version, serialized) {
+  const digest = createHash("sha256").update(serialized).digest("hex").slice(0, 12);
+  return `${version}:${digest}`;
 }
-function contractHash(c) {
+function value(entry2, format) {
+  if (!entry2.formal) return entry2.text;
+  return entry2.parsed ? { formal: entry2.parsed[format] } : { invalid: entry2.text };
+}
+function conceptHash(c, version) {
   const entries = notationEntries(c);
-  const list = (kind) => entries.filter((e) => e.kind === kind).map(value);
+  const list = (kind) => entries.filter((e) => e.kind === kind).map((e) => value(e, version === 4 ? "normalized" : "ir"));
   const sync = new Map(
-    entries.filter((e) => e.field.startsWith("sync[")).map((e) => [e.field, value(e)])
+    entries.filter((e) => version === 4 && e.field.startsWith("sync[")).map((e) => [e.field, value(e, "normalized")])
   );
   const contract = {
     definition: c.description.definition,
@@ -6244,24 +6293,33 @@ function contractHash(c) {
     allow: list("allow"),
     restrict: list("restrict"),
     immutableRules: list("immutableRules"),
-    // 1판·판 표시 없는 문서는 4판 값 그대로 한 줄, 2판은 여러 줄 전체(호환 약속 없음).
-    operationalPrinciple: c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
+    // 5판은 표기 판에 상관없이 장면 목록을 쓴다.
+    operationalPrinciple: version === 5 || c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
     lifecycle: c.principle.lifecycle,
     reason: c.purpose.reason,
-    atomic: c.atomic || void 0,
+    atomic: version === 4 && c.atomic || void 0,
     typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
     signatures: c.actions.signatures?.length ? list("signatures") : void 0,
-    sync: c.sync?.length ? c.sync.map(({ then }, i) => ({
+    sync: version === 4 && c.sync?.length ? c.sync.map(({ then }, i) => ({
       when: sync.get(`sync[${i}].when`),
       where: sync.get(`sync[${i}].where`),
       then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
     })) : void 0
   };
-  const digest = createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 12);
-  return `${CONTRACT_HASH_VERSION}:${digest}`;
+  return fingerprint(version, JSON.stringify(contract));
 }
-function sameContractHash(recorded, current) {
-  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
+function contractHash(c) {
+  return conceptHash(c, CONTRACT_HASH_VERSION);
+}
+function contractHashV4(c) {
+  return conceptHash(c, 4);
+}
+function sameContractHash(recorded, current, concept) {
+  if (recorded === current) return true;
+  if (!recorded.startsWith("3:") && !recorded.startsWith("4:")) return false;
+  const legacy = "4:" + recorded.slice(2);
+  if (current.startsWith("4:")) return current === legacy;
+  return !!concept && current.startsWith("5:") && contractHashV4(concept) === legacy && contractHash(concept) === current;
 }
 
 // src/concept/attest.ts
@@ -6280,7 +6338,7 @@ function readAttestLogStrict(root) {
 }
 function freshPassAttest(log, concept) {
   const entry2 = log[concept.slug];
-  return !!entry2 && entry2.result === "pass" && sameContractHash(entry2.hash, contractHash(concept));
+  return !!entry2 && entry2.result === "pass" && sameContractHash(entry2.hash, contractHash(concept), concept);
 }
 
 // src/store/walkJson.ts
@@ -6303,7 +6361,7 @@ async function walkJson(dir) {
 }
 
 // src/store/approvedSnapshot.ts
-import { readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
+import { lstat, readFile as readFile3, readdir as readdir2, rm as rm2 } from "node:fs/promises";
 import { join as join3 } from "node:path";
 function fileOf(root, slug3) {
   const safe = SlugSchema.parse(slug3);
@@ -6577,7 +6635,7 @@ async function editConceptContent(root, slug3, patch) {
 
 // src/viewer/render.ts
 import { mkdir as mkdir3, writeFile as writeFile3, readFile as readFile8 } from "node:fs/promises";
-import { join as join7, dirname as dirname4 } from "node:path";
+import { join as join8, dirname as dirname4 } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // src/viewer/graph.ts
@@ -6613,8 +6671,7 @@ function buildGraphData(concepts, codeLinksBySlug = {}, features = []) {
       label: c.title,
       type: "concept",
       href: conceptHref(c),
-      title: c.slug,
-      atomic: c.atomic === true
+      title: c.slug
     });
     const links = [.../* @__PURE__ */ new Set([...c.codeLinks ?? [], ...own(codeLinksBySlug, c.slug)])];
     for (const path of links) {
@@ -6645,7 +6702,6 @@ function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
         title: c.title,
         status: c.status,
         category: c.category,
-        atomic: c.atomic === true,
         aliases: c.aliases,
         url: conceptUrl(c),
         codeLinks: mergeLinks(c, codeLinksBySlug),
@@ -6653,10 +6709,8 @@ function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
       };
     }),
     features: features.map((f) => ({
-      slug: f.slug,
+      ...f,
       group: f.group ?? "",
-      title: f.title,
-      description: f.description,
       // 갈 곳이 없는 참조는 딱지로 그릴 수 없으므로 정의된 개념만 남긴다.
       concepts: f.concepts.filter((slug3) => defined.has(slug3))
     })),
@@ -6665,40 +6719,100 @@ function buildManifest(concepts, features, locale, codeLinksBySlug = {}) {
 }
 
 // src/store/featureStore.ts
-import { readFile as readFile5 } from "node:fs/promises";
+import { readFile as readFile5, rm as rm3 } from "node:fs/promises";
+import { join as join5, relative as relative3 } from "node:path";
 
 // src/schema/feature.ts
 var slug2 = SlugSchema;
 var group = external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default("");
+var FeatureSyncSchema = external_exports.object({
+  name: external_exports.string().default(""),
+  when: external_exports.string(),
+  where: external_exports.string().optional(),
+  then: external_exports.array(external_exports.string()).default([])
+});
+var v2 = {
+  notationLanguage: external_exports.enum(["ko", "en"]).optional(),
+  purpose: external_exports.string().optional(),
+  conceptNames: external_exports.record(slug2).optional(),
+  syncs: external_exports.array(FeatureSyncSchema).optional(),
+  operationalPrinciple: external_exports.array(external_exports.string()).optional(),
+  status: ConceptStatus.optional(),
+  sources: external_exports.array(ConceptSource).optional()
+};
 var FeatureSchema = external_exports.object({
   slug: slug2,
   group,
   title: external_exports.string().min(1),
   description: external_exports.string().default(""),
   concepts: external_exports.array(slug2).default([]),
-  codePaths: external_exports.array(external_exports.string()).default([])
+  codePaths: external_exports.array(external_exports.string()).default([]),
+  notationVersion: external_exports.literal(2).optional(),
+  ...v2
+}).superRefine((value2, ctx) => {
+  if (value2.notationVersion === 2) {
+    if (!value2.notationLanguage)
+      ctx.addIssue({
+        code: "custom",
+        path: ["notationLanguage"],
+        message: "E_LANGUAGE: notationLanguage must be ko or en"
+      });
+    return;
+  }
+  for (const field of Object.keys(v2)) {
+    if (value2[field] !== void 0)
+      ctx.addIssue({ code: "custom", path: [field], message: "Requires notationVersion: 2" });
+  }
 });
 function parseFeature(input) {
   return FeatureSchema.parse(input);
 }
 
 // src/store/featureStore.ts
-async function listFeatures(root) {
+function approvedFile(root, slug3) {
+  return join5(cpPaths(root).approvedDir, "features", SlugSchema.parse(slug3) + ".json");
+}
+async function approvedRaw(root, slug3) {
+  try {
+    return await readFile5(approvedFile(root, slug3), "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+async function readApprovedFeature(root, slug3) {
+  const raw = await approvedRaw(root, slug3);
+  if (raw === null) return null;
+  const feature = parseFeature(JSON.parse(raw));
+  if (feature.slug !== slug3 || feature.status !== "green")
+    throw new Error(`Invalid approved feature: ${slug3}`);
+  return feature;
+}
+async function listFeatureEntries(root) {
   const files = await walkJson(cpPaths(root).features);
   const features = [];
   for (const file of files) {
     try {
-      features.push(parseFeature(JSON.parse(await readFile5(file, "utf8"))));
+      features.push({
+        feature: parseFeature(JSON.parse(await readFile5(file, "utf8"))),
+        rel: relative3(root, file)
+      });
     } catch (error) {
       throw new Error(`Failed to parse feature file: ${file} \u2014 ${error.message}`);
     }
   }
   return features;
 }
+async function listFeatures(root) {
+  return (await listFeatureEntries(root)).map(({ feature }) => feature);
+}
+async function readFeature(root, slug3) {
+  return (await listFeatures(root)).find((f) => f.slug === slug3) ?? null;
+}
 
 // src/mapping/scan.ts
 import { readFile as readFile6 } from "node:fs/promises";
-import { join as join5 } from "node:path";
+import { join as join6 } from "node:path";
 
 // src/mapping/leadingComment.ts
 var LEADING_COMMENT_LINE_RE = /^\s*(\/\/|\/\*|#|<!--)/;
@@ -6818,7 +6932,7 @@ async function scanTags(root, files, ignoreGlobs = [], opts = {}) {
     if (matchesAny(rel, ignoreGlobs)) continue;
     let content;
     try {
-      content = await readFile6(join5(root, rel), "utf8");
+      content = await readFile6(join6(root, rel), "utf8");
     } catch {
       continue;
     }
@@ -6850,13 +6964,13 @@ async function readMappingCache(root) {
 // src/version/checkUpdate.ts
 import { readFileSync } from "node:fs";
 import { readFile as readFile7, writeFile as writeFile2, mkdir as mkdir2 } from "node:fs/promises";
-import { join as join6, dirname as dirname3 } from "node:path";
+import { join as join7, dirname as dirname3 } from "node:path";
 var MAX_PLUGIN_ROOT_DEPTH = 6;
 function findPluginRoot(startDir) {
   let dir = startDir;
   for (let i = 0; i < MAX_PLUGIN_ROOT_DEPTH; i++) {
     try {
-      readFileSync(join6(dir, ".claude-plugin", "plugin.json"));
+      readFileSync(join7(dir, ".claude-plugin", "plugin.json"));
       return dir;
     } catch {
       const parent = dirname3(dir);
@@ -6868,7 +6982,7 @@ function findPluginRoot(startDir) {
 }
 async function readInstalledVersion(pluginRoot) {
   try {
-    const text = await readFile7(join6(pluginRoot, ".claude-plugin", "plugin.json"), "utf8");
+    const text = await readFile7(join7(pluginRoot, ".claude-plugin", "plugin.json"), "utf8");
     const v = JSON.parse(text)?.version;
     return typeof v === "string" ? v : null;
   } catch {
@@ -6893,14 +7007,14 @@ async function writeManifest(root, stampVersion) {
     generatorVersion: stampVersion === void 0 ? await readPluginVersion() : stampVersion
   };
   await writeFile3(
-    join7(p.conceptsViewer, "manifest.json"),
+    join8(p.conceptsViewer, "manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
     "utf8"
   );
 }
 async function readExistingStamp(root) {
   try {
-    const raw = await readFile8(join7(cpPaths(root).conceptsViewer, "manifest.json"), "utf8");
+    const raw = await readFile8(join8(cpPaths(root).conceptsViewer, "manifest.json"), "utf8");
     const stamp = JSON.parse(raw).generatorVersion;
     return typeof stamp === "string" && stamp !== "" ? stamp : null;
   } catch {
@@ -6912,9 +7026,9 @@ async function refreshManifestData(root) {
 }
 
 // src/store/conceptAtRef.ts
-import { relative as relative3, sep as sep2 } from "node:path";
+import { relative as relative4, sep as sep2 } from "node:path";
 function dataRel(root) {
-  return relative3(root, cpPaths(root).conceptsData).split(sep2).join("/");
+  return relative4(root, cpPaths(root).conceptsData).split(sep2).join("/");
 }
 async function listBlobs(root, ref) {
   const out = await git(root, ["ls-tree", "-r", "-z", ref, "--", dataRel(root)]);
@@ -6972,7 +7086,7 @@ async function listTrackedFiles(root) {
 }
 
 // src/audit/gaps.ts
-import { join as join8, extname } from "node:path";
+import { join as join9, extname } from "node:path";
 var CODE_EXT = /* @__PURE__ */ new Set([
   ".ts",
   ".tsx",
@@ -7052,8 +7166,10 @@ function computeCompareScopeFrom(slug3, versions, tags, opts = {}) {
     if (sameFeature(slug3, mine, other, theirs, opts.features ?? []))
       addReason(reasons, other, "same-feature");
   }
+  const features = isV2(mine) ? (opts.features ?? []).filter((f) => f.notationVersion === 2 && f.concepts.includes(slug3)) : [];
+  for (const f of features) addReason(reasons, `feature:${f.slug}`, "used-by-feature");
   const related = [...reasons.keys()].sort();
-  const all = [...versions.keys()].filter((s) => s !== slug3).sort();
+  const all = [...versions.keys(), ...features.map((f) => `feature:${f.slug}`)].filter((s) => s !== slug3).sort();
   return {
     slug: slug3,
     related,
@@ -7099,13 +7215,16 @@ function readSettleLogStrict(root) {
   });
 }
 async function recordSettle(root, concept, from, by) {
+  return recordSettleFor(root, concept.slug, contractHash(concept), from, by);
+}
+async function recordSettleFor(root, key, hash, from, by) {
   const entry2 = SettleEntry.parse({
-    hash: contractHash(concept),
+    hash,
     by,
     from,
     at: (/* @__PURE__ */ new Date()).toISOString()
   });
-  const next = { ...await readSettleLogStrict(root), [concept.slug]: entry2 };
+  const next = { ...await readSettleLogStrict(root), [key]: entry2 };
   await writeFileAtomic(cpPaths(root).settledFile, JSON.stringify(next, null, 2) + "\n");
   return entry2;
 }
@@ -7158,7 +7277,7 @@ function attestRefusal(entry2, concept) {
       message: "the latest consistency attestation is a conflict, not a pass"
     };
   }
-  if (!sameContractHash(entry2.hash, contractHash(concept))) {
+  if (!sameContractHash(entry2.hash, contractHash(concept), concept)) {
     return {
       code: "attest-stale",
       message: "the consistency attestation is for an older version of the concept \u2014 re-run the check and attest again"
@@ -7328,7 +7447,7 @@ async function blockersAfterRefusal(projectRoot, slug3) {
 }
 
 // src/viewer/approvedApi.ts
-async function handleApprovedApi(projectRoot, method, rawSlug) {
+async function handleApprovedApi(projectRoot, method, rawSlug, type = "concept") {
   if (method !== "GET") return { status: 405, json: { error: "method not allowed" } };
   let slug3;
   try {
@@ -7338,6 +7457,13 @@ async function handleApprovedApi(projectRoot, method, rawSlug) {
   }
   if (!SLUG_RE.test(slug3)) return { status: 400, json: { error: "invalid slug" } };
   try {
+    if (type === "feature") {
+      if (!await readFeature(projectRoot, slug3)) {
+        return { status: 404, json: { error: "not found" } };
+      }
+      const feature = await readApprovedFeature(projectRoot, slug3);
+      return { status: 200, json: { approved: feature ? { feature } : null } };
+    }
     if (!await readConcept(projectRoot, slug3)) {
       return { status: 404, json: { error: "not found" } };
     }
@@ -7367,7 +7493,7 @@ var SERVER_MESSAGES = {
 // src/viewer/projectIdentity.ts
 import { createHash as createHash2 } from "node:crypto";
 import { readFileSync as readFileSync2, realpathSync } from "node:fs";
-import { basename as basename2, join as join9, resolve as resolve3 } from "node:path";
+import { basename as basename2, join as join10, resolve as resolve3 } from "node:path";
 var VIEWER_PORT_FIRST = 4173;
 var VIEWER_PORT_LAST = 4192;
 var VIEWER_PORTS = Object.freeze(
@@ -7385,7 +7511,7 @@ function canonicalPath(root) {
 }
 function packageName(root) {
   try {
-    const parsed = JSON.parse(readFileSync2(join9(root, "package.json"), "utf8"));
+    const parsed = JSON.parse(readFileSync2(join10(root, "package.json"), "utf8"));
     const name = parsed?.name;
     return typeof name === "string" && name.trim() !== "" ? name.trim() : null;
   } catch {
@@ -7524,8 +7650,14 @@ async function handleApi(projectRoot, req) {
   if (statusMatch) return handleStatusApi(projectRoot, req.method, statusMatch[1], req.body);
   const settleMatch = path.match(/^\/api\/concept\/([^/]+)\/settle-check$/);
   if (settleMatch) return handleSettleCheckApi(projectRoot, req.method, settleMatch[1]);
-  const approvedMatch = path.match(/^\/api\/concept\/([^/]+)\/approved$/);
-  if (approvedMatch) return handleApprovedApi(projectRoot, req.method, approvedMatch[1]);
+  const approvedMatch = path.match(/^\/api\/(concept|feature)\/([^/]+)\/approved$/);
+  if (approvedMatch)
+    return handleApprovedApi(
+      projectRoot,
+      req.method,
+      approvedMatch[2],
+      approvedMatch[1] === "feature" ? "feature" : "concept"
+    );
   const editMatch = path.match(/^\/api\/concept\/([^/]+)$/);
   if (editMatch) {
     if (req.method !== "PUT") return { status: 405, json: { error: "method not allowed" } };

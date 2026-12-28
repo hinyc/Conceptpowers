@@ -75,7 +75,9 @@ function toEntry(input: HistoryInput, prevHash: string): HistoryEntry {
 function recordFileName(entry: HistoryEntry, order: number): string {
   const stamp = entry.at.replace(/[^0-9A-Za-z]/g, '') || 'unknown';
   const digest = createHash('sha256').update(JSON.stringify(entry)).digest('hex').slice(0, 10);
-  return `${stamp}-${String(order).padStart(3, '0')}-${entry.slug}-${digest}.json`;
+  // 기능 열쇠의 콜론은 Windows 파일 이름에 쓸 수 없다. 기록 안의 열쇠는 그대로 둔다.
+  const name = entry.slug.replace(/^feature:/, 'feature_');
+  return `${stamp}-${String(order).padStart(3, '0')}-${name}-${digest}.json`;
 }
 
 // 여러 항목을 한 번에 기록한다. 같은 slug의 직전 hash를 prevHash로 잇고, 항목마다 새 파일을 만든다.

@@ -1,6 +1,6 @@
 ---
 name: dedupe
-description: Use when the user wants to find and merge rules or terms that are repeated between concept documents in a governance-active project ("개념 중복 정리", "중복 개념 찾아줘", "개념 문서 다이어트", "dedupe"), when concept documents have grown long with the same rule copied into several concepts, or when auto offers it as an optional stage. Repeated code or work products is redteam, editing one named concept is update-concepts, and finding code without concepts is scan.
+description: Use when the user wants to find and merge rules or terms that are repeated between concept documents in a governance-active project ("개념 중복 정리", "중복 개념 찾아줘", "개념 문서 다이어트", "dedupe"), when concept documents have grown long with the same rule copied into several concepts, or when auto offers it as an optional stage. Also flag repeated syncs across feature specs. Repeated code or work products is redteam, editing one named concept is update-concepts, and finding code without concepts is scan.
 ---
 
 # Conceptpowers: Dedupe (repetition between concept documents)
@@ -13,7 +13,8 @@ templates to render in that language.
 
 A concept keeps one rule in one place — its **owner** (concept `concept-shape`). When the same rule or term is written
 into several concepts, every copy has to be edited and re-checked together, and nobody can tell which one is the real
-promise. This skill finds that repetition, decides the owner, and removes the copies by pointing at the owner by name.
+promise. This skill finds that repetition, decides the owner, and removes the copies while preserving the promise.
+Report repeated feature syncs separately. The merge procedure below applies only to concept rules and terms.
 It only **moves and merges** rules; it never deletes a rule or changes its meaning.
 
 ## Boundaries with other skills
@@ -36,7 +37,11 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    down `git rev-parse HEAD` now, for step 8.
 2. **Scan.** `node "<cli>" dedupe-scan --json --root .` prints similar rule pairs (`a`, `b`, `similarity`, `owner` —
    the estimated owner, or `null` for "cannot tell") and repeated terms (`term`, `definedBy`, the concepts that repeat
-   it). It is deterministic and changes nothing. Report the counts. If there are none, say so and stop.
+   it). Report the counts. Separately compare `syncs` across v2 records in `docs/conceptpowers/features/**`.
+   Resolve local names through each feature's `conceptNames`. Compare `when`, optional `where` and every
+   `then` call, preserving literal values and outcomes. Report matching feature slugs and sync names as
+   candidates for `conceptpowers:scan` to review. Do not remove a sync from an independent feature.
+   If there are no concept pairs or terms, stop after this report.
 3. **Judge each pair.** Open the two concepts. A pair is a real duplicate only if both sentences make **the same
    promise**; similar wording with a different promise is not (leave it, list it as skipped). Then name the **owner**
    — the concept whose purpose, managed state or definition the rule belongs to:
@@ -58,10 +63,10 @@ This skill does not re-implement update-concepts: it decides **what** to edit an
    and let the user cut or change it before anything is edited. Switch on: continue, and the end-of-task `changed` list
    is where the user looks.
 6. **Edit through update-concepts.** For each non-owner concept, remove the repeated rule (or rewrite the sentence so
-   it no longer explains the term). Apply [notation v1](../update-concepts/references/notation.md).
-   Compare meaning across formal entries and prose. Preserve distinct outcomes, conditions and `sync`
-   calls. Using an atomic concept in a non-atomic rule does not duplicate it. Name the owner in
-   `actions.interaction` for a boundary. If the owner's wording needs a tidy-up, edit the owner
+   it no longer explains the term). Respect each concept’s [notation](../update-concepts/references/notation.md).
+   Compare meaning across formal entries and prose. Preserve distinct outcomes, conditions and calls.
+   Reading a v1 reference alone does not establish duplication. In v2 keep other slugs out and preserve
+   links in feature syncs. If the owner's wording needs a tidy-up, edit the owner
    too. Follow the "Concept shape" section of `conceptpowers:update-concepts` and apply with
    `edit-concept <slug> --file <patch.json> --reason "<rule> is owned by <owner>" --root .`. If the edit would leave a
    concept with no rule at all, stop and ask the user — that is a merge or a deletion, which is the user's call.

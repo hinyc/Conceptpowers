@@ -27,17 +27,17 @@ edit the concept until the human decides.
      change through any path" ✓)
    - Are file paths, function names or how-to-call details absent from the subject and predicate of the rule
      sentence? If present, move them to `codeLinks`.
-   - Check [notation v1](notation.md) for both kinds of entries. Does the condition or outcome now
-     decide the disputed case? Are any cross-concept rule references from non-atomic to atomic?
-     Describe boundaries in `actions.interaction` and event links in `sync`.
+   - Check the [notation](notation.md). Does the condition or outcome now decide the disputed case?
+     Check judgments against their local criteria. If a second concept is needed, check the
+     triggering event, condition and calls in the feature's `syncs`.
    - Does it state a result only? A rule settled from an undecidable verdict must not freeze a one-off decision on
      how it is built (timing, values, cache) or operated (buttons, order, screen look, placement, wording) into a
      concept, repeat what other rules already give, or restate a cross-cutting policy — see "Results only" in the
      quality self-check of `references/define.md`; such lines are deleted or go to a feature spec, a top-level
      baseline document or the one place that owns the policy.
    - Is it short and owned? Follow the "Concept shape" section of `SKILL.md` — a rule another concept already owns is
-     pointed to by name in `actions.interaction`, not repeated; no allow / restrict fields on a term or role; no
-     history in the sentence.
+     kept there. Omit allow / restrict fields
+     on a term or role. Keep history out of the rule sentence.
    - Machine check: `node "<cli>" quality <slug> --root .` — `deficiencies` are disqualifications (blocked at green
      promotion and the commit gate), `warnings` (implementation notation, shape, length) are candidates for a human to
      look at.

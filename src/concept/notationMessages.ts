@@ -18,6 +18,10 @@ export type NotationIssueCode =
   | 'E_CRITERION_DUPLICATE'
   | 'E_CONCEPT_REFERENCE'
   | 'W_ARITY'
+  | 'W_V1_PLAIN'
+  | 'W_V1_ATOMIC'
+  | 'W_V1_SYNC'
+  | 'W_V1_CATEGORY_FEATURE'
   | 'W_V1_REFERENCE';
 
 // 받침 있는 한글 낱말 뒤에는 '은/을', 그 밖에는 '는/를'.
@@ -74,9 +78,24 @@ const KO: Readonly<Record<NotationIssueCode, Template>> = {
   E_CRITERION_UNUSED: ([x]) => `기준 줄 ${withObject(x)} 부르는 형식 항목이 없습니다`,
   E_CRITERION_DUPLICATE: ([x]) => `판정 이름 ${x}의 기준 줄이 이미 있습니다`,
   E_CONCEPT_REFERENCE: ([x]) =>
-    `다른 개념 ${withObject(x)} 가리킵니다 — 개념 사이 연결은 기능의 맞물림에 적습니다`,
+    `다른 개념 ${withObject(x)} 가리킵니다 — 개념 사이 연결은 기능의 맞물림에 적습니다. 이름표와 겹친 일반 낱말이면 뜻을 유지해 바꿔 쓰세요`,
   W_ARITY: ([x, n, m]) => `${withTopic(x)} 인자 ${n}개를 받습니다 (${m}개)`,
-  W_V1_REFERENCE: ([x]) => `2판으로 옮길 때 ${x} 참조를 기능의 맞물림으로 뺍니다`,
+  W_V1_PLAIN: () =>
+    '2판으로 옮길 때 평문을 형식으로 쓰고 판단 기준만 이름을 붙여 평문으로 남깁니다',
+  W_V1_ATOMIC: () => '2판으로 옮길 때 atomic 칸을 지웁니다',
+  W_V1_SYNC: () => '2판으로 옮길 때 사건 연결을 기능의 맞물림에 적고 sync 칸을 지웁니다',
+  W_V1_CATEGORY_FEATURE: () => '2판으로 옮길 때 feature 분류를 behavior로 바꿉니다',
+  W_V1_REFERENCE: ([x, field = '']) => {
+    if (field.startsWith('relations.related['))
+      return `2판으로 옮길 때 ${x} 참조를 지우고 관련 개념 목록을 비웁니다`;
+    if (field === 'actions.interaction')
+      return `2판으로 옮길 때 ${x} 이름표 없이 역할 경계만 적습니다`;
+    if (field.startsWith('actions.signatures['))
+      return `2판으로 옮길 때 ${x} 참조를 독립된 타입으로 바꿉니다`;
+    if (field.startsWith('description.') || field.startsWith('purpose.'))
+      return `2판으로 옮길 때 ${x} 이름표 없이 뜻을 풀어 씁니다`;
+    return `2판으로 옮길 때 ${x} 참조를 기능의 맞물림으로 뺍니다`;
+  },
 };
 
 const EN: Readonly<Record<NotationIssueCode, Template>> = {
@@ -111,10 +130,25 @@ const EN: Readonly<Record<NotationIssueCode, Template>> = {
   E_CRITERION_UNUSED: ([x]) => `No formal entry uses criterion ${x}`,
   E_CRITERION_DUPLICATE: ([x]) => `Duplicate criterion line for ${x}`,
   E_CONCEPT_REFERENCE: ([x]) =>
-    `References concept ${x} — connections between concepts belong in a feature's sync`,
+    `References concept ${x} — connections between concepts belong in a feature's sync. If an ordinary word matches the slug, rephrase it without changing its meaning`,
   W_ARITY: ([x, n, m]) => `${x} takes ${n} arguments (got ${m})`,
-  W_V1_REFERENCE: ([x]) =>
-    `Move the reference to ${x} into a feature's sync when upgrading to version 2`,
+  W_V1_PLAIN: () =>
+    'When upgrading to version 2, formalize this entry and keep only named judgment criteria in prose',
+  W_V1_ATOMIC: () => 'Remove the atomic field when upgrading to version 2',
+  W_V1_SYNC: () =>
+    "Remove the sync field after moving event links to a feature's syncs when upgrading to version 2",
+  W_V1_CATEGORY_FEATURE: () => 'Replace category feature with behavior when upgrading to version 2',
+  W_V1_REFERENCE: ([x, field = '']) => {
+    if (field.startsWith('relations.related['))
+      return `Remove ${x} and clear the related concepts list when upgrading to version 2`;
+    if (field === 'actions.interaction')
+      return `Describe the boundary without the slug ${x} when upgrading to version 2`;
+    if (field.startsWith('actions.signatures['))
+      return `Replace the reference to ${x} with an independent type when upgrading to version 2`;
+    if (field.startsWith('description.') || field.startsWith('purpose.'))
+      return `Rephrase without the slug ${x} when upgrading to version 2`;
+    return `Move the reference to ${x} into a feature's sync when upgrading to version 2`;
+  },
 };
 
 export function notationMessage(

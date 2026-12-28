@@ -119,7 +119,7 @@ const StoredConcept = z.object({
 
 export type Concept = z.infer<typeof StoredConcept>;
 
-// 손으로 고친 문법 오류는 원문을 읽고 위치를 알릴 수 있어야 한다. 필드 타입과 지원 판은 읽을 때도 검증한다.
+// 읽을 때는 필드 타입만 확인한다. 모르는 판과 문법 오류도 원문을 보존해 쓰기 전에 진단한다.
 export function parseStoredConcept(input: unknown): Concept {
   return StoredConcept.parse(input);
 }

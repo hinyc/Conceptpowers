@@ -211,11 +211,11 @@ var util;
     return array.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
   }
   util2.joinValues = joinValues;
-  util2.jsonStringifyReplacer = (_, value) => {
-    if (typeof value === "bigint") {
-      return value.toString();
+  util2.jsonStringifyReplacer = (_, value2) => {
+    if (typeof value2 === "bigint") {
+      return value2.toString();
     }
-    return value;
+    return value2;
   };
 })(util || (util = {}));
 var objectUtil;
@@ -373,9 +373,9 @@ var ZodError = class _ZodError extends Error {
     processError(this);
     return fieldErrors;
   }
-  static assert(value) {
-    if (!(value instanceof _ZodError)) {
-      throw new Error(`Not a ZodError: ${value}`);
+  static assert(value2) {
+    if (!(value2 instanceof _ZodError)) {
+      throw new Error(`Not a ZodError: ${value2}`);
     }
   }
   toString() {
@@ -595,10 +595,10 @@ var ParseStatus = class _ParseStatus {
     const syncPairs = [];
     for (const pair of pairs) {
       const key = await pair.key;
-      const value = await pair.value;
+      const value2 = await pair.value;
       syncPairs.push({
         key,
-        value
+        value: value2
       });
     }
     return _ParseStatus.mergeObjectSync(status, syncPairs);
@@ -606,17 +606,17 @@ var ParseStatus = class _ParseStatus {
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
-      const { key, value } = pair;
+      const { key, value: value2 } = pair;
       if (key.status === "aborted")
         return INVALID;
-      if (value.status === "aborted")
+      if (value2.status === "aborted")
         return INVALID;
       if (key.status === "dirty")
         status.dirty();
-      if (value.status === "dirty")
+      if (value2.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
-        finalObject[key.value] = value.value;
+      if (key.value !== "__proto__" && (typeof value2.value !== "undefined" || pair.alwaysSet)) {
+        finalObject[key.value] = value2.value;
       }
     }
     return { status: status.value, value: finalObject };
@@ -625,8 +625,8 @@ var ParseStatus = class _ParseStatus {
 var INVALID = Object.freeze({
   status: "aborted"
 });
-var DIRTY = (value) => ({ status: "dirty", value });
-var OK = (value) => ({ status: "valid", value });
+var DIRTY = (value2) => ({ status: "dirty", value: value2 });
+var OK = (value2) => ({ status: "valid", value: value2 });
 var isAborted = (x) => x.status === "aborted";
 var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
@@ -641,10 +641,10 @@ var errorUtil;
 
 // node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path, key) {
+  constructor(parent, value2, path, key) {
     this._cachedPath = [];
     this.parent = parent;
-    this.data = value;
+    this.data = value2;
     this._path = path;
     this._key = key;
   }
@@ -1466,25 +1466,25 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(message)
     });
   }
-  includes(value, options) {
+  includes(value2, options) {
     return this._addCheck({
       kind: "includes",
-      value,
+      value: value2,
       position: options?.position,
       ...errorUtil.errToObj(options?.message)
     });
   }
-  startsWith(value, message) {
+  startsWith(value2, message) {
     return this._addCheck({
       kind: "startsWith",
-      value,
+      value: value2,
       ...errorUtil.errToObj(message)
     });
   }
-  endsWith(value, message) {
+  endsWith(value2, message) {
     return this._addCheck({
       kind: "endsWith",
-      value,
+      value: value2,
       ...errorUtil.errToObj(message)
     });
   }
@@ -1706,26 +1706,26 @@ var ZodNumber = class _ZodNumber extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value2, message) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value2, message) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value2, message) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value2, message) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value2, inclusive, message) {
     return new _ZodNumber({
       ...this._def,
       checks: [
         ...this._def.checks,
         {
           kind,
-          value,
+          value: value2,
           inclusive,
           message: errorUtil.toString(message)
         }
@@ -1776,10 +1776,10 @@ var ZodNumber = class _ZodNumber extends ZodType {
       message: errorUtil.toString(message)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value2, message) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value2,
       message: errorUtil.toString(message)
     });
   }
@@ -1922,26 +1922,26 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
     });
     return INVALID;
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value2, message) {
+    return this.setLimit("min", value2, true, errorUtil.toString(message));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value2, message) {
+    return this.setLimit("min", value2, false, errorUtil.toString(message));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value2, message) {
+    return this.setLimit("max", value2, true, errorUtil.toString(message));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value2, message) {
+    return this.setLimit("max", value2, false, errorUtil.toString(message));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value2, inclusive, message) {
     return new _ZodBigInt({
       ...this._def,
       checks: [
         ...this._def.checks,
         {
           kind,
-          value,
+          value: value2,
           inclusive,
           message: errorUtil.toString(message)
         }
@@ -1986,10 +1986,10 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       message: errorUtil.toString(message)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value2, message) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value2,
       message: errorUtil.toString(message)
     });
   }
@@ -2453,10 +2453,10 @@ var ZodObject = class _ZodObject extends ZodType {
     const pairs = [];
     for (const key of shapeKeys) {
       const keyValidator = shape[key];
-      const value = ctx.data[key];
+      const value2 = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
-        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
+        value: keyValidator._parse(new ParseInputLazyPath(ctx, value2, ctx.path, key)),
         alwaysSet: key in ctx.data
       });
     }
@@ -2484,11 +2484,11 @@ var ZodObject = class _ZodObject extends ZodType {
     } else {
       const catchall = this._def.catchall;
       for (const key of extraKeys) {
-        const value = ctx.data[key];
+        const value2 = ctx.data[key];
         pairs.push({
           key: { status: "valid", value: key },
           value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key)
+            new ParseInputLazyPath(ctx, value2, ctx.path, key)
             //, ctx.child(key), value, getParsedType(value)
           ),
           alwaysSet: key in ctx.data
@@ -2500,10 +2500,10 @@ var ZodObject = class _ZodObject extends ZodType {
         const syncPairs = [];
         for (const pair of pairs) {
           const key = await pair.key;
-          const value = await pair.value;
+          const value2 = await pair.value;
           syncPairs.push({
             key,
-            value,
+            value: value2,
             alwaysSet: pair.alwaysSet
           });
         }
@@ -2934,11 +2934,11 @@ var ZodDiscriminatedUnion = class _ZodDiscriminatedUnion extends ZodType {
       if (!discriminatorValues.length) {
         throw new Error(`A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`);
       }
-      for (const value of discriminatorValues) {
-        if (optionsMap.has(value)) {
-          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value)}`);
+      for (const value2 of discriminatorValues) {
+        if (optionsMap.has(value2)) {
+          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value2)}`);
         }
-        optionsMap.set(value, type);
+        optionsMap.set(value2, type);
       }
     }
     return new _ZodDiscriminatedUnion({
@@ -3180,10 +3180,10 @@ var ZodMap = class extends ZodType {
     }
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    const pairs = [...ctx.data.entries()].map(([key, value], index) => {
+    const pairs = [...ctx.data.entries()].map(([key, value2], index) => {
       return {
         key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])),
-        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"]))
+        value: valueType._parse(new ParseInputLazyPath(ctx, value2, ctx.path, [index, "value"]))
       };
     });
     if (ctx.common.async) {
@@ -3191,14 +3191,14 @@ var ZodMap = class extends ZodType {
       return Promise.resolve().then(async () => {
         for (const pair of pairs) {
           const key = await pair.key;
-          const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          const value2 = await pair.value;
+          if (key.status === "aborted" || value2.status === "aborted") {
             return INVALID;
           }
-          if (key.status === "dirty" || value.status === "dirty") {
+          if (key.status === "dirty" || value2.status === "dirty") {
             status.dirty();
           }
-          finalMap.set(key.value, value.value);
+          finalMap.set(key.value, value2.value);
         }
         return { status: status.value, value: finalMap };
       });
@@ -3206,14 +3206,14 @@ var ZodMap = class extends ZodType {
       const finalMap = /* @__PURE__ */ new Map();
       for (const pair of pairs) {
         const key = pair.key;
-        const value = pair.value;
-        if (key.status === "aborted" || value.status === "aborted") {
+        const value2 = pair.value;
+        if (key.status === "aborted" || value2.status === "aborted") {
           return INVALID;
         }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if (key.status === "dirty" || value2.status === "dirty") {
           status.dirty();
         }
-        finalMap.set(key.value, value.value);
+        finalMap.set(key.value, value2.value);
       }
       return { status: status.value, value: finalMap };
     }
@@ -3451,9 +3451,9 @@ var ZodLiteral = class extends ZodType {
     return this._def.value;
   }
 };
-ZodLiteral.create = (value, params) => {
+ZodLiteral.create = (value2, params) => {
   return new ZodLiteral({
-    value,
+    value: value2,
     typeName: ZodFirstPartyTypeKind.ZodLiteral,
     ...processCreateParams(params)
   });
@@ -4238,9 +4238,9 @@ function tokenize(text, version) {
     const offset = pattern.lastIndex;
     const match = pattern.exec(text);
     if (!match) throw new NotationError(offset, "token");
-    const value = match[0];
-    if (value.trim())
-      tokens.push({ value: value.startsWith('"') ? value : value.normalize("NFC"), offset });
+    const value2 = match[0];
+    if (value2.trim())
+      tokens.push({ value: value2.startsWith('"') ? value2 : value2.normalize("NFC"), offset });
   }
   return tokens;
 }
@@ -4308,13 +4308,13 @@ var TokenParser = class {
   next() {
     return this.tokens[this.index++];
   }
-  accept(value) {
-    if (this.peek() !== value) return false;
+  accept(value2) {
+    if (this.peek() !== value2) return false;
     this.index++;
     return true;
   }
-  expect(value) {
-    if (!this.accept(value)) this.fail(value);
+  expect(value2) {
+    if (!this.accept(value2)) this.fail(value2);
   }
   // 입력의 중첩으로 호출 스택이 소진되기 전에 다른 문법 오류와 같은 방식으로 위치를 돌려준다.
   nested(parse) {
@@ -4381,8 +4381,8 @@ var V1Parser = class extends TokenParser {
     }
   }
   identifier() {
-    const value = this.peek();
-    if (!NAME.test(value) || KEYWORDS.has(value)) this.fail("identifier");
+    const value2 = this.peek();
+    if (!NAME.test(value2) || KEYWORDS.has(value2)) this.fail("identifier");
     return this.next().value;
   }
   qualified(call = false) {
@@ -4451,21 +4451,21 @@ var V1Parser = class extends TokenParser {
     return callIr(head.ir, args);
   }
   argument() {
-    const value = this.expression();
-    this.out.name(value.name, value.offset, "argument");
-    return value.ir;
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "argument");
+    return value2.ir;
   }
   operand() {
-    const value = this.expression();
-    this.out.name(value.name, value.offset, "operand");
-    return value.ir;
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "operand");
+    return value2.ir;
   }
   expression() {
-    const value = this.peek();
+    const value2 = this.peek();
     const offset = this.offset();
-    if (/^(?:"|-?\d)/.test(value) || VALUES.has(value)) {
+    if (/^(?:"|-?\d)/.test(value2) || VALUES.has(value2)) {
       this.index++;
-      return { ir: value.startsWith('"') ? stringIr(value) : VALUES.get(value) ?? value, offset };
+      return { ir: value2.startsWith('"') ? stringIr(value2) : VALUES.get(value2) ?? value2, offset };
     }
     const start = this.index;
     const head = this.qualified();
@@ -4488,10 +4488,10 @@ var V1Parser = class extends TokenParser {
     if (!this.accept("->")) return head;
     if (!this.accept("success")) return `${head} \u2192 ${this.failure()}`;
     if (!this.accept("(")) return head;
-    const value = this.expression();
-    this.out.name(value.name, value.offset, "result");
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "result");
     this.expect(")");
-    return `${head} \u2192 #KW_SUCCESS ( ${value.ir} )`;
+    return `${head} \u2192 #KW_SUCCESS ( ${value2.ir} )`;
   }
   predicate() {
     let not = "";
@@ -4691,14 +4691,14 @@ var STATE_HEADS = [
 var CONSTANTS = ["KW_TRUE", "KW_FALSE", "KW_NONE"];
 function lookahead(tokens, language) {
   const other = otherLanguage(language);
-  for (const { value, offset } of tokens) {
-    if (value.startsWith("@")) throw new NotationError(offset, value, "E_AT_REFERENCE");
-    const replacement = legacyReplacement(value, language);
-    if (replacement) throw new NotationError(offset, value, "E_LEGACY_WORD", [value, replacement]);
-    const foreign = keywordName(other, value);
+  for (const { value: value2, offset } of tokens) {
+    if (value2.startsWith("@")) throw new NotationError(offset, value2, "E_AT_REFERENCE");
+    const replacement = legacyReplacement(value2, language);
+    if (replacement) throw new NotationError(offset, value2, "E_LEGACY_WORD", [value2, replacement]);
+    const foreign = keywordName(other, value2);
     if (foreign)
-      throw new NotationError(offset, value, "E_KEYWORD_LANGUAGE", [
-        value,
+      throw new NotationError(offset, value2, "E_KEYWORD_LANGUAGE", [
+        value2,
         keywordSpelling(language, foreign),
         other,
         language
@@ -4750,8 +4750,8 @@ var V2Parser = class extends TokenParser {
         return this.call("action");
     }
   }
-  isPlainName(value) {
-    return NAME.test(value) && !keywordName(this.language, value);
+  isPlainName(value2) {
+    return NAME.test(value2) && !keywordName(this.language, value2);
   }
   isKw(name) {
     const word = keywordWord(this.language, name);
@@ -4813,21 +4813,21 @@ var V2Parser = class extends TokenParser {
     return callIr(head.ir, args);
   }
   argument() {
-    const value = this.expression();
-    this.out.name(value.name, value.offset, "argument");
-    return value.ir;
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "argument");
+    return value2.ir;
   }
   operand() {
-    const value = this.expression();
-    this.out.name(value.name, value.offset, "operand");
-    return value.ir;
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "operand");
+    return value2.ir;
   }
   expression() {
-    const value = this.peek();
+    const value2 = this.peek();
     const offset = this.offset();
-    if (value.startsWith('"') || /^-?\d/.test(value)) {
+    if (value2.startsWith('"') || /^-?\d/.test(value2)) {
       this.index++;
-      return { ir: value.startsWith('"') ? stringIr(value) : value, offset, literal: true };
+      return { ir: value2.startsWith('"') ? stringIr(value2) : value2, offset, literal: true };
     }
     const constant = CONSTANTS.find((name) => this.acceptKw(name));
     if (constant) return { ir: `#${constant}`, offset, literal: constant === "KW_NONE" };
@@ -4931,10 +4931,10 @@ var V2Parser = class extends TokenParser {
     if (this.isKw("KW_FAILURE")) return this.failure();
     const result = this.name();
     if (!this.accept("(")) return result.name;
-    const value = this.expression();
-    this.out.name(value.name, value.offset, "result");
+    const value2 = this.expression();
+    this.out.name(value2.name, value2.offset, "result");
     this.expect(")");
-    return `${result.name} ( ${value.ir} )`;
+    return `${result.name} ( ${value2.ir} )`;
   }
   stateKind() {
     for (const [keyword, state] of STATE_HEADS) {
@@ -5134,9 +5134,23 @@ var KO = {
   E_CRITERION_MISSING: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC5C6\uC2B5\uB2C8\uB2E4 \u2014 plain: ${x}: \uD55C \uBB38\uC7A5`,
   E_CRITERION_UNUSED: ([x]) => `\uAE30\uC900 \uC904 ${withObject(x)} \uBD80\uB974\uB294 \uD615\uC2DD \uD56D\uBAA9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4`,
   E_CRITERION_DUPLICATE: ([x]) => `\uD310\uC815 \uC774\uB984 ${x}\uC758 \uAE30\uC900 \uC904\uC774 \uC774\uBBF8 \uC788\uC2B5\uB2C8\uB2E4`,
-  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4`,
+  E_CONCEPT_REFERENCE: ([x]) => `\uB2E4\uB978 \uAC1C\uB150 ${withObject(x)} \uAC00\uB9AC\uD0B5\uB2C8\uB2E4 \u2014 \uAC1C\uB150 \uC0AC\uC774 \uC5F0\uACB0\uC740 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uC2B5\uB2C8\uB2E4. \uC774\uB984\uD45C\uC640 \uACB9\uCE5C \uC77C\uBC18 \uB0B1\uB9D0\uC774\uBA74 \uB73B\uC744 \uC720\uC9C0\uD574 \uBC14\uAFD4 \uC4F0\uC138\uC694`,
   W_ARITY: ([x, n, m]) => `${withTopic(x)} \uC778\uC790 ${n}\uAC1C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4 (${m}\uAC1C)`,
-  W_V1_REFERENCE: ([x]) => `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`
+  W_V1_PLAIN: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uD3C9\uBB38\uC744 \uD615\uC2DD\uC73C\uB85C \uC4F0\uACE0 \uD310\uB2E8 \uAE30\uC900\uB9CC \uC774\uB984\uC744 \uBD99\uC5EC \uD3C9\uBB38\uC73C\uB85C \uB0A8\uAE41\uB2C8\uB2E4",
+  W_V1_ATOMIC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C atomic \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_SYNC: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C \uC0AC\uAC74 \uC5F0\uACB0\uC744 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC5D0 \uC801\uACE0 sync \uCE78\uC744 \uC9C0\uC6C1\uB2C8\uB2E4",
+  W_V1_CATEGORY_FEATURE: () => "2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C feature \uBD84\uB958\uB97C behavior\uB85C \uBC14\uAFC9\uB2C8\uB2E4",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uC9C0\uC6B0\uACE0 \uAD00\uB828 \uAC1C\uB150 \uBAA9\uB85D\uC744 \uBE44\uC6C1\uB2C8\uB2E4`;
+    if (field === "actions.interaction")
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uC5ED\uD560 \uACBD\uACC4\uB9CC \uC801\uC2B5\uB2C8\uB2E4`;
+    if (field.startsWith("actions.signatures["))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uB3C5\uB9BD\uB41C \uD0C0\uC785\uC73C\uB85C \uBC14\uAFC9\uB2C8\uB2E4`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uC774\uB984\uD45C \uC5C6\uC774 \uB73B\uC744 \uD480\uC5B4 \uC501\uB2C8\uB2E4`;
+    return `2\uD310\uC73C\uB85C \uC62E\uAE38 \uB54C ${x} \uCC38\uC870\uB97C \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC\uC73C\uB85C \uBE8D\uB2C8\uB2E4`;
+  }
 };
 var EN = {
   E_TOKEN: () => "Expected token",
@@ -5164,9 +5178,23 @@ var EN = {
   E_CRITERION_MISSING: ([x]) => `Judgment ${x} has no criterion line \u2014 plain: ${x}: one sentence`,
   E_CRITERION_UNUSED: ([x]) => `No formal entry uses criterion ${x}`,
   E_CRITERION_DUPLICATE: ([x]) => `Duplicate criterion line for ${x}`,
-  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync`,
+  E_CONCEPT_REFERENCE: ([x]) => `References concept ${x} \u2014 connections between concepts belong in a feature's sync. If an ordinary word matches the slug, rephrase it without changing its meaning`,
   W_ARITY: ([x, n, m]) => `${x} takes ${n} arguments (got ${m})`,
-  W_V1_REFERENCE: ([x]) => `Move the reference to ${x} into a feature's sync when upgrading to version 2`
+  W_V1_PLAIN: () => "When upgrading to version 2, formalize this entry and keep only named judgment criteria in prose",
+  W_V1_ATOMIC: () => "Remove the atomic field when upgrading to version 2",
+  W_V1_SYNC: () => "Remove the sync field after moving event links to a feature's syncs when upgrading to version 2",
+  W_V1_CATEGORY_FEATURE: () => "Replace category feature with behavior when upgrading to version 2",
+  W_V1_REFERENCE: ([x, field = ""]) => {
+    if (field.startsWith("relations.related["))
+      return `Remove ${x} and clear the related concepts list when upgrading to version 2`;
+    if (field === "actions.interaction")
+      return `Describe the boundary without the slug ${x} when upgrading to version 2`;
+    if (field.startsWith("actions.signatures["))
+      return `Replace the reference to ${x} with an independent type when upgrading to version 2`;
+    if (field.startsWith("description.") || field.startsWith("purpose."))
+      return `Rephrase without the slug ${x} when upgrading to version 2`;
+    return `Move the reference to ${x} into a feature's sync when upgrading to version 2`;
+  }
 };
 function notationMessage(code, detail, locale) {
   return (locale === "ko" ? KO : EN)[code](detail);
@@ -5345,12 +5373,12 @@ function read(item, ctx) {
     })
   };
 }
-function entry(field, kind, raw, value, ctx) {
+function entry(field, kind, raw, value2, ctx) {
   const item = {
     field,
     kind,
-    ...value,
-    prefixLength: raw.length - value.text.length
+    ...value2,
+    prefixLength: raw.length - value2.text.length
   };
   try {
     return { ...item, ...read(item, ctx) };
@@ -5802,8 +5830,56 @@ var SettleEntry = external_exports.object({
 var SettleLog = external_exports.record(external_exports.string(), SettleEntry);
 
 // src/drift/hash.ts
-function sameContractHash(recorded, current) {
-  return recorded === current || recorded.startsWith("3:") && current === "4:" + recorded.slice(2);
+import { createHash } from "node:crypto";
+var CONTRACT_HASH_VERSION = 5;
+function fingerprint(version, serialized) {
+  const digest = createHash("sha256").update(serialized).digest("hex").slice(0, 12);
+  return `${version}:${digest}`;
+}
+function value(entry2, format) {
+  if (!entry2.formal) return entry2.text;
+  return entry2.parsed ? { formal: entry2.parsed[format] } : { invalid: entry2.text };
+}
+function conceptHash(c, version) {
+  const entries = notationEntries(c);
+  const list = (kind) => entries.filter((e) => e.kind === kind).map((e) => value(e, version === 4 ? "normalized" : "ir"));
+  const sync = new Map(
+    entries.filter((e) => version === 4 && e.field.startsWith("sync[")).map((e) => [e.field, value(e, "normalized")])
+  );
+  const contract = {
+    definition: c.description.definition,
+    components: c.description.components,
+    managed: list("managed"),
+    allow: list("allow"),
+    restrict: list("restrict"),
+    immutableRules: list("immutableRules"),
+    // 5판은 표기 판에 상관없이 장면 목록을 쓴다.
+    operationalPrinciple: version === 5 || c.notationVersion === 2 ? list("operationalPrinciple") : list("operationalPrinciple")[0],
+    lifecycle: c.principle.lifecycle,
+    reason: c.purpose.reason,
+    atomic: version === 4 && c.atomic || void 0,
+    typeParameters: c.typeParameters?.length ? c.typeParameters.map((t) => t.normalize("NFC")) : void 0,
+    signatures: c.actions.signatures?.length ? list("signatures") : void 0,
+    sync: version === 4 && c.sync?.length ? c.sync.map(({ then }, i) => ({
+      when: sync.get(`sync[${i}].when`),
+      where: sync.get(`sync[${i}].where`),
+      then: then.map((_, j) => sync.get(`sync[${i}].then[${j}]`))
+    })) : void 0
+  };
+  return fingerprint(version, JSON.stringify(contract));
+}
+function contractHash(c) {
+  return conceptHash(c, CONTRACT_HASH_VERSION);
+}
+function contractHashV4(c) {
+  return conceptHash(c, 4);
+}
+function sameContractHash(recorded, current, concept) {
+  if (recorded === current) return true;
+  if (!recorded.startsWith("3:") && !recorded.startsWith("4:")) return false;
+  const legacy = "4:" + recorded.slice(2);
+  if (current.startsWith("4:")) return current === legacy;
+  return !!concept && current.startsWith("5:") && contractHashV4(concept) === legacy && contractHash(concept) === current;
 }
 
 // src/store/walkJson.ts
@@ -5845,13 +5921,44 @@ async function listConceptEntries(root) {
 // src/schema/feature.ts
 var slug2 = SlugSchema;
 var group = external_exports.string().regex(/^([a-z0-9]+(-[a-z0-9]+)*)(\/[a-z0-9]+(-[a-z0-9]+)*)*$/).or(external_exports.literal("")).default("");
+var FeatureSyncSchema = external_exports.object({
+  name: external_exports.string().default(""),
+  when: external_exports.string(),
+  where: external_exports.string().optional(),
+  then: external_exports.array(external_exports.string()).default([])
+});
+var v2 = {
+  notationLanguage: external_exports.enum(["ko", "en"]).optional(),
+  purpose: external_exports.string().optional(),
+  conceptNames: external_exports.record(slug2).optional(),
+  syncs: external_exports.array(FeatureSyncSchema).optional(),
+  operationalPrinciple: external_exports.array(external_exports.string()).optional(),
+  status: ConceptStatus.optional(),
+  sources: external_exports.array(ConceptSource).optional()
+};
 var FeatureSchema = external_exports.object({
   slug: slug2,
   group,
   title: external_exports.string().min(1),
   description: external_exports.string().default(""),
   concepts: external_exports.array(slug2).default([]),
-  codePaths: external_exports.array(external_exports.string()).default([])
+  codePaths: external_exports.array(external_exports.string()).default([]),
+  notationVersion: external_exports.literal(2).optional(),
+  ...v2
+}).superRefine((value2, ctx) => {
+  if (value2.notationVersion === 2) {
+    if (!value2.notationLanguage)
+      ctx.addIssue({
+        code: "custom",
+        path: ["notationLanguage"],
+        message: "E_LANGUAGE: notationLanguage must be ko or en"
+      });
+    return;
+  }
+  for (const field of Object.keys(v2)) {
+    if (value2[field] !== void 0)
+      ctx.addIssue({ code: "custom", path: [field], message: "Requires notationVersion: 2" });
+  }
 });
 
 // src/mapping/scan.ts
@@ -6224,9 +6331,9 @@ function linkedFiles(slug3, versions, tags) {
   const fromTags = Object.prototype.hasOwnProperty.call(tags, slug3) ? tags[slug3] : [];
   return [...new Set([...links, ...fromTags].map(normalizeRel).filter(Boolean))];
 }
-function pickReason(history, slug3, hash, exactOnly) {
+function pickReason(history, slug3, hash, exactOnly, concept) {
   const changes = history.filter((e) => e.slug === slug3 && !e.aligned && !e.ignored && e.reason);
-  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash));
+  const exact = [...changes].reverse().find((e) => sameContractHash(e.hash, hash, concept));
   return (exact ?? (exactOnly ? void 0 : changes[changes.length - 1]))?.reason ?? "";
 }
 

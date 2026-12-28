@@ -53,7 +53,7 @@ function attestRefusal(
       message: 'the latest consistency attestation is a conflict, not a pass',
     };
   }
-  if (!sameContractHash(entry.hash, contractHash(concept))) {
+  if (!sameContractHash(entry.hash, contractHash(concept), concept)) {
     return {
       code: 'attest-stale',
       message:

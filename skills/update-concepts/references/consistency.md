@@ -16,13 +16,16 @@ When adding or modifying a concept, verify there is no conflict or violation aga
 
 1. Fix the comparison set: `node "<cli>" compare-scope <slug> --root .` prints `{slug, related, reasons, requiresAll,
 all, compared}`. `related` are the concepts that name each other, are linked to the same code file, or share a
-   group (read either the version before or after the edit); `compared` is what you must attest later. When there is
-   nothing related — and always when the run is part of `conceptpowers:dedupe` (`--for-dedupe`) — the set is every
-   other concept. Load those concepts from `concepts/data/`.
-2. Compare the target (new/modified) concept against the concepts of that set and check for:
-   - Follow [notation v1](notation.md). Check `names` and `named-by` in both the previous and current
-     versions for permitted rule references and explicit `sync` references. Compare signatures, outcomes
-     and invariants across linked events, including each `where` condition and `then` call.
+   group (before or after editing). Two v2 concepts used by the same feature also qualify (`same-feature`).
+   For a v2 concept also check the v2 features that use it
+   (`used-by-feature`). Load `feature:<slug>` entries from `features/` and concept slugs from `concepts/data/`.
+   Check that the feature's syncs and example sequences still agree with the concept's declarations.
+   If nothing is related or you pass `--for-dedupe`, check every entry in `all`. Keep `compared` for step 4.
+2. Compare the target concept against the concepts in that set and check for:
+   - For [notation v2](notation.md), check each judgment against its local criterion. Resolve feature
+     aliases via `conceptNames` and compare each `when` event, `where` condition and `then` call against
+     the declared actions, states, outcomes and invariants. When reading v1, check `names` and `named-by`
+     before and after editing for rule references and explicit `sync` references.
    - **Permission/role conflict**: does one concept allow a capability that another restricts?
    - **Term conflict**: is the same term defined differently?
    - **Immutable-rule violation**: does the target concept break another concept's immutableRules?
@@ -57,11 +60,9 @@ all, compared}`. `related` are the concepts that name each other, are linked to 
      check.
 4. **Record the attestation (always, regardless of outcome):**
    `node "<cli>" attest-consistency <slug> --result pass|conflict --compared <compared> --root .`
-   Pass the `compared` value from step 1 as is (a comma list, or `all`, which expands to every other concept; the
-   record stores the expanded slugs). It must hold every concept `compare-scope` named — and every other concept
-   when the set is "all" or the run is a dedupe run (add `--for-dedupe`, or write `--compared all`). The engine
-   rejects a list that includes the concept itself or leaves a required concept out — a self-comparison or a partial
-   comparison is not an attestation.
+   Pass `compared` unchanged, including any `feature:<slug>` keys. The value `all` expands to the full
+   `all` list from step 1. For dedupe, add `--for-dedupe` or use `--compared all`. The engine rejects
+   self-comparison and incomplete coverage. Keep `--feature` off when the target is a concept.
    The attestation is bound to the concept's contract hash — editing the concept invalidates
    it, so re-run this check (and re-attest) after any revision. On a conflict, also record
    the reason via `note-conflict` as before.

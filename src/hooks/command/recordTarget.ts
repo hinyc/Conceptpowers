@@ -144,6 +144,8 @@ export function isPluginCliTarget(
 const VALUE_OPTIONS = new Set(['--by', '--root', '--note', '--tests', '--result']);
 // 기록 명령들이 받는 값 없는 옵션(기준점 찍기의 --reviewed).
 const FLAG_OPTIONS = new Set(['--reviewed']);
+const isFeatureFlag = (command: string, word: string) =>
+  word === '--feature' && ['approve', 'settle', 'attest-no-code'].includes(command);
 // CLI(commander)가 도움말만 보이고 끝내는 옵션 — 이 두 글자 그대로일 때만이다(`-hx`·`--help=x`는 아니다).
 const HELP_FLAGS = new Set(['--help', '-h']);
 
@@ -173,7 +175,7 @@ export function isHelpCall(
     if (!word.startsWith('-')) continue;
     const eq = word.indexOf('=');
     const name = eq < 0 ? word : word.slice(0, eq);
-    if (FLAG_OPTIONS.has(name) && eq < 0) continue;
+    if ((FLAG_OPTIONS.has(name) && eq < 0) || isFeatureFlag(words[at], word)) continue;
     if (!VALUE_OPTIONS.has(name)) return false; // `--`와 모르는 옵션
     if (eq < 0) i++;
   }
@@ -203,6 +205,7 @@ export function signsAsAutoApprover(
     }
     const eq = word.indexOf('=');
     const name = eq < 0 ? word : word.slice(0, eq);
+    if (isFeatureFlag(words[at], word)) continue;
     if (!VALUE_OPTIONS.has(name)) return false; // `--`와 모르는 옵션
     const value = eq < 0 ? words[++i] : word.slice(eq + 1);
     if (value === undefined) return false;

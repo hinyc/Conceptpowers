@@ -1,9 +1,8 @@
-// @concept:drift-reconcile @concept:pending-diff
-import { listConcepts } from '../store/conceptStore.js';
-import { readLock, writeLock } from './lock.js';
+// @concept:drift-reconcile @concept:pending-diff @concept:feature-spec-bridge
+import { writeLock } from './lock.js';
 import { appendHistoryMany, type HistoryInput } from './history.js';
-import { computeDrift } from './detect.js';
-import { contractHash, hashVersion, CONTRACT_HASH_VERSION } from './hash.js';
+import { readDriftState } from './detect.js';
+import { hashVersion, CONTRACT_HASH_VERSION } from './hash.js';
 import { describeError, normalizeRel } from './safe.js';
 import { relative, sep } from 'node:path';
 import { cpPaths } from '../paths.js';
@@ -86,10 +85,8 @@ export async function reconcileAfterCommit(
 ): Promise<ReconcileResult> {
   const stamp = at ?? new Date().toISOString();
   const committed = new Set(committedFiles.map(normalizeRel));
-  const [concepts, lock, drift, cfg] = await Promise.all([
-    listConcepts(root),
-    readLock(root),
-    computeDrift(root),
+  const [{ contracts, lock, drift }, cfg] = await Promise.all([
+    readDriftState(root),
     readInitConfig(root),
   ]);
   // 문지기(driftGate)와 같은 확장 잣대의 재료: 커밋된 파일의 첫머리 태그(생성물 제외).
@@ -101,7 +98,7 @@ export async function reconcileAfterCommit(
   const committedCode = await relatedPresentWithCode(root, committed, drift);
   // 미커밋 문서의 지문으로 기준선을 올리지 않기 위한 정착 여부(HEAD와 다른 문서 목록).
   // git 정보를 얻을 수 없으면 전부 정착으로 기울인다 — 결산을 조용히 멈추지 않는 방향이다.
-  const pendingDocs = drift.length === 0 ? new Set<string>() : await pendingConceptDocs(root);
+  const pendingDocs = await pendingConceptDocs(root);
   // 코드무관 기록: 신선한 기록이 있으면 무시함 이력에 그 사유를 함께 남긴다(문지기와 같은 잣대).
   // 커밋에 정착한 기록만 사유로 인정한다 — 디스크에만 있는 기록은 사람이 확인한 판단이라는 보장이 없다.
   const noCodeLog = drift.length === 0 ? {} : await readCommittedNoCodeLog(root);
@@ -110,16 +107,14 @@ export async function reconcileAfterCommit(
   const aligned: string[] = [];
   const ignored: string[] = [];
   const entries: HistoryInput[] = [];
-  for (const c of concepts) {
+  for (const c of contracts) {
+    // 새 문서나 판만 올라가는 문서도 미커밋 내용을 기준선으로 삼지 않는다.
+    if (pendingDocs?.has(normalizeRel(c.rel))) continue;
     const d = driftBySlug.get(c.slug);
     if (d) {
-      // 맞물린 개념만 결산한다(drift-reconcile 불변 규칙) — 개념 문서나 연결 코드가
+      // 이번 커밋에 걸린 문서만 결산한다(drift-reconcile 불변 규칙) — 개념 문서나 연결 코드가
       // 이번 커밋에 하나도 안 들어왔으면 기준선·이력을 건드리지 않고 어긋난 채 남겨 둔다.
       if (!isEngagedWithTags(d, committed, tagged, committedCode)) continue;
-      // 문서가 아직 커밋에 정착하지 않았으면(미커밋 변경 존재) 결산을 미룬다 —
-      // 기준선은 커밋에 정착한 내용의 지문으로만 옮긴다(문서 미동반 강행을 aligned로
-      // 은폐하지 않고, 문서를 담을 다음 커밋이 정상적으로 닫게 한다).
-      if (pendingDocs !== null && pendingDocs.has(normalizeRel(d.docPath))) continue;
       // 문지기(driftGate)와 같은 잣대: 연결 코드 가운데 하나라도 커밋에 들어왔거나,
       // 커밋된 파일의 첫머리 태그가 이 개념을 가리키면 따라옴.
       if (isFollowedWithTags(d, committedCode, tagged)) {
@@ -133,7 +128,7 @@ export async function reconcileAfterCommit(
         });
       } else {
         ignored.push(c.slug);
-        const noCode = freshNoCode(noCodeLog, c.slug, d.currentHash);
+        const noCode = freshNoCode(noCodeLog, c.slug, d.currentHash, c.concept);
         entries.push({
           slug: c.slug,
           hash: d.currentHash,
@@ -149,12 +144,13 @@ export async function reconcileAfterCommit(
       lock[c.slug] === undefined ||
       hashVersion(lock[c.slug].hash) !== CONTRACT_HASH_VERSION
     ) {
-      // 신규 등록·재기준. 3판에서 열린 어긋남은 위에서 처리하므로 여기서는 계약이 같은 3판만 옮긴다.
-      nextLock[c.slug] = { hash: contractHash(c), at: stamp };
+      // 신규 등록·재기준. 열린 어긋남은 위 분기에서 이미 처리했다.
+      nextLock[c.slug] = { hash: c.currentHash, at: stamp };
     }
   }
-  // 삭제된 개념의 stale lock 항목 제거(현재 존재하는 slug만 유지).
-  const slugs = new Set(concepts.map((c) => c.slug));
+  // 기능과 개념이 같은 이름표를 쓸 수 있으므로 각각의 기록을 독립적으로 정리한다.
+  const slugs = new Set(contracts.map((c) => c.slug));
+  const greenSlugs = new Set(contracts.filter((c) => c.green).map((c) => c.slug));
   const cleaned: AlignmentLock = Object.fromEntries(
     Object.entries(nextLock).filter(([slug]) => slugs.has(slug))
   );
@@ -162,10 +158,6 @@ export async function reconcileAfterCommit(
   await writeLock(root, cleaned);
   // 기준선 밖의 기록도 같은 잣대로 정리한다. 각 정리는 지울 것이 없으면 파일에 손대지 않는다.
   // 이력·기준선은 이미 썼으므로 정리 실패는 결산 실패가 아니다 — 따로 담아 알린다.
-  const { pruned, failures } = await pruneStaleRecords(
-    root,
-    slugs,
-    new Set(concepts.filter((c) => c.status === 'green').map((c) => c.slug))
-  );
+  const { pruned, failures } = await pruneStaleRecords(root, slugs, greenSlugs);
   return { aligned, ignored, pruned, pruneFailures: failures };
 }

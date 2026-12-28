@@ -1,7 +1,8 @@
 // @concept:pending-diff
-// src/viewer/approvedApi.ts — 검토 중 개념과 견줄 승인본을 읽어 주는 통로(GET /api/concept/:slug/approved).
+// src/viewer/approvedApi.ts — 검토 중인 개념이나 기능의 마지막 승인본을 읽는다.
 // 읽기만 한다: 파일도 개념 상태도 쓰지 않는다. 출처 확인(내 컴퓨터)은 앞단 serve.ts가 마친 뒤 부른다.
 import { readConcept } from '../store/conceptStore.js';
+import { readApprovedFeature, readFeature } from '../store/featureStore.js';
 import { readApprovedSnapshot } from '../store/approvedSnapshot.js';
 import { SLUG_RE } from '../schema/concept.js';
 
@@ -14,7 +15,8 @@ export interface ApprovedApiResult {
 export async function handleApprovedApi(
   projectRoot: string,
   method: string,
-  rawSlug: string
+  rawSlug: string,
+  type: 'concept' | 'feature' = 'concept'
 ): Promise<ApprovedApiResult> {
   if (method !== 'GET') return { status: 405, json: { error: 'method not allowed' } };
   let slug: string;
@@ -25,6 +27,13 @@ export async function handleApprovedApi(
   }
   if (!SLUG_RE.test(slug)) return { status: 400, json: { error: 'invalid slug' } };
   try {
+    if (type === 'feature') {
+      if (!(await readFeature(projectRoot, slug))) {
+        return { status: 404, json: { error: 'not found' } };
+      }
+      const feature = await readApprovedFeature(projectRoot, slug);
+      return { status: 200, json: { approved: feature ? { feature } : null } };
+    }
     if (!(await readConcept(projectRoot, slug))) {
       return { status: 404, json: { error: 'not found' } };
     }

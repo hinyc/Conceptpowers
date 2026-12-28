@@ -18,12 +18,14 @@
 
 1. 비교 대상을 정한다: `node "<cli>" compare-scope <slug> --root .`는 `{slug, related, reasons, requiresAll, all,
 compared}`를 낸다. `related`는 서로 이름으로 가리키거나, 같은 코드 파일에 연결됐거나, 같은 묶음인 개념이다(고치기
-   전·후 어느 판이든). `compared`는 나중에 증빙해야 할 목록이다. 관련 개념이 없거나 `conceptpowers:dedupe`를 돌릴
-   때(`--for-dedupe`)는 언제나 다른 모든 개념과 견준다. 그 개념들을 `concepts/data/`에서 불러온다.
+   전·후 어느 판이든). 같은 기능에 쓰이는 2판 개념끼리도 포함한다(`same-feature`).
+   2판 개념을 쓰는 2판 기능도 확인한다(`used-by-feature`). `feature:<slug>` 항목은
+   `features/`에서, 개념은 `concepts/data/`에서 읽는다. 기능의 맞물림과 작동 원리가 개념의 선언에 맞는지 확인한다.
+   관련 대상이 없거나 `--for-dedupe`를 붙이면 `all` 전부를 견준다. `compared`는 4단계에서 쓴다.
 2. 대상(새로 쓰거나 고친) 개념을 그 범위의 개념과 견주어 다음을 확인한다:
-   - [형식 표기 1판](notation.md)에 따라 허용된 규칙 참조와 `sync`의 명시 참조를 편집 전후 모두
-     양방향(`names`, `named-by`)으로 확인한다. 연결된 사건 사이에서 시그니처, 결과, 불변 규칙이 일치하는지
-     `where` 조건과 각 `then` 호출까지 대조한다.
+   - [형식 표기 2판](notation.md)에서는 개념 안의 판정과 기준 줄을 대조한다. 기능의 `conceptNames`로 각 이름을
+     찾아 `when` 사건, `where` 조건, `then` 호출마다 선언된 행동, 상태, 결과, 불변 규칙과 맞는지 확인한다.
+     1판을 읽을 때는 규칙 참조와 `sync` 명시 참조를 편집 전후 모두 양방향(`names`, `named-by`)으로 확인한다.
    - **권한·역할 충돌**: 한 개념이 허용한 능력을 다른 개념이 제한하는가?
    - **용어 충돌**: 같은 용어가 다르게 정의되는가?
    - **불변 규칙 위반**: 대상 개념이 다른 개념의 immutableRules를 깨는가?
@@ -52,10 +54,9 @@ compared}`를 낸다. `related`는 서로 이름으로 가리키거나, 같은 �
      기록한다. 이미 정착한 green/red 개념은 이 검사가 저절로 바꾸지 않는다.
 4. **증빙을 기록한다 (결과와 상관없이 항상):**
    `node "<cli>" attest-consistency <slug> --result pass|conflict --compared <compared> --root .`
-   1단계의 `compared` 값을 그대로 넣는다(쉼표 목록, 또는 다른 개념 전부로 펼쳐지는 `all` — 기록에는 펼친 slug가
-   남는다). `compare-scope`가 짚은 개념을 모두 담아야 하며, 범위가 "전부"이거나 중복 정리 실행이면 다른 모든 개념을
-   담아야 한다(`--for-dedupe`를 붙이거나 `--compared all`). 엔진은 개념 자신이 들었거나 필요한 개념을 하나라도 뺀
-   목록을 거부한다 — 자기 비교나 일부 비교는 증빙이 아니다. 증빙은 개념의 계약 해시에 묶인다 — 개념을 고치면 무효가 되므로 고칠 때마다 이 검사를 다시 하고
+   `feature:<slug>` 키를 포함해 1단계의 `compared`를 그대로 넣는다. `all`은 1단계의 `all` 목록 전체로 펼쳐진다.
+   중복 정리 때는 `--for-dedupe`를 붙이거나 `--compared all`을 쓴다. 엔진은 자기 비교나 일부 비교를 거부한다.
+   검사 대상이 개념이면 `--feature`를 붙이지 않는다. 증빙은 개념의 계약 해시에 묶인다. 개념을 고치면 무효가 되므로 고칠 때마다 이 검사를 다시 하고
    다시 증빙한다. 충돌이면 전처럼 `note-conflict`로 사유도 기록한다.
 5. **기록을 개념과 함께 스테이징한다.** `docs/conceptpowers/concepts/.alignment/attest.json`(그리고 남겼다면
    `test-review.json` / `no-code.json`)은 개념 변경과 **같은 커밋**에 들어간다 — 스테이징하지 않은 기록은 커밋

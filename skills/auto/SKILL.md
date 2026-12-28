@@ -34,7 +34,7 @@ Do not change concepts or code; only collect the current state — for the autom
 (the CLI path is in the `CONCEPTPOWERS-ACTIVE` session context or the plugin dist). Also write down
 `git rev-parse HEAD` — the final report's `changed --since` needs it:
 
-1. **Version sync**: it runs automatically before every CLI command, so there is nothing to do — if stderr showed the
+1. **Version sync** runs before ordinary CLI commands. Read-only `notation-status` and `notation-draft` skip it. If stderr showed the
    `[conceptpowers] auto version-sync` notice, report it as "done". If a manual run
    (`node "<cli>" version-sync --root .`) returns `skipped: up-to-date`, leave it — regenerate with `--force` only
    when the user explicitly asks (regenerating at the same version can revert local edits to generated artifacts).
@@ -46,6 +46,9 @@ Do not change concepts or code; only collect the current state — for the autom
    next CLI command, or version-sync) retries.
    auto never updates the plugin itself — if the user wants a newer version, hand over to
    `conceptpowers:conceptpowers-update`.
+   Run `node "<cli>" notation-status --root .` and report the lengths of `concepts.outdated` and `features.outdated`
+   separately. If either is nonzero, offer `conceptpowers:migrate`. Hand off only if the user chooses it.
+   Never convert documents during diagnosis.
 2. **Top-level baseline documents**: whether `architecture/architecture.md` / `infra/infra.md` are still the scaffold template.
 3. **reference**: whether `reference/` is empty (no files + no entries in `paths.md`) — **existence check only; do
    not read the content.** Then `node "<cli>" reference-diff --quick --root .` — `unlocked` (no reference snapshot),
@@ -82,8 +85,9 @@ If architecture.md / infra.md are still the template:
 
 ## Stage 2 — Update concepts
 
-Pass through each concept's prose or [notation v1](../update-concepts/references/notation.md)
-including `atomic` and `sync` at every stage. Delegate changes to `conceptpowers:update-concepts`.
+Pass existing [notation](../update-concepts/references/notation.md) through unchanged. Read legacy event links
+when reviewing old documents. New concepts stand alone. Keep links between them in feature syncs.
+Delegate concept edits to `conceptpowers:update-concepts`.
 
 Call `conceptpowers:update-concepts`. The diagnosis decides the trigger:
 

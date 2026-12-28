@@ -8,16 +8,19 @@ import { readAutoApprove, readInitConfig, readProjectLocale } from '../init/read
 import { syncIfStale, findPluginRoot, type AutoSyncResult } from '../version/autoSync.js';
 import { formatFailedSteps } from '../init/syncGenerated.js';
 import { listConcepts } from '../store/conceptStore.js';
+import { listFeatures } from '../store/featureStore.js';
+import { summarizeNotation } from '../concept/notationStatus.js';
 import { listReferenceFiles } from '../init/reference.js';
 import { checkReferencePaths } from '../init/referencePaths.js';
 import { readReferenceLock } from '../reference/lock.js';
 import { diffReference, isEmptyDiff } from '../reference/diff.js';
 import { buildReferenceChangedBlock } from '../reference/sessionBlock.js';
-import { computeDrift, type DriftItem } from '../drift/detect.js';
+import { readDriftState } from '../drift/detect.js';
 import { describeError, sanitizeText } from '../drift/safe.js';
 import { localeLabel } from '../i18n/messages.js';
 import {
   checkForUpdate as defaultCheckForUpdate,
+  readInstalledVersion,
   type UpdateInfo,
 } from '../version/checkUpdate.js';
 import { isMainModule } from '../util/isMain.js';
@@ -139,7 +142,29 @@ export async function buildSessionStartOutput(
   const autoApproveLine = autoApproveOn
     ? `- Auto-approval: ON (init.json autoApprove — on by default when the key is absent; only the user turns it on or off). A separate auto-approver agent at the deepest reasoning level stands in for the user. It may approve red concepts (approve <slug> --by auto-approver) or settle pending concepts (settle <slug> --by auto-approver) written or changed in this work, after the consistency check passes, the quality floor holds and the attestation is fresh. Untouched red and pending concepts still need the user's confirmation. The approver may also record no-code and test-review judgments for concepts written or changed in this work (attest-no-code / attest-test-review --by auto-approver). These commands (signed or unsigned), concept-document edits and those records in a commit proceed without a permission prompt. The approver signs each record with --by auto-approver. The end-of-work list marks an unsigned record as needing review because it is attributed to the user. Still ask the user to resolve conflicts between green concepts, change init.json, move the reference baseline (reference-snapshot), decide reference confidentiality, or delete concept documents or records. The gate's checks do not shrink. When the work starts, note the output of git rev-parse HEAD. When it ends, show the user the changed-concept list since then (node "${cli}" changed --since <that value> --root .) with each concept's one-line reason. Flag concepts whose restrict/immutable rules shrank and those whose linked code also changed.`
     : `- Auto-approval: OFF (init.json autoApprove is false or not a boolean, the file cannot be read, or the on value is not committed; only the user turns it on or off). Approving a red concept, settling a pending concept, and recording a no-code or test-review judgment all need the user's confirmation.${autoApproveUncommitted}`;
-  const all = await listConcepts(root);
+  // 판별과 어긋남 보고에 같은 문서를 쓴다. 결산 자료가 깨져도 세션 규칙은 유지한다.
+  const [version, snapshot] = await Promise.all([
+    readInstalledVersion(pluginRoot),
+    readDriftState(root).catch(() => null),
+  ]);
+  const all = snapshot?.concepts ?? (await listConcepts(root));
+  const features = snapshot?.features ?? (await listFeatures(root).catch(() => null));
+  const oldConcepts = summarizeNotation(all).outdated.length;
+  const oldFeatures = features && summarizeNotation(features).outdated.length;
+  const migrateBlock =
+    oldFeatures !== null && (oldConcepts || oldFeatures)
+      ? '\n' +
+        [
+          '<CONCEPTPOWERS-MIGRATE>',
+          'Older notation: ' +
+            oldConcepts +
+            (oldConcepts === 1 ? ' concept, ' : ' concepts, ') +
+            oldFeatures +
+            (oldFeatures === 1 ? ' feature.' : ' features.'),
+          'Offer conceptpowers:migrate as an optional step. Never start it automatically. Before committing new notation, confirm that everyone who commits has this plugin version or newer in every environment.',
+          '</CONCEPTPOWERS-MIGRATE>',
+        ].join('\n')
+      : '';
   const reds = all.filter((c) => (c.status ?? 'red') === 'red').map((c) => c.slug);
   const pendings = all.filter((c) => c.status === 'pending').map((c) => c.slug);
   const redLine =
@@ -152,6 +177,7 @@ export async function buildSessionStartOutput(
       : '- No lingering pending concepts.';
   const context = [
     '<CONCEPTPOWERS-ACTIVE>',
+    ...(version && /^\d+\.\d+\.\d+$/.test(version) ? ['Conceptpowers v' + version] : []),
     'This project has Conceptpowers governance enabled (docs/conceptpowers/init.json present).',
     'Rules:',
     ...(deps.codex
@@ -161,7 +187,7 @@ export async function buildSessionStartOutput(
       : []),
     '- Before adding a feature or changing behavior, verify related concepts with the conceptpowers:review skill (pre-change mode).',
     '- If no related concept exists, define it first with conceptpowers:update-concepts.',
-    '- With notationVersion: 1, read formal: entries as contracts. Only non-atomic concepts may reference other atomic concepts in rules (state, allow, restrict, immutable, operationalPrinciple). Use sync for event links and actions.interaction for boundaries.',
+    '- In notationVersion: 2, concepts do not reference other concepts. Connect them through feature syncs (when, optional where, then). Treat version 1 contracts as read-only until migration. Before committing version 2 documents, make sure all contributors use this plugin version or newer.',
     '- On a violation, do not modify code on your own; ask the user to update the concept or split the feature.',
     '- Concept rules are requirements, not observations: a green concept states what MUST hold, and the current code may not comply yet. Before telling the user how the system behaves, confirm it in the code; when code and a concept disagree, report it as a possible violation (conceptpowers:review) instead of presenting the rule as current fact.',
     '- Where to look first: start from concepts for intent, rules spread across files, and "is X allowed / why is it like this" questions (viewer manifest index, then 1-3 concept files); go straight to the code for a single value, one file\'s implementation detail, UI specifics, or "where/how is X implemented" — concepts do not say where or how something is implemented, and anything outside every concept\'s scope is answered from the code.',
@@ -183,7 +209,8 @@ export async function buildSessionStartOutput(
     '- A commit unrelated to every drifted concept passes with a [DRIFT REVIEW] note — double-check the staged files are truly unrelated; the drift obligation stays open (baseline untouched) for a later engaged commit.',
     '- When moving or deleting files, migrate the @concept tags and refresh the mapping (conceptpowers:scan, `map`) in the SAME commit. Paths that no longer exist on disk are excluded from the follow judgment, so a stale deleted path cannot block the gate — but it does leave the mapping inaccurate until refreshed.',
     '- Editing only a path string inside a concept body still changes its hash and counts as drift; update path wording in the same commit that moves the path.',
-    `- attest-consistency must list every concept in the comparison scope (node "${cli}" compare-scope <slug> --root . prints it: concepts that name each other, share a code file, or share the group, in any version before or after the edit; with none, or when running the duplicate cleanup (--for-dedupe), every other concept — \`--compared all\` expands to that list); the engine rejects self-comparison and lists missing part of the scope. A test-review record with --result updated must name test files that exist.`,
+    `- Run node "${cli}" compare-scope <slug> --root . and cover the full returned scope in attest-consistency. Version 2 concepts can share a feature. For a version 2 feature, pass --feature to both commands and compare its concepts and features sharing them. Use --compared all only after comparing all peers (required for --for-dedupe or when there are no related peers). A test-review record with --result updated must name test files that exist.`,
+    '- Stage version 2 feature edits with their evidence. Use approve --feature for red and settle --feature for pending after all participating concepts are green.',
     '- Governance files are user-owned: a commit that changes or deletes docs/conceptpowers/init.json, deletes or renames a concept document or a governance record, or adds/changes a no-code or test-review record ASKS the user in every enforcement mode (however the record was written), and Edit/Write/MultiEdit on init.json, concept documents, or the .alignment records asks before writing — never hand-edit records (use the CLI record commands) and never change init.json on your own. Running the no-code, test-review, approve or settle commands also asks the user first — state the concept and the exact reason before running it. (With auto-approval on, the record and settle commands — signed or not —, no-code and test-review records in a commit and concept-document edits are the exceptions — see the auto-approval line.)',
     '- If any commit-gate check itself fails to run, the commit is unverified: strict denies and standard asks. An always-ask question never hides other findings — they are reported together.',
     '- A staged file whose only content is the @concept tag (or only punctuation, an empty export, docstrings or comments after it) does not count as code (or as a test) that followed the concept. When most staged code files are marked @concept:none the gate adds a [NO-CONCEPT REVIEW] note — re-check that they truly belong to no concept.',
@@ -280,13 +307,7 @@ export async function buildSessionStartOutput(
   } catch {
     referenceChangedBlock = '';
   }
-  // best-effort: drift 계산 실패가 세션 시작을 막지 않게 한다.
-  let drift: DriftItem[] = [];
-  try {
-    drift = await computeDrift(root);
-  } catch {
-    drift = [];
-  }
+  const drift = snapshot?.drift ?? [];
   const driftBlock =
     drift.length > 0
       ? '\n' +
@@ -331,6 +352,7 @@ export async function buildSessionStartOutput(
             '  Claude Code: `claude plugin marketplace update conceptpowers-dev` then `claude plugin update conceptpowers@conceptpowers-dev` (in-session: `/plugin marketplace update conceptpowers-dev`, `/plugin update conceptpowers@conceptpowers-dev`)',
             '  Codex: `codex plugin marketplace upgrade conceptpowers-dev` then `codex plugin add conceptpowers@conceptpowers-dev` (re-trust hooks in `/hooks` if they changed)',
             'After updating, restart the session so the new version is used.',
+            'After restarting, offer conceptpowers:migrate if the project has older documents.',
             'If the user chooses to ignore, do not block — continue the requested work as usual. Turning the check off is possible with `versionCheck: false` in init.json.',
             'After updating, generated artifacts (viewer assets, concepts:view script) are auto-synced at the next session start or the next Conceptpowers CLI use — no manual sync needed. The baseline (concepts/specs/architecture/infra) is never touched.',
             'Updates are manual by design; do not nag repeatedly within this session.',
@@ -346,6 +368,7 @@ export async function buildSessionStartOutput(
       hookEventName: 'SessionStart',
       additionalContext:
         context +
+        migrateBlock +
         autoSyncBlock +
         referenceBlock +
         pathsBlock +

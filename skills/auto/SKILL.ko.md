@@ -27,7 +27,7 @@ Conceptpowers는 **올바른 순서로 써야** 개념 정의가 제대로 된�
 개념·코드를 바꾸지 말고 현재 상태만 수집한다 — 생성물 자동 동기화는 #1 참고(CLI 경로는 `CONCEPTPOWERS-ACTIVE` 세션 컨텍스트 또는 플러그인 dist). 마지막 보고의 `changed --since`에 쓸
 `git rev-parse HEAD` 값도 적어 둔다:
 
-1. **버전 동기화**: 모든 CLI 명령 앞에서 자동으로 맞춰지므로 따로 할 일은 없다 — stderr에
+1. **버전 동기화**는 일반 CLI 명령 앞에서 실행된다. 읽기 전용 `notation-status`와 `notation-draft`는 건너뛴다. stderr에
    `[conceptpowers] auto version-sync` 안내가 있었으면 "완료됨"으로 보고한다. 수동 실행
    (`node "<cli>" version-sync --root .`)이 `skipped: up-to-date`를 내면 그대로 둔다 — `--force` 재생성은
    사용자가 명시적으로 요청할 때만(같은 버전 재생성은 로컬 산출물 수정을 되돌릴 수 있다).
@@ -37,6 +37,8 @@ Conceptpowers는 **올바른 순서로 써야** 개념 정의가 제대로 된�
    그려진 상태이고, `viewer`가 있으면 뷰어도 옛 상태일 수 있다. 어느 경우든 버전 도장은 보류돼(render 등 다른 명령도
    도장을 바꾸지 않는다) 다음 동기화(세션 시작·다음 CLI 명령·version-sync)가 다시 시도한다.
    auto는 플러그인 자체를 올리지 않는다 — 사용자가 새 버전을 원하면 `conceptpowers:conceptpowers-update`로 넘긴다.
+   `node "<cli>" notation-status --root .`로 `concepts.outdated`와 `features.outdated`의 개수를 따로 보고한다.
+   하나라도 있으면 `conceptpowers:migrate`를 권하고 사용자가 고른 경우에만 넘긴다. 진단 중 문서 판을 바꾸지 않는다.
 2. **기준 문서(baseline)**: `architecture/architecture.md` / `infra/infra.md`가 스캐폴드 템플릿 그대로인지.
 3. **reference**: `reference/`가 비었는지(파일 없음 + `paths.md` 항목 없음) — **존재 확인만, 내용은 읽지 않는다.**
    그리고 `node "<cli>" reference-diff --quick --root .` — `unlocked`(기준점 없음), `changed/removed`(변경), `added`(새 파일), `truncated`(비교가 일부만 됨),
@@ -66,8 +68,8 @@ architecture.md / infra.md가 아직 템플릿이면:
 
 ## Stage 2 — 개념 업데이트
 
-모든 단계에서 개념별 평문 또는 [형식 표기 1판](../update-concepts/references/notation.md)을 `atomic`과
-`sync`까지 유지해 넘긴다. 개념 수정은 `conceptpowers:update-concepts`에 맡긴다.
+기존 [형식 표기](../update-concepts/references/notation.md)는 그대로 넘긴다. 옛 문서를 검토할 때는 기존 사건 연결을 읽는다.
+새 개념은 독립적으로 쓰고 개념 간 연결은 기능의 맞물림에 둔다. 개념 수정은 `conceptpowers:update-concepts`에 맡긴다.
 
 `conceptpowers:update-concepts` 호출. 진단 결과에 따라 계기가 정해진다:
 

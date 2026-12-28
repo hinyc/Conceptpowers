@@ -15,7 +15,7 @@ var CPTopnav = (function () {
   }
 
   // manifest → [{key, items:[{slug, title, status}]}] — 개념 묶음 순서대로.
-  // 기능은 펼쳐 볼 화면이 없어(feature-spec-bridge) 이 줄에 묶음으로 들어오지 않는다.
+  // 이 줄은 개념 묶음만 보여 준다. 기능은 색인 제목이나 그래프에서 연다.
   // 순수 함수라 DOM 없이 검증할 수 있다.
   function groupsOf(manifest) {
     var order = [];

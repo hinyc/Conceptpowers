@@ -111,8 +111,8 @@ function appendFailedGatesNote(output: PreToolOutput, failedGates: string[]): Pr
   };
 }
 
-// 커밋이 진행될 수 있는 응답(allow·ask)에, 이번 커밋과 맞물리지 않은 어긋난 개념이 있으면
-// "정말 무관한지 한 번 더 검토하라"는 안내를 컨텍스트에 덧붙인다(drift-reconcile: 맞물리지
+// 커밋이 진행될 수 있는 응답(allow·ask)에, 이번 커밋에 걸리지 않은 어긋난 개념이 있으면
+// "정말 무관한지 한 번 더 검토하라"는 안내를 컨텍스트에 덧붙인다(drift-reconcile: 걸리지
 // 않은 커밋은 막지 않는다). ask도 사용자가 승인하면 커밋이 진행되므로 안내를 잃지 않는다.
 // deny는 어차피 커밋이 막히므로 덧붙이지 않는다.
 // best-effort — 안내 계산 실패가 커밋을 막지 않는다. 불변 패턴: 새 객체를 반환한다.

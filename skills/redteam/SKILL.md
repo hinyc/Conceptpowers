@@ -23,7 +23,7 @@ picks**. Concept `redteam-review` is this skill's promise.
 | Diagnosing whether concepts are up to date                                                       | Use the Stage 0 diagnosis of `conceptpowers:auto` **as is**       |
 | Unmarked code, `none` misclassification, tag cleanup                                             | Hand off to `conceptpowers:scan`                                  |
 | Editing concepts, upgrading undecidable (vague) concepts                                         | Hand off to `conceptpowers:update-concepts`                       |
-| Rules or terms repeated between concept documents                                                | Hand off to `conceptpowers:dedupe`                                |
+| Repeated concept rules, terms or feature syncs                                                   | Hand off to `conceptpowers:dedupe`                                |
 | Red-team critique, duplication in code and work products, overreach, purpose drift, side effects | **This skill**                                                    |
 
 This skill does not re-implement the work of the skills above — it points and hands off.

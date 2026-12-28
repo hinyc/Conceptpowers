@@ -1,6 +1,7 @@
 // @concept:drift-reconcile
 import { readConcept } from '../store/conceptStore.js';
-import { contractHash } from './hash.js';
+import { contractHash, featureHash } from './hash.js';
+import { readFeature } from '../store/featureStore.js';
 import { appendHistory } from './history.js';
 import type { HistoryEntry } from '../schema/alignment.js';
 
@@ -12,6 +13,11 @@ export async function noteChange(
   at?: string
 ): Promise<HistoryEntry> {
   if (!reason.trim()) throw new Error('reason must not be empty');
+  if (slug.startsWith('feature:')) {
+    const feature = await readFeature(root, slug.slice('feature:'.length));
+    if (feature?.notationVersion !== 2) throw new Error(`Version 2 feature not found: ${slug}`);
+    return appendHistory(root, { slug, hash: featureHash(feature), reason: reason.trim(), at });
+  }
   const concept = await readConcept(root, slug);
   if (!concept) throw new Error(`Concept not found: ${slug}`);
   return appendHistory(root, { slug, hash: contractHash(concept), reason: reason.trim(), at });

@@ -1,6 +1,6 @@
 ---
 name: conceptpowers-update
-description: Use when the user wants to update the Conceptpowers plugin itself ("update conceptpowers", "conceptpowers 업데이트", "플러그인 업데이트", "새 버전으로 올려줘") or picks "update now" after the session-start <CONCEPTPOWERS-UPDATE> notice. Detects the agent environment (Claude Code or Codex), shows that environment's update steps, runs them only after the user confirms, and says to reopen the session. Works with or without governance (init.json). Changing concept documents is update-concepts, not this skill.
+description: Use when the user wants to update the Conceptpowers plugin itself ("update conceptpowers", "conceptpowers 업데이트", "플러그인 업데이트", "새 버전으로 올려줘") or picks "update now" after the session-start <CONCEPTPOWERS-UPDATE> notice. Detects the agent environment (Claude Code or Codex), shows that environment's update steps, runs them only after the user confirms, and says to reopen the session. Works with or without governance (init.json). Use update-concepts for ordinary concept edits and migrate for moving documents to the new notation after an update.
 ---
 
 # Conceptpowers: Update (plugin self-update)
@@ -77,3 +77,4 @@ works whether or not governance is on in the current project (it does not need `
    - Generated artifacts (viewer assets, the `concepts:view` script) are re-synced automatically at the next session
      start or the next Conceptpowers CLI use; the baseline (concepts, feature specs, architecture, infra) is never
      touched.
+   - For a governed project, suggest `conceptpowers:migrate` after reopening the session to move older documents to the new notation. If no older documents remain, there is nothing to migrate.

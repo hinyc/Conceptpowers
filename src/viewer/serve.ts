@@ -206,9 +206,15 @@ export async function handleApi(projectRoot: string, req: ApiRequest): Promise<A
   const settleMatch = path.match(/^\/api\/concept\/([^/]+)\/settle-check$/);
   if (settleMatch) return handleSettleCheckApi(projectRoot, req.method, settleMatch[1]);
 
-  // GET /api/concept/:slug/approved — 마지막 승인본(읽기 전용, pending-diff)
-  const approvedMatch = path.match(/^\/api\/concept\/([^/]+)\/approved$/);
-  if (approvedMatch) return handleApprovedApi(projectRoot, req.method, approvedMatch[1]);
+  // 같은 이름표를 쓰더라도 개념과 기능은 각자의 승인본만 읽는다.
+  const approvedMatch = path.match(/^\/api\/(concept|feature)\/([^/]+)\/approved$/);
+  if (approvedMatch)
+    return handleApprovedApi(
+      projectRoot,
+      req.method,
+      approvedMatch[2],
+      approvedMatch[1] === 'feature' ? 'feature' : 'concept'
+    );
 
   // PUT /api/concept/:slug  { patch }
   const editMatch = path.match(/^\/api\/concept\/([^/]+)$/);

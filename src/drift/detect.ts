@@ -1,10 +1,16 @@
 // @concept:drift-reconcile
 import { listConceptEntries } from '../store/conceptStore.js';
-import { listFeatures } from '../store/featureStore.js';
+import { listFeatureEntries } from '../store/featureStore.js';
 import { readMappingCache } from '../mapping/scan.js';
 import { readLock } from './lock.js';
 import { readHistory } from './history.js';
-import { contractHash, sameContractHash, hashVersion, CONTRACT_HASH_VERSION } from './hash.js';
+import {
+  contractHash,
+  featureHash,
+  sameContractHash,
+  hashVersion,
+  CONTRACT_HASH_VERSION,
+} from './hash.js';
 import { normalizeRel } from './safe.js';
 import { pruneMissingPaths } from './follow.js';
 import type { Concept } from '../schema/concept.js';
@@ -17,7 +23,7 @@ export interface DriftItem {
   lockedHash: string;
   reason: string;
   relatedPaths: string[];
-  /** 개념 문서(JSON)의 루트 기준 상대 경로 — 맞물림 판정에 쓴다 */
+  /** 개념 또는 기능 문서(JSON)의 루트 기준 상대 경로 — 걸림 판정에 쓴다 */
   docPath: string;
 }
 
@@ -52,54 +58,82 @@ function pickReason(
   history: HistoryEntry[],
   slug: string,
   currentHash: string,
-  locked: { hash: string; at: string }
+  locked: { hash: string; at: string },
+  concept?: Concept
 ): string {
   // 기준선을 맞춘 뒤의 기록만 후보다 — 되돌리기(v1→v2→v1)로 옛 지문이 재등장해도 옛 사유는 쓰지 않는다.
   const changes = [...history]
     .reverse()
     .filter((e) => e.slug === slug && !e.ignored && !e.aligned && isAfter(e.at, locked.at));
-  const exact = changes.find((e) => sameContractHash(e.hash, currentHash));
+  const exact = changes.find((e) => sameContractHash(e.hash, currentHash, concept));
   const later = changes.find(
     (e) => !sameContractHash(locked.hash, e.hash) && !sameContractHash(e.hash, locked.hash)
   );
   return (exact ?? later)?.reason ?? '';
 }
 
-// 개념이 마지막 정렬(lock) 이후 바뀌었는지 판정하고, 따라와야 할 관련 코드 경로를 모은다.
-export async function computeDrift(root: string): Promise<DriftItem[]> {
-  const [entries, features, mapping, lock, history] = await Promise.all([
+// 한 번 읽은 문서로 어긋남, 옛 증빙, 결산을 함께 판정한다. CLI에는 문서 원문을 내보내지 않는다.
+interface Contract {
+  slug: string;
+  rel: string;
+  green: boolean;
+  currentHash: string;
+  concept?: Concept;
+  codePaths?: string[];
+}
+
+export async function readDriftState(root: string) {
+  const [entries, featureEntries, mapping, lock, history] = await Promise.all([
     listConceptEntries(root),
-    listFeatures(root),
+    listFeatureEntries(root),
     readMappingCache(root),
     readLock(root),
     readHistory(root),
   ]);
-  const drifted = entries
-    .map(({ concept: c, rel }) => ({
-      c,
-      rel,
-      locked: hasOwn(lock, c.slug) ? lock[c.slug] : undefined,
-    }))
-    .filter(
-      (x): x is { c: Concept; rel: string; locked: { hash: string; at: string } } =>
-        x.locked !== undefined
-    ) // 신규: 첫 커밋에서 등록됨
-    // 3판의 열린 어긋남도 보존한다. 대조할 수 없는 더 오래된 기준선은 결산에서 재기준한다.
-    .filter((x) => [3, CONTRACT_HASH_VERSION].includes(hashVersion(x.locked.hash)))
-    .map((x) => ({ ...x, current: contractHash(x.c) }))
-    .filter((x) => !sameContractHash(x.locked.hash, x.current)) // 정렬됨
-    .map((x) => ({ ...x, related: collectRelatedPaths(x.c.slug, features, mapping) }));
-  // 존재 확인은 전 개념의 경로를 모아 한 번만 한다(같은 파일을 여러 개념이 공유한다).
-  // 이제 존재하지 않는 경로는 연결된 코드에서 뺀다(drift-reconcile: 사라진 경로 제외).
-  const unique = [...new Set(drifted.flatMap((x) => x.related))];
-  const alive = new Set(await pruneMissingPaths(root, unique));
-  return drifted.map((x) => ({
-    slug: x.c.slug,
-    currentHash: x.current,
-    lockedHash: x.locked.hash,
-    reason: pickReason(history, x.c.slug, x.current, x.locked),
-    relatedPaths: x.related.filter((p) => alive.has(p)),
-    // 탐색이 찾은 실제 파일 위치 — group 필드로 재구성하지 않아, 손으로 옮겨진 문서도 정확히 가리킨다.
-    docPath: normalizeRel(x.rel),
+  const features = featureEntries.map(({ feature }) => feature);
+  const contracts: Contract[] = entries.map(({ concept, rel }) => ({
+    slug: concept.slug,
+    rel,
+    green: concept.status === 'green',
+    currentHash: contractHash(concept),
+    concept,
   }));
+  for (const { feature, rel } of featureEntries) {
+    if (feature.notationVersion !== 2) continue;
+    contracts.push({
+      slug: `feature:${feature.slug}`,
+      rel,
+      green: feature.status === 'green',
+      currentHash: featureHash(feature),
+      codePaths: feature.codePaths,
+    });
+  }
+  const drift: DriftItem[] = [];
+  for (const { slug, rel, currentHash, concept, codePaths } of contracts) {
+    if (!hasOwn(lock, slug)) continue;
+    const locked = lock[slug];
+    // 3·4판 개념의 열린 어긋남을 보존한다. 기능 기준선은 5판부터 생긴다.
+    const version = hashVersion(locked.hash);
+    if (version !== CONTRACT_HASH_VERSION && !(concept && (version === 3 || version === 4)))
+      continue;
+    if (sameContractHash(locked.hash, currentHash, concept)) continue;
+    drift.push({
+      slug,
+      currentHash,
+      lockedHash: locked.hash,
+      reason: pickReason(history, slug, currentHash, locked, concept),
+      relatedPaths: codePaths
+        ? [...new Set(codePaths.map(normalizeRel))]
+        : collectRelatedPaths(slug, features, mapping),
+      docPath: normalizeRel(rel),
+    });
+  }
+  const unique = [...new Set(drift.flatMap((d) => d.relatedPaths))];
+  const alive = new Set(await pruneMissingPaths(root, unique));
+  for (const d of drift) d.relatedPaths = d.relatedPaths.filter((p) => alive.has(p));
+  return { drift, contracts, lock, features, concepts: entries.map(({ concept }) => concept) };
+}
+
+export async function computeDrift(root: string): Promise<DriftItem[]> {
+  return (await readDriftState(root)).drift;
 }
