@@ -1,4 +1,4 @@
-// @concept:output-locale @concept:governance-mode
+// @concept:output-locale @concept:governance-mode @concept:concept-driven-tests
 // src/i18n/gateMessages.ts
 // 커밋 게이트·훅이 "사람에게 보이는" 사유(permissionDecisionReason에 실리는 문장)를 ko/en 두 벌로 관리한다.
 // 모델에게만 가는 additionalContext 지시문은 도구 지시문이라 영어 한 벌로 각 게이트에 남는다.
@@ -69,9 +69,9 @@ const ko = {
   testFollowSome: (slug: string, shown: string, more: string) =>
     `${slug} -> 딸린 검사(하나도 안 옴): ${shown}${more}`,
   testFollow: (detail: string) =>
-    `[TEST REVIEW] ${detail}. 개념이 바뀌었는데 그에 딸린 검사가 이번 커밋에 하나도 따라오지 않았습니다. 검사를 개념에 맞춰 고쳐 함께 스테이징하면 기록 없이 통과합니다. 고칠 필요가 없거나 검사가 없을 때만 사유를 기록하세요: attest-test-review <slug> --result no-impact|no-tests --note "<사유>".`,
+    `[TEST REVIEW] ${detail}. 개념이 바뀌었지만 관련 검사가 이번 커밋에 없습니다. 확정된 개념의 규칙이나 확정된 2판 기능의 맞물림에 맞춰 검사를 고쳐 함께 스테이징하면 기록 없이 통과합니다. 고칠 필요가 없거나 검사가 없을 때만 attest-test-review <slug> --result no-impact|no-tests --note "<사유>"로 개념별 사유를 기록하세요.`,
   testScope: (shown: string, more: string) =>
-    `[TEST SCOPE] 가리키는 개념이 없는 검사 파일: ${shown}${more}. 검사는 반드시 어떤 개념의 규칙을 검증하는지 밝혀야 합니다 — 첫머리에 @concept:<slug>를 적으세요('해당 개념 없음' 표시는 검사에 쓸 수 없습니다). 근거로 삼을 개념이 없으면 개념을 먼저 정의하세요.`,
+    `[TEST SCOPE] ${shown}${more}에 개념 태그가 없습니다. 확정된 개념의 규칙을 검사하든 확정된 2판 기능의 맞물림을 검사하든 파일 첫머리에 @concept:<slug>로 대상 개념을 적으세요. 검사에 '해당 개념 없음' 표시는 쓸 수 없습니다. 대상 개념이 없으면 먼저 정의하세요.`,
 
   referenceLock: (rel: string) =>
     `[WARNING] 참고자료 기준점 커밋 — ${rel}. init.json의 referenceLock이 "local"인데 기준점 파일(참고자료 파일 이름·지문 목록)이 스테이징됐습니다. 올리려면 설정을 "shared"로 바꾸고, 아니면 스테이징에서 빼세요.`,
@@ -183,9 +183,9 @@ const en: GateText = {
   testFollowSome: (slug, shown, more) =>
     `${slug} -> related tests (none came along): ${shown}${more}`,
   testFollow: (detail) =>
-    `[TEST REVIEW] ${detail}. The concept changed, but none of its related tests came along in this commit. Update the tests to match the concept and stage them together to pass without a record. Record a reason only when no change is needed or no tests exist: attest-test-review <slug> --result no-impact|no-tests --note "<reason>".`,
+    `[TEST REVIEW] ${detail}. The concept changed without any related tests in this commit. Update the tests to match green concept rules or applicable green v2 feature syncs and stage them together to pass without a record. Only if no change is needed or no tests exist, record the reason per concept with attest-test-review <slug> --result no-impact|no-tests --note "<reason>".`,
   testScope: (shown, more) =>
-    `[TEST SCOPE] Test files that point to no concept: ${shown}${more}. A test must state which concept's rules it verifies — put @concept:<slug> at the top ('no concept' markers cannot be used for tests). If no concept can serve as the basis, define the concept first.`,
+    `[TEST SCOPE] Missing concept tag in ${shown}${more}. Tests of green concept rules or green v2 feature syncs must name the target concept with @concept:<slug> at the top of the file. Tests cannot use 'no concept' markers. Define the target concept first if it is missing.`,
 
   referenceLock: (rel) =>
     `[WARNING] Reference baseline commit — ${rel}. referenceLock in init.json is "local", but the baseline file (list of reference file names and fingerprints) is staged. To commit it, change the setting to "shared"; otherwise unstage it.`,

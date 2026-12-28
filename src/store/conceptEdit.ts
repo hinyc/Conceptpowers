@@ -1,4 +1,4 @@
-// @concept:drift-reconcile @concept:human-owns-contract
+// @concept:drift-reconcile @concept:human-owns-contract @concept:globally-unique-slug
 // src/store/conceptEdit.ts — 명령(edit-concept)으로 개념 본문을 고치고 사유를 변경 이력에 함께 남기는 한 흐름.
 // 뷰어(화면 편집)는 사유를 요구하지 않으므로 이 흐름을 쓰지 않는다(human-owns-contract).
 import {
@@ -20,7 +20,7 @@ export async function editConceptWithNote(
   if (typeof reason !== 'string' || reason.trim() === '') {
     throw new Error('reason must not be empty — say why the concept is being changed');
   }
-  const result = await editConceptContent(root, slug, patch);
+  const result = await editConceptContent(root, slug, patch, 'cli');
   await noteChange(root, slug, reason);
   return result;
 }

@@ -6568,11 +6568,13 @@ var EDITABLE_FIELDS = [
   "codeLinks",
   "sources"
 ];
+var CLI_ONLY_FIELDS = ["aliases"];
 var V1_ONLY_FIELDS = ["atomic", "sync"];
-function editableFields(patch) {
+function editableFields(patch, channel) {
   const source = patch;
+  const fields = channel === "cli" ? [...EDITABLE_FIELDS, ...CLI_ONLY_FIELDS] : EDITABLE_FIELDS;
   return Object.fromEntries(
-    EDITABLE_FIELDS.filter(
+    fields.filter(
       (key) => Object.prototype.hasOwnProperty.call(source, key) && source[key] !== void 0
     ).map((key) => [key, source[key]])
   );
@@ -6600,11 +6602,11 @@ function mergeSections(concept, safe) {
   }
   return merged;
 }
-async function editConceptContent(root, slug3, patch) {
+async function editConceptContent(root, slug3, patch, channel = "viewer") {
   const found = await readSingleEntry(root, slug3);
   if (!found) throw new Error(`Concept not found: ${slug3}`);
   const concept = found.entry.concept;
-  const safe = editableFields(patch);
+  const safe = editableFields(patch, channel);
   assertNoV1OnlyFields(concept, safe);
   const downgradedToPending = concept.status === "green";
   const nextStatus = downgradedToPending ? "pending" : concept.status;

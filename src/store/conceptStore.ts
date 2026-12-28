@@ -1,4 +1,4 @@
-// @concept:concept-shape @concept:settled-status @concept:viewer-readability @concept:globally-unique-slug @concept:concept-provenance @concept:pending-diff
+// @concept:concept-shape @concept:settled-status @concept:viewer-readability @concept:globally-unique-slug @concept:concept-provenance @concept:pending-diff @concept:concept-inline-edit
 // src/store/conceptStore.ts
 import { readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
@@ -280,7 +280,10 @@ const EDITABLE_FIELDS = [
   'codeLinks',
   'sources',
 ] as const;
-type EditableField = (typeof EDITABLE_FIELDS)[number];
+// 별칭은 변경 사유를 받는 명령에서만 편집한다. 편집 경로는 호출자가 패치와 별도로 지정한다.
+const CLI_ONLY_FIELDS = ['aliases'] as const;
+type EditChannel = 'viewer' | 'cli';
+type EditableField = (typeof EDITABLE_FIELDS)[number] | (typeof CLI_ONLY_FIELDS)[number];
 type RuleSection = 'actions' | 'state' | 'principle';
 // 옛 판에만 있는 칸 — 2판에는 쓸 수 없고, null을 보내면 칸을 지운다(2판으로 올릴 때).
 const V1_ONLY_FIELDS = ['atomic', 'sync'] as const;
@@ -294,12 +297,15 @@ export type ConceptContentPatch = Partial<
 };
 
 // 화이트리스트에 든 칸만 고른다. undefined는 "고치지 않음"이다.
-function editableFields(patch: ConceptContentPatch): Record<string, unknown> {
+function editableFields(patch: ConceptContentPatch, channel: EditChannel): Record<string, unknown> {
   const source = patch as Record<string, unknown>;
+  const fields = channel === 'cli' ? [...EDITABLE_FIELDS, ...CLI_ONLY_FIELDS] : EDITABLE_FIELDS;
   return Object.fromEntries(
-    EDITABLE_FIELDS.filter(
-      (key) => Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined
-    ).map((key) => [key, source[key]])
+    fields
+      .filter(
+        (key) => Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined
+      )
+      .map((key) => [key, source[key]])
   );
 }
 
@@ -356,12 +362,13 @@ export interface ConceptContentEdit {
 export async function editConceptContent(
   root: string,
   slug: string,
-  patch: ConceptContentPatch
+  patch: ConceptContentPatch,
+  channel: EditChannel = 'viewer'
 ): Promise<ConceptContentEdit> {
   const found = await readSingleEntry(root, slug);
   if (!found) throw new Error(`Concept not found: ${slug}`);
   const concept = found.entry.concept;
-  const safe = editableFields(patch);
+  const safe = editableFields(patch, channel);
   assertNoV1OnlyFields(concept, safe);
   const downgradedToPending = concept.status === 'green';
   const nextStatus: ConceptStatus = downgradedToPending ? 'pending' : concept.status;

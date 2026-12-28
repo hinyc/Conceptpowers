@@ -1,4 +1,4 @@
-// @concept:governance-mode @concept:drift-reconcile
+// @concept:governance-mode @concept:drift-reconcile @concept:untrusted-text-sanitization
 // src/hooks/gates/driftGate.ts
 import { readDriftState, type DriftItem } from '../../drift/detect.js';
 import {

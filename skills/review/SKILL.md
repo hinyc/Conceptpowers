@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use BEFORE writing/modifying code (including tests) that adds a feature or changes behavior in a governance-active project, and whenever the user asks to check that code follows its concepts ("검토", "이 개념대로 구현됐나", "전체 검토"). Judges code against approved concept rules and feature syncs — one procedure with three entry modes (pre-change check, one concept, whole project). For an adversarial multi-angle critique of finished work (레드팀) use redteam instead. Never reads reference.
+description: Use BEFORE writing/modifying code (including tests) that adds a feature or changes behavior in a governance-active project, and whenever the user asks to check that code follows its concepts ("검토", "이 개념대로 구현됐나", "전체 검토"). Judges code against approved concept rules and approved v2 feature syncs — one procedure with three entry modes (pre-change check, one concept, whole project). For an adversarial multi-angle critique of finished work (레드팀) use redteam instead. Never reads reference.
 ---
 
 # Conceptpowers: Review (code ↔ concepts and feature syncs)
@@ -11,7 +11,7 @@ description: Use BEFORE writing/modifying code (including tests) that adds a fea
 Talk to the user in the project's output language (`locale` in `init.json`; missing → `ko`); quoted prompts, labels and report
 formats below are templates to render in that language.
 
-Judges mapped code against the concept's plain and formal rules. **There is one judgment procedure** with three entry doors.
+Checks mapped code against green concept rules and green v2 feature syncs. **There is one judgment procedure** with three entry doors.
 
 | Mode                   | Starting point                                       | Who calls it                                            |
 | ---------------------- | ---------------------------------------------------- | ------------------------------------------------------- |
@@ -29,12 +29,12 @@ not ask. Only when the user calls it without naming a mode, **ask whether they w
 
 ## Judgment basis
 
-Use green concepts and the syncs of green v2 features. Never read `docs/conceptpowers/reference/` here.
-If a concept rule is too vague to judge, use verdict ③.
+Use only green concept rules and the syncs of green v2 features to judge code and derive tests.
+Other feature text cannot establish a violation or a test expectation. Never read `docs/conceptpowers/reference/`
+or registered external material here. If a rule or sync is too vague to judge, use verdict ③.
 
-**A rule is a requirement, not a present fact.** A green concept says "this is how it must be"; it does not mean the
-code is that way now. When telling the user how the system behaves, confirm it in the code; if code and concept differ,
-do not relay the rule as fact — report it as a violation candidate (verdict ②).
+**Rules and syncs state requirements.** When telling the user how the system behaves, confirm it in the code.
+Report any discrepancy as a violation candidate (verdict ②).
 
 **Decide whether to start from the concept or from the code.** Intent, rules scattered across several places, and
 "is this allowed / why is it like this" start from the concepts. A single value, the implementation detail of one file,
@@ -77,41 +77,39 @@ that use the concept or link the target file in `codePaths`. Resolve `conceptNam
 each relevant feature sync (or a legacy concept's `sync`), trace the `when` event through the code. When
 `where` holds or is absent, verify every `then` call with the bound arguments. A false condition removes
 that obligation without prohibiting the call. Never infer an internal algorithm from a call.
-Cite the feature slug, sync name and code location. Report ambiguous syncs as undecidable and route
-feature changes through `conceptpowers:scan`.
-If precedence, a predicate or a required outcome is unclear, use verdict ③.
+Cite the feature slug, sync name and code location. If precedence, a predicate or a required outcome
+is unclear, use verdict ③.
 
 Give each file or planned change one verdict.
 
 - **① No violation** → proceed. When changing code, update the `@concept` tags and mapping too (`map`).
 - **② Violation** → **do not fix the code on your own.** Report it to the user and let them choose:
-  (a) **Edit the concept** — only when the user approves the exact change, via `conceptpowers:update-concepts` (flow C,
+  (a) **Edit the rule or sync** — route feature sync changes through `conceptpowers:scan`.
+  For a concept, change only what the user approves via `conceptpowers:update-concepts` (flow C,
   `edit-concept`). Green drops to pending and governs code again only after a consistency check and the user's
   confirmation (or the approver agent's, while `autoApprove` is on — see `update-concepts`).
   (b) **Split the feature/concept** — split into a new feature spec (the "Recording a feature spec" procedure of
   `conceptpowers:scan`) or concept (`update-concepts` trigger B, or trigger C when narrowing an existing concept). Never
   quietly edit a concept to let the code pass.
-- **③ Undecidable (vague concept)** — the rules alone cannot answer "does this code break it?" → do not guess and do
-  not read reference either. Say "The rules of concept `<slug>` alone are not enough to decide", naming which rule and
-  which difference in interpretation, and recommend `conceptpowers:update-concepts` **trigger F (upgrading a concept)**
-  — reference is read **there**, and the change is recorded with `edit-concept --reason`. Whether to do it now is the
-  user's call.
+- **③ Undecidable** — identify the ambiguous rule or sync and explain the interpretations. Do not guess or read
+  reference material. For a feature sync, recommend `conceptpowers:scan`. For a concept rule, recommend
+  `conceptpowers:update-concepts` **trigger F (upgrading a concept)**, where reference is read and the change
+  recorded with `edit-concept --reason`. Whether to do it now is the user's call.
 
-If a test conflicts with a concept, do not let it pass quietly — ask the user whether the test is wrong or the
-concept is stale.
+If a test conflicts with a rule or sync, ask the user whether the test is wrong or the rule or sync is stale.
 
-## Test scenarios from concepts (conceptDrivenTests)
+## Test scenarios from concepts and feature syncs (conceptDrivenTests)
 
 When the purpose of the change is writing or modifying **tests** and `conceptDrivenTests` in `init.json` is on
 (absent means on; only `false` turns it off):
 
-- Do not stop at a violation verdict — turn the rules of the concept you found into a list of scenarios: at least one
-  scenario per item in `actions.allow` / `actions.restrict` / `principle.immutableRules` where possible, each scenario
-  stating which rule it checks. Include promised outcomes, state changes and conditional feature sync calls.
+- Derive scenarios from the rules and syncs found during judgment. Where possible, cover each item in
+  `actions.allow` / `actions.restrict` / `principle.immutableRules` at least once. Include promised outcomes,
+  state changes and conditional feature sync calls. Name the rule or the feature slug and sync name for each scenario.
 - Finding the concept follows the ① procedure above exactly — no extra scanning.
 - **Every test file points to a concept.** `@concept:<slug>` in its top comment block. The reserved `@concept:none` is
   allowed for ordinary code but **not** for tests (commit gate `concept-test-scope`).
-- **Stay within approved behavior.** Trace each scenario to a green concept rule or green feature sync.
+- **Stay within approved behavior.** Trace each scenario to a green concept rule or a green v2 feature sync.
   If neither covers the proposed assertion, stop and identify the missing contract before extending the test.
   Route a concept change to `update-concepts` or a feature change to `scan`.
   Conversely, never weaken or delete a test to let the code pass.

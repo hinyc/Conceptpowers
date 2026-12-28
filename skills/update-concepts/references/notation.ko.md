@@ -29,7 +29,9 @@
   "notationVersion": 2,
   "notationLanguage": "ko",
   "description": { "definition": "마감 전에는 주문을 취소할 수 있다." },
-  "purpose": { "reason": "구매자가 최근 주문을 철회할 수 있어야 한다." },
+  "purpose": {
+    "reason": "구매자는 실수로 한 주문을 취소할 수 있어야 한다.\n- 문제 — 결제 후에야 중복 주문을 알아차리는 경우가 있음\n- 기대 효과 — 불필요한 반품 감소"
+  },
   "state": { "managed": ["상태값: 주문 → {접수, 취소됨}"] },
   "actions": {
     "signatures": ["취소(주문: 주문) → 완료 | 실패 \"이미 취소됨\""],

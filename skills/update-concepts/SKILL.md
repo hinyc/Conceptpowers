@@ -10,9 +10,10 @@ description: Use whenever a concept must be written or changed in a governance-a
 
 This is **the only skill that writes or changes concepts**. It is also the only place (together with the consistency
 check it calls) that reads reference material (`docs/conceptpowers/reference/` + external locations registered in
-`reference/paths.md`) — `review`, which judges code, and `scan`, which finds gaps, use only the defined concepts as
-their basis. When reading reference material, follow `references/reference-read.md` (reading external paths, and
-precedence when it disagrees with a green concept). Write outputs — and talk to the user — in the project's output
+`reference/paths.md`) — `review` judges code only against green concept rules and green v2 feature syncs.
+`scan` finds gaps without judging code. When reading reference material, follow `references/reference-read.md`
+(external paths and precedence when material disagrees with a green concept).
+Write outputs — and talk to the user — in the project's output
 language (`locale` in `init.json`; missing → `ko`); quoted messages below are templates to render in that language.
 
 This file **routes by trigger and holds the common wrap-up**. For the flow itself, read only the one procedure
@@ -125,6 +126,10 @@ it; the concept text itself is read-only here.
 - Set `notationLanguage` to `ko` or `en` and use that document's keywords. Write local state, action
   signatures with named outcomes, rules, criteria for judgments and one operational scene per line.
   Keep purpose and boundaries in prose. Exclude the `feature` category and implementation steps.
+- In `purpose.reason`, use **one sentence on the first line** to explain who needs the concept and why.
+  That sentence can stand alone. If useful, add up to three distinct supporting points in the same string,
+  one per line. Use the concept editor's labels in the project language. In English these are
+  `- Problem — …`, `- Risk — …` and `- Expected benefit — …`.
 - Each concept stands alone. Keep other slugs out of `actions.interaction` too and leave `relations.related`
   empty. Put links between concepts in the feature's `syncs`. In the viewer, check the document's rules
   and scenes, then open related features to compare triggering events, conditions and calls.

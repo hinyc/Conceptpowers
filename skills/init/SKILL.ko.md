@@ -30,6 +30,9 @@
    안내를 그 언어로 쓴다.
 4. CLI로 스캐폴드한다(CLI 경로는 `CONCEPTPOWERS-ACTIVE` 세션 컨텍스트 또는 플러그인 dist):
    `node "<cli>" init --root . --lang <ko|en> --enforcement <strict|standard|light>`
+   첫 초기화에서는 `architecture.md`와 `infra.md`를 모두 준비한 뒤에만 CLI가 완료 표시인 `init.json`을 만든다.
+   문서 준비에 실패하면 오류를 알리고 5단계로 넘어가지 않는다. 원인을 해결한 뒤 4단계를 다시 실행한다.
+   이미 작성한 문서는 그대로 보존된다.
 5. 결과를 사용자에게 보고한다: `docs/conceptpowers/` 아래 다섯 요소(init/features/concepts/architecture/infra).
 6. **architecture.md / infra.md**(개념의 상위 기준)**는 개념을 정의할 때 AI가 채운다고 알린다** — 사용자가 직접 쓸 필요가 없다.
 7. **참고자료 경로를 묻는다(건너뛸 수 있음).** "개념을 작성할 때 참고할 문서 폴더나 파일이
@@ -93,8 +96,8 @@
 ## 메모
 
 - 이후 `docs/conceptpowers/`는 **읽기 전용 기준선**이다. 사용자가 명시적으로 요청할 때 `update-concepts`로만 고친다.
-- **참고자료 원칙**: `reference/`는 개념을 작성·업그레이드할 때(`update-concepts`)만 읽는다. 검증 스킬
-  (`review`, `scan`)은 개념 규칙만으로 판정한다.
+- **참고자료 원칙** — 참고자료는 `update-concepts`에서만 읽는다. `review`는 green 개념 규칙과 green 2판 기능의
+  맞물림만으로 코드를 판정한다. `scan`은 코드 판정 없이 구멍을 찾는다.
 - 언어는 나중에 `init.json`의 `locale`을 고쳐 바꿀 수 있다.
 - `init.json`이 이미 있으면 덮어쓰지 않는다(사용자 설정 보존).
 - `autoApprove`(기본 켜짐: 새 프로젝트의 `init.json`에는 `true`가 적히고, 키가 없어도 켜짐)는 한 작업에서 쓴 개념에

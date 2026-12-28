@@ -9715,11 +9715,13 @@ var EDITABLE_FIELDS = [
   "codeLinks",
   "sources"
 ];
+var CLI_ONLY_FIELDS = ["aliases"];
 var V1_ONLY_FIELDS = ["atomic", "sync"];
-function editableFields(patch) {
+function editableFields(patch, channel) {
   const source = patch;
+  const fields = channel === "cli" ? [...EDITABLE_FIELDS, ...CLI_ONLY_FIELDS] : EDITABLE_FIELDS;
   return Object.fromEntries(
-    EDITABLE_FIELDS.filter(
+    fields.filter(
       (key) => Object.prototype.hasOwnProperty.call(source, key) && source[key] !== void 0
     ).map((key) => [key, source[key]])
   );
@@ -9747,11 +9749,11 @@ function mergeSections(concept, safe) {
   }
   return merged;
 }
-async function editConceptContent(root, slug3, patch) {
+async function editConceptContent(root, slug3, patch, channel = "viewer") {
   const found = await readSingleEntry(root, slug3);
   if (!found) throw new Error(`Concept not found: ${slug3}`);
   const concept = found.entry.concept;
-  const safe = editableFields(patch);
+  const safe = editableFields(patch, channel);
   assertNoV1OnlyFields(concept, safe);
   const downgradedToPending = concept.status === "green";
   const nextStatus = downgradedToPending ? "pending" : concept.status;
@@ -10411,7 +10413,7 @@ import { dirname as dirname6, isAbsolute as isAbsolute4, join as join27, relativ
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 
 // src/init/scaffold.ts
-import { mkdir as mkdir9, writeFile as writeFile8, access as access5 } from "node:fs/promises";
+import { mkdir as mkdir9, writeFile as writeFile8, access as access5, stat as statDocument } from "node:fs/promises";
 import { join as join18 } from "node:path";
 
 // src/i18n/messages.ts
@@ -10435,7 +10437,7 @@ var REFERENCE_README_KO = `# \uCC38\uACE0\uC790\uB8CC (reference)
 
 ## \uC5B4\uB5BB\uAC8C \uC4F0\uC774\uB098\uC694
 - **\uAC1C\uB150\uC744 \uB9CC\uB4E4\uAC70\uB098 \uC5C5\uADF8\uB808\uC774\uB4DC\xB7\uAC80\uC99D\uD560 \uB54C\uB9CC** \uC5D0\uC774\uC804\uD2B8\uAC00 **\uAD00\uB828\uB41C \uC790\uB8CC\uB9CC \uACE8\uB77C \uD544\uC694\uD560 \uB54C \uC77D\uACE0** \uBC18\uC601\uD569\uB2C8\uB2E4.
-- \uCF54\uB4DC \uAC80\uC99D\xB7\uAC10\uC0AC\uB294 **\uC815\uC758\uB41C \uAC1C\uB150\uB9CC** \uADFC\uAC70\uB85C \uD569\uB2C8\uB2E4 \u2014 \uAC1C\uB150\uC774 \uC0AC\uC2E4\uC774\uACE0, \uC774 \uD3F4\uB354\uB294 \uADF8 \uC6D0\uCC9C \uC7AC\uB8CC\uC785\uB2C8\uB2E4.
+- \uCF54\uB4DC \uAC80\uD1A0\uC5D0\uC11C\uB294 **\uD655\uC815\uB41C \uAC1C\uB150\uC758 \uADDC\uCE59**\uACFC **\uD655\uC815\uB41C 2\uD310 \uAE30\uB2A5\uC758 \uB9DE\uBB3C\uB9BC**\uB9CC \uADFC\uAC70\uB85C \uC0BC\uC2B5\uB2C8\uB2E4. \uC774\uB54C\uB294 \uCC38\uACE0\uC790\uB8CC\uB97C \uC77D\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.
 - \uC804\uBD80\uB97C \uD56D\uC0C1 \uC77D\uC9C0\uB294 \uC54A\uC2B5\uB2C8\uB2E4(\uD1A0\uD070 \uC808\uC57D). \uD30C\uC77C\uBA85\xB7\uAD6C\uC870\uB97C \uC54C\uC544\uBCF4\uAE30 \uC27D\uAC8C \uB450\uC138\uC694.
 
 ## \uC8FC\uC758
@@ -10463,7 +10465,7 @@ Put materials here for the agent to consult during concept work.
 
 ## How it's used
 - The agent reads **only the relevant files, on demand**, and **only when authoring, upgrading, or validating a concept**.
-- Code verification and audits judge against **defined concepts alone** \u2014 concepts are the facts; this folder is their raw material.
+- During code review, the agent uses only **green concept rules** and **applicable green v2 feature syncs**. It never reads reference materials to judge code.
 - It does not load everything every time (to save tokens). Keep filenames and structure legible.
 
 ## Notes
@@ -11582,6 +11584,14 @@ async function isInitialized(root) {
     return false;
   }
 }
+async function ensureSeedDocument(path, content) {
+  try {
+    await writeFile8(path, content, { flag: "wx" });
+  } catch (error) {
+    if (error.code !== "EEXIST" || !(await statDocument(path)).isFile())
+      throw error;
+  }
+}
 async function scaffoldInit(root, opts) {
   const p = cpPaths(root);
   for (const d of [
@@ -11606,10 +11616,10 @@ async function scaffoldInit(root, opts) {
     // 자동 승인 기본은 켜짐(human-owns-contract) — 사람이 파일만 보고 false로 끌 수 있게 새 init.json에 명시한다.
     autoApprove: true
   });
-  await writeFile8(p.initFile, JSON.stringify(config, null, 2) + "\n", "utf8");
   const seed = seedTemplates[locale];
-  await writeFile8(join18(p.architecture, "architecture.md"), seed.architecture, "utf8");
-  await writeFile8(join18(p.infra, "infra.md"), seed.infra, "utf8");
+  await ensureSeedDocument(join18(p.architecture, "architecture.md"), seed.architecture);
+  await ensureSeedDocument(join18(p.infra, "infra.md"), seed.infra);
+  await writeFileAtomic(p.initFile, JSON.stringify(config, null, 2) + "\n");
   const synced = await syncGenerated(root);
   return { viewerScriptAdded: synced.scriptStatus !== "no-package", synced };
 }
@@ -13336,7 +13346,7 @@ async function editConceptWithNote(root, slug3, patch, reason) {
   if (typeof reason !== "string" || reason.trim() === "") {
     throw new Error("reason must not be empty \u2014 say why the concept is being changed");
   }
-  const result = await editConceptContent(root, slug3, patch);
+  const result = await editConceptContent(root, slug3, patch, "cli");
   await noteChange(root, slug3, reason);
   return result;
 }

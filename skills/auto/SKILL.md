@@ -135,14 +135,14 @@ concepts, quality deficiencies and green concepts off the current criteria, and 
 
 ## Stage 4 — Review
 
-Call `conceptpowers:review` in **whole-project mode** — it judges whether mapped code is implemented as the concepts
-say and returns a **list of mismatches**.
+Call `conceptpowers:review` in **whole-project mode** to check code against green concept rules and green v2
+feature syncs and get a **list of mismatches**.
 
-- Violation → the user chooses: fix the code (TDD, within the concept) / edit the concept (`update-concepts` C) /
-  split the feature.
+- Violation → let the user choose a code fix (TDD) or the edits or splits in review verdict ②.
+- Undecidable (ambiguous feature sync) → recommend `conceptpowers:scan`.
 - Undecidable (vague concept) → recommend an `update-concepts` (F) upgrade (loop back to Stage 2 — reference is read
   then).
-- If a loop-back changed a concept, first check that the concept has settled back to green, then run review once more
+- If a loop-back changed a concept or feature, first check that it has settled back to green, then run review once more
   to confirm convergence. If it is still pending/red it is not judged in whole-project mode, so record it as "not
   judged — not yet settled".
 - When review is done, ask once as an option: "Run a redteam (critical review) on the finished work?
