@@ -752,26 +752,6 @@
       "viewer-readability"
     ]
   },
-  "list-filter": {
-    "hash": "5:976b700e984e",
-    "result": "pass",
-    "at": "2026-12-28T05:51:08.885Z",
-    "compared": [
-      "concept-inline-edit",
-      "concept-provenance",
-      "feature-spec-bridge",
-      "feature:viewer-navigation",
-      "feature:viewer-search",
-      "globally-unique-slug",
-      "home-search",
-      "knowledge-graph-view",
-      "output-locale",
-      "pending-diff",
-      "settled-status",
-      "viewer-navigation",
-      "viewer-readability"
-    ]
-  },
   "concept-code-binding": {
     "hash": "5:930692150675",
     "result": "pass",

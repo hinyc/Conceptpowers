@@ -1,0 +1,11 @@
+{
+  "slug": "settled-status",
+  "hash": "5:c05d215cfb6a",
+  "prevHash": "5:c05d215cfb6a",
+  "reason": "확정 여부를 확인하는 목적과 보류 사유를 아는 효과를 나눴다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

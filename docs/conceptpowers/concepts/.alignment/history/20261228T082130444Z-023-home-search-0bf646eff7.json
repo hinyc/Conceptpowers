@@ -1,0 +1,11 @@
+{
+  "slug": "home-search",
+  "hash": "5:4e5baa26cf2b",
+  "prevHash": "5:4e5baa26cf2b",
+  "reason": "이름 일부로 찾는 목적과 검색 중 읽던 본문을 유지하는 효과를 나눴다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

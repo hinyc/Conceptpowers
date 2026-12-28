@@ -1,0 +1,11 @@
+{
+  "slug": "untrusted-text-sanitization",
+  "hash": "5:de71f709add6",
+  "prevHash": "5:de71f709add6",
+  "reason": "읽을 글을 명령으로 잘못 실행하지 않도록 하는 목적을 앞세웠다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "governance-mode",
+  "hash": "5:45a93391cc07",
+  "prevHash": "5:45a93391cc07",
+  "reason": "프로젝트마다 커밋 검사 결과에 대한 대응 강도를 정하는 이유를 간추렸다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

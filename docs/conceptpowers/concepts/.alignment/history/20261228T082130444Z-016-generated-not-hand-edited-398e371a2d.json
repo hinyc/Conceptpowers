@@ -1,0 +1,11 @@
+{
+  "slug": "generated-not-hand-edited",
+  "hash": "5:cd86653cb39c",
+  "prevHash": "5:cd86653cb39c",
+  "reason": "원본을 고치면 다시 만들어도 수정이 유지된다는 목적을 분명히 했다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

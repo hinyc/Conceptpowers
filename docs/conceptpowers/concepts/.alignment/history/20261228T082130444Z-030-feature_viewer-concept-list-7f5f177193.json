@@ -1,0 +1,11 @@
+{
+  "slug": "feature:viewer-concept-list",
+  "hash": "5:4d48eb057b81",
+  "prevHash": "5:4d48eb057b81",
+  "reason": "좁은 화면에서 개념 행의 상태와 기능 행의 연결 개념을 읽는 두 장면으로 목록의 목적을 구체화한다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

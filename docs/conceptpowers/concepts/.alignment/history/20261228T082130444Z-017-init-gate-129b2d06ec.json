@@ -1,0 +1,11 @@
+{
+  "slug": "init-gate",
+  "hash": "5:40c5d2cd3a38",
+  "prevHash": "5:40c5d2cd3a38",
+  "reason": "준비 상태를 먼저 확인하는 목적과 검사 결과를 오인할 위험을 나눴다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

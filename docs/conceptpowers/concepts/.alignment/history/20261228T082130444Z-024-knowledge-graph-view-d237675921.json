@@ -1,0 +1,11 @@
+{
+  "slug": "knowledge-graph-view",
+  "hash": "5:b2931e452594",
+  "prevHash": "5:b2931e452594",
+  "reason": "기능부터 코드 파일까지 관계를 파악하는 목적과 경로를 옮길 때의 효과를 구분했다.",
+  "at": "2026-12-28T08:21:30.444Z",
+  "ignored": false,
+  "aligned": true,
+  "noCode": false,
+  "note": ""
+}

@@ -272,18 +272,6 @@
     "note": "소유 상태·장면 누락, 용어 단독 예외, 자기 참조와 근거 칸 예외, 코드 표기 경고의 기대 결과가 같다.",
     "by": "auto-approver"
   },
-  "list-filter": {
-    "hash": "5:976b700e984e",
-    "result": "no-impact",
-    "at": "2026-12-28T05:51:09.621Z",
-    "tests": [
-      "tests/viewer/sidebarSearch.test.ts",
-      "tests/viewer/sidebarState.test.ts",
-      "tests/viewer/listLayout.test.ts"
-    ],
-    "note": "다른 묶음 검색, 기능·파일 제외, 입력 초기화와 본문 유지의 기대값이 그대로다.",
-    "by": "auto-approver"
-  },
   "concept-code-binding": {
     "hash": "5:930692150675",
     "result": "no-tests",
