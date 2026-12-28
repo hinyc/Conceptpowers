@@ -115,11 +115,11 @@
         "src/audit/codeCoordinates.ts",
         "tests/audit/codeCoordinates.test.ts",
         "tests/cli/audit.test.ts",
-        "tests/concept/quality.test.ts",
         "tests/reference/affected.test.ts",
+        "tests/viewer/sources.test.ts",
+        "tests/concept/quality.test.ts",
         "tests/schema/concept.test.ts",
-        "tests/store/conceptStore.test.ts",
-        "tests/viewer/sources.test.ts"
+        "tests/store/conceptStore.test.ts"
       ]
     },
     {
@@ -142,13 +142,23 @@
         "src/concept/implementationLeak.ts",
         "tests/cli/quality.test.ts",
         "src/hooks/sessionStart.ts",
-        "tests/concept/conceptReference.test.ts",
-        "tests/concept/implementationLeak.test.ts",
         "tests/hooks/sessionStart.test.ts",
         "src/concept/notation.ts",
+        "src/concept/notationCore.ts",
+        "src/concept/notationDraft.ts",
+        "src/concept/notationKeywords.ts",
+        "src/concept/notationMessages.ts",
         "src/concept/notationParser.ts",
+        "src/concept/notationV1.ts",
+        "src/concept/notationV2.ts",
+        "src/concept/notationV2Checks.ts",
         "tests/cli/notation.test.ts",
-        "tests/concept/notation.test.ts"
+        "tests/concept/conceptReference.test.ts",
+        "tests/concept/implementationLeak.test.ts",
+        "tests/concept/notation.test.ts",
+        "tests/concept/notationDraft.test.ts",
+        "tests/concept/notationV2.test.ts",
+        "tests/concept/v2Samples.ts"
       ]
     },
     {
@@ -163,22 +173,35 @@
       "aliases": [],
       "url": "../data/governance/concept-shape.json",
       "codeLinks": [
-        "src/concept/commands.ts",
-        "src/concept/compareScope.ts",
-        "src/concept/dedupe.ts",
-        "src/concept/quality.ts",
-        "src/concept/shape.ts",
         "src/concept/shapeLimits.ts",
         "src/hooks/sessionStart.ts",
+        "tests/hooks/sessionStart.test.ts",
+        "src/concept/commands.ts",
+        "src/concept/compareScope.ts",
+        "src/concept/conceptReference.ts",
+        "src/concept/dedupe.ts",
+        "src/concept/notation.ts",
+        "src/concept/notationCore.ts",
+        "src/concept/notationDraft.ts",
+        "src/concept/notationKeywords.ts",
+        "src/concept/notationMessages.ts",
+        "src/concept/notationParser.ts",
+        "src/concept/notationRender.ts",
+        "src/concept/notationV1.ts",
+        "src/concept/notationV2.ts",
+        "src/concept/notationV2Checks.ts",
+        "src/concept/quality.ts",
+        "src/concept/shape.ts",
         "src/schema/concept.ts",
         "src/store/conceptStore.ts",
-        "tests/concept/dedupe.test.ts",
-        "tests/hooks/sessionStart.test.ts",
-        "tests/schema/concept.test.ts",
-        "src/concept/notation.ts",
-        "src/concept/notationParser.ts",
         "tests/cli/notation.test.ts",
-        "tests/concept/notation.test.ts"
+        "tests/concept/dedupe.test.ts",
+        "tests/concept/notation.test.ts",
+        "tests/concept/notationDraft.test.ts",
+        "tests/concept/notationV2.test.ts",
+        "tests/concept/shape.test.ts",
+        "tests/concept/v2Samples.ts",
+        "tests/schema/concept.test.ts"
       ]
     },
     {
@@ -237,7 +260,8 @@
         "tests/drift/hash.test.ts",
         "tests/drift/reconcile.test.ts",
         "tests/hooks/sessionStart.test.ts",
-        "tests/cli/notation.test.ts"
+        "tests/cli/notation.test.ts",
+        "tests/drift/hashFixed.test.ts"
       ]
     },
     {
@@ -302,11 +326,11 @@
         "tests/viewer/graph.test.ts",
         "tests/viewer/heroAliases.test.ts",
         "tests/store/movedConcept.test.ts",
-        "tests/schema/concept.test.ts",
-        "tests/store/conceptStore.test.ts",
         "tests/viewer/manifest.test.ts",
         "tests/viewer/search.test.ts",
-        "tests/viewer/subgraph.test.ts"
+        "tests/viewer/subgraph.test.ts",
+        "tests/schema/concept.test.ts",
+        "tests/store/conceptStore.test.ts"
       ]
     },
     {
@@ -414,7 +438,6 @@
         "skills/update-concepts/references/batch.md",
         "tests/cli/cli.test.ts",
         "tests/hooks/entrypoint.e2e.test.ts",
-        "tests/store/conceptEdit.test.ts",
         "src/store/conceptEdit.ts",
         "tests/hooks/governanceFiles.test.ts",
         "tests/store/approvedSnapshot.test.ts",
@@ -431,7 +454,6 @@
         "tests/hooks/stopAutoApproved.test.ts",
         "tests/hooks/recordShellFunction.test.ts",
         "src/concept/changed.ts",
-        "src/concept/commands.ts",
         "src/concept/settle.ts",
         "src/concept/settleLog.ts",
         "src/concept/testReview.ts",
@@ -447,9 +469,12 @@
         "tests/concept/settle.test.ts",
         "tests/concept/viewerLink.test.ts",
         "tests/hooks/configShellWrite.test.ts",
-        "tests/store/conceptStore.test.ts",
         "tests/viewer/serve.test.ts",
-        "tests/cli/locale.test.ts"
+        "tests/cli/locale.test.ts",
+        "src/concept/commands.ts",
+        "src/concept/notationDraft.ts",
+        "tests/store/conceptEdit.test.ts",
+        "tests/store/conceptStore.test.ts"
       ]
     },
     {
@@ -477,7 +502,6 @@
         "assets/viewer.js",
         "src/cli.ts",
         "src/concept/attestScope.ts",
-        "src/concept/commands.ts",
         "src/hooks/command/commitTree.ts",
         "src/hooks/gates/evidenceGate.ts",
         "src/i18n/gateMessages.ts",
@@ -490,7 +514,8 @@
         "tests/viewer/i18n.test.ts",
         "tests/viewer/sidebarState.test.ts",
         "tests/viewer/sources.test.ts",
-        "tests/cli/locale.test.ts"
+        "tests/cli/locale.test.ts",
+        "src/concept/commands.ts"
       ]
     },
     {
@@ -608,7 +633,6 @@
         "tests/concept/attest.test.ts",
         "tests/concept/pendingConflicts.test.ts",
         "tests/concept/quality-gate.test.ts",
-        "tests/concept/quality.test.ts",
         "tests/drift/detect.test.ts",
         "tests/drift/history.test.ts",
         "tests/hooks/attestGate.test.ts",
@@ -630,8 +654,6 @@
         "assets/viewer.js",
         "src/cli.ts",
         "src/concept/attestScope.ts",
-        "src/concept/commands.ts",
-        "src/concept/compareScope.ts",
         "src/concept/settle.ts",
         "src/concept/settleLog.ts",
         "src/hooks/gates/evidenceGate.ts",
@@ -641,15 +663,21 @@
         "tests/drift/reconcile.test.ts",
         "tests/hooks/evidenceGate.test.ts",
         "tests/hooks/sessionStart.test.ts",
-        "tests/schema/concept.test.ts",
-        "tests/store/conceptStore.test.ts",
         "tests/viewer/conceptDetail.test.ts",
         "tests/viewer/serve.test.ts",
         "tests/viewer/statusApi.test.ts",
-        "src/concept/notation.ts",
         "tests/cli/locale.test.ts",
+        "src/concept/commands.ts",
+        "src/concept/compareScope.ts",
+        "src/concept/conceptReference.ts",
+        "src/concept/notation.ts",
         "tests/cli/notation.test.ts",
-        "tests/concept/notation.test.ts"
+        "tests/concept/compareScope.test.ts",
+        "tests/concept/notation.test.ts",
+        "tests/concept/quality.test.ts",
+        "tests/schema/concept.test.ts",
+        "tests/store/conceptEdit.test.ts",
+        "tests/store/conceptStore.test.ts"
       ]
     },
     {
@@ -863,12 +891,12 @@
         "assets/viewer.js",
         "src/store/conceptStore.ts",
         "src/viewer/serve.ts",
-        "tests/store/conceptEdit.test.ts",
         "tests/store/approvedSnapshot.test.ts",
-        "tests/store/conceptStore.test.ts",
         "tests/viewer/pendingDiffView.test.ts",
         "tests/viewer/projectIdentity.test.ts",
-        "tests/viewer/serve.test.ts"
+        "tests/viewer/serve.test.ts",
+        "tests/store/conceptEdit.test.ts",
+        "tests/store/conceptStore.test.ts"
       ]
     },
     {
@@ -995,14 +1023,14 @@
         "src/schema/concept.ts",
         "src/store/conceptStore.ts",
         "tests/viewer/projectBar.test.ts",
-        "tests/store/conceptStore.test.ts",
         "tests/viewer/conceptDetail.test.ts",
         "tests/viewer/detailTitle.test.ts",
         "tests/viewer/heroSummary.test.ts",
         "tests/viewer/listLayout.test.ts",
         "tests/viewer/pendingDiffView.test.ts",
         "tests/viewer/sidebarSearch.test.ts",
-        "tests/viewer/topnav.test.ts"
+        "tests/viewer/topnav.test.ts",
+        "tests/store/conceptStore.test.ts"
       ]
     }
   ],
@@ -1741,18 +1769,25 @@
         "title": "tests/audit/codeCoordinates.test.ts"
       },
       {
-        "id": "p:tests/concept/quality.test.ts",
-        "label": "quality.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/concept/quality.test.ts"
-      },
-      {
         "id": "p:tests/reference/affected.test.ts",
         "label": "affected.test.ts",
         "type": "file",
         "href": "",
         "title": "tests/reference/affected.test.ts"
+      },
+      {
+        "id": "p:tests/viewer/sources.test.ts",
+        "label": "sources.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/viewer/sources.test.ts"
+      },
+      {
+        "id": "p:tests/concept/quality.test.ts",
+        "label": "quality.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/concept/quality.test.ts"
       },
       {
         "id": "p:tests/schema/concept.test.ts",
@@ -1767,13 +1802,6 @@
         "type": "file",
         "href": "",
         "title": "tests/store/conceptStore.test.ts"
-      },
-      {
-        "id": "p:tests/viewer/sources.test.ts",
-        "label": "sources.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/viewer/sources.test.ts"
       },
       {
         "id": "c:concept-scope",
@@ -1805,6 +1833,76 @@
         "title": "tests/cli/quality.test.ts"
       },
       {
+        "id": "p:src/concept/notation.ts",
+        "label": "notation.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notation.ts"
+      },
+      {
+        "id": "p:src/concept/notationCore.ts",
+        "label": "notationCore.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationCore.ts"
+      },
+      {
+        "id": "p:src/concept/notationDraft.ts",
+        "label": "notationDraft.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationDraft.ts"
+      },
+      {
+        "id": "p:src/concept/notationKeywords.ts",
+        "label": "notationKeywords.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationKeywords.ts"
+      },
+      {
+        "id": "p:src/concept/notationMessages.ts",
+        "label": "notationMessages.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationMessages.ts"
+      },
+      {
+        "id": "p:src/concept/notationParser.ts",
+        "label": "notationParser.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationParser.ts"
+      },
+      {
+        "id": "p:src/concept/notationV1.ts",
+        "label": "notationV1.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationV1.ts"
+      },
+      {
+        "id": "p:src/concept/notationV2.ts",
+        "label": "notationV2.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationV2.ts"
+      },
+      {
+        "id": "p:src/concept/notationV2Checks.ts",
+        "label": "notationV2Checks.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationV2Checks.ts"
+      },
+      {
+        "id": "p:tests/cli/notation.test.ts",
+        "label": "notation.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/cli/notation.test.ts"
+      },
+      {
         "id": "p:tests/concept/conceptReference.test.ts",
         "label": "conceptReference.test.ts",
         "type": "file",
@@ -1819,32 +1917,32 @@
         "title": "tests/concept/implementationLeak.test.ts"
       },
       {
-        "id": "p:src/concept/notation.ts",
-        "label": "notation.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/concept/notation.ts"
-      },
-      {
-        "id": "p:src/concept/notationParser.ts",
-        "label": "notationParser.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/concept/notationParser.ts"
-      },
-      {
-        "id": "p:tests/cli/notation.test.ts",
-        "label": "notation.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/cli/notation.test.ts"
-      },
-      {
         "id": "p:tests/concept/notation.test.ts",
         "label": "notation.test.ts",
         "type": "file",
         "href": "",
         "title": "tests/concept/notation.test.ts"
+      },
+      {
+        "id": "p:tests/concept/notationDraft.test.ts",
+        "label": "notationDraft.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/concept/notationDraft.test.ts"
+      },
+      {
+        "id": "p:tests/concept/notationV2.test.ts",
+        "label": "notationV2.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/concept/notationV2.test.ts"
+      },
+      {
+        "id": "p:tests/concept/v2Samples.ts",
+        "label": "v2Samples.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/concept/v2Samples.ts"
       },
       {
         "id": "c:concept-shape",
@@ -1853,6 +1951,13 @@
         "href": "#/concept/concept-shape",
         "title": "concept-shape",
         "atomic": false
+      },
+      {
+        "id": "p:src/concept/shapeLimits.ts",
+        "label": "shapeLimits.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/shapeLimits.ts"
       },
       {
         "id": "p:src/concept/commands.ts",
@@ -1876,6 +1981,13 @@
         "title": "src/concept/dedupe.ts"
       },
       {
+        "id": "p:src/concept/notationRender.ts",
+        "label": "notationRender.ts",
+        "type": "file",
+        "href": "",
+        "title": "src/concept/notationRender.ts"
+      },
+      {
         "id": "p:src/concept/shape.ts",
         "label": "shape.ts",
         "type": "file",
@@ -1883,18 +1995,18 @@
         "title": "src/concept/shape.ts"
       },
       {
-        "id": "p:src/concept/shapeLimits.ts",
-        "label": "shapeLimits.ts",
-        "type": "file",
-        "href": "",
-        "title": "src/concept/shapeLimits.ts"
-      },
-      {
         "id": "p:tests/concept/dedupe.test.ts",
         "label": "dedupe.test.ts",
         "type": "file",
         "href": "",
         "title": "tests/concept/dedupe.test.ts"
+      },
+      {
+        "id": "p:tests/concept/shape.test.ts",
+        "label": "shape.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/concept/shape.test.ts"
       },
       {
         "id": "c:drift-reconcile",
@@ -2134,6 +2246,13 @@
         "type": "file",
         "href": "",
         "title": "tests/drift/reconcile.test.ts"
+      },
+      {
+        "id": "p:tests/drift/hashFixed.test.ts",
+        "label": "hashFixed.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/drift/hashFixed.test.ts"
       },
       {
         "id": "c:feature-spec-bridge",
@@ -2651,13 +2770,6 @@
         "title": "skills/update-concepts/references/batch.md"
       },
       {
-        "id": "p:tests/store/conceptEdit.test.ts",
-        "label": "conceptEdit.test.ts",
-        "type": "file",
-        "href": "",
-        "title": "tests/store/conceptEdit.test.ts"
-      },
-      {
         "id": "p:tests/store/approvedSnapshot.test.ts",
         "label": "approvedSnapshot.test.ts",
         "type": "file",
@@ -2782,6 +2894,13 @@
         "type": "file",
         "href": "",
         "title": "tests/cli/locale.test.ts"
+      },
+      {
+        "id": "p:tests/store/conceptEdit.test.ts",
+        "label": "conceptEdit.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/store/conceptEdit.test.ts"
       },
       {
         "id": "c:output-locale",
@@ -3186,6 +3305,13 @@
         "type": "file",
         "href": "",
         "title": "tests/viewer/statusApi.test.ts"
+      },
+      {
+        "id": "p:tests/concept/compareScope.test.ts",
+        "label": "compareScope.test.ts",
+        "type": "file",
+        "href": "",
+        "title": "tests/concept/compareScope.test.ts"
       },
       {
         "id": "c:generated-not-hand-edited",
@@ -4095,12 +4221,17 @@
       },
       {
         "source": "c:concept-provenance",
-        "target": "p:tests/concept/quality.test.ts",
+        "target": "p:tests/reference/affected.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:concept-provenance",
-        "target": "p:tests/reference/affected.test.ts",
+        "target": "p:tests/viewer/sources.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-provenance",
+        "target": "p:tests/concept/quality.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4111,11 +4242,6 @@
       {
         "source": "c:concept-provenance",
         "target": "p:tests/store/conceptStore.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-provenance",
-        "target": "p:tests/viewer/sources.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4155,16 +4281,6 @@
       },
       {
         "source": "c:concept-scope",
-        "target": "p:tests/concept/conceptReference.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-scope",
-        "target": "p:tests/concept/implementationLeak.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-scope",
         "target": "p:tests/hooks/sessionStart.test.ts",
         "kind": "concept-file"
       },
@@ -4175,7 +4291,42 @@
       },
       {
         "source": "c:concept-scope",
+        "target": "p:src/concept/notationCore.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/concept/notationDraft.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/concept/notationKeywords.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/concept/notationMessages.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
         "target": "p:src/concept/notationParser.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/concept/notationV1.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/concept/notationV2.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:src/concept/notationV2Checks.ts",
         "kind": "concept-file"
       },
       {
@@ -4185,32 +4336,32 @@
       },
       {
         "source": "c:concept-scope",
+        "target": "p:tests/concept/conceptReference.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
+        "target": "p:tests/concept/implementationLeak.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-scope",
         "target": "p:tests/concept/notation.test.ts",
         "kind": "concept-file"
       },
       {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/commands.ts",
+        "source": "c:concept-scope",
+        "target": "p:tests/concept/notationDraft.test.ts",
         "kind": "concept-file"
       },
       {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/compareScope.ts",
+        "source": "c:concept-scope",
+        "target": "p:tests/concept/notationV2.test.ts",
         "kind": "concept-file"
       },
       {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/dedupe.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/quality.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/shape.ts",
+        "source": "c:concept-scope",
+        "target": "p:tests/concept/v2Samples.ts",
         "kind": "concept-file"
       },
       {
@@ -4225,6 +4376,91 @@
       },
       {
         "source": "c:concept-shape",
+        "target": "p:tests/hooks/sessionStart.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/commands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/compareScope.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/conceptReference.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/dedupe.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notation.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationCore.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationDraft.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationKeywords.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationMessages.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationParser.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationRender.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationV1.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationV2.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/notationV2Checks.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/quality.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:src/concept/shape.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
         "target": "p:src/schema/concept.ts",
         "kind": "concept-file"
       },
@@ -4235,37 +4471,42 @@
       },
       {
         "source": "c:concept-shape",
-        "target": "p:tests/concept/dedupe.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
-        "target": "p:tests/hooks/sessionStart.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
-        "target": "p:tests/schema/concept.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/notation.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
-        "target": "p:src/concept/notationParser.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-shape",
         "target": "p:tests/cli/notation.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:concept-shape",
+        "target": "p:tests/concept/dedupe.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
         "target": "p:tests/concept/notation.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:tests/concept/notationDraft.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:tests/concept/notationV2.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:tests/concept/shape.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:tests/concept/v2Samples.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-shape",
+        "target": "p:tests/schema/concept.test.ts",
         "kind": "concept-file"
       },
       {
@@ -4489,6 +4730,11 @@
         "kind": "concept-file"
       },
       {
+        "source": "c:drift-reconcile",
+        "target": "p:tests/drift/hashFixed.test.ts",
+        "kind": "concept-file"
+      },
+      {
         "source": "c:feature-spec-bridge",
         "target": "p:src/schema/feature.ts",
         "kind": "concept-file"
@@ -4660,16 +4906,6 @@
       },
       {
         "source": "c:globally-unique-slug",
-        "target": "p:tests/schema/concept.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:globally-unique-slug",
-        "target": "p:tests/store/conceptStore.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:globally-unique-slug",
         "target": "p:tests/viewer/manifest.test.ts",
         "kind": "concept-file"
       },
@@ -4681,6 +4917,16 @@
       {
         "source": "c:globally-unique-slug",
         "target": "p:tests/viewer/subgraph.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:globally-unique-slug",
+        "target": "p:tests/schema/concept.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:globally-unique-slug",
+        "target": "p:tests/store/conceptStore.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5075,11 +5321,6 @@
       },
       {
         "source": "c:human-owns-contract",
-        "target": "p:tests/store/conceptEdit.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
         "target": "p:src/store/conceptEdit.ts",
         "kind": "concept-file"
       },
@@ -5160,11 +5401,6 @@
       },
       {
         "source": "c:human-owns-contract",
-        "target": "p:src/concept/commands.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
         "target": "p:src/concept/settle.ts",
         "kind": "concept-file"
       },
@@ -5240,17 +5476,32 @@
       },
       {
         "source": "c:human-owns-contract",
-        "target": "p:tests/store/conceptStore.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:human-owns-contract",
         "target": "p:tests/viewer/serve.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:human-owns-contract",
         "target": "p:tests/cli/locale.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/concept/commands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:src/concept/notationDraft.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/store/conceptEdit.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:human-owns-contract",
+        "target": "p:tests/store/conceptStore.test.ts",
         "kind": "concept-file"
       },
       {
@@ -5320,11 +5571,6 @@
       },
       {
         "source": "c:output-locale",
-        "target": "p:src/concept/commands.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:output-locale",
         "target": "p:src/hooks/command/commitTree.ts",
         "kind": "concept-file"
       },
@@ -5386,6 +5632,11 @@
       {
         "source": "c:output-locale",
         "target": "p:tests/cli/locale.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:output-locale",
+        "target": "p:src/concept/commands.ts",
         "kind": "concept-file"
       },
       {
@@ -5680,11 +5931,6 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:tests/concept/quality.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
         "target": "p:tests/drift/detect.test.ts",
         "kind": "concept-file"
       },
@@ -5790,16 +6036,6 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:src/concept/commands.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
-        "target": "p:src/concept/compareScope.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
         "target": "p:src/concept/settle.ts",
         "kind": "concept-file"
       },
@@ -5845,16 +6081,6 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:tests/schema/concept.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
-        "target": "p:tests/store/conceptStore.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:settled-status",
         "target": "p:tests/viewer/conceptDetail.test.ts",
         "kind": "concept-file"
       },
@@ -5870,12 +6096,27 @@
       },
       {
         "source": "c:settled-status",
-        "target": "p:src/concept/notation.ts",
+        "target": "p:tests/cli/locale.test.ts",
         "kind": "concept-file"
       },
       {
         "source": "c:settled-status",
-        "target": "p:tests/cli/locale.test.ts",
+        "target": "p:src/concept/commands.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:src/concept/compareScope.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:src/concept/conceptReference.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:src/concept/notation.ts",
         "kind": "concept-file"
       },
       {
@@ -5885,7 +6126,32 @@
       },
       {
         "source": "c:settled-status",
+        "target": "p:tests/concept/compareScope.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
         "target": "p:tests/concept/notation.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/concept/quality.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/schema/concept.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/store/conceptEdit.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:settled-status",
+        "target": "p:tests/store/conceptStore.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6455,17 +6721,7 @@
       },
       {
         "source": "c:concept-inline-edit",
-        "target": "p:tests/store/conceptEdit.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-inline-edit",
         "target": "p:tests/store/approvedSnapshot.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:concept-inline-edit",
-        "target": "p:tests/store/conceptStore.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6481,6 +6737,16 @@
       {
         "source": "c:concept-inline-edit",
         "target": "p:tests/viewer/serve.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-inline-edit",
+        "target": "p:tests/store/conceptEdit.test.ts",
+        "kind": "concept-file"
+      },
+      {
+        "source": "c:concept-inline-edit",
+        "target": "p:tests/store/conceptStore.test.ts",
         "kind": "concept-file"
       },
       {
@@ -6695,11 +6961,6 @@
       },
       {
         "source": "c:viewer-readability",
-        "target": "p:tests/store/conceptStore.test.ts",
-        "kind": "concept-file"
-      },
-      {
-        "source": "c:viewer-readability",
         "target": "p:tests/viewer/conceptDetail.test.ts",
         "kind": "concept-file"
       },
@@ -6732,8 +6993,13 @@
         "source": "c:viewer-readability",
         "target": "p:tests/viewer/topnav.test.ts",
         "kind": "concept-file"
+      },
+      {
+        "source": "c:viewer-readability",
+        "target": "p:tests/store/conceptStore.test.ts",
+        "kind": "concept-file"
       }
     ]
   },
-  "generatorVersion": "1.27.1"
+  "generatorVersion": "1.28.0"
 }
